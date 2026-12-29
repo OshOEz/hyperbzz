@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Grid } from '../../../commun/tile.ts';
-import { Ground, Sheet, type Local } from './ground.ts';
-import { canopy, treeInstances, type Stand } from './trees.ts';
+import { fileURLToPath } from 'node:url';
+import { Grid, decodeTile } from '../../../commun/tile.ts';
+import { Ground, Sheet, localise, type Local } from './ground.ts';
+import { buildTile } from './index.ts';
+import { canopy, realTrees, treeInstances, type Stand } from './trees.ts';
 
 const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300))), stand = (shape: Stand['shape'], x: number): Stand => ({ shape, x, z: -500.3, height: 9 });
 
@@ -25,4 +29,29 @@ test('so do the closed woods and the hedges, seen from afar', () => {
   assert.ok(growths('Forêt fermée de conifères').every(v => v === 0));
   for (const kind of ['Verger', 'Forêt fermée de feuillus', null]) assert.ok(growths(kind).every(v => v > 0.1 && v < 0.9), String(kind));
   assert.equal(new Set(growths('Forêt fermée mixte').map(v => v === 0)).size, 2);
+});
+
+/* ---------- the false trees ---------- */
+test('no lone tree in the water, more than 4 m from the bank, nor on a bridge, nor above 42 m; an island keeps its own', () => {
+  const box = (a: number, b: number, r: number) => [[a - r, b - r], [a + r, b - r], [a + r, b + r], [a - r, b + r]], lake = { kind: '', permanent: false, rings: [box(300, -500, 100), box(300, -500, 20)] };
+  const bridge = { kind: 'Route à 1 chaussée', width: 6, level: 1, line: [[500, -500], [600, -500]] }, trees = (...at: number[][]) => at.map(([x, z, height = 9]) => ({ x, z, height }));
+  const kept = (...at: number[][]) => realTrees({ basins: [lake], roads: [bridge, { ...bridge, level: 0, line: [[700, -500], [800, -500]] }], trees: trees(...at) } as unknown as Local);
+  assert.deepEqual(kept([250, -500], [207, -500], [203, -500], [190, -500], [300, -500], [283, -500], [277, -500], [270, -500]), [false, false, true, true, true, true, true, false]);
+  assert.deepEqual(kept([550, -500], [550, -505.5], [550, -507.5], [610, -500], [750, -500], [900, -500, 42], [900, -500, 42.5]), [false, false, true, true, true, true, false]);
+});
+const REAL = ['652_6861', '657_6853', '690_6807', '845_6418'], tileOf = (key: string) => decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${key}.json`, import.meta.url), 'utf8')));
+test('the fabrique keeps the same lone trees as the game, to the last one, on real tiles: islands, bridges and pylons', () => {
+  const said = JSON.parse(execFileSync('python3', ['-B', '-c', `import json, sys
+from fabrique.line import real_trees
+from fabrique.tile import decode
+print(json.dumps([real_trees(decode(json.load(open(f"referentiel/carreaux/{key}.json")))) for key in sys.argv[1:]]))`, ...REAL], { cwd: fileURLToPath(new URL('../../..', import.meta.url)), encoding: 'utf8' }));
+  REAL.forEach((key, i) => {
+    const local = localise(tileOf(key)), real = realTrees(local), kept = local.trees.filter((_, k) => real[k]);
+    assert.deepEqual(said[i], kept.map(({ x, z, height }) => [x, 0 - z, height]), key); assert.ok(kept.length < local.trees.length - 50 && kept.length > 100, key);
+  });
+});
+test('a false tree is planted nowhere, and all the others stand as they did with it, crown for crown', () => {
+  const tile = tileOf('690_6807'), dry = { ...tile, basins: [] }, planted = (of: typeof tile) => buildTile(of, 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shade').flatMap(({ shape, matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => [shape, ...m.subarray(i * 16, i * 16 + 16)].join()));
+  const count = (of: typeof tile) => realTrees(localise(of)).filter(Boolean).length, there = planted(tile), all = new Set(planted(dry));
+  assert.ok(there.every(one => all.has(one))); assert.equal(all.size - there.length, count(dry) - count(tile)); assert.ok(count(dry) - count(tile) > 100);
 });

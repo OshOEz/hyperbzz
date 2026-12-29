@@ -16,7 +16,7 @@ def water(ring, persistence="Permanent"):
 
 
 def world(relief=FLAT, **layers):
-    return {"relief": relief, "buildings": [], "water_areas": [], "woods": [], "trees": []} | layers
+    return {"relief": relief, "buildings": [], "water_areas": [], "woods": [], "roads": [], "trees": []} | layers
 
 
 def found(z=112, tiles=None, **layers):
@@ -52,6 +52,13 @@ class Spots(unittest.TestCase):
 
     def test_a_lone_tree_is_a_spot_at_its_top(self):
         self.assertEqual(found(trees=[(600.5, 470.5, 9)]), [{"id": "tree-3600-7470", "s": 600.5, "x": 3600.5, "y": 7470.5, "z": 109, "kind": "tree"}])
+
+    def test_a_false_tree_is_no_spot(self):
+        lake, bridge = water(box(500, 520, 700, 600), "Intermittent"), ({"kind": "", "width": 6, "level": "1"}, [[(500, 540), (700, 540)]])
+        tree = lambda **more: len(found(trees=[(600.5, 540.5, 9)], **more))
+        self.assertEqual([tree(), tree(water_areas=[lake]), tree(roads=[bridge])], [1, 0, 0])
+        self.assertEqual(tree(roads=[({**bridge[0], "level": "Gué ou radier"}, bridge[1])]), 1)
+        self.assertEqual([len(found(z=160, trees=[(600.5, 540.5, tall)])) for tall in (42, 42.5)], [1, 0])
 
     def test_a_bank_is_on_the_dry_side_of_a_real_shore(self):
         # the river fills the south of the tile, in two pieces: neither their seam nor the edge of the tile is a shore

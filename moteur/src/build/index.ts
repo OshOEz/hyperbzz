@@ -27,7 +27,8 @@ function standing(tile: Tile) {
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7));
   roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);
-  return { key, local, ground, solids, massing, sheet, rnd, ...stands(local, busy, rnd) };
+  const { trees, closed } = stands(local, busy, rnd);
+  return { key, local, ground, solids, massing, sheet, rnd, trees: trees.filter(({ unreal }) => !unreal), closed, all: [...trees, ...closed] };
 }
 
 /** Altitudes of the ground, the roofs and the crowns, every 4 m: what she flies over. See top.ts. */
@@ -37,7 +38,7 @@ export function buildTop(tile: Tile): Grid {
 }
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
-  const { key, local, ground, solids, massing, sheet, rnd, trees, closed } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
+  const { key, local, ground, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
 
@@ -64,7 +65,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   canopy(ground, local, trees, distant, false);
   return {
     key, level, meshes: [...near.nested(FAR_CELL, LOD.canopy, Infinity, { alone: true, distant }), ...sheet.recut(FAR_CELL, LIGHT).nested(FAR_CELL, LOD.canopy, plain ? LOD.road : Infinity, { alone: true }), ...farSheet.nested(FAR_CELL, LOD.road), ...water.nested(SIDE, 0), ...solids.recut(FAR_CELL, LIGHT).quartered(CROWDED, LOD.building), ...massing.nested(FAR_CELL, LOD.building)],
-    instances: [...rows(ground, local.crops), ...treeInstances(ground, [...trees, ...closed], rnd)],
+    instances: [...rows(ground, local.crops), ...treeInstances(ground, planted, rnd)],
   };
 }
 

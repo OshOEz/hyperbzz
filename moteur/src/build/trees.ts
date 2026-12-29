@@ -1,7 +1,7 @@
 // Trees: their shapes, where they stand, and the canopy that stands for them far away.
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, boundsOf, type Cell, type Cover, type Ground, type Local, type Sheet } from './ground.ts';
+import { Cover, SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, boundsOf, type Cell, type Ground, type Local, type Sheet } from './ground.ts';
 import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
 type Tree = Exclude<Shape, 'row' | 'shade'>;
@@ -132,13 +132,26 @@ export function cloudShape(): BufferGeometry {
 }
 
 /* ---------- where they stand ---------- */
-export type Stand = { shape: Tree; x: number; z: number; height: number };
+export type Stand = { shape: Tree; x: number; z: number; height: number; unreal?: boolean };
 export const slim = (height: number) => lerp(1, 0.62, clamp((height - 4) / 16, 0, 1)); // tall trees have narrower crowns
 
-/** Real single trees; trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. */
-export function stands({ trees, woods, hedges }: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
-  const out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
-  for (const { x, z, height } of trees) out.push({ shape: pick(LEAFY), x, z, height }); // the species is unknown
+const TALLEST = 42, LEAN = 4, RAIL = 3; // metres, measured on five lines (choix de l'agent): above, most are pylons; into the water, a crown still leans from the bank; beside the roadway of a bridge, lamps and railings are still read as trees
+const AROUND = [[0, 0], [LEAN, 0], [-LEAN, 0], [0, LEAN], [0, -LEAN], [3, 3], [3, -3], [-3, 3], [-3, -3]];
+/** Which lone trees are real: the LiDAR also reads as trees what stands on the water, on a bridge or on a pylon. The same as `real_trees` in fabrique/line.py, to the last tree: change both. */
+export function realTrees({ trees, basins, roads }: Pick<Local, 'trees' | 'basins' | 'roads'>): boolean[] {
+  const WATER = 1, BRIDGE = 2, cover = new Cover();
+  for (const { rings } of basins) cover.fill(rings, WATER);
+  for (const { width, level, line } of roads) if (level > 0) for (let i = 1; i < line.length; i++) {
+    const [[a, b], [c, d]] = [line[i - 1], line[i]], long = Math.sqrt((c - a) * (c - a) + (d - b) * (d - b)), k = ((width || 3) / 2 + RAIL) / long, x = (d - b) * k, z = (a - c) * k; // a path has no width: 3 m
+    cover.fill([[[a + x, b + z], [c + x, d + z], [c - x, d - z], [a - x, b - z]]], BRIDGE);
+  }
+  return trees.map(({ x, z, height }) => height <= TALLEST && cover.at(x, z) !== BRIDGE && !AROUND.every(([a, b]) => cover.at(x + a, z + b)));
+}
+
+/** Single trees, the `unreal` ones too: nobody shows them, but they take their random numbers, or a village 400 m away would get other crowns, and other places for its homes. Trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. */
+export function stands(local: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
+  const { trees, woods, hedges } = local, real = realTrees(local), out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
+  trees.forEach((tree, i) => out.push({ shape: pick(LEAFY), ...tree, unreal: !real[i] })); // the species is unknown
   for (const { kind, rings, height, trees: count } of woods) {
     if (!count) continue;
     const { mix } = woodOf(kind), list = isClosed(rings, count) ? closed : out, pitch = Math.sqrt((area(rings[0]) - rings.slice(1).reduce((sum, r) => sum + area(r), 0)) / count);
@@ -174,11 +187,12 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
   }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length < FEW && cell.half < INSTANCE_CELL) { heaps.delete(key); gather(shape, cellAt(cell.x, cell.z, 2 * INSTANCE_CELL), list); }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length > (shape === 'fruit' ? MANY.fruit : MANY.others) && shape !== 'shrub') { heaps.delete(key); for (const tree of list) gather(shape, cellAt(tree.x, tree.z, cell.half), [tree]); }
-  return withShades([...heaps.values()].map(({ shape, cell, list }) => {
+  const drawn = [...heaps.values()].map(heap => ({ ...heap, list: heap.list.map(tree => ({ ...tree, breadth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })).filter(({ unreal }) => !unreal) }));
+  return withShades(drawn.filter(({ list }) => list.length).map(({ shape, cell, list }) => {
     const matrices = new Float32Array(list.length * 16), data = new Float32Array(list.length * 4);
     let tallest = 0;
-    list.forEach(({ x, z, height }, i) => {
-      const wide = height * slim(height) * lerp(0.88, 1.12, rnd()), turn = rnd() * 6.28, c = Math.cos(turn) * wide, s = Math.sin(turn) * wide, y = ground.height(x, z) - 0.1;
+    list.forEach(({ x, z, height, breadth, turn }, i) => {
+      const wide = height * slim(height) * breadth, c = Math.cos(turn) * wide, s = Math.sin(turn) * wide, y = ground.height(x, z) - 0.1;
       matrices.set([c, 0, -s, 0, 0, height, 0, 0, s, 0, c, 0, x, y, z, 1], i * 16);
       data.set([height, turn, -100, habitOf(shape, luckAt(x, z))], i * 4);
       cell.top = Math.max(cell.top, y + height); tallest = Math.max(tallest, height);
