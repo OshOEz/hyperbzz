@@ -157,6 +157,18 @@ test('a crowd of cells never passes the limits of the service, in any minute nor
   for (let i = 0; i < 90; i++) { t += MINUTE; await cache.load(Array.from({ length: 200 }, (_, n) => `46.${i},${n}`), true); } // more than an hour may hold
   assert.ok(most(MINUTE) <= 600 && most(HOUR) <= 5000 && times.length > 5000, `${most(MINUTE)}, ${most(HOUR)}, ${times.length}`);
 });
+test('once the calls of the day are spent nobody asks before midnight, UTC, and the last forecast stays', async () => {
+  const midnight = Math.floor(T0 / DAY) * DAY, store = await openStore(await freshDatabase()); store.saveWeather = async () => {}; // thousands of times, and never read back
+  let t = midnight;
+  const now = () => t, { source, calls } = counting(now), cache = await weatherCache({ store, source, now }), crowd = (row: number) => Array.from({ length: 500 }, (_, i) => `${row}.0,${i}`);
+  for (let i = 0; i < 24; i++) { t = midnight + i * 10 * MINUTE; await cache.load(crowd(i), true); } // 12 000 cells in four hours
+  assert.equal(calls.length, 9000);
+  t = midnight + DAY - 1; await cache.load(crowd(0), true);
+  assert.equal(calls.length, 9000);
+  assert.ok(cache.at('0.0,0', t));
+  t++; await cache.load(crowd(0), true);
+  assert.equal(calls.length, 9500);
+});
 test('the bees in flight go first, and the others leave them room', async () => {
   const now = () => T0, { source, calls } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now }), cells = (row: number, length: number) => Array.from({ length }, (_, i) => `${row}.0,${i}`);
   const resting = cache.load(cells(45, 400), false), flying = cache.load(cells(46, 20), true); // asked second
