@@ -742,7 +742,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 **Construit sur `feat/villages-3d-durance` le 2026-12-29, pas poussé** ([fiche](villages/05-durance.md) : tours, écarts, halte). Première halte modelée, au vrai défilé de Mirabeau, devant la vraie Durance.
 
-- **Budget, vue tournée** : 437 856 triangles (km 283,38) et 143 appels au pire, du km 281,9 au km 284. Tout ajout remplace quelque chose.
+- **Budget, vue tournée** : 424 932 triangles (km 283,375) et 144 appels au pire. Tout ajout remplace quelque chose.
+- **Autour du village, pour le vol libre du lot 2** : 435 847 triangles et 146 appels au pire (474 219 avant). La clé `crowd` de `land` coupe en quatre les groupes serrés de vrais arbres à moins de 600 m : seuls les plus proches gardent leur forme détaillée. Aucun arbre ne bouge ; le prix est en appels.
 - **À trancher par OshOEz** : assise à l'auberge, l'abeille regarde le défilé et a le village au-dessus d'elle. Le voir en face demanderait de déplacer la gare ou de choisir une autre sorte de halte.
 - **Après tout changement de `line` ou de `levels`** : `node outils/villages.mjs lyon-valensole`, puis `node outils/auberges.mjs`. La sorte `cime` a besoin des arbres sous l'auberge.
 - **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
