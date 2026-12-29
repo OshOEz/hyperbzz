@@ -172,7 +172,8 @@ async function open(screen, at, trial = options.page, held = options.page === 'd
     const answer = await route.fetch(), body = (await answer.text()).replace(/(\bid:.(?!ajaccio)[\w-]+.,name:[^{}]*?tier:[^{}]*?open:)!1/g, '$1!0').replace(/\{id:.lyon.(,version:\d+,parts:\[[^\]]*\]\})/, (whole, rest) => [whole, ...game.borrowed.map((id) => `{id:"${id}"${rest}`)].join());
     await route.fulfill({ response: answer, body });
   });
-  if (options.parcours !== 'collection') await page.addInitScript(() => { setInterval(() => { // the scenes and the talks are passed too
+  if (options.parcours !== 'collection') await page.addInitScript(() => { setInterval(() => { // the scenes and the talks are passed too, never over an act or a picture that is held
+    if (globalThis.asleep || 'act' in document.body.dataset) return;
     const moment = document.querySelector('#moment button');
     if (!document.querySelector('dialog[open]') && /^(Parler|Talk)$/.test(moment?.textContent)) moment.click();
     document.querySelector('dialog.scene[open] > button, dialog.talk[open]:has(h2) > button')?.click();
@@ -867,8 +868,9 @@ if (options.page === 'rangee') {
 
     const landing = await lands(), before = game.heard.length; const seen = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7, 10.1, 10.4, 10.7, 10.8]; await stops(seen); await arrives(landing); // the last ones: she must be in the picture when the sheet comes back
     const home = await film('arrivee-telephone', seen); story.push(home[2], home[4], home[5]);
+    await page.waitForFunction((sheet) => !document.querySelector('dialog[open]') && document.querySelector('#moment button').textContent === sheet, texts['moment.sheet'], { polling: 50, timeout: 60_000 }).catch(() => report('arrivee: the talk was not passed')); // then the button has the focus back
     await focus('arrivee', 'moment');
-    if (asked(before).length) report(`an arrival asked ${asked(before)}`);
+    if (asked(before).some((line) => !/bees\/1\/talk$/.test(line))) report(`an arrival asked ${asked(before)}`); // the talk is passed for her
     await picture('bulletin', 'waiting', `${texts['moment.sheet']}[^]*À l’auberge : Gradins-Dorés`, 2500);
     story.push((await page.screenshot({ timeout: 120_000 })).toString('base64')); await contactSheet(page, story, 4, 'animations-histoire');
 
@@ -949,10 +951,10 @@ if (options.page === 'rangee') {
       await picture(`${name}-recentree`, when, 'Tableau de vol');
     };
     /** The same in the tube, where the card leaves less of the picture. */
-    const inTube = async (name, when) => {
+    const inTube = async (name, when, text = 'Crédits') => {
       await drag(touch, 190, 0); await pictures(3);
       const back = await wayBack();
-      await picture(name, when, 'Crédits');
+      await picture(name, when, text);
       if (!back?.free) return report(`${name}: no way back to the usual view, or something covers it`);
       await tap(back); await pictures(2);
       if (await wayBack()) report(`${name}: the way back is still there`);
@@ -965,7 +967,7 @@ if (options.page === 'rangee') {
     await picture('telephone-tunnel', 'waiting', 'Bulletin', 3000);
     const upright = page.viewportSize();
     await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(2000);
-    await inTube('telephone-couche', 'waiting');
+    await inTube('telephone-couche', 'waiting', 'Vision'); // on its side, the credits open from the profile
     await page.setViewportSize(upright); await page.waitForTimeout(1000);
     await leaveFor('Gradins-Dorés');
     await goTo(game.clock.t + 60_000);
