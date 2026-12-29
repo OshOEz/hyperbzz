@@ -8,7 +8,7 @@ resserrent et la Seine la mène d'abbaye en abbaye (Graville, Saint-Wandrille, J
 - **Départ** : l'esplanade du musée d'Art moderne André-Malraux, au Havre, face à l'entrée du port. On part au nord, vers la tour de l'église Saint-Joseph.
 - **Arrivée** : la place de la Cathédrale, à Rouen, **au cap 29°**. `rouen-paris` en repart au cap 32° : **le virage au nœud est de 3°**. Il est pris avant, au-dessus
   de la Seine : après le pont Guillaume-le-Conquérant, la ligne quitte le milieu du fleuve en une courbe à gauche et entre dans la vieille ville par le
-  sud-ouest. Le vol y finit à 43,2 m d'altitude, calculé avec la fabrique sur les 2,5 derniers kilomètres ; `rouen-paris` part à 46,8 m, soit 3,6 m plus haut.
+  sud-ouest. Le vol y finit à 43,05 m d'altitude, calculé avec la fabrique sur les 2,5 derniers kilomètres ; `rouen-paris` part à 46,8 m, soit 3,8 m plus haut.
 - `rouen-paris` remonte la Seine en amont de Rouen, cette route-ci la suit en aval : les deux lignes ne se touchent qu'au nœud.
 
 ## Les tronçons
@@ -121,7 +121,7 @@ Six villages et le bout de la route, dans `villages.json` ; les places des planc
 | 0 | Estuaire-des-Essaims | Le Havre | `clearing` | `air` | L'esplanade du musée, face à l'entrée du port. Le nœud : la gare n'a pas été choisie |
 | 17,3 | Cargo-au-Nectar | Sandouville | `barge` | `stilts`, `air` | Au milieu du Grand Canal du Havre, avant les vasières et l'estuaire |
 | 37,4 | Craie-au-Pollen | Tancarville | `air` | `canopy`, `ledge` | Suspendu au bord de la falaise de craie : le pont derrière soi, le château 300 m devant ; le sol tombe de 79 m autour |
-| 60,2 | Hêtraie-de-Cire | Vatteville-la-Rue | `canopy` | `clearing`, `stilts`, `barge`, `air` | Dans les arbres de la rive, entre la Seine et la forêt de Brotonne, avant Villequier |
+| 60,2 | Bosquet-de-Cire | Vatteville-la-Rue | `canopy` | `clearing`, `stilts`, `barge`, `air` | Dans les arbres de la rive, entre la Seine et la forêt de Brotonne, avant Villequier |
 | 82,1 | Tours-Blanches-de-Cire | Jumièges | `roofs` | `clearing`, `air` | Sur un toit du village, 100 m avant l'église et 400 m avant les deux tours de l'abbaye |
 | 97,5 | Mascaret-de-Miel | Berville-sur-Seine | `stilts` | `barge`, `air` | Sur la Seine, dans la boucle après Duclair. Le mascaret est la vague de marée qui remontait le fleuve |
 | 114,5 | Cent-Clochers-de-Miel | Rouen | le bout | | On y arrive ; on dort dans le premier village de `rouen-paris` |

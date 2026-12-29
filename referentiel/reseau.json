@@ -121,7 +121,7 @@
   {"from":"Lille","to":"Amiens","km":153.7,"state":"reviewed"},
   {"from":"Amiens","to":"Paris","km":177.3,"state":"reviewed"}]},
  {"number":10,"name":"La Seine","legs":[
-  {"from":"Le Havre","to":"Rouen","km":75.5,"state":"todo"},
+  {"from":"Le Havre","to":"Rouen","km":114.5,"state":"reviewed"},
   {"from":"Rouen","to":"Paris","km":174.5,"state":"reviewed"}]},
  {"number":11,"name":"La côte d’Albâtre","legs":[
   {"from":"Dieppe","to":"Rouen","km":56.0,"state":"todo"}]},

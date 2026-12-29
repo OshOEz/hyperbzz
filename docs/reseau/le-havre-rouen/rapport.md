@@ -59,7 +59,7 @@ pente de 15 % au plus. La hauteur médiane est de 13 m au-dessus du sol et de 10
 - **Les lignes à haute tension.** Rien ne monte à cause d'elles aux km 39,5, 44 et 79,5, où le vol reste à 6 à 12 m au-dessus de l'eau : l'abeille y passe sous les câbles, que le jeu ne dessine pas. Au
   km 9 et du km 15 au km 18, le vol ondule entre 13 et 32 m sans rien d'anormal, ni au km 105,5. **Du km 97,9 au km 98,1, il monte à 45 m** pour des « arbres » de 24 à 36 m,
   isolés, à l'endroit où la ligne électrique croise la route : de vrais peupliers ou des câbles lus comme des arbres par le LiDAR, non tranché. La bosse est douce et se vole.
-- **Deux virages de plus de 30°** d'un segment de 100 m au suivant : 33° au km 32,6 et 33° au km 69,7.
+- **Quatre virages de plus de 30°** d'un segment de 100 m au suivant : 31,5° au km 21,2 ; 32,4° et 33,6° aux km 32,5 et 32,6 ; 41,9° au km 69,6, suivi de 25,2° (mesure de la relecture).
 
 ## La marche d'eau, au km 25,93
 
