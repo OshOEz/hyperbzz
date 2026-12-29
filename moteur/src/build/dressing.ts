@@ -194,7 +194,7 @@ const KINDS: Record<string, Draw> = {
     for (const t of triangles([line])) slab(heaps.solid, t.map(([x, z]) => new Vector3(x, ground.height(x, z) + size - 0.15, z)), new Color(palette.earth)); // the earth is blended, and hides nothing of the water under it
     line.forEach((p, i) => {
       const q = line[(i + 1) % line.length];
-      if ((front.z * (p[0] - q[0]) + front.x * (q[1] - p[1])) * way > 0.3 * lengthOf([p, q])) stones(heaps, low, [p, q], size, size > 1.6 ? 0.45 : 0.25); // a quay is of large blocks
+      if ((front.z * (p[0] - q[0]) + front.x * (q[1] - p[1])) * way > 0.3 * lengthOf([p, q])) stones(heaps, low, [p, q], size, size > 1.6 ? Math.max(0.45, size * 0.11) : 0.25); // a quay is of large blocks
       walk([p, q], () => 99, (x, z, yaw, long) => block(heaps.solid, new Vector3(x, ground.height(x, z) - 0.2, z), [long, size + 0.2, 0.3], palette.stone[0], rnd, { yaw }));
     });
     const deep = line.map(p => p[1]), inside: P[] = []; // every 2 m: she flies over all of it, not over its corners alone
