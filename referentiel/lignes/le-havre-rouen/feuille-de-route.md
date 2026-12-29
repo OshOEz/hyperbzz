@@ -38,8 +38,9 @@ Deux traversées de ville sont déclarées, 10,7 km en tout : Le Havre (km 0 à 
 ## Les lieux remarquables
 
 39 lieux, qui comptent pour 37 (à moins de 300 m l'un de l'autre, c'est un seul) ; jamais plus de 11,3 km sans rien. La distance est celle du milieu du
-lieu à la ligne, vu du dessus. Les positions viennent de la BD TOPO ; « ce qu'on voit » est écrit d'après la carte et ce qu'on sait du lieu, et reste à
-comparer aux captures.
+lieu à la ligne, vu du dessus. Les positions viennent de la BD TOPO ; « ce qu'on voit » est écrit d'après la carte et ce qu'on sait du lieu, pas d'après le jeu.
+Aujourd'hui le moteur dessine les églises, les châteaux et les abbayes comme des immeubles à fenêtres, et les grands ponts comme des tabliers plats, sans pylône ni hauban : aucun monument n'a
+été reconnu sur les images.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
@@ -138,5 +139,6 @@ La répartition, en face de la fourchette pour quatre à sept villages :
 Les six sortes sont celles que l'outil propose. Aucun `mast` : le réseau a déjà les siens. Aucun emblème : la liste des emblèmes libres est vide. À Tancarville, la corniche
 (`ledge`) était permise, mais onze places essayées sur onze mettent des planchers dans les arbres de la falaise.
 
-**Le pont de Normandie n'a pas de village**, et c'est le plus grand regret : au km 21,5 le sol en permet un, mais aucune commune n'est citée à moins de 3 km le long de la ligne
-(la dernière est au km 14,9, la suivante au km 25,9). Du km 22,9 au km 25, la ligne vole trop près de l'eau : 5,5 m, sans place pour une auberge.
+**Le pont de Normandie n'a pas de village**, et c'est le plus grand regret. Entre les km 21,4 et 22, le terrain permet `stilts`, `barge` ou `air`, avec le pont juste derrière. Mais l'IGN
+ne met l'eau de l'estuaire dans aucune commune (du km 18,8 au km 25 au moins) : il n'y a pas de commune à citer. Du km 22,9 au km 25, la ligne vole en plus trop près de l'eau, à 5,5 m, sans
+place pour une auberge.
