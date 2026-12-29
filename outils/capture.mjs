@@ -38,7 +38,7 @@
 // --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
 // --page tenues dresses the bee on a bench of its own (moteur/tenues.html, not built), and writes contact sheets in fabrique/bruts/accessoires/: an outfit for each row,
 // an angle for each column, larger when there are three or fewer. Without --tenue, each item that has a model, alone, and a sheet for each anchor. --pres frames the picture on what she wears.
-// --allure puts the coats of towns on one contact sheet instead, allures.png, six to a row: « toutes » takes the 36, « aucune » the bee without a town.
+// --allure puts the coats of towns on one contact sheet instead, allures.png, six to a row: « toutes » takes the 36, « aucune » the bee without a town. With --objet, each one wears the object of her town.
 // --webgpu flies the measurement page in WebGPU, turns the phone on its side and back, and fails if the graphics card is asked for a
 // pipeline or a shader while the picture is on show, or for anything at all while no tile is on its way.
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, the furthest halt in reach each time, the sheet of the first stage, a departure in the night, the coffee of the morning, arrival, sister (nobody comes out); then a bee born at night, who leaves at once.
@@ -75,7 +75,7 @@ import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets', 'villes'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' }, allure: { type: 'string', multiple: true } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, vers: { type: 'string', default: '' }, objet: { type: 'boolean' }, allure: { type: 'string', multiple: true } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const asked = options.km?.split(',').map(Number);
@@ -1646,8 +1646,8 @@ if (options.page === 'rangee') {
   await page.waitForFunction(() => globalThis.sheet, null, { timeout: 180_000 });
   if (options.allure) {
     const towns = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')), asked = options.allure.includes('toutes') ? towns : options.allure.map((id) => (id === 'aucune' ? { name: 'sans ville', bee: 'Abeille' } : towns.find((town) => town.id === id)));
-    writeFileSync(`${to}allures.png`, Buffer.from(await page.evaluate(([towns, size, angles]) => globalThis.coats(towns, size, angles), [asked, asked.length > 6 ? 230 : 420, options.angle]), 'base64'));
-    console.log(`${to}allures.png`);
+    writeFileSync(`${to}${options.objet ? 'allures-objets' : 'allures'}.png`, Buffer.from(await page.evaluate(([towns, size, angles]) => globalThis.coats(towns, size, angles), [asked.map((town) => ({ ...town, item: options.objet ? town.item : undefined })), asked.length > 6 ? 230 : 420, options.angle]), 'base64'));
+    console.log(`${to}${options.objet ? 'allures-objets' : 'allures'}.png`);
   } else for (const [name, list] of Object.entries(outfits)) {
     const rows = list.flatMap((items) => poses.map((pose) => ({ label: [items.map((id) => id.replace('acc-', '')).join(' + '), ...(poses.length > 1 ? [pose] : [])].join(' · '), items, ...POSES[pose] })));
     for (let i = 0; i < rows.length; i += 6) { // six rows: what a phone can still read
