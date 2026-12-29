@@ -166,3 +166,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-29 07:34 — nancy-dijon fabriquée (276,0 km). nancy-dijon : 1 toits traversés, 21 m ; 1 resteraient avec un faîte à 5 m.
 - 2026-12-29 07:46 — Production reprise : le déploiement de Rouen, relancé, a fini en 50 s. amiens-paris et rouen-paris en ligne, dix-sept routes sur 53. OshOEz accorde trois lignes hors de la carto (plafond de 320 boîtes, commune passée avant la gare, vrai nom dans l'essai) : PR #103, puis les villages des anciennes routes et narbonne-montpellier, puis une seule mise en production. nancy-dijon fabriquée, tracé écarté de 42 m d'un toit au km 270,7, ligne à refaire après auxerre-chalon.
 - 2026-12-29 07:57 — auxerre-chalon fabriquée (229,5 km). auxerre-chalon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
+- 2026-12-29 08:00 — nancy-dijon fabriquée (276,0 km). nancy-dijon : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
