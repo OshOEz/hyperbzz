@@ -2,11 +2,12 @@
 // r,g,b: the mean colour wanted. from,to: the part of the width where that roof is, 0 at the left and 1 at the right. contrast: how far each tile goes from that mean, 1 when left out (contrast stretch). Meshy brings red tiles out too red and too dark.
 // Only what looks up and is redder than stone changes: walls, doors and bricks stay as they are.
 // --slate, first: the slates instead, what looks up and is no warmer than grey; Meshy brings them out almost black.
+// --brick, first: the brick walls instead, what stands upright and is redder than stone.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import sharp from 'sharp';
 
-const slate = process.argv[2] === '--slate', [input, output, ...roofs] = process.argv.slice(slate ? 3 : 2);
+const slate = process.argv[2] === '--slate', brick = process.argv[2] === '--brick', [input, output, ...roofs] = process.argv.slice(slate || brick ? 3 : 2);
 if (!roofs.length || roofs.some((roof) => ![5, 6].includes(roof.split(',').length) || roof.split(',').some((v) => v === '' || Number.isNaN(Number(v))))) throw new Error('arguments : voir le début du fichier');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], texture = prim.getMaterial().getBaseColorTexture();
 const p = prim.getAttribute('POSITION'), uv = prim.getAttribute('TEXCOORD_0'), ids = prim.getIndices().getArray(), { data, info: { width: w, height: h } } = await sharp(texture.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -16,7 +17,7 @@ for (const roof of roofs) {
   for (let t = 0; t < ids.length; t += 3) {
     const [A, B, C] = [0, 1, 2].map((k) => p.getElement(ids[t + k], [])), [a, c, d] = [0, 1, 2].map((k) => uv.getElement(ids[t + k], []).map((v, j) => v * (j ? h : w)));
     const U = B.map((v, j) => v - A[j]), V = C.map((v, j) => v - A[j]), N = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], x = ((A[0] + B[0] + C[0]) / 3 - left) / wide;
-    if (N[1] < 0.2 * Math.hypot(...N) || x < from || x > to) continue; // tiles look up
+    if ((brick ? Math.abs(N[1]) : -N[1]) > (brick ? 0.2 : -0.2) * Math.hypot(...N) || x < from || x > to) continue; // tiles look up, walls look sideways
     const area = (c[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (c[1] - a[1]), low = (j) => Math.max(0, Math.floor(Math.min(a[j], c[j], d[j])) - 1), high = (j, m) => Math.min(m - 1, Math.ceil(Math.max(a[j], c[j], d[j])) + 1), e = -2 / Math.sqrt(Math.abs(area) + 1);
     for (let y = low(1); y <= high(1, h); y++) for (let X = low(0); X <= high(0, w); X++) {
       const s = ((X - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (y - a[1])) / area, q = ((c[0] - a[0]) * (y - a[1]) - (X - a[0]) * (c[1] - a[1])) / area, i = y * w + X;
