@@ -1,0 +1,12 @@
+{"threads": [
+  {"name": "la Garonne", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000894629"},
+  {"name": "la Garonne, ses autres bras", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002491708440"},
+  {"name": "le Tarn", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000815043"},
+  {"name": "le Tarn, son bas cours", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002491708276"},
+  {"name": "le canal latéral à la Garonne", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000893499"},
+  {"name": "le canal de Montech", "kind": "watercourse", "layer": "cours_d_eau", "key": "COURDEAU0000002000885555"}
+],
+"landmarks": [
+  
+],
+"towns": []}
