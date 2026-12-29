@@ -1,0 +1,6 @@
+[
+  { "id": "sisteron", "s": 0, "name": "Cluse-du-Dard", "place": "Sisteron", "kind": "stilts" },
+  { "id": "les-mees", "s": 24520, "name": "Capuchons-de-Cire", "place": "Les Mées", "kind": "ledge" },
+  { "id": "entrevennes", "s": 45480, "name": "Vigie-au-Pollen", "place": "Entrevennes", "kind": "mast" },
+  { "id": "valensole", "s": 62391.3, "name": "Valensole", "place": "Valensole", "end": true }
+]

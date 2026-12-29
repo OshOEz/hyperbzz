@@ -67,6 +67,27 @@ Regardé sur `controle.jpg` et relu point par point. Le vol va de 410 à 846 m, 
 - **Arbres inconnus** : aucun dans les 177 carreaux faits. Les 14 carreaux déjà dans `dev` n'ont pas été regardés par la fabrique, faute de fichier brut ;
   ils citent tous le LiDAR HD et portent tous des arbres.
 
+## Les gares
+
+Trois villages pour 62,4 km, tous les 16,9 à 24,5 km ; le tableau est dans la feuille de route. `node outils/villages.mjs sisteron-valensole --controle` : « 3 villages, every check holds ».
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 67 % (2) | 33 % (1) | 0 % (0) | une fois | 3 |
+| Règle, 2 ou 3 villages | — | — | aucun, sauf si rien d'autre ne tient | une fois | toutes différentes |
+
+- **Les sortes** sont toutes celles que l'outil propose.
+- **Les voisins** : les deux routes qui arrivent à Sisteron finissent dans les arbres (`canopy`) ; le premier village d'ici est sur pilotis. À Valensole, les quatre arrivées finissent chacune par une autre
+  sorte : `lyon-valensole` sur les toits, `nice-valensole` en clairière, `toulon-valensole` sur pilotis, celle-ci par un grand mât.
+- **Ce qui n'a pas tenu** : une gare au pied même des Pénitents. Du km 24,6 au km 24,8 aucune place libre n'a été trouvée, puis il n'y a qu'une clairière de quatre ou cinq maisons, et au-delà du km 25 l'écart avec Sisteron serait trop long. Aux Mées, il n'y a pas
+  de place en l'air.
+- **Vues de dessus, toutes regardées** : aux Mées, la passerelle fait 16 m, au-dessus du canal. À Entrevennes, la cabine descend de 108 m : le plus long trajet de la route.
+- **Les arbres** : un outil d'atelier, hors du dépôt, qui compare chaque plancher aux cimes et aux toits tels que le moteur les dessine, ne trouve aucun plancher dedans. L'outil du dépôt, seul, ne le voit pas pour une clairière ou une corniche.
+- **Pas vérifié** : les villages n'ont été vus que de dessus, pas dans le jeu. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Aucune sorte neuve** proposée, aucun emblème.
+- **La ligne pour `SOURCES.md`** : « `sisteron-valensole/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
+- **Pour `reseau.json`** : Sisteron → Valensole, état et kilomètres inchangés, 62,4 km.
+
 ## Le budget du moteur
 
 Remesuré par `budget-ligne.mjs` au pas de 100 m, sur la nouvelle ligne et le moteur de `dev` repris : 624 lieux, sur cinq tailles d'écran, puis 159 lieux
