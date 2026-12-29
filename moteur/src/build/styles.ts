@@ -34,12 +34,12 @@ export const STYLES: Record<string, Style> = {
     },
   },
   montelimar: {
-    palette: { earth: '#dcbb95', track: '#a88461', stone: ['#a9855a', '#f0d6b0'], tile: '#a5593a', shutter: '#4d4a2c', door: '#4a3222', planks: '#6e4e37', rock: ['#8a6f4e', '#ecd9ba'] },
+    palette: { earth: '#ab8a66', track: '#8d6f50', stone: ['#b0916c', '#ecd6b2'], tile: '#a5593a', shutter: '#4d4a2c', door: '#4a3222', planks: '#6e4e37', rock: ['#8a6f4e', '#ecd9ba'] },
     pieces: {
-      auberge: { file: 'village-montelimar-auberge.glb', most: 8000, lamps: [[-3.6, 1.6, 0.7, 2.2], [-0.5, 1.6, 0.7, 2.2], [3, 1.6, 0.7, 2.4], [5.4, 1.9, 3.3, 1.2], [7.2, 2, 3.3, 1.2], [-10.3, 1.9, 3.6, 1.3], [-11.4, 1.8, -0.6, 1.3]] },
-      tour: { file: 'village-montelimar-tour.glb', most: 4000, lamps: [[0, 9.8, 0.9, 1.8], [0.4, 9.4, 1.6, 1.4]] },
-      maison: { file: 'village-montelimar-maison.glb', most: 2000, lamps: [[-2.3, 1.9, 2.7, 1.2], [1, 1.1, 2.7, 1.3], [3.1, 1.8, 0.4, 1.3]] },
-      four: { file: 'village-montelimar-four.glb', most: 3000, lamps: [[0.9, 0.8, 2.1, 1.9], [-1.9, 1.2, 0.6, 2.4], [1.9, 3.5, -0.8, 0.9]] },
+      auberge: { file: 'village-montelimar-auberge.glb', most: 8000, rubble: 0.5, tint: [0.78, 0.68, 0.55, 0.3], lamps: [[-3.6, 1.6, 0.7, 3.2], [-0.5, 1.6, 0.7, 3.2], [3, 1.6, 0.7, 3.4], [5.4, 1.9, 3.3, 2.1], [7.2, 2, 3.3, 2.1], [-10.3, 1.9, 3.6, 2.2], [-11.4, 1.8, -0.6, 2.2]] },
+      tour: { file: 'village-montelimar-tour.glb', most: 4000, rubble: 0.4, tint: [0.78, 0.68, 0.55, 0.25], lamps: [[0, 9.8, 0.9, 2.2], [0.4, 9.4, 1.6, 1.8], [-0.9, 6, 1.1, 2.6], [-1.5, 3, -0.4, 2.6]] },
+      maison: { file: 'village-montelimar-maison.glb', most: 2000, rubble: 0.5, tint: [0.86, 0.75, 0.6, 0.15], lamps: [[-2.3, 1.9, 2.7, 2], [1, 1.1, 2.7, 1.8], [3.1, 1.8, 0.4, 2.1]] },
+      four: { file: 'village-montelimar-four.glb', most: 3000, rubble: 0.4, tint: [0.82, 0.73, 0.58, 0.15], lamps: [[0.9, 0.8, 2.1, 2.7], [-1.9, 1.2, 0.6, 2.8], [1.9, 3.5, -0.8, 1.2]] },
     },
   },
   zinc: {
