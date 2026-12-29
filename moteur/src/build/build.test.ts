@@ -22,7 +22,7 @@ import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, pla
 import { groundOf } from './land.ts';
 import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
-import { EXTRAS, LEFT_BEHIND, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
+import { EXTRAS, LEFT_BEHIND, OUTFIT, TERRACE, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
 
 const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping, raiseVillages } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
@@ -338,6 +338,8 @@ test('what the count adds to the landscape is what the scene may add: her outfit
   const tunnel = createTunnel(false), terrace = createTerrace(false), find = createFind(async () => {}, false), tube = sum(tunnel.group.children as Mesh[]), left = sum(terrace.group.children as Mesh[]), held = sum([terrace.cup]), ring = find.group.children.at(-1) as Mesh & { count: number };
   const resting = all([OUTFIT, tube, left, held, { calls: 1, triangles: 2 * terrace.steam.count }]), flying = all([OUTFIT, tube, left, { calls: 3, triangles: heaviest + 2 * ring.count }]); // she finds nothing while she rests, and drinks nothing while she flies
   assert.deepEqual([Math.max(resting.calls, flying.calls), Math.max(resting.triangles, flying.triangles)], [EXTRAS.calls, EXTRAS.triangles]);
+  terrace.show({ x: 0, y: 0, z: 0, heading: 0, pitch: 0, bank: 0 }, false, 0, 0, true, true, true); // in the free flight around a halt
+  assert.deepEqual(sum((terrace.group.children as Mesh[]).filter(mesh => mesh.visible)), TERRACE);
 });
 
 const mostOf = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...SCREENS.map(screen => drawn(s, screen)[count])));

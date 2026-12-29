@@ -1,5 +1,5 @@
 // The free flight over the plateau: fingers and keys in, one pose for each picture. Nothing of it goes to the server.
-import type { Texts } from '../../../commun/i18n.ts';
+import { t, type Texts } from '../../../commun/i18n.ts';
 import { gridConvergence } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { keepAwake } from '../awake.ts';
@@ -7,7 +7,8 @@ import type { FreeMoment, GameScene } from '../scene/scene.ts';
 import { createFreePanel } from '../ui/free.ts';
 import { ceilingOf, type Around } from './around.ts';
 import { createControls, goalAlong, type Controls } from './controls.ts';
-import { RISES, rising } from './glide.ts';
+import { LANDS, RISES, landing, rising } from './glide.ts';
+import { isHome, leftHome, wayHome } from './home.ts';
 import { CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
 import { FREE, SCHEMES, scheme, type Scheme } from './settings.ts';
 
@@ -26,8 +27,8 @@ export function startOf(plateau: Plateau, ahead = 0): PilotState {
 
 const SLIDES = 8; // pixels: a finger that rests on the picture while she stands sends her off once it slides or lifts, alone: two of them zoom
 
-/** Fingers that land on the picture, not on a button. Two of them zoom (touch.ts): they fly her no more, until both have gone. Listens to the page: the canvas is replaced when the graphics card is lost. */
-function bindFingers(controls: () => Controls | null, landed: () => void, sends: () => void): void {
+/** Fingers that land on the picture, not on a button. The function returned spends those that are down. Two of them zoom (touch.ts): they fly her no more, until both have gone. Listens to the page: the canvas is replaced when the graphics card is lost. */
+function bindFingers(controls: () => Controls | null, landed: () => void, sends: () => void): () => void {
   const down = new Set<number>(), from = { x: 0, y: 0 };
   let pinched = false;
   const listen = (type: string, act: (controls: Controls, finger: { id: number; x: number; y: number }, event: PointerEvent) => void) => document.addEventListener(type, event => {
@@ -47,6 +48,7 @@ function bindFingers(controls: () => Controls | null, landed: () => void, sends:
   listen('pointermove', (now, finger) => { now.move(finger); if (!pinched && down.has(finger.id) && Math.hypot(finger.x - from.x, finger.y - from.y) > SLIDES) sends(); });
   listen('pointerup', (now, finger) => { const alone = down.delete(finger.id) && !pinched; now.up(finger); if (alone) sends(); });
   listen('pointercancel', (now, finger) => { down.delete(finger.id); now.cancel(finger); }); // the phone took the finger away: it gives no place
+  return () => { pinched = true; }; // the fingers that are down send her off no more: the next one that lands does
 }
 
 const ARROWS: Record<string, { turn: number; climb: number }> = { ArrowLeft: { turn: -1, climb: 0 }, ArrowRight: { turn: 1, climb: 0 }, ArrowUp: { turn: 0, climb: 1 }, ArrowDown: { turn: 0, climb: -1 } };
@@ -57,12 +59,14 @@ export type Free = ReturnType<typeof createFree>;
  * `home`: false for the trial page, whose panel has no way out. `ahead`: see `startOf`. `calm`: the player asked for less motion, so she is off, and back, at once.
  */
 export function createFree(texts: Texts, here: Around | null = null, { ahead = 0, home = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
-  let mode: 'rests' | 'rises' | 'flies' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
+  let mode: 'rests' | 'rises' | 'flies' | 'lands' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
+  let left = false, shown = false, from = s!; // `left`: she has been away from home. `shown`: the arrow is there. `from`: where she turned in to land
   let scene: Ground | null = null, tops: 'none' | 'asked' | 'failed' | 'ready' = 'none', failedFor = 0;
   const flown = Object.fromEntries(SCHEMES.map(one => [one, { seconds: 0, touches: 0 }])) as Record<Scheme, { seconds: number; touches: number }>;
   const below: Below = { floor: (x, z) => scene!.heightAt(here!.x + x, here!.y - z), w: 0, d: 0, speed: FREE.speed };
   /** A place of the map on the pilot's axes. */
   const onAxes = ({ x, y, z }: Spot): Spot => ({ x: x - here!.x, y: z, z: here!.y - y });
+  const spots = () => ({ home: onAxes(here!.start), off: onAxes(here!.off!) });
   const settle = () => { if (!here) return; s = startOf(here, ahead); Object.assign(below, { w: here.w, d: here.d, margin: here.margin }); };
   const fresh = () => createControls(scheme, (px, py) => {
     if (tops !== 'ready') return null; // nothing to aim at yet
@@ -78,7 +82,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     if (mode === 'rests') return;
     mode = 'rests'; cut = cuts;
     awake?.();
-    settle(); controls = fresh(); keys.clear();
+    settle(); controls = fresh(); keys.clear(); spend();
     panel.hidden = home;
     delete document.body.dataset.free;
     if (home) document.querySelector<HTMLElement>('#plateau:not([hidden]), #vision')?.focus(); // the button that had it is gone
@@ -87,7 +91,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
   /** Off she goes, from where she rests. */
   const enter = () => {
     if (!here || mode !== 'rests') return;
-    mode = here.off && !calm ? 'rises' : 'flies'; since = met = 0;
+    mode = here.off && !calm ? 'rises' : 'flies'; since = met = 0; left = shown = false;
     if (!here.perch || calm) cut = true; // from a ledge the view goes on from where it was
     if (here.off && calm) Object.assign(s!, onAxes(here.off));
     awake = keepAwake();
@@ -95,18 +99,20 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     document.body.dataset.free = '';
     if (home) panel.querySelector<HTMLElement>('button')!.focus();
   };
-  const { panel, show } = createFreePanel(texts, home ? leave : null);
+  const { panel, show, tell } = createFreePanel(texts, home ? leave : null);
 
   // Around a village a finger counts before the heights too: it is what sends her off.
   const free = () => here && (here.off || (mode !== 'rests' && tops === 'ready')) && !document.querySelector('dialog[open]');
-  bindFingers(() => (free() ? controls : null), () => { flown[scheme()].touches++; }, () => { if (mode === 'rests') enter(); });
+  const spend = bindFingers(() => (free() ? controls : null), () => { flown[scheme()].touches++; }, () => { if (mode === 'rests') enter(); });
   document.addEventListener('keydown', event => {
     const { key, target } = event as KeyboardEvent;
     if (!here || document.querySelector('dialog[open]')) return; // Escape closes the sheet, not the flight
     if (mode === 'rests' && (!here.off || (target as Element | null)?.closest?.('input, textarea, select, [role=group]'))) return;
     if (key === 'Escape') leave();
+    if (mode === 'flies' && key.toLowerCase() === 'g') where();
     if (!Object.hasOwn(ARROWS, key)) return;
     event.preventDefault();
+    if (mode === 'rests' && (event as KeyboardEvent).repeat) return; // held since she came home: it must be pressed again
     if (!keys.size) controls = fresh(); // or she would go back to the place touched before
     keys.add(key);
     enter();
@@ -136,11 +142,30 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
       if (s.bump < bump) met++;
       const count = flown[scheme()];
       if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
+      if (!here!.home) return;
+      const { home: to } = spots(), roof = below.floor(to.x, to.z) + CLEAR;
+      left ||= leftHome(s, to);
+      if (left && isHome(s, to, roof)) { if (calm) rests(true); else { mode = 'lands'; since = 0; from = s; } }
       return;
     }
-    Object.assign(s!, rising(onAxes(here!.start), onAxes(here!.off!), since), { pace: FREE.speed * Math.min(1, since / RISES) });
-    if (since >= RISES) { mode = 'flies'; s!.y = Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR); } // the map of heights holds a whole tower at its top: from here on it counts again
+    const { home: to, off } = spots();
+    if (mode === 'rises') {
+      Object.assign(s!, rising(to, off, since), { pace: FREE.speed * Math.min(1, since / RISES) });
+      if (since >= RISES) { mode = 'flies'; s!.y = Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR); } // the map of heights holds a whole tower at its top: from here on it counts again
+    } else {
+      const k = Math.min(1, since / LANDS), end = startOf(here!).yaw, turn = Math.atan2(Math.sin(end - from.yaw), Math.cos(end - from.yaw));
+      s = { ...from, ...landing(from, to, off, since), yaw: from.yaw + turn * k * k * (3 - 2 * k), pitch: from.pitch * (1 - k), turn: from.turn * (1 - k), pace: 0, back: false, bump: Infinity }; // her bank goes out smoothly, and an edge she had met is forgotten
+      if (since >= LANDS) rests(false);
+    }
   }
+  /** The key G: where home is, for who does not see the arrow. */
+  function where(): void {
+    const way = here!.home && wayHome(s!, spots().home, true), side = way && (Math.abs(way.angle) < Math.PI / 4 ? 'ahead' : Math.abs(way.angle) > 3 * Math.PI / 4 ? 'behind' : way.angle > 0 ? 'right' : 'left');
+    if (way) tell([t(texts, `free.home.${here!.home}`, { metres: way.metres }), t(texts, `free.side.${side}`), ...over(way.higher)].join(', '));
+  }
+  /** Ten metres and more: under that the eye finds it. */
+  const over = (higher: number): string[] => (Math.abs(higher) < 10 ? [] : [t(texts, higher > 0 ? 'free.higher' : 'free.lower', { metres: Math.abs(higher) })]);
+
   return {
     panel, leave, enter,
     /** She is in the air: from the gesture that sends her off until she is home. What it costs will start and end there (conception, 4.4). */
@@ -158,17 +183,19 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     /** The picture to draw under the sky given; null when the page draws her itself. `seconds` since the last one. `night`: she sleeps on her ledge. */
     next(seconds: number, sky: Pick<FreeMoment, 't' | 'weather' | 'air'> & { night?: boolean }): FreeMoment | null {
       if (!here || !s) return null;
-      const { night, ...air } = sky, { perch } = here;
+      const { night, ...air } = sky, { perch, station } = here;
       if (mode !== 'rests' && tops === 'ready') step(Math.min(seconds, LONGEST));
       if (mode === 'rests') {
         if (!panel.hidden) show(tops === 'failed' ? 'free.failed' : 'free.perched', null);
-        if (!perch) return null;
+        if (!perch || station) return null;
         const moment: FreeMoment = { ...air, pose: perch.pose, hovers: false, perched: perch.view, rest: night ? 'sleep' : 'perched', ...(cut && { cut }) };
         cut = false;
         return moment;
       }
-      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : here.margin && met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null);
-      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(s.bump < 1 && { bump: s.bump }), ...(cut && { cut }) };
+      const way = mode === 'flies' && tops === 'ready' && here.home ? wayHome(s, spots().home, shown) : null;
+      shown = !!way;
+      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : here.margin && met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null, way && { angle: way.angle, at: t(texts, `free.home.${here.home}`, { metres: way.metres }), over: over(way.higher)[0] ?? '' });
+      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(cut && { cut }) };
       cut = false;
       return moment;
     },

@@ -1,4 +1,4 @@
-// The free flight around a village: posed, off, then at the edge. On a flat land with one tower, and the real perch of a village.
+// The free flight around a village: posed, off, at the edge, home. On a flat land with one tower, and the real perch of a village.
 import assert from 'node:assert/strict';
 import test, { beforeEach } from 'node:test';
 import type { Vector3 } from 'three';
@@ -58,7 +58,7 @@ test('a finger sends her off before the heights too, whatever the way of flying,
   }
 });
 test('at the edge the page says where the map ends, once in a flight, and never on her ledge', async () => {
-  const small: Around = { ...village, x: start.x, y: start.y - 140, w: 400, d: 400 }, { page, key, fly, ready } = open(small), told = () => page.body.textContent.includes(fr['free.map']); // the north edge is 60 m before her
+  const small: Around = { ...village, x: start.x, y: start.y - 140, w: 400, d: 400, home: undefined }, { page, key, fly, ready } = open(small), told = () => page.body.textContent.includes(fr['free.map']); // the north edge is 60 m before her
   await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
   let times = 0, before = false, bumps = 0;
   for (let i = 0; i < 60 * 100; i++) { const [now] = fly(IMAGE), says = told(); if (now!.bump === 0) bumps++; if (says && !before) times++; before = says; }
@@ -82,6 +82,43 @@ test('a place without a margin of its own, as the plateau, never says where the 
 test('over a station she may climb above it, on the next flight too', async () => {
   const high: Around = { ...village, axis: { x: start.x + 100, y: start.y, z: TOP + 110 } }, { key, fly, ready } = open(high); await ready();
   for (const flight of [1, 2]) { key('ArrowUp'); const top = fly(30).at(-1)!.pose.z; assert.ok(top > TOP + 110, `${flight}: ${top}`); key('ArrowUp', 'keyup'); key('Escape'); fly(IMAGE); }
+});
+/** The hand of a player who turns back with the arrows, until she is home; `each` picture, what else it does. */
+function turnBack({ free, key, fly }: ReturnType<typeof open>, each = () => {}) {
+  let [now] = fly(4).slice(-1), last = now!, far = 0, seconds = 0;
+  for (; seconds < 30 && free.on; seconds += IMAGE) {
+    const wanted = Math.atan2(start.x - now!.pose.x, start.y - now!.pose.y) * 180 / Math.PI, off = ((wanted - now!.pose.heading) % 360 + 540) % 360 - 180;
+    for (const name of ['ArrowLeft', 'ArrowRight']) key(name, 'keyup');
+    if (Math.abs(off) > 10) key(off > 0 ? 'ArrowRight' : 'ArrowLeft');
+    each();
+    [now] = fly(IMAGE); if (!now) break;
+    far = Math.max(far, away(now.pose, last.pose)); last = now;
+  }
+  return { last, far, seconds };
+}
+test('home again she lands by herself, on her ledge, her nose to the void, and may go again', async () => {
+  const one = open(), { page, free, key, fly, ready } = one; await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+  const { last, far, seconds } = turnBack(one);
+  assert.ok(!free.on && !('free' in page.body.dataset) && far < 0.6, `${seconds} s, ${far} m in one picture`);
+  const [home] = fly(IMAGE); assert.deepEqual([home!.pose, home!.cut], [perch.pose, undefined]); assert.ok(away(last.pose, home!.pose) < 0.05);
+  key('ArrowUp'); assert.equal(free.on, true);
+});
+test('a finger or a key held while she lands neither sends her off nor stays stuck', async () => {
+  const one = open(), { free, finger, key, fly, ready } = one; await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+  const again = () => one.page.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowDown', repeat: true }));
+  finger('pointerdown', 200, 600); // it rests on the picture all the way home
+  turnBack(one, again); assert.equal(free.on, false);
+  again(); finger('pointermove', 200, 500); finger('pointerup', 200, 500); fly(1); assert.equal(free.on, false, 'torn off her ledge');
+  key('ArrowDown', 'keyup'); key('ArrowUp'); assert.equal(free.on, true); key('ArrowUp', 'keyup'); key('Escape'); fly(IMAGE);
+  finger('pointerdown', 200, 600); finger('pointerup', 200, 600); assert.equal(free.on, true);
+});
+test('who asks for less motion is home at once, on her ledge', async () => {
+  const one = open(village, { calm: true }), { free, key, fly, ready } = one; await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+  turnBack(one); assert.deepEqual([free.on, fly(IMAGE)[0]!.pose], [false, perch.pose]);
+});
+test('the key G says where home is, to who does not see the arrow', async () => {
+  const { page, key, fly, ready } = open(); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); fly(8); key('g');
+  assert.match(page.body.textContent, /Tour \d+ m, derrière/);
 });
 test('Escape brings her home at once, with a cut; another place ends the flight', async () => {
   const { page, free, key, fly, ready } = open(); await ready(); key('ArrowUp'); fly(4); key('Escape');

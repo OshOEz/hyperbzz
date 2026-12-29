@@ -7,8 +7,8 @@ import type { Perch } from '../scene/perch.ts';
 import { placeAt, type Halt } from '../scene/station.ts';
 import { CEILING } from './pilot.ts';
 
-/** `start`: where she rests. `off`: where her take-off leads, in Lambert-93 metres and altitude; without it she is in the air at once. `perch`: how she stands on the ledge of a tower, and is seen there. `station`: the one of the halt, and `axis` where it is, for the ceiling. `margin`: see `Below`. */
-export type Around = Plateau & { off?: { x: number; y: number; z: number }; perch?: Perch; station?: Halt; axis?: { x: number; y: number; z: number }; margin?: number };
+/** `start`: where she rests, and comes back to. `off`: where her take-off leads, in Lambert-93 metres and altitude; without it she is in the air at once. `perch`: how she stands on the ledge of a tower, and is seen there. `station`: the one of the halt, and `axis` where it is, for the ceiling. `home`: what the arrow calls the place to come back to; without it nothing brings her back. `margin`: see `Below`. */
+export type Around = Plateau & { off?: { x: number; y: number; z: number }; perch?: Perch; station?: Halt; axis?: { x: number; y: number; z: number }; home?: 'tower' | 'inn'; margin?: number };
 const ABOVE = 15;        // metres over a station that the ceiling lets her go
 const OUT = 6, UP = 1.5; // metres: how far and how high the take-off from a ledge leads
 const NEAR = 6;          // metres: the U-turn of a village, so near the edge that she meets it first, as a bee meets a window
@@ -17,9 +17,9 @@ const NEAR = 6;          // metres: the U-turn of a village, so near the edge th
 export const ceilingOf = ({ axis }: Around, heightAt: (x: number, y: number) => number): number => (axis ? Math.max(CEILING, axis.z + ABOVE - heightAt(axis.x, axis.y)) : CEILING);
 
 /** On the ledge, and off it. */
-export function overPerch(perch: Perch): Pick<Around, 'start' | 'off' | 'perch'> {
+export function overPerch(perch: Perch): Pick<Around, 'start' | 'off' | 'perch' | 'home'> {
   const { x, y, z, heading } = perch.pose, way = (heading - gridConvergence(x, y)) * Math.PI / 180;
-  return { start: { x, y, z, heading }, off: { x: x + OUT * Math.sin(way), y: y + OUT * Math.cos(way), z: z + UP }, perch };
+  return { start: { x, y, z, heading }, off: { x: x + OUT * Math.sin(way), y: y + OUT * Math.cos(way), z: z + UP }, perch, home: 'tower' };
 }
 
 /** Around a village of ours, wherever it stands. Null without a zone. */
@@ -32,5 +32,5 @@ export function aroundPerch(tiles: ReadonlySet<string>, perch: Perch): Around | 
 export function aroundHalt(line: Line, tiles: ReadonlySet<string>, halt: Halt): Around | null {
   const { x, y, z } = placeAt(line, halt.s, innOf(halt.site)), off = placeAt(line, halt.s, halt.site ? byInn(halt.site, LOW) : LOW), zone = zoneAround(tiles, x, y);
   const heading = (Math.atan2(off.x - x, off.y - y) * 180 / Math.PI + gridConvergence(x, y) + 360) % 360;
-  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt, axis: placeAt(line, halt.s, AXIS), margin: NEAR };
+  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt, axis: placeAt(line, halt.s, AXIS), home: 'inn', margin: NEAR };
 }

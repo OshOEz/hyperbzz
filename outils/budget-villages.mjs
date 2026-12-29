@@ -10,7 +10,7 @@ import { BUDGET } from '../moteur/src/budget.ts';
 import { NEAR } from '../moteur/src/build/decor.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
-import { OUTFIT, STATION, VIEWS, ZOOMS, costOf, flown, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
+import { OUTFIT, STATION, TERRACE, VIEWS, ZOOMS, costOf, flown, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
 import { aroundHalt, aroundPerch, ceilingOf } from '../moteur/src/free/around.ts';
 import { perchOf } from '../moteur/src/scene/perch.ts';
 import { LIFT } from '../moteur/src/camera.ts';
@@ -49,7 +49,7 @@ export async function countVillages(id) {
   return views;
 }
 
-/** What shows in every view of a free flight around a halt, whichever way she looks (choix de l'agent): her outfit, the ring and the column of the place to come back to, the station and its village. */
+/** What shows in every view of a free flight around a halt, whichever way she looks (choix de l'agent): her outfit, the ring and the column of the place to come back to, the station, the inn and its village. */
 const BEACON = { triangles: 200, calls: 2 }, sum = (...all) => ({ triangles: all.reduce((n, { triangles }) => n + triangles, 0), calls: all.reduce((n, { calls }) => n + calls, 0) });
 const LITTLE = { triangles: 60_000, calls: 12 }; // with less than that left at a place, every 50 m around it is counted too: as much can hide between two places of the grid
 const SCREENS = [[390, 651], [1280, 800]], NEARBY = 8; // metres above what stands there: near it, then at 70 m and at the ceiling of the place
@@ -58,7 +58,7 @@ function placeOf(id, village) {
   const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
   const station = halt && haltOf(halt, read('sites.json', {})), perch = decor && perchOf(decor), around = perch ? aroundPerch(tiles, perch) : station && aroundHalt(line, tiles, station);
   if (!around) throw new Error(`${village}: no such place on ${id}, or no zone around it`);
-  return { around, perch, extras: sum(OUTFIT, BEACON, ...(station ? [STATION, costOf(station)] : [])) };
+  return { around, perch, extras: sum(OUTFIT, BEACON, ...(station ? [STATION, costOf(station), ...(perch ? [] : [TERRACE])] : [])) };
 }
 /** One place out of `hands`, from the `hand`-th, over the whole zone: every 250 m, every 15 degrees. The first hand counts how she is seen on her ledge too. */
 function countZone({ id, village, hand, hands }) {
