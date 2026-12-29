@@ -24,6 +24,15 @@ export const STYLES: Record<string, Style> = {
       sechoir: { file: 'village-valensole-sechoir.glb', most: 5000, tint: [1.12, 1.04, 0.85, 0.24], lamps: [[-2.4, 1.8, 0, 2], [0.55, 1.27, -1.2, 2], [1.7, 1.24, -1.2, 2], [2.6, 1.73, 0.6, 2]] },
     },
   },
+  durance: {
+    palette: { earth: '#d8b98f', track: '#a88461', stone: ['#8f7350', '#e2c8a0'], tile: '#b17c50', shutter: '#36402b', door: '#6f471e', planks: '#6a4426', rock: ['#b98f62', '#fff2da'] },
+    pieces: {
+      auberge: { file: 'village-durance-auberge.glb', most: 8000, lamps: [[-6, 1.5, 2.6, 2], [-3, 1.5, 2.6, 2], [0, 1.5, 2.6, 2], [3, 1.5, 2.6, 2], [6, 1.5, 2.6, 2]] },
+      tour: { file: 'village-durance-tour.glb', most: 4000, lamps: [[0, 1.5, 1.5, 2.2]] },
+      maison: { file: 'village-durance-maison.glb', most: 2000, lamps: [[0, 1.5, 1.5, 2.2]] },
+      troglodyte: { file: 'village-durance-troglodyte.glb', most: 2000, lamps: [[0, 1.5, 1.5, 2.2]] },
+    },
+  },
   zinc: {
     palette: { earth: '#bfa584', track: '#b0906c', stone: ['#b08f5e', '#dfc598'], tile: '#657482', shutter: '#344f69', door: '#4a5d74', planks: '#5c4632', rock: ['#5f5a54', '#8f8a84'] },
     pieces: {
