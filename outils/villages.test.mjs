@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { spotAt } from '../commun/decor.ts';
 import { balanceOfNetwork, choose, EMBLEM, HOME, INN, LANDING } from '../commun/sites.ts';
 import { innOf } from '../moteur/src/acts/act.ts';
-import { ALONG, RESTING_LOW, follow, origin } from '../moteur/src/camera.ts';
+import { DECORS } from '../moteur/src/build/decor.ts';
+import { ALONG, RESTING_LOW, follow, frame, origin } from '../moteur/src/camera.ts';
 import { placeAt } from '../moteur/src/scene/station.ts';
 import { allLines, around, aroundSaid, checksAt, faultsOf, halts, imageOf, openLine, optionsSaid, sheet, siteAt, sitesOf, stationsOf, wantedOn } from './villages.mjs';
 
@@ -57,6 +59,28 @@ test('wherever the player turns the view of her on her chair, as far as the site
       const way = ALONG.side + turn * Math.PI / 180, { inn: { at: inn }, ride } = site; // and it stays out of what the carrier comes down along
       if (ride) assert.ok(Math.max(Math.abs(inn[0] + back * Math.sin(way) - ride.foot[0]), Math.abs(inn[2] - back * Math.cos(way) - ride.foot[2])) > 1.6, `${id}, turned by ${turn}°, from ${back} m: at the carrier`);
     }
+  }
+});
+
+test('on her chair, without a touch, a village of ours is before her, on a phone and on a desktop, and nothing tall stands between; every other halt keeps the usual view', () => {
+  const LIFT = 0.2, camera = new PerspectiveCamera(); // of scene/scene.ts: the picture goes up by it on a phone held upright
+  for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) {
+    const decor = DECORS.find(({ halt }) => halt === id);
+    assert.equal(!!site.faces, !!decor, id);
+    if (!decor) continue;
+    const { s } = open.villages.find((one) => one.id === id), chair = placeAt(open.line, s, innOf(site)), [turn, tilt] = site.faces, [left, right] = site.turn ?? [-180, 180];
+    assert.ok(turn >= left && turn <= right && tilt * Math.PI / 180 >= -ALONG.tilt, `${id}: ${site.faces}`);
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      frame(camera, width, height);
+      if (width < height) camera.setViewOffset(width, height, 0, LIFT * height, width, height); else camera.clearViewOffset();
+      follow(camera, chair, 0, ALONG, undefined, { turn: turn * Math.PI / 180, tilt: tilt * Math.PI / 180 });
+      camera.updateMatrixWorld();
+      const seen = decor.pieces.filter(({ at, up = 0 }) => { const [x, y] = spotAt(decor, at), p = new Vector3(x - origin.x, decor.land.z + up + 3, origin.y - y).project(camera); return p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1; });
+      const towers = decor.pieces.filter(({ name }) => name === 'tour');
+      assert.ok(seen.length >= decor.pieces.length / 4 && towers.some((tower) => seen.includes(tower)), `${id}, ${width} × ${height}: ${seen.length} of ${decor.pieces.length} buildings`);
+    }
+    const eye = camera.position, { x, y } = decor, far = Math.hypot(x - eye.x - origin.x, y - origin.y + eye.z), way = [(x - eye.x - origin.x) / far, (y - origin.y + eye.z) / far];
+    for (let away = 6; away <= 25; away++) { const { top } = open.terrain.at(eye.x + origin.x + way[0] * away, origin.y - eye.z + way[1] * away), high = Math.atan2(top - eye.y, away) * 180 / Math.PI; assert.ok(high < 8, `${id}: something stands ${high.toFixed(0)}° high, ${away} m from the view`); }
   }
 });
 

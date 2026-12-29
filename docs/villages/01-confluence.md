@@ -4,7 +4,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 
 - **Ligne et lieu** : halte de Lyon (`lyon`, « Traboule-Miel »), première gare de Lyon–Valensole, sur la rive gauche du Rhône (842 820 ; 6 518 713), regard 201°, choix de l'agent, voir [lieux.md](lieux.md). « Le lieu », plus bas, mesure l'ancienne place, Bellecour. Le même village est prévu à Vienne (`villages-3d.json`)
 - **Bâtiments** (pièce, modèle, crédits) : Auberge des Deux Rives, Tour de la Confluence, maison basse (dix fois, en deux teintes), maison à passage, haute maison à deux toits, arche en ruine (deux fois) ; `village-confluence-{auberge,tour,maison-basse,maison-passage,maison-croupe,arche}.glb`. `traboule` et `maison` ne servent plus : chaque modèle ou teinte de plus coûte au moins deux appels de dessin, et la vue tournée en demandait 153 pour 150. 260 crédits : 120, puis 140 le 2026-12-29 pour quatre pièces refaites avec nano-banana-3 depuis la photo recadrée
-- **Fond** : le vrai Rhône et la ville à l'horizon, pas le grand fleuve sauvage de la photo ; seuls les bâtiments au pied du village sont enlevés (OshOEz, 2026-12-29)
+- **Fond** : le vrai Rhône et la ville à l'horizon, pas le grand fleuve sauvage de la photo ; seuls les bâtiments au pied du village sont enlevés, et ceux de derrière, à gauche, sont cachés par de grands chênes (OshOEz, 2026-12-29)
 - **Dernière comparaison** : 2026-12-29, `--place 1.3,29.5,9.2,2.5,15.3 --ciel soleil` puis `nuit`, à l'œil, à côté de la photo ; repères des bâtiments à 1 à 10 px sur 1 536 au calage des échelles
 
 ## Les pièces
@@ -298,6 +298,8 @@ Tirées du plan (relevé du 2026-12-28), en mètres : [droite, devant], les axes
 
 - **Niveau** : `z` 167,7, celui du vrai quai haut ; la terrasse de l'abeille monte avec lui, et l'engin descend 7,4 m. Le Rhône, vrai, est 5,6 m plus bas.
 - **Immeubles retirés** : ceux du pied, et deux grands immeubles à 75 et 150 m environ, qui remplissaient le haut gauche de l'image. Le contour `land.line` les atteint par une pointe étroite. Les arbres réels perdus avec eux sont replantés par `woods`. Tout le reste de la ville est gardé.
+- **Immeubles cachés** : OshOEz a choisi des arbres (2026-12-29). Treize chênes en rameaux, de 9,5 à 17,8 m, en groupes irréguliers de 25 à 47 m derrière le milieu du village ; derrière eux, le bois commence à 54 m au lieu de 32. Aucun immeuble de plus n'est retiré : en vol libre, chacun se voit de quelque part.
+- **Replat de la tour**, où l'abeille arrivera : [7,2 ; -6,1], 10,3 m au-dessus de `z` 167,7, soit 178,0 m d'altitude. Le sol est plat, de 1,4 × 1,7 m, avec un rebord de 0,2 m. Il est dégagé devant et sur les côtés ; le mur de la tourelle est à 1 m derrière et la dépasse de 1,45 m ; le premier arbre est à plus de 20 m. Une abeille qui part tout droit doit donc partir vers l'avant droit (44°).
 - **Terrasse** : le bord du niveau 0 avance vers l'avant droit pour que l'engin se pose juste sous le quai. Deux mètres plus loin, le plongeon de la sortie rapide frôlait un poteau de sa tour.
 - **Appentis rose** gardé au fond gauche, à côté de la haute maison : la photo y montre un petit toit de plus.
 - **Portes** de 1,2 à 1,4 m : les maisons sont à l'échelle de la photo.
@@ -306,7 +308,7 @@ Tirées du plan (relevé du 2026-12-28), en mètres : [droite, devant], les axes
 
 - La fluidité et la mémoire sur un vrai téléphone.
 - La neige, la pluie et l'aube sur ce village : seuls le jour, 17 h et la nuit ont été vus.
-- L'arrière du village, que la photo ne montre pas.
+- L'arrière, le dessus et la vue depuis le replat de la tour n'ont été vus que de jour, sur ordinateur. Rien n'y flotte, mais les grands immeubles du quai se voient tout près, devant et à gauche du village, et des éclats beiges, longs et fins, dépassent sur l'eau contre la rive : cause non cherchée.
 - L'arrivée de l'abeille n'a été filmée que de jour, sur ordinateur, en version longue (`capture-animations.mjs --village lyon`, vue tournée de 60° de chaque côté) : le village est derrière elle, dégagé, sans erreur de console, 363 532 triangles et 105 appels au plus. De nuit et sur téléphone : non vue. Tournée de 60° à droite, la vue montre de grands immeubles tout près.
 
 ## Les tours
@@ -321,9 +323,11 @@ Au cadrage de la photo, `--place 1.3,29.5,9.2,2.5,15.3`, le 2026-12-29.
 | 4, puis la nuit | paille orange, dalles perdues sur un lit brun, façades trop éclairées la nuit | paille pâle, lit clair, rose moins vif, deux lampes par maison au lieu de quatre | 395 058 et 140 ; vue tournée : 418 511 et 153, trop |
 | 5, puis la vue depuis sa chaise | cour sans dalles, sol nu devant la terrasse, 153 appels | dalles relevées dans la cour, prairie devant la terrasse, une teinte et un modèle de moins | vue tournée : 426 354 et 149 |
 | 6, après la fusion de Zinc et de la Durance | vrais arbres vert clair, en boules à facettes, lie-de-vin la nuit | vrais bois et herbe aux verts de la photo, jour et nuit, jusqu'à 150 m puis de moins en moins jusqu'à 520 m (`light.woods`) ; douze chênes en rameaux devant le premier rang ; sous-bois sec gardé (`grass` de la palette, et `verge` pour le sol fin) | vue tournée : 417 027 et 149 |
+| 7, décision d'OshOEz | des immeubles derrière le village, à gauche | treize grands chênes devant eux, bois reculé à 54 m et haut de 12 à 14 m | vue tournée : 420 160 et 149 |
 
-Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 417 027 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 2 989 872 vues (grille de `outils/budget-villages.mjs`) : jamais plus de 435 000 triangles ni de 135 appels, seuils sous lesquels l'outil ne donne pas le chiffre exact. Mesuré après la fusion du Seuil des Blés.
+Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 420 160 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 2 989 872 vues (grille de `outils/budget-villages.mjs`) : jamais plus de 435 000 triangles ni de 135 appels, seuils sous lesquels l'outil ne donne pas le chiffre exact. Mesuré avec les grands chênes, après la fusion de Montélimar.
 Le genre `grove` donnait le même rang d'arbres, mais avec un appel de plus, 150 en tout : les chênes (`oak`) vont dans un maillage qui existe déjà.
+**Assise, depuis la règle commune du 2026-12-29** ([conception](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), section 3) : la vue descend de 10° et ne tourne pas. La tour se voit en entier, la cour, la maison de droite et le Rhône restent dans l'image. Depuis sa chaise : 392 254 triangles et 136 appels au pire, 408 013 et 145 vue tournée.
 **Il reste un seul appel de dessin** : un modèle ou une teinte de plus doit prendre la place d'un autre.
 
 Sol fin : `land.flat` reste à 0,3 m. Le village n'a pas de marches, et cette tolérance n'ajoute pas plus de 12 cm de sol au pied d'une maison.
@@ -332,7 +336,7 @@ Sol fin : `land.flat` reste à 0,3 m. Le village n'a pas de marches, et cette to
 
 Du plus visible au moins visible :
 
-- **Le fond** : la ville et un pont là où la photo a un fleuve en Y et des collines boisées. Décidé par OshOEz. Les vrais arbres ont maintenant les verts de la photo, mais gardent leurs boules à facettes, qui se voient au-dessus des chênes et sur le pont.
+- **Le fond** : la ville et un pont là où la photo a un fleuve en Y et des collines boisées. Décidé par OshOEz. Les vrais arbres ont maintenant les verts de la photo, mais gardent leurs boules à facettes, qui se voient sur le pont et, en volant, derrière les chênes. À gauche, deux éclats de toit rouge de quelques pixels passent encore entre les cimes.
 - **Entre l'auberge et la tour** : le bâtiment bas à deux portes rondes (n° 16) ne se voit pas au cadrage de la photo ; on y voit l'herbe du fond.
 - **Le premier plan** : ni trèfles flous, ni herbes hautes ; les buissons sont en boules et le sol se voit entre eux.
 - **Les rochers** : lisses et beiges, sans lichen ni fentes ; bruns la nuit, bleutés sur la photo.

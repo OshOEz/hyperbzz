@@ -7,8 +7,8 @@ export type Lamp = [x: number, y: number, z: number, radius: number];
 export type Tint = readonly [red: number, green: number, blue: number, grey: number];
 /** `file`: in moteur/public/modeles/, in metres, its foot at y = 0 and its front towards +z. At most LAMPS lamps (scene/materials.ts). `rubble`: how much its walls show rough stones, 1 when left out, 0 for cut stone, whose courses `ashlar` draws, from 0 to 1. `metal`: the tint of what is as blue as it is red, a roof of zinc or a shutter, in the place of `tint`. */
 export type Model = { file: string; lamps: Lamp[]; tint?: Tint; metal?: Tint; rubble?: number; ashlar?: number };
-/** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. */
-export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
+/** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. `joins`: a length of rampart, that runs into the pieces beside it. */
+export type Piece = Model & { most: number; joins?: true; spins?: Model & { hub: Triple; turn?: number } };
 export type Rock = readonly [hollow: string, face: string];
 /** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. `leaf`: its bushes and its oaks, between two tones, `grass` its lawns, `verge` what grows by itself on ground with levels, `wheat` its ripe ears and what shows under them, those of a dry land when left out. */
 export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock; leaf?: readonly [dark: string, light: string]; grass?: string; verge?: string; wheat?: readonly [ear: string, floor: string] };
@@ -90,6 +90,20 @@ export const STYLES: Record<string, Style> = {
       maison: { file: 'village-tuffeau-maison.glb', most: 4000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[0.55, 1.75, 3.9, 1.3], [3.7, 1.75, -0.95, 1.2]] },
       dependance: { file: 'village-tuffeau-dependance.glb', most: 5000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[-2.95, 1.5, 1.8, 1.2], [-1.2, 1.5, 1.8, 1.2], [1.6, 1.5, 1.8, 1.2], [3.4, 1.5, 1.8, 1.2]] },
       belvedere: { file: 'village-tuffeau-belvedere.glb', most: 5000, rubble: 0, tint: [1.28, 1.16, 1.0, 0], lamps: [[2.3, 5.8, 5.2, 1.4], [6, 5.8, 5.2, 1.4], [3.4, 0.4, 5.2, 2.2]] },
+    },
+  },
+  comtat: {
+    palette: { earth: '#c2ae8c', track: '#8f7a5a', stone: ['#b79a70', '#e6d0aa'], tile: '#a8704c', shutter: '#5d6a48', door: '#6b4a2f', planks: '#5a3f28', grass: '#786e4c' },
+    light: { earth: 1, glow: [0.25, 0.23, 0.27], moon: { pieces: [2.4, 3.3, 5.5], plants: [2.3, 2.4, 3], soil: [1.9, 1.9, 2.4] }, walls: 0.5, grey: 0.4, lamp: '#ffa040', woods: [0.72, 0.5, 0.6], wheat: [0.85, 0.8, 0.9] },
+    pieces: {
+      auberge: { file: 'village-comtat-auberge.glb', most: 3000, rubble: 0, tint: [1.12, 1.02, 0.86, 0.05], lamps: [[-4.1, 1.2, 4, 2.2], [0, 1.2, 4.2, 2.2], [4.1, 1.2, 4, 2.2], [-2, 1.7, 5.5, 1.3], [2, 1.7, 5.5, 1.3], [-6, 0.4, 5.9, 1.8], [6.4, 0.5, 2, 2], [6.4, 0.5, -2.6, 2]] },
+      tour: { file: 'village-comtat-tour.glb', most: 1500, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
+      'maison-basse': { file: 'village-comtat-maison-basse.glb', most: 900, rubble: 0, tint: [1.15, 1.02, 0.86, 0.05], lamps: [[1, 2, 2.2, 1.4], [-1.9, 1.4, 2.2, 1.2]] },
+      'maison-pignon': { file: 'village-comtat-maison-pignon.glb', most: 700, rubble: 0, tint: [1.12, 1.04, 0.84, 0.2], lamps: [[0.2, 1.9, 2, 1.4], [-3, 1.8, 0.2, 1.2]] },
+      'maison-haute': { file: 'village-comtat-maison-haute.glb', most: 800, rubble: 0, tint: [1.36, 1.27, 1.05, 0.25], lamps: [[-3.7, 1.9, 2.7, 1.5], [2.6, 1.9, 2.7, 1.5], [-1, 3.4, 2.7, 1.3], [-4.7, 1.9, 0.6, 1.4]] },
+      'maison-rose': { file: 'village-comtat-maison-rose.glb', most: 1000, rubble: 0, tint: [1.26, 1.22, 1.08, 0.12], lamps: [[0, 2, 4.7, 1.7], [-3.9, 1.6, 0, 1.4], [3.9, 1.6, 0, 1.4]] },
+      mur: { file: 'village-comtat-mur.glb', most: 460, joins: true, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [] },
+      tourelle: { file: 'village-comtat-tourelle.glb', most: 320, joins: true, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.4, 0.5, 1.7, 2.4]] },
     },
   },
 };

@@ -139,6 +139,14 @@ test('at rest the view stops where a tree would stand in it, even when the fligh
   show({}); scene.turn(400, 0); show({}); assert.ok(Math.abs(turned() - 60) <= 1, `${turned()}`); // 149 degrees in flight
   scene.turn(400, 0); assert.ok(Math.abs(turned() - 60) <= 1); scene.turn(-2000, 0); assert.ok(Math.abs(turned() + 90) <= 1, `${turned()}`);
 });
+test('at a halt with a village of ours, the view at rest is the one its site says; a drag leaves it, the way back gives it again, and her mirror has the usual one', t => {
+  t.after(() => scene.recentre());
+  const { entraigues: site } = known as unknown as Sites, station = { s: 0, name: 'Pollen-les-Melons', kind: 'clearing' as const, site }, seat = placeAt(line, 0, innOf(site)), at = { s: 0, rest: 'coffee' as const, station };
+  const turned = (moment: Partial<Moment> = {}) => { show({ ...at, ...moment }); const angle = Math.atan2(view.position.x - (seat.x - origin.x), view.position.z - (origin.y - seat.y)) - yawOf(seat); return Math.round(Math.atan2(Math.sin(angle), Math.cos(angle)) * 180 / Math.PI - 0.5 * 180 / Math.PI); };
+  assert.ok(Math.abs(turned() - site.faces![0]) <= 1 && !scene.turned, `${turned()}`);
+  scene.turn(100, 0); assert.ok(Math.abs(turned() - site.faces![0] - 37) <= 1, `${turned()}`);
+  scene.recentre(); assert.ok(Math.abs(turned() - site.faces![0]) <= 1); assert.ok(Math.abs(turned({ dressing: true })) <= 1, `${turned({ dressing: true })}`);
+});
 test('a village in the air keeps the low view and the stays of an inn that hangs alone, but not its far view', t => {
   t.after(() => scene.recentre());
   const site = (known as unknown as Sites).vienne, s = 25_000, rest = { s, rest: 'coffee' as const, station: { s, name: 'Gradins-Dorés', kind: 'air' as const, site } }, seat = placeAt(line, s, innOf(site));

@@ -86,11 +86,11 @@ function core(heap: Heap, middle: Vector3, size: Vector3, colour: Color, sway: n
 const CORE = new IcosahedronGeometry(1, 0), ROUND = new IcosahedronGeometry(1, 1);
 
 /* ---------- what grows ---------- */
-type Leafy = { sprig: Sprig; low?: number; high?: number; sway?: [number, number]; round: (p: Vector3) => Vector3 };
-/** A card that stands on the middle of its foot. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
-function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
-  const cell = SPRIGS[sprig], flip = rnd() < 0.5;
-  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, s - 0.5).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + 0.03 + 0.94 * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + 0.03 + 0.94 * t) / ROWS }; });
+type Leafy = { sprig: Sprig; large?: boolean; low?: number; high?: number; sway?: [number, number]; round: (p: Vector3) => Vector3 };
+/** A card that stands on the middle of its foot. `large`: it shows the middle of its sprig alone, whose leaves are then larger. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
+function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, large = false, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
+  const cell = SPRIGS[sprig], flip = rnd() < 0.5, [edge, wide] = large ? [0.14, 0.72] : [0.03, 0.94];
+  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, s - 0.5).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + edge + wide * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + edge + wide * t) / ROWS }; });
   for (const k of [0, 1, 2, 0, 2, 3]) { const { p, n, u, v, t } = corners[k]; corner(heap, p, n, u, v, colour, t ? high : low, sway[t]); }
 }
 const from = (middle: Vector3, lift = 0.35) => (p: Vector3) => p.clone().sub(middle).normalize().add(new Vector3(0, lift, 0)).normalize();
@@ -207,5 +207,39 @@ export function patch(heap: Heap, middle: Vector3, across: Vector3, up: Vector3,
   for (let i = 0; i < count; i++) {
     const s = rnd() - 0.5, t = (i + rnd()) / count - 0.5, turn = (rnd() - 0.5) * 1.6, way = b.clone().multiplyScalar(Math.cos(turn)).addScaledVector(a, Math.sin(turn)).addScaledVector(out, rnd() * 0.5), long = size * lerp(0.75, 1.25, rnd());
     card(heap, middle.clone().addScaledVector(across, s).addScaledVector(up, t).addScaledVector(way, -long / 2).addScaledVector(out, 0.03 + 0.1 * rnd()), a.clone().multiplyScalar(Math.cos(turn)).addScaledVector(b, -Math.sin(turn)).multiplyScalar(long), way.multiplyScalar(long), mixed(...colours, rnd()), rnd, { sprig, low: 0.75, sway: [0.05, 0.1], round: () => out });
+  }
+}
+/** A melon plant, `h` metres high: large leaves that lie over one another, wider than high. */
+export function melonPlant(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const heart = at.clone().setY(at.y - h * 0.6), turn = rnd() * 7, round = from(heart, 0.6);
+  for (let i = 0; i < 5; i++) {
+    const a = turn + i * 2.4 + rnd() * 0.6, out = new Vector3(Math.cos(a), 0, Math.sin(a)), size = h * lerp(1.5, 2.1, rnd()), lift = lerp(0.45, 0.95, rnd());
+    card(heap, at.clone().addScaledVector(out, h * (i < 2 ? -0.35 : 0.15)), new Vector3(-out.z, 0, out.x).multiplyScalar(size), new Vector3(0, Math.sin(lift), 0).addScaledVector(out, Math.cos(lift)).multiplyScalar(size * 0.95), mixed(...colours, rnd()), rnd, { sprig: 'leaf', large: true, low: 0.4, high: 1, sway: [0, 0.12], round });
+  }
+}
+/** A round fruit on the ground. */
+export function fruit(heap: Heap, at: Vector3, r: number, colour: Color): void {
+  const p = CORE.getAttribute('position');
+  for (let i = 0; i < p.count; i++) { const n = new Vector3().fromBufferAttribute(p, i); corner(heap, n.clone().multiplyScalar(r).add(at), n, FULL, FULL, colour, 0.75 + 0.25 * n.y); }
+}
+/** A pine that the wind has laid over: a bare trunk that bends to `lee`, and long sprays of needles that all stream that way, in one flame. */
+export function windswept(heap: Heap, at: Vector3, h: number, lee: Vector3, colours: Palette, rnd: Rnd): void {
+  const spine = (t: number) => at.clone().add(new Vector3(0, h * (0.98 * t - 0.12 * t * t), 0)).addScaledVector(lee, h * 0.62 * t ** 1.7), side = new Vector3(-lee.z, 0, lee.x), stream = lee.clone().multiplyScalar(0.72).add(new Vector3(0, 0.62, 0)).normalize();
+  for (let k = 0; k < 5; k++) rod(heap, spine(k * 0.17).add(new Vector3(0, k ? 0 : -0.3, 0)), spine((k + 1) * 0.17), h * lerp(0.034, 0.012, k / 5), h * lerp(0.034, 0.012, (k + 1) / 5), 5, '#4a3f30', { shade: 0.75 });
+  const wide = (t: number) => h * 0.2 * Math.sin(Math.PI * lerp(0.12, 0.97, t)) ** 0.75;
+  for (const t of [0.2, 0.45, 0.7]) core(heap, spine(lerp(0.3, 1, t)), new Vector3(1, 1, 1).multiplyScalar(wide(t) * 0.8), new Color(colours[0]), 0.1);
+  for (let i = 0; i < 84; i++) {
+    const t = (i + rnd()) / 84, a = i * 2.4 + rnd(), middle = spine(lerp(0.26, 1.02, t)), out = side.clone().multiplyScalar(Math.cos(a)).addScaledVector(new Vector3(0, 1, 0), Math.sin(a) * 0.9).addScaledVector(lee, -Math.sin(a) * 0.45), long = h * lerp(0.26, 0.18, t), foot = middle.clone().addScaledVector(out, wide(t) * lerp(0.55, 1, rnd()));
+    const up = stream.clone().addScaledVector(out, 0.28).add(new Vector3(0, (rnd() - 0.5) * 0.3, 0)).normalize(), across = up.clone().cross(rnd() < 0.5 ? out : side).normalize();
+    card(heap, foot.addScaledVector(up, -long * 0.45), across.multiplyScalar(long * 0.52), up.multiplyScalar(long * 1.15), mixed(...colours, clamp(0.35 + 0.5 * Math.sin(a) + (rnd() - 0.5) * 0.5, 0, 1)), rnd, { sprig: 'leaf', low: 0.6, high: 1, sway: [0.15 + 0.2 * t, 0.3 + 0.3 * t], round: from(middle, 0.3) });
+  }
+}
+/** A cloth held by its four corners, given in turn, and hollow between them by `sag` metres, with a short hem that waves. */
+export function cloth(heap: Heap, [a, b, c, d]: Vector3[], sag: number, colour: Color, hem: number): void {
+  const N = 6, at = (s: number, t: number) => { const p = a.clone().lerp(b, s).lerp(d.clone().lerp(c, s), t); p.y -= sag * (Math.sin(Math.PI * s) + Math.sin(Math.PI * t)) / 2; return p; };
+  const quad = (ps: Vector3[], shades: number[]) => { const n = ps[1].clone().sub(ps[0]).cross(ps[3].clone().sub(ps[0])).normalize(); if (n.y < 0) n.negate(); for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, ps[k], n, FULL, FULL, colour, shades[k]); };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) quad([[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([s, t]) => at(s / N, t / N)), [1, 1, 1, 1]);
+  for (const edge of [(s: number) => at(s, 0), (s: number) => at(s, 1), (s: number) => at(0, s), (s: number) => at(1, s)]) for (let i = 0; i < N; i++) {
+    const [p, q] = [edge(i / N), edge((i + 1) / N)]; quad([p, q, q.clone().setY(q.y - hem * (i % 2 ? 0.6 : 1)), p.clone().setY(p.y - hem * (i % 2 ? 1 : 0.6))], [0.92, 0.92, 0.8, 0.8]);
   }
 }

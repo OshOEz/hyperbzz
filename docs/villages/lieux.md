@@ -79,9 +79,9 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
-| 15 Estuaire | baie de Txingudi, à Hendaye | Bayonne–Pau, à prolonger | | | forte, non mesuré | | |
-| 11 Craie | falaises de Varengeville | Dieppe–Rouen, à construire | | | forte, non mesuré | | |
-| 13 Bocage | bocage de Segré | Rennes–Angers, à construire | | | moyenne à forte, non mesuré | | |
+| 15 Estuaire | baie de Txingudi, à Hendaye (312 961 ; 6 263 479) | Bayonne–Pau, à prolonger | | | forte, mesuré sans carreau | | le quai et le bassin, les pins devant Hendaye, le lointain côté Espagne |
+| 11 Craie | plateau de Varengeville (554 749 ; 6 981 752) | Dieppe–Rouen, à construire | | | forte, mesuré sans carreau | | la falaise à pic, les haies qui cachent les maisons du sud |
+| 13 Bocage | vallée de l'Argos, à Chazé-sur-Argos (409 627 ; 6 734 670) | Rennes–Angers, à construire | | | forte, mesuré sans carreau | | les berges resserrées, les haies, les routes |
 | 12 Granit | côte de Porspoder | Brest–Rennes, à construire | | | forte, non mesuré | | |
 | 16 Volcan | gour de Tazenat | Limoges–Clermont-Ferrand, à construire | | | forte, non mesuré | | |
 | 20 Corse | crêtes de la Parata | Ajaccio–Bastia, à construire | | | forte, non mesuré | | |
@@ -132,6 +132,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 - **A. (853 463 ; 6 327 912)**, km 200,2, voie à 545 m, façade 217°, regard 37°. **Un vrai champ de melons de 6,4 ha** : il couvre les 45 m et 39 % du champ de la photo. Dénivelé 0,1 m dans 45 m. Le Ventoux est à droite de l'image, +1 697 m à 33 km, 3°. Aucun
   bâtiment dans 45 m, le plus proche à 169 m ; quelques fermes au loin. Halte Entraigues : de 203,6 à 200,2 ; Orange au km 185,2 au plus (−0,7). Le village 04 passe donc à la halte d'Entraigues.
 - **B. (856 375 ; 6 320 975)**, km 207,7, voie à 61 m, façade 202°, regard 22°. Blé dur, dénivelé 0,3 m, Ventoux à +1 513 m et 2,6°, maisons à 150 m. Seule Entraigues bouge (+4,1 km), écarts tenus. À prendre si l'on ne veut pas courber la voie.
+- **Posé en A le 2026-12-29** : le milieu dans `decor.json` est (853 456 ; 6 327 901), à 13 m du point mesuré, dans le même champ. Voir la [fiche](04-comtat.md).
 - **Manque** : l'étang, le rocher, les pins couchés par le vent. À Cavaillon et à Mérindol, le Luberon est trop proche et trop bâti pour cette image.
 
 ## 02 Coteaux
