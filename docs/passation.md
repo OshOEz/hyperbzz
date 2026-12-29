@@ -1157,7 +1157,7 @@ Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 **Dans tous les villages** : décidé par OshOEz le 2026-12-29, [plan](superpowers/plans/2026-12-29-vol-libre-villages.md) écrit, sept tâches, sur `feat/vol-libre-villages`. Faites : tâche 1 (posée sur le replat d'une tour, page d'essai `?page=plateau&village=<style>`), replats de L'Enclos du Mistral et des Trois Restanques compris, et tâche 2 (une zone de vol autour de chaque halte de chaque ligne, à plus de 800 m du bord au décollage, tenue par `around.test.ts`). **Rien n'est branché sur le jeu, ni vu sur un téléphone.**
 
 - **Compter la zone d'un lieu** : `node outils/budget-villages.mjs --village <style ou halte> [--ligne lyon-valensole] [--coeurs 4]`, code de sortie 1 s'il y a un dépassement.
-- **Un seul lieu compté**, Lyon, le 2026-12-29, sur un Mac partagé, 4 cœurs, 78 s : 64 517 vues, aucune au-dessus du budget ; au pire 439 826 triangles (841 625 ; 6 519 875, cap 165°, à 8 m, ordinateur) et 148 appels (843 625 ; 6 518 675, cap 255°). **Les autres lieux sont à compter.**
+- **Un seul lieu compté**, Lyon, le 2026-12-29, sur un Mac partagé, 4 cœurs, 78 à 155 s selon la charge, écran droit de 390 × 651 et ordinateur : 64 517 vues, aucune au-dessus du budget ; au pire 439 826 triangles (841 625 ; 6 519 875, cap 165°, à 8 m, ordinateur) et 148 appels (843 625 ; 6 518 675, cap 255°). **Les autres lieux sont à compter.**
 - **À décider** : alléger ou non le paysage pendant le vol autour d'une gare sans village en 3D (étape 6 de la tâche 2). Rien n'est codé ; on le décide sur le comptage de ces haltes.
 
 Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler librement au-dessus de Valensole, pilotée au pouce.

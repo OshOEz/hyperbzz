@@ -7,7 +7,7 @@ import { STANDS } from '../acts/act.ts';
 import { DECORS, yawAt } from '../build/decor.ts';
 import { STYLES } from '../build/styles.ts';
 import { VIEWS } from '../build/views.ts';
-import { ALONG, follow, frame, origin, rebase } from '../camera.ts';
+import { ALONG, follow, frame, LIFT, origin, rebase } from '../camera.ts';
 import { overPerch } from '../free/around.ts';
 import { landing, rising } from '../free/glide.ts';
 import { perchOf } from './perch.ts';
@@ -53,7 +53,7 @@ for (const { decor, name, perch } of perches) if (perch) test(`${name}: she stan
   // From the view of her arrival nothing hides her, and the middle of the village is in the picture.
   for (const [width, height] of [...VIEWS.phone, ...VIEWS.desktop]) {
     const camera = new PerspectiveCamera(60, 1, 0.1, 90_000);
-    frame(camera, width, height); follow(camera, pose, 0, ALONG, undefined, { turn: view.turn, tilt: view.tilt }, view.back); camera.updateMatrixWorld();
+    frame(camera, width, height); if (height > width) camera.setViewOffset(width, height, 0, LIFT * height, width, height); follow(camera, pose, 0, ALONG, undefined, { turn: view.turn, tilt: view.tilt }, view.back); camera.updateMatrixWorld();
     for (const up of [0.6, 0, -0.5]) { const way = me.clone().setY(me.y + up).sub(camera.position), far = way.length(); ray.set(camera.position, way.normalize()); ray.far = far - 0.25; assert.equal(ray.intersectObjects(built, false).length, 0, `hidden at ${up} m, ${width} × ${height}`); }
     const { x, y, z } = new Vector3(decor.x - origin.x, decor.land!.z + 2, origin.y - decor.y).project(camera);
     assert.ok(z < 1 && Math.abs(x) < 0.9 && Math.abs(y) < 0.95, `the village is at ${x.toFixed(2)}, ${y.toFixed(2)}, ${width} × ${height}`);

@@ -19,7 +19,7 @@ import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/ind
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
-import { ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { LIFT, ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
 import { createDecor, decorSwatch } from './decor.ts';
@@ -144,7 +144,6 @@ function specks(): BuiltTile {
 }
 
 /* ---------- the scene ---------- */
-const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
 const UNDER_PAPER = { share: 0.166, more: 109 }; // of the height of the screen, and pixels: half of what the bulletin of the inn takes more than the band, and a little more where the line climbs over a village. Her face and her cup stand in what is left between the two, even where a phone shows 664 px (choix de l'agent)
 const DRESSING = 0.27; // the same, over the open trunk
 const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bottom of the screen (E9)

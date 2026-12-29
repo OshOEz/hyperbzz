@@ -27,6 +27,7 @@ const BACK = 5.2; // metres
  */
 const nearest = (camera: PerspectiveCamera): number => Math.min(BACK, 1.5 / Math.tan(camera.fov * Math.PI / 360));
 export const FARTHEST = 9;
+export const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
 /** Where the view stands, in radians to her side and above her, and how fast it turns with her, per second. */
 export type Stand = { side: number; tilt: number; rate: number };
 /** Along the line: a little to the side. In the free flight: straight behind her, and quicker, or a phone held upright would not show where she goes (E9). */

@@ -13,6 +13,7 @@ import { joinTops } from '../moteur/src/build/top.ts';
 import { OUTFIT, STATION, VIEWS, ZOOMS, costOf, flown, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
 import { aroundHalt, aroundPerch } from '../moteur/src/free/around.ts';
 import { perchOf } from '../moteur/src/scene/perch.ts';
+import { LIFT } from '../moteur/src/camera.ts';
 import { haltOf } from '../moteur/src/scene/station.ts';
 
 const STEP = 10, TURN = 5, UP = [3, 8], SCREEN = [1280, 800];
@@ -50,7 +51,7 @@ export async function countVillages(id) {
 /** What shows in every view of a free flight around a halt, whichever way she looks (choix de l'agent): her outfit, the ring and the column of the place to come back to, the station and its village. */
 const BEACON = { triangles: 200, calls: 2 }, sum = (...all) => ({ triangles: all.reduce((n, { triangles }) => n + triangles, 0), calls: all.reduce((n, { calls }) => n + calls, 0) });
 const LITTLE = { triangles: 60_000, calls: 12 }; // with less than that left at a place, every 50 m around it is counted too: as much can hide between two places of the grid
-const SCREENS = [[390, 844], [1280, 800]], HEIGHTS = [8, 70]; // metres above what stands there: near it, and at the ceiling
+const SCREENS = [[390, 651], [1280, 800]], HEIGHTS = [8, 70]; // metres above what stands there: near it, and at the ceiling
 function placeOf(id, village) {
   const read = (file, none) => { try { return JSON.parse(readFileSync(new URL(`../referentiel/lignes/${id}/${file}`, import.meta.url), 'utf8')); } catch (error) { if (none && error.code === 'ENOENT') return none; throw error; } };
   const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
@@ -75,7 +76,8 @@ function countZone({ id, village, hand, hands }) {
     }
     return little;
   };
-  if (!hand && perch) for (const size of Object.values(VIEWS).flat()) { const { triangles, calls } = heaviest(perch.pose, size, [placed(perch.pose, perch.view, perch.view.back / 5.2)], { extras }); views.push({ triangles, calls, at: ['on the ledge', size.join(' × ')] }); }
+  // an upright screen is lifted on the ledge, as in the scene
+  if (!hand && perch) for (const size of Object.values(VIEWS).flat()) { const [width, height] = size, { triangles, calls } = heaviest(perch.pose, size, ZOOMS.map((by) => (camera) => { placed(perch.pose, perch.view, by)(camera); camera.setViewOffset(width, height, 0, (height > width ? LIFT : 0) * height, width, height); }), { extras }); views.push({ triangles, calls, at: ['on the ledge', size.join(' × ')] }); }
   let n = 0;
   for (let px = west + 125; px < west + w; px += 250) for (let py = south + 125; py < south + d; py += 250) {
     if (n++ % hands === hand && look(px, py)) for (let a = -100; a <= 100; a += 50) for (let b = -100; b <= 100; b += 50) if (a || b) look(px + a, py + b);
@@ -97,7 +99,7 @@ async function onCores(hands, data) {
 if (!isMainThread) { if (workerData?.part) parentPort.postMessage(workerData.part === 'zone' ? countZone(workerData) : countPart(workerData)); }
 else if (process.argv[1] === import.meta.filename) {
   const { values: { village, ligne, coeurs } } = parseArgs({ options: { village: { type: 'string' }, ligne: { type: 'string', default: 'lyon-valensole' }, coeurs: { type: 'string', default: '1' } } });
-  if (!village || !(Number(coeurs) >= 1)) throw new Error('--village wants a style or the id of a halt, --coeurs a number of cores');
+  if (!village || !Number.isInteger(Number(coeurs)) || Number(coeurs) < 1) throw new Error('--village wants a style or the id of a halt, --coeurs a whole number of cores');
   const views = await onCores(Number(coeurs), { part: 'zone', id: ligne, village }), over = views.filter(overBudget), most = (what) => views.reduce((a, b) => (b[what] > a[what] ? b : a));
   for (const what of ['triangles', 'calls']) console.log(`${village}: at most ${most(what)[what]} ${what}, at ${most(what).at}`);
   for (const { triangles, calls, at } of over.sort((a, b) => b.triangles - a.triangles).slice(0, 20)) console.log(`  over: ${triangles} triangles, ${calls} calls, at ${at}`);

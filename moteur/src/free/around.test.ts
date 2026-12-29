@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import type { Decor } from '../../../commun/decor.ts';
+import { gridConvergence } from '../../../commun/line.ts';
 import type { Sites } from '../../../commun/kinds.ts';
 import type { Line, Village } from '../../../commun/line.ts';
 import type { TileIndex } from '../../../commun/tile.ts';
@@ -23,7 +24,10 @@ for (const id of ids) test(`${id}: around every halt and every village she may f
     ...read<Decor[]>(id, 'decor.json', []).map(decor => { const perch = perchOf(decor); return [decor.style, perch && aroundPerch(tiles, perch)] as const; }),
   ];
   assert.deepEqual(places.filter(([, around]) => !around).map(([name]) => name), [], 'without a zone, or without a ledge');
-  for (const [name, around] of places) { const { start, off } = around!, least = Math.min(edge(around!, start), edge(around!, off!)); assert.ok(least > 800, `${name}: ${least} m`); }
+  for (const [name, around] of places) { const { start, off } = around!, least = Math.min(edge(around!, start), edge(around!, off!)); assert.ok(least > 800, `${name}: ${least} m`);
+    const way = (start.heading - gridConvergence(start.x, start.y)) * Math.PI / 180, far = Math.hypot(off!.x - start.x, off!.y - start.y);
+    assert.ok(Math.abs(start.x + far * Math.sin(way) - off!.x) < 0.01 && Math.abs(start.y + far * Math.cos(way) - off!.y) < 0.01, `${name}: she does not face where she takes off to`);
+  }
 });
 test('every decor.json of referentiel/lignes/ is among DECORS, or its villages would have no ledge nor any building', () => {
   assert.equal(ids.reduce((sum, id) => sum + read<Decor[]>(id, 'decor.json', []).length, 0), DECORS.length);
