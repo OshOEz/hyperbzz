@@ -5,7 +5,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Ligne et lieu** : `chartres-paris`, clairière ouverte dans la forêt de l'étang de la Tour, (619 575 ; 6 843 125), km 52,9, voie à 97 m, façade 195° ; **choix de l'agent**, voir « Le lieu ». Aucune gare sur cette ligne : le village n'est pas une halte (`"halt": null`), il se voit en vol
 - **Bâtiments** (pièce, modèle, crédits) : Auberge à arcades, Tour de l'Allée, Maison à mansarde (six fois), Orangerie, Pavillon suspendu (quatre fois). `village-zinc-{auberge,tour,maison,orangerie,pavillon}.glb`, vus sur leurs quatre côtés (6,3 m, 15 m, 4,3 m, 6,8 m et 2,4 m de haut).
   242 crédits : 132 le 2026-12-28, puis 110 le 2026-12-29 pour refaire la maison et l'orangerie et faire le pavillon, depuis la photo
-- **Dernière comparaison** : 2026-12-29, `--place=-4.2,124.8,16.4,-1.9,11.1,20 --ciel soleil@8` et `nuit` ; le soleil de 8 h vient de l'avant droit comme sur la photo, celui de 10 h éclaire la façade de face. Places inchangées depuis le tour 11 : coins des bâtiments à 4,9 px en moyenne sur 1 536, médiane 4,3, au pire 14,9 (la plateforme de la tour), 60 points
+- **Dernière comparaison** : 2026-12-29, `--page village --ligne chartres-paris --style zinc --place=-4.2,124.8,16.4,-1.9,11.1,20 --ciel soleil@8` et `nuit` (sans `--ligne`, aucun carreau ne vient et l'image est vide) ; le soleil de 8 h vient de l'avant droit comme sur la photo, celui de 10 h éclaire la façade de face. Places inchangées depuis le tour 11 : coins des bâtiments à 4,9 px en moyenne sur 1 536, médiane 4,3, au pire 14,9 (la plateforme de la tour), 60 points
 
 ## Les pièces
 
@@ -377,9 +377,13 @@ Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à génér
 | 15 | chênes trop bruns, forêt de nuit trop claire, orangerie sombre | verts, lune et teinte recalés | 418 729 et 129 ; vue tournée : 436 945 et 128 |
 | 16 | face droite de la tour sombre ; deux verts différents vus de la voie | une lampe contre le fût ; les vrais arbres et l'herbe prennent les couleurs du village jusqu'à 150 m, puis de moins en moins jusqu'à 520 m (`woods`) | non compté |
 | 17 | vrais arbres lie-de-vin la nuit, plaques de terre orange | teinte prise avant la saison, terre seulement assombrie ; la lisière du tour 13 est retirée | 417 123 et 129 ; vue tournée : 437 288 et 128 |
+| 18, après la fusion des autres villages | aucun nouveau : bâtiments, forêt et nuit inchangés ; le rocher prend la nouvelle matière de roche | images du suivi refaites | 417 043 et 129 ; vue tournée : 437 208 et 129 |
 
-Budget du dernier tour : `countLine` du km 50 au km 56, tous les 50 m, sur les cinq écrans : 417 123 triangles au plus (km 52,85), 129 appels au plus (km 54,45, hors du village), aucun lieu au-dessus. Vue tournée autour d'elle, du km 52,3 au km 53,6, tous les 25 m : 437 288 (km 52,82) et 128 au plus. Avant le village : 312 364 et 128 du km 52 au km 55,5.
-La marge est de 12 700 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+Budget du dernier tour : `countLine` du km 50 au km 56, tous les 50 m, sur les cinq écrans : 417 043 triangles au plus (km 52,85), 129 appels au plus (km 54,45, hors du village), aucun lieu au-dessus. Vue tournée autour d'elle, du km 52,3 au km 53,6, tous les 25 m : 437 208 (km 52,825) et 129 au plus.
+La marge est de 12 800 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+
+**Hors de la voie, le budget n'est pas tenu, et l'abeille n'y va pas** : une autre mesure y a trouvé 471 566 triangles. Le jeu n'ouvre que la ligne `lyon-valensole` (`moteur/src/pages/game.ts`) ; le vol libre reste dans le carré de 5 km de son `plateau.json` (`moteur/src/free/pilot.ts`), et `chartres-paris` n'a
+ni `plateau.json`, ni halte. Sur cette ligne, elle suit la voie (`poseAt`). Si un vol libre ou une halte s'ouvre un jour ici, il faudra compter à nouveau : ajouter Zinc à `nearArrival` (`build/decor.ts`) ne suffit pas, cette découpe avait fait monter les appels à 153 près d'ici.
 
 ### Photo, avant, après
 
