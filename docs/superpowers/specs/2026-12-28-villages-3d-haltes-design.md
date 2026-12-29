@@ -102,6 +102,8 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `tree` | un arbre à feuilles, seul | 148 |
 | `post` | un piquet de bois | 18 |
 | `crate` | une caisse à claire-voie, de la largeur dite | 130 |
+| `silverOlive` | un olivier bas et argenté, sa couronne presque au ras du sol | 210 |
+| `goldenBush`, `goldenTree` | un buisson, ou un arbre rond, doré comme un genêt | 77 ; 240 |
 | `tuft` | une touffe d'herbe sèche | 12 |
 
 **Les quatre villages, avec le même outil.** Calculé sur leurs vrais carreaux, avec les étages de leurs plans ; Lyon a été dessiné dans l'essai, la Durance dans le vrai moteur. Le carreau ne perce nulle part le sol fin.
