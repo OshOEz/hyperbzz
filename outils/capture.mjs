@@ -59,7 +59,7 @@
 // the sister wears, taken after a yes; then the same screens on a desktop. It fails when a card sends nobody, and when the key is on the profile.
 // --parcours collection plays a hive of several bees, on a phone 360 px wide then on a desktop, with every town open: a level won at an inn, the talk and its card, a second bee, from one portrait to the other, an arrival and its scenes, a page loaded again where none comes back, then five bees. The other journeys pass every scene and every talk.
 // --parcours trajets is born in Saint-Étienne, sends a bee from Lyon, passes from one to the other ten times and reads what the graphics card holds before and after, follows the first one over the join at Vienne, then looks at both on the map, on a phone and on a desktop.
-// --parcours villes looks at every open town: its first inn, then 300 m past the last join of its journey.
+// --parcours villes looks at every open town: its first inn, then 300 m past each join of its journey that no town before it has shown.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -1381,14 +1381,19 @@ if (options.page === 'rangee') {
     const { store, clock, journeys } = game;
     await settles('Miellette');
     const { id, flight } = await store.bee(1), save = (facts) => store.save(id, { flight: { ...flight, ...facts }, samples: [], events: [] }), shows = async (phase) => { await page.reload(); await page.waitForSelector(`body[data-game=${phase}]`, { timeout: 180_000 }); await ready(page); await click('#vision'); };
+    const seen = new Set();
     for (const [town, { line, villages }] of journeys) { // the same bee, who has never flown, changes town
       await save({ t: clock.t });
       const status = await page.evaluate(async (town) => (await fetch('/api/first-town', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town);
       if (status !== 200) report(`villes: ${town} is answered ${status}`);
       await shows('waiting'); await picture(`${town}-auberge`, 'waiting', villages[0].place, 1500);
-      const s = (line.parts?.at(-1).s ?? 0) + 300;
-      await save({ phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: (villages.find((v) => v.s > s && !v.end) ?? villages.at(-1)).s });
-      await shows('deck'); await picture(`${town}-raccord`, 'deck', '', 1500);
+      for (const [i, part] of (line.parts ?? []).entries()) {
+        const join = i && `${line.parts[i - 1].id}+${part.id}`, s = part.s + 300;
+        if (!join || seen.has(join)) continue;
+        seen.add(join);
+        await save({ phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: (villages.find((v) => v.s > s && !v.end) ?? villages.at(-1)).s });
+        await shows('deck'); await picture(`raccord-${join}`, 'deck', '', 1500);
+      }
     }
     await checkShaders(page, 'villes');
   } else if (options.parcours === 'plateau') {
