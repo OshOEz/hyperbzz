@@ -56,7 +56,9 @@
   {"name": "Moulin des Roches", "layer": "zone_d_habitation", "key": "PAIHABIT0000000031121534"},
   {"name": "Prieuré de Saint-Cosme", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000031058230"},
   {"name": "Église de Saint-Cyr-sur-Loire", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000108840668"},
-  {"name": "Île Simon", "layer": "detail_orographique", "key": "PAIOROGR0000000031056627"}
+  {"name": "Pont Napoléon", "layer": "construction_lineaire", "key": "CONSLINE0000000302512330"},
+  {"name": "Île Simon", "layer": "detail_orographique", "key": "PAIOROGR0000000031056627"},
+  {"name": "Pont Wilson", "layer": "construction_surfacique", "key": "CONSSURF0000000291711771"}
 ],
 "towns": [
   ["Cathédrale Saint-Julien du Mans", "Pont du Miroir"]
