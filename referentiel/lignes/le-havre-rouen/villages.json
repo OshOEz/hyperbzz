@@ -1,0 +1,9 @@
+[
+  { "id": "le-havre", "s": 0, "name": "Estuaire-des-Essaims", "place": "Le Havre", "kind": "clearing" },
+  { "id": "sandouville", "s": 17300, "name": "Cargo-au-Nectar", "place": "Sandouville", "kind": "barge" },
+  { "id": "tancarville", "s": 37360, "name": "Craie-au-Pollen", "place": "Tancarville", "kind": "air" },
+  { "id": "vatteville", "s": 60200, "name": "Hêtraie-de-Cire", "place": "Vatteville-la-Rue", "kind": "canopy" },
+  { "id": "jumieges", "s": 82080, "name": "Tours-Blanches-de-Cire", "place": "Jumièges", "kind": "roofs" },
+  { "id": "berville", "s": 97480, "name": "Mascaret-de-Miel", "place": "Berville-sur-Seine", "kind": "stilts" },
+  { "id": "rouen", "s": 114516.5, "name": "Cent-Clochers-de-Miel", "place": "Rouen", "end": true }
+]

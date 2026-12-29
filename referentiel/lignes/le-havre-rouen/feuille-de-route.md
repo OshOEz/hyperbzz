@@ -109,3 +109,34 @@ Seul le bord de la cathédrale reste proche du nœud, qui ne bouge pas : un cloc
 - **La boucle de La Bouille et Robert-le-Diable** : suivre toute la Seine de Duclair à Rouen porterait la route vers 1,8 fois le vol d'oiseau. La forêt de Roumare
   la coupe.
 - **Le bout de la presqu'île de Jumièges**, pour la même raison.
+
+## Les villages d'abeilles
+
+Six villages et le bout de la route, dans `villages.json` ; les places des planchers sont calculées dans `sites.json`. Écarts, dans l'ordre : 17,3 ; 20,1 ; 22,8 ;
+21,9 ; 15,4 et 17 km. Les gares, les noms et les sortes sont des choix de l'agent ; le premier nom et celui du bout sont ceux des nœuds. Chaque commune citée est celle où la gare est posée.
+
+| Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Estuaire-des-Essaims | Le Havre | `clearing` | `air` | L'esplanade du musée, face à l'entrée du port. Le nœud : la gare n'a pas été choisie |
+| 17,3 | Cargo-au-Nectar | Sandouville | `barge` | `stilts`, `air` | Au milieu du Grand Canal du Havre, avant les vasières et l'estuaire |
+| 37,4 | Craie-au-Pollen | Tancarville | `air` | `canopy`, `ledge` | Suspendu au bord de la falaise de craie : le pont derrière soi, le château 300 m devant ; le sol tombe de 79 m autour |
+| 60,2 | Hêtraie-de-Cire | Vatteville-la-Rue | `canopy` | `clearing`, `stilts`, `barge`, `air` | Dans les arbres de la rive, entre la Seine et la forêt de Brotonne, avant Villequier |
+| 82,1 | Tours-Blanches-de-Cire | Jumièges | `roofs` | `clearing`, `air` | Sur un toit du village, 100 m avant l'église et 400 m avant les deux tours de l'abbaye |
+| 97,5 | Mascaret-de-Miel | Berville-sur-Seine | `stilts` | `barge`, `air` | Sur la Seine, dans la boucle après Duclair. Le mascaret est la vague de marée qui remontait le fleuve |
+| 114,5 | Cent-Clochers-de-Miel | Rouen | le bout | | On y arrive ; on dort dans le premier village de `rouen-paris` |
+
+La répartition, en face de la fourchette pour quatre à sept villages :
+
+| | Obtenu | Fourchette |
+|---|---|---|
+| En bas (`clearing`, `barge`, `stilts`) | 3, soit 50 % | un au moins |
+| Entre deux (`canopy`, `roofs`) | 2, soit 33 % | un au moins |
+| En l'air (`air`) | 1, soit 17 % | un au plus |
+| Une même sorte | 1 | deux au plus |
+| Sortes différentes | 6 | trois au moins |
+
+Les six sortes sont celles que l'outil propose. Aucun `mast` : le réseau a déjà les siens. Aucun emblème : la liste des emblèmes libres est vide. À Tancarville, la corniche
+(`ledge`) était permise, mais onze places essayées sur onze mettent des planchers dans les arbres de la falaise.
+
+**Le pont de Normandie n'a pas de village**, et c'est le plus grand regret : au km 21,5 le sol en permet un, mais aucune commune n'est citée à moins de 3 km le long de la ligne
+(la dernière est au km 14,9, la suivante au km 25,9). Du km 22,9 au km 25, la ligne vole trop près de l'eau : 5,5 m, sans place pour une auberge.
