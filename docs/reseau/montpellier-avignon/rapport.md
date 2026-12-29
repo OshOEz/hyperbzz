@@ -52,7 +52,8 @@ Gardon, large d'un kilomètre. Elle ne revient nulle part à moins de 250 m de s
 Regardé sur `controle.jpg`, puis relu tous les 10 m sur les carreaux. Le vol va de 19 à 212 m, avec 1 775 m de montée en tout ; la hauteur médiane au-dessus du sol est de 23 m.
 
 - **Les pics du profil sont le relief** : le roc de Gachone (km 50), le plateau de Caveirac (km 61,5), la garrigue de Nîmes (km 73 à 81), Montfrin (km 111), le rocher des Doms et
-  le palais (km 133), la colline Sainte-Anne (km 143). Ni grue ni antenne sous la ligne. Le plus haut objet est le palais des Papes : 41 m au-dessus du sol, l'abeille passe à côté.
+  le palais (km 133), la colline Sainte-Anne (km 143). Ni grue ni antenne sous la ligne. Le plus haut objet est le palais des Papes : l'abeille passe au-dessus de deux de ses
+  corps, de 41,5 et 44 m, environ 4,5 m plus haut que leurs murs (km 133,05 à 133,13).
 - **Aucune marche** : la pente du vol ne dépasse jamais 15 m pour 100 m, la limite de la fabrique.
 - **Trois plongées**, voulues : de Calvisson à la plaine (km 50 à 51), du plateau aux gorges du Gardon (km 81 à 82, plus de 100 m), de la chapelle Sainte-Anne à Vedène (km 143,2).
 - **Loin du sol** : seulement 1,1 km à plus de 60 m, en sept endroits, 84 m au plus, au km 81,7, dans la plongée vers le pont Saint-Nicolas.
@@ -64,7 +65,7 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur les carreaux. Le vol va
 | | |
 |---|---|
 | Ligne | 1 491 points ; 128 passages de commune, 149 reliefs, 253 bâtiments, 49 eaux |
-| Emplacements d'objets | 544 (120 berges, 87 toits, 337 arbres), au moins 101 demandés |
+| Emplacements d'objets | 537 (139 berges, 87 toits, 311 arbres), au moins 101 demandés |
 | Carreaux | 458, 42,7 Mo : 445 nouveaux, 13 partagés avec `lyon-valensole`, déjà dans `dev` |
 | Carrés lointains | 87 : 33 nouveaux, 54 partagés avec `dev` |
 | Poids ajouté à `dev` | 42 Mo (41,6 de carreaux, 0,4 de lointain), soit **0,28 Mo par km** |
@@ -88,7 +89,8 @@ au-dessus** de 450 000 triangles sur 10 785 : deux lieux, aux km 66,3 et 66,4, s
 
 Au pas de 10 m, du km 65,7 au km 67,4, le dépassement va **du km 66,27 au km 67,06**, soit deux minutes de vol : 214 vues au-dessus. Le téléphone debout ne dépasse jamais
 (377 037). Ce qui pèse : les pins et les jardins des collines de Nîmes, avec la ville derrière (`km-066.jpg`). Rien n'a été enlevé pour passer. Aucun village n'est dans ce passage : le
-premier essai de la gare de Nîmes, au km 66,38, y était ; elle a été reculée au km 65,84.
+premier essai de la gare de Nîmes, au km 66,38, y était ; elle a été reculée au km 65,84. Remesuré du km 65 au km 68 après le filtre des faux arbres : 465 448 triangles au
+km 66,3, toujours six vues au-dessus.
 
 ## Les gares
 
@@ -120,7 +122,7 @@ cette ligne, le réseau de cet arbre est à 44 %, 42 % et 14 %. Les écarts vont
 - **Au Mazet-au-Miel, le budget est juste** : 448 000 triangles au plus autour de la gare, 2 000 sous la limite.
 - **À Conclave-de-Propolis**, les maisons 1 et 3 touchent presque un grand bâtiment de 29,5 m, et la gare est 51 m au-dessus du village.
 - À Arches-au-Pollen, la rue passe sous la ligne même, et la passerelle fait 15 m.
-- **Pour la route voisine** : le dernier village de `narbonne-montpellier`, pas encore posé, ne devra pas être `clearing`.
+- **Pour la route voisine** : le dernier village de `narbonne-montpellier` est une barge, le premier d'ici une clairière : aucune sorte ne se suit.
 
 Les huit vues de dessus (`--image`) ont été regardées : aucun plancher n'a l'air mal posé. Aucun village n'a été vu dans le jeu. Aucune sorte neuve proposée, aucun emblème.
 
@@ -143,7 +145,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 2. **Le pont Saint-Bénezet est une rangée de maisons à fenêtres et à toits de tuiles, les pieds dans le Rhône** (km 132,8) : ce sont ses bâtiments dans la BD TOPO.
 3. **L'aqueduc de Castries n'est pas dans les carreaux** : on le suit sans le voir (km 19,6 à 21,5). Les arènes, la Maison Carrée, la tour Magne et le palais des Papes sont dessinés comme
    des immeubles.
-4. **Des arbres dans l'eau.** 6 443 arbres isolés sur 456 094 (1,4 %) sont dans une surface d'eau de la BD TOPO, surtout dans le lit du Gardon et sur les bords du Rhône. Cela se voit au
+4. **Des arbres dans l'eau**, sur les images, qui sont d'avant le filtre des faux arbres ; il les retire au-delà de 4 m de la rive. 6 443 arbres isolés sur 456 094 (1,4 %) sont dans une surface d'eau de la BD TOPO, surtout dans le lit du Gardon et sur les bords du Rhône. Cela se voit au
    km 98,4, juste devant le pont du Gard.
 5. **Des rubans clairs, en éclats, sur le Gardon et le Rhône** (km 88 à 116) : sans doute l'axe du cours d'eau, dessiné à la hauteur de la surface. D'autres routes signalent le même
    défaut. Il pèse ici sur tout le Gardon.

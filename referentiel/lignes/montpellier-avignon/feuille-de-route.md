@@ -55,7 +55,7 @@ Avignon (km 132 à 133,5). Le Pontet n'est pas déclaré : il est jugé comme le
 
 La distance est celle du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte : 68, en 56 endroits. Le plus
 long passage sans aucun fait 12 km, dans la garrigue au nord de Nîmes. La route passe aussi, sans qu'ils comptent parce que l'IGN ne leur donne pas de
-nom, les ponts de Sommières (km 41,6) et l'arrivée de la Durance dans le Rhône (vers le km 125). L'aqueduc du Peyrou finit au point de départ.
+nom, les ponts de Sommières (km 41,6) et l'arrivée de la Durance dans le Rhône (km 125,9). L'aqueduc du Peyrou finit au point de départ.
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
@@ -141,7 +141,7 @@ jamais au-dessus.
 | 65,8 | Mazet-au-Miel | Nîmes | `canopy` | `clearing`, `roofs` | Dans les arbres des jardins de la garrigue, 1,4 km avant le temple de Diane. Un « mazet » est une petite maison de pierre de cette garrigue |
 | 81,4 | Plongeon-du-Dard | Sainte-Anastasie | `air` | `canopy`, `ledge` | Suspendu au bord des gorges du Gardon, là où la route plonge de plus de 100 m vers le pont Saint-Nicolas, 400 m plus loin |
 | 98,2 | Étages-de-Cire | Vers-Pont-du-Gard | `barge` | `stilts`, `canopy`, `ledge` | Sur l'eau du Gardon, 440 m avant le pont du Gard et ses trois étages d'arches, droit devant |
-| 113,6 | Vannerie-au-Pollen | Vallabrègues | `stilts` | `barge` | Sur pilotis, là où l'on arrive sur le Rhône, en face du village des vanniers |
+| 113,6 | Vannerie-au-Pollen | Vallabrègues | `stilts` | `barge` | Sur pilotis, là où l'on arrive sur le Rhône, à 1,2 km du village des vanniers |
 | 132,9 | Conclave-de-Propolis | Avignon | `ledge` | `clearing`, `roofs`, `canopy` | Accroché au rocher des Doms, juste après le pont Saint-Bénezet et avant le palais des Papes |
 | 148,9 | Demi-Pont-de-Miel | Entraigues-sur-la-Sorgue | arrivée | | Le raccord avec `lyon-valensole`, en pleine campagne ; le nom rappelle le pont d'Avignon |
 
@@ -159,4 +159,4 @@ Les sortes sont celles que l'outil propose, sans écart.
 | Sortes différentes | 6 | cinq au moins |
 
 Le dernier village est `ledge` ; le suivant sur `lyon-valensole`, Pollen-les-Melons, est `air` : jamais deux fois la même sorte de suite. À Montpellier, le dernier
-village de `narbonne-montpellier`, qui n'est pas encore posé, ne devra pas être `clearing`.
+village de `narbonne-montpellier`, une barge, ne l'est pas.
