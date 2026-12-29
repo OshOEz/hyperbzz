@@ -75,7 +75,7 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux.
 | | |
 |---|---|
 | Ligne | 1 314 points ; 142 passages de commune, 132 reliefs, 190 bâtiments, 59 eaux |
-| Emplacements d'objets | 444 (125 berges, 30 toits, 289 arbres) ; plus grand écart 3 935 m, à partir du km 97,8, au-dessus de la gorge de la Vernassonne |
+| Emplacements d'objets | 443 (135 berges, 31 toits, 277 arbres) ; plus grand écart 3 935 m, à partir du km 97,8, au-dessus de la gorge de la Vernassonne |
 | Carreaux | 407 : 397 nouveaux, 10 partagés avec `carcassonne-narbonne` |
 | Carrés lointains | 87 : 45 nouveaux, 42 partagés avec `dev` |
 | Poids ajouté | 26,2 Mo, soit **0,20 Mo par km** |
@@ -120,7 +120,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 signalent. Il pèse
    plus ici : l'eau est suivie presque partout, et l'axe de la BD TOPO traverse aussi les lacs.
 2. **Des arbres dans l'eau ou sur un pont**, vus aux km 28,7 et 129,3. 4 135 arbres isolés sur 250 108 (1,7 %) sont dans une surface d'eau de la BD TOPO, surtout sur la Garonne, à
-   Toulouse. Le filtre accordé par OshOEz les ôtera.
+   Toulouse. Les images sont d'avant le filtre des faux arbres, arrivé depuis dans `dev`, qui les retire.
 3. **Les monuments ressemblent à des immeubles** : toit de tuiles et rangées de fenêtres, comme toute construction. Vu sur la tour de Saissac et le château de Pennautier.
 4. **Le barrage des Cammazes se lit comme une falaise** : son mur vient du relief, rien ne le dessine comme un ouvrage.
 5. **Les bois du lac du Lampy en bloc plein** (km 91,3), sans arbres séparés, à bords droits au-dessus de l'eau : la façon du moteur de dessiner un bois vu de loin. La forêt
