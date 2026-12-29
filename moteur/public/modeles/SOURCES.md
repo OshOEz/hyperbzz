@@ -14,7 +14,7 @@
 | `village-beffroi-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, ombre cuite par sommet, pointe de la tour retirée, moitié gauche du rocher abaissée sous la rampe | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-calanque-*.glb`, 6 fichiers | Images de la tour et de l'atelier fournies par OshOEz, faites avec une IA, la seconde reprise à la main ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, jour du parapet de la terrasse bouché. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
@@ -206,11 +206,13 @@ node tuiles.mjs auberge.glb       auberge-tuiles.glb       212,146,98,0,1,1.3
 node tuiles.mjs maison-carree.glb maison-carree-tuiles.glb 218,152,102,0,1,1.3
 node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 208,141,92,0,1,1.3
 node tuiles.mjs distillerie.glb   distillerie-tuiles.glb   194,145,105,0,1,1.2
+node tuiles.mjs atelier.glb       atelier-tuiles.glb       212,146,98,0,1,1.3
 node batiment.mjs auberge-tuiles.glb       village-calanque-auberge.glb       --triangles 8000 --height 7
 node batiment.mjs tour.glb                 village-calanque-tour.glb          --triangles 4000 --height 13.3
 node batiment.mjs maison-carree-tuiles.glb village-calanque-maison-carree.glb --triangles 3000 --height 6
 node batiment.mjs maison-longue-tuiles.glb village-calanque-maison-longue.glb --triangles 3000 --height 5.2
 node batiment.mjs distillerie-tuiles.glb   village-calanque-distillerie.glb   --triangles 5000 --height 6.4
+node batiment.mjs atelier-tuiles.glb       village-calanque-atelier.glb       --triangles 3000 --height 5.5 --turn 90
 ```
 
 Ceux de la Boucle des Tuiles, avec les mêmes réglages :
