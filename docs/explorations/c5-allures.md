@@ -60,7 +60,7 @@ Deux teintes et quatre motifs suffisent pour 36 allures, sans modèle ni texture
 ## Les mesures
 
 Écart entre deux allures : la moyenne des ΔE2000 de leurs parties, pondérée par la place de chacune dans la vue du jeu. Le daltonisme est simulé par les matrices de Machado, Oliveira et Fernandes (2009), à la sévérité 1.
-**Seuil : 12 pour toutes les paires, 15 entre les treize premières villes** (les neuf ouvertes, Toulon, Grenoble, Annecy, Paris). Un essai le tient (`commun/towns.test.ts`).
+**Seuil : 12 pour toutes les paires, 15 entre les treize premières villes** (les neuf ouvertes le 2026-12-28, Toulon, Grenoble, Annecy, Paris). Un essai le tient (`commun/towns.test.ts`).
 
 | Vision | Paire la plus proche | Écart | Parmi les treize | Écart |
 |---|---|---|---|---|

@@ -51,7 +51,7 @@ test('each town has a coat, told from every other one in the view of the game, b
     for (const colour of [coat.fur, coat.bands, ...(coat.motif ? [coat.mark!] : [])]) assert.match(colour, /^#[0-9a-f]{6}$/, id);
     assert.ok(coat.motif ? MOTIFS.includes(coat.motif) : !('mark' in coat), id);
   }
-  const first = new Set([...towns.filter(town => town.open).map(({ id }) => id), 'toulon', 'grenoble', 'annecy', 'paris']); // those that players meet first
+  const first = new Set(['marseille', 'lyon', 'nice', 'montpellier', 'saint-etienne', 'dijon', 'clermont-ferrand', 'limoges', 'besancon', 'toulon', 'grenoble', 'annecy', 'paris']); // the thirteen of docs/explorations/c5-allures.md, whatever opens later
   for (const [name, sight] of Object.entries(SIGHTS)) {
     const seen = towns.map(({ id, coat }) => ({ id, parts: partsOf(coat!).map(hex => labOf(hex, sight)) }));
     seen.forEach((a, i) => { for (const b of seen.slice(i + 1)) {
@@ -61,8 +61,8 @@ test('each town has a coat, told from every other one in the view of the game, b
   }
 });
 
-test('until the other lines are flown, bees leave from nine towns only', () => {
-  assert.deepEqual(towns.filter(x => x.open).map(x => x.id), ['marseille', 'lyon', 'nice', 'montpellier', 'saint-etienne', 'dijon', 'clermont-ferrand', 'limoges', 'besancon']); // each line that enters the game changes this list
+test('until the other lines are flown, bees leave from twenty-one towns only', () => {
+  assert.deepEqual(towns.filter(x => x.open).map(x => x.id), ['paris', 'marseille', 'lyon', 'toulouse', 'nice', 'montpellier', 'lille', 'toulon', 'reims', 'saint-etienne', 'dijon', 'grenoble', 'clermont-ferrand', 'amiens', 'annecy', 'limoges', 'perpignan', 'besancon', 'rouen', 'mulhouse', 'nancy']); // each line that enters the game changes this list
 });
 
 test('the nearest open town: a closed one is never given', () => {

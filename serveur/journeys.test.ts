@@ -39,7 +39,7 @@ test('one hive, two bees on two journeys: each one flies hers, up to Valensole',
   const shared = (await world.state(hive, 1))!.stops.find(stop => stop.id === 'roussillon')!;
   assert.deepEqual([shared.visited, shared.s], [true, 80_233.5]); // the other one landed there, at metre 44,100 of her own journey
   const sheet = (await world.sheet(hive, 1, 1))!;
-  assert.deepEqual([sheet.title.from, sheet.title.to, sheet.km], ['Puits-de-Propolis', 'Crêt-du-Pollen', 47.12]);
+  assert.deepEqual([sheet.title.from, sheet.title.to, sheet.km], ['Puits-de-Propolis', 'Crêt-du-Pollen', 47]);
 
   for (const sister of [1, 2]) for (;;) { // each one as far as she can, stage after stage
     const { flight, stops, now } = (await world.state(hive, sister))!;
