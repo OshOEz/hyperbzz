@@ -8,6 +8,7 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci jusqu'à ne plus tourner de plus de 30 degrés d'un point du fichier au suivant, celui de l'aqueduc de Roquefavour, et des points de passage près des lieux remarquables | BD TOPO |
 | `fils.json` | La côte, les cours d'eau et le lac suivis, et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+| `villages.json`, `sites.json` | Les villages d'abeilles, inventés pour Hyperbzz ; leurs places, calculées depuis les carreaux par `outils/villages.mjs` | Les carreaux |
 
 Les kilomètres sont ceux de la ligne refaite le 2026-12-28 pour passer par-dessus l'aqueduc de Roquefavour, du km 32,7 au km 34. Les carreaux n'ont pas changé.
 

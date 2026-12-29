@@ -8,6 +8,7 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | BD TOPO, RGE ALTI |
+| `villages.json`, `sites.json` | Les villages d'abeilles, inventés pour Hyperbzz ; leurs places, calculées depuis les carreaux par `outils/villages.mjs` | Les carreaux |
 
 Les deux bouts sont les nœuds `roanne` et `lyon` de `noeuds.json`, recopiés tels quels. Celui de Lyon est le premier point de `lyon-valensole`.
 
