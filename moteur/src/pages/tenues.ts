@@ -1,7 +1,9 @@
 // The bench of what she wears: the bee of the game, dressed and posed by the game's own code, seen from fixed angles on an even background.
-// Not part of the built site: `outils/capture.mjs --page tenues` serves it, and calls `sheet` in the page.
+// Not part of the built site: `outils/capture.mjs --page tenues` serves it, and calls `sheet` or `coats` in the page.
+import type { Coat, Town } from '../../../commun/towns.ts';
 import { Box3, Color, DirectionalLight, HemisphereLight, Mesh, NeutralToneMapping, PerspectiveCamera, Scene, Sphere, SkinnedMesh, Vector3 } from 'three/webgpu';
 import { loadBee, type Rest } from '../bee/bee.ts';
+import { anchorOf } from '../bee/gear.ts';
 import { createRenderer } from '../renderer.ts';
 import { createTerrace } from '../scene/terrace.ts';
 
@@ -32,6 +34,24 @@ function around(own: Set<Mesh>): Sphere {
 const own = new Set<Mesh>();
 bee.group.traverse(o => { if (o instanceof Mesh || o instanceof SkinnedMesh) own.add(o as Mesh); });
 
+/** Looks at her from an angle, `radius` metres around `center`. */
+function look(name: keyof typeof ANGLES, center: Vector3, radius: number): void {
+  const [side, above] = ANGLES[name], turned = name === 'jeu' && terrace.group.visible ? Math.PI - side + SEATED : side; // she waits with her face to the view
+  camera.position.set(-Math.sin(turned) * Math.cos(above), Math.sin(above), -Math.cos(turned) * Math.cos(above)).multiplyScalar(FAR).add(center);
+  camera.lookAt(center);
+  camera.fov = 2 * Math.atan(radius / FAR) * 180 / Math.PI; camera.updateProjectionMatrix();
+  sun.position.copy(camera.position).add(new Vector3(1.5, 3, 0)); sun.target.position.copy(center);
+  renderer.render(scene, camera);
+}
+
+/** Each item is hung again, so that nothing is left from the picture before. */
+async function dress(label: string, items: string[], coat?: Coat): Promise<void> {
+  bee.wear([], coat);
+  prepared = 0;
+  bee.wear([...items], coat);
+  for (const end = Date.now() + 20_000; prepared < items.length;) { if (Date.now() > end) throw new Error(`${label}: never hung`); await new Promise(done => setTimeout(done, 20)); }
+  await new Promise(done => setTimeout(done, 0));
+}
 /** One row for each outfit, one column for each angle. `close`: the picture is framed on what she wears. */
 async function sheet(rows: Row[], size: number, close = false, angles = Object.keys(ANGLES) as (keyof typeof ANGLES)[]): Promise<string> {
   const band = 48, paper = Object.assign(document.createElement('canvas'), { width: angles.length * size, height: rows.length * (size + band) }), ink = paper.getContext('2d')!;
@@ -40,25 +60,33 @@ async function sheet(rows: Row[], size: number, close = false, angles = Object.k
   ink.fillStyle = '#20242c'; ink.font = 'bold 17px sans-serif'; ink.textBaseline = 'middle';
   for (const [i, { label, items, seconds = 2.025, roll = 0, rest }] of rows.entries()) {
     ink.fillText(label, 8, i * (size + band) + 14);
-    bee.wear([]); // each one is hung again, so that nothing is left from the row before
-    prepared = 0;
-    bee.wear([...items]);
-    for (const end = Date.now() + 20_000; prepared < items.length;) { if (Date.now() > end) throw new Error(`${label}: never hung`); await new Promise(done => setTimeout(done, 20)); }
-    await new Promise(done => setTimeout(done, 0));
+    await dress(label, items);
     bee.update(seconds, 0, roll, 0.3, rest);
     terrace.group.visible = rest === 'coffee' || rest === 'sleep';
     const { center, radius } = close ? around(own) : { center: terrace.group.visible ? SETTLED : CENTRE, radius: WHOLE };
     for (const [j, name] of angles.entries()) {
-      const [side, above] = ANGLES[name], turned = name === 'jeu' && terrace.group.visible ? Math.PI - side + SEATED : side; // she waits with her face to the view
-      camera.position.set(-Math.sin(turned) * Math.cos(above), Math.sin(above), -Math.cos(turned) * Math.cos(above)).multiplyScalar(FAR).add(center);
-      camera.lookAt(center);
-      camera.fov = 2 * Math.atan(radius / FAR) * 180 / Math.PI; camera.updateProjectionMatrix();
-      sun.position.copy(camera.position).add(new Vector3(1.5, 3, 0)); sun.target.position.copy(center);
-      renderer.render(scene, camera);
+      look(name, center, radius);
       ink.drawImage(canvas, j * size, i * (size + band) + band);
       ink.fillText(name, j * size + 8, i * (size + band) + 37);
     }
   }
   return paper.toDataURL('image/png').split(',')[1];
 }
-Object.assign(globalThis, { sheet });
+/** The coats of towns, six to a row: the view of the game, then her face. A town without a coat shows the painted one, and one with an `item` that has a model wears it. */
+async function coats(towns: (Pick<Town, 'name' | 'bee'> & { coat?: Coat; item?: string })[], size: number, angles: (keyof typeof ANGLES)[] = ['jeu', 'face']): Promise<string> {
+  const dressed = towns.some(({ item }) => item), across = Math.min(6, towns.length), wide = dressed ? size : size * 0.86, band = 34, tall = size + band, cell = wide * angles.length, paper = Object.assign(document.createElement('canvas'), { width: across * cell, height: Math.ceil(towns.length / across) * tall }), ink = paper.getContext('2d')!;
+  renderer.setPixelRatio(1); renderer.setSize(size, size, false);
+  terrace.group.visible = false;
+  ink.fillStyle = '#ffffff'; ink.fillRect(0, 0, paper.width, paper.height);
+  ink.fillStyle = '#20242c'; ink.font = 'bold 19px sans-serif'; ink.textAlign = 'center'; ink.textBaseline = 'middle';
+  const center = dressed ? CENTRE.clone().add(new Vector3(0, 0.06, 0)) : CENTRE, radius = WHOLE * (dressed ? 1.1 : 0.9); // room for a chimney and for a kite
+  for (const [i, { name, bee: called, coat, item }] of towns.entries()) {
+    const left = i % across * cell, top = Math.floor(i / across) * tall;
+    await dress(called, item && anchorOf(item) ? [item] : [], coat);
+    bee.update(2.025, 0, 0, 0.3);
+    for (const [j, angle] of angles.entries()) { look(angle, center, radius); ink.drawImage(canvas, (size - wide) / 2, 0, wide, size, left + j * wide, top, wide, size); }
+    ink.fillText(`${called}, ${name}`, left + cell / 2, top + size + band / 2);
+  }
+  return paper.toDataURL('image/png').split(',')[1];
+}
+Object.assign(globalThis, { sheet, coats });

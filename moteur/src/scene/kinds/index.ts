@@ -11,7 +11,7 @@ import { ROOFS } from './roofs.ts';
 import { STILTS } from './stilts.ts';
 
 /** A board with its words, painted by scene/station.ts. */
-export type Words = 'nofly' | 'step' | 'floor0' | 'floor1' | 'floor2' | 'floor3';
+export type Words = 'nofly' | 'step' | 'floor0' | 'floor1' | 'floor2' | 'floor3' | 'rucher';
 /** `at`: the middle of its face, `BOARD` in size, see scene/village.ts, which hangs an ink frame behind it. `faces`: the platform and the inn, both behind; or the view, on her right. */
 export type Board = { at: Place; faces: 'back' | 'right'; words: Words };
 /**
