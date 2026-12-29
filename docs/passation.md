@@ -718,6 +718,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
 - **Le budget est presque plein** : 444 913 triangles sur 450 000 au pire près du village, sur ordinateur, soit 5 087 de marge, mesurés sur une grille fine jusqu'à 420 m (`outils/budget-villages.mjs`). Tout ajout y remplace quelque chose.
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
+- **Trois villages préparés, étapes 1 et 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md). Quatorze bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
+  Trois modèles manquent, images prêtes, 90 crédits : l'atelier de la Calanque, la maison haute et la terrasse du Doubs. Prochaine action pour chacun : le plan, par un Architecte neuf.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
 
 ### La page d'essai des animations

@@ -19,6 +19,9 @@ chaque année. Pentes et largeurs d'eau à 10 m près. **« Non mesuré »** : p
 | 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | lisière de bois dans la plaine à blé (594 750 ; 6 835 250), recalé par l’Architecte | `chartres-paris` 22,7 | 67 m | 210° | **forte** | aucune halte sur cette ligne | la butte de roche et sa rampe, une clairière de prés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
+| 17 Alpes | Roc de Chère, lac d'Annecy (947 625 ; 6 531 975) | Annecy–Chambéry, à construire | | | forte, mesuré sans carreau | | la neige des sommets, les terrasses |
+| 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
+| 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
 | 15 Estuaire | baie de Txingudi, à Hendaye | Bayonne–Pau, à prolonger | | | forte, non mesuré | | |
@@ -144,7 +147,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (718 645 ; 6 792 915)**, km 151,1, voie à 200 m, façade 150°, regard 330°. Coteau de craie de 35 m, l'Yonne à droite, à 70 à 180 m, 28 m plus bas ; bois de +37 m à gauche ; aucun bâtiment à moins de 359 m. Mais la rivière en vue ne fait que 10 m par endroits (une île la cache), et le fond est plat.
 - **B. Saint-Mammès (685 975 ; 6 810 255)**, km 105,4, voie à 121 m, façade 255°, regard 75°. La Seine en méandre, large de 110 m, 30 m plus bas : le meilleur plan d'eau ; mais une maison à 37 m, un village au pied, et hors de la région.
-- **C. Le Doubs entre Laissey et Besançon, non mesuré** (Mulhouse–Besançon, à construire) : méandres, falaises et éperons, donc une ressemblance forte. **À attendre** plutôt que de poser ce village sur `paris-sens`.
+- **C. Éperon de Laissey (942 650 ; 6 693 820)**, 15 km environ au nord-est de Besançon, regard vers 235° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Mulhouse–Besançon, à construire). Le Doubs à 264 m, 42 m plus bas, devant puis à droite ; paroi jusqu'à
+  460 m environ sur l'autre rive ; aucun bâtiment à moins de 387 m. **C'est le lieu à viser** (choix de l'agent), plutôt que de poser ce village sur `paris-sens` ; il manque la butte de roche, le petit bras d'eau et les vignes. Comparé à Mailly-le-Château et à Besançon dans la fiche [09-doubs](09-doubs.md).
 
 ## 07 Zinc
 
