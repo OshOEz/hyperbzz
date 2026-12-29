@@ -12,7 +12,7 @@
 | `village-coteaux-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de l'escalier refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, porte du cabanon agrandie. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-montelimar-*.glb`, 4 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-beffroi-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, pointe de la tour retirée. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, ombre cuite par sommet, pointe de la tour retirée, moitié gauche du rocher abaissée sous la rampe | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -151,13 +151,13 @@ node tuiles.mjs --slate auberge.glb    auberge-ardoise.glb    82,86,96,0,1
 node tuiles.mjs --slate tour.glb       tour-ardoise.glb       82,86,96,0,1
 node tuiles.mjs --slate maison.glb     maison-ardoise.glb     82,86,96,0,1
 node tuiles.mjs --slate dependance.glb dependance-ardoise.glb 82,86,96,0,1
-node tuiles.mjs maison-ardoise.glb     maison-toits.glb       150,106,80,0,1
-node tuiles.mjs dependance-ardoise.glb dependance-toits.glb   150,106,80,0,1
+node tuiles.mjs maison-ardoise.glb     maison-toits.glb       112,84,68,0,1
+node tuiles.mjs dependance-ardoise.glb dependance-toits.glb   112,84,68,0,1
 node batiment.mjs auberge-ardoise.glb  village-tuffeau-auberge.glb    --triangles 4000 --height 8.1
 node batiment.mjs tour-nette.glb       village-tuffeau-tour.glb       --triangles 1900 --height 15
 node batiment.mjs maison-toits.glb     village-tuffeau-maison.glb     --triangles 1800 --height 6
 node batiment.mjs dependance-toits.glb village-tuffeau-dependance.glb --triangles 1200 --height 4.2
-node batiment.mjs belvedere.glb        village-tuffeau-belvedere.glb  --triangles 1900 --height 5.6
+node batiment.mjs belvedere-rampe.glb  village-tuffeau-belvedere.glb  --triangles 1900 --height 5.09
 ```
 
 `tour-nette.glb` est `tour-ardoise.glb` sans la pointe de fer au-dessus de la boule, que la simplification coupait en morceaux flottants ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
@@ -170,6 +170,20 @@ for (let t = 0; t < ids.length; t += 3) if (![0, 1, 2].some((j) => p.getElement(
 const old = new Map(), used = kept.map((i) => { if (!old.has(i)) old.set(i, old.size); return old.get(i); }); // batiment.mjs measures every vertex, used or not
 for (const name of prim.listSemantics()) { const a = prim.getAttribute(name); a.setArray(new Float32Array([...old.keys()].flatMap((i) => a.getElement(i, [])))).setNormalized(false); }
 console.log(`${(ids.length - kept.length) / 3} triangles retirés`); prim.getIndices().setArray(new Uint32Array(used)); await io.write(output, doc);
+```
+
+`belvedere-rampe.glb` est `belvedere.glb` dont la moitié gauche descend sous la rampe et dont le parapet de la terrasse, que des garde-corps de fer remplacent, est aplati ; ce script, lancé de même, reçoit les deux chemins et dit la hauteur à donner à `batiment.mjs` :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), p = doc.getRoot().listMeshes()[0].listPrimitives()[0].getAttribute('POSITION'), min = p.getMin([]), max = p.getMax([]), k = 5.6 / (max[1] - min[1]); // metres, for a rock 5.6 m high
+for (let i = 0; i < p.getCount(); i++) { // the ramp climbs along its left half: that half goes down under it
+  const [x, y, z] = p.getElement(i, []), at = (x - (min[0] + max[0]) / 2) * k, slope = 0.8 + 0.0435 * at, step = Math.min(1, Math.max(0, (at - 1.6) / 0.5));
+  const up = (y - min[1]) * k, flat = at > 1.7 && up > 5 ? 5 + (up - 5) * 0.15 : up; // the parapet of the terrace goes: the picture has rails of iron there
+  p.setElement(i, [x, min[1] + flat / k * (slope + (1 - slope) * step), z]);
+}
+console.log(`${((p.getMax([])[1] - min[1]) * k).toFixed(3)} m de haut`);
+await io.write(output, doc);
 ```
 
 Ceux du Départ des Cimes, avec les mêmes réglages ; `tuiles.mjs --slate` ramène d'abord les lauzes à la couleur de la photo :

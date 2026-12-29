@@ -11,6 +11,8 @@ export const SPRIGS = { leaf: 0, blossom: 1, lavender: 2, straw: 3, bough: 4 } a
 type Sprig = keyof typeof SPRIGS;
 /** A white and full place of that picture, for all that is not a leaf. */
 export const FULL = 2 / 512;
+/** Added to `u`: a stone cut smooth, whose own grain hardly shows (scene/materials.ts). */
+const CUT = 1;
 type Palette = readonly [dark: string, light: string];
 
 const mixed = (a: string, b: string, t: number) => new Color(a).lerp(new Color(b), Math.min(1, Math.max(0, t)));
@@ -24,14 +26,14 @@ const tint = new Color();
 /* ---------- what is built ---------- */
 // The corners of each side of a box, turned outwards; each corner is x + 2y + 4z. The bottom comes last.
 const SIDES = [[2, 6, 7, 3], [4, 5, 7, 6], [1, 0, 2, 3], [5, 1, 3, 7], [0, 4, 6, 2], [0, 1, 5, 4]];
-type Cut = { yaw?: number; pitch?: number; roll?: number; rough?: number; worn?: boolean; under?: boolean; foot?: number };
-/** A box on its foot. `rough`: how far its corners go in, for a stone cut by hand, whose edges are then rounded by their normals. `worn`: its top edges are gone too. `foot`: how light its bottom is. `under`: with its bottom. */
-export function block(heap: Heap, at: Vector3, [w, h, d]: Triple, colour: Color | string, rnd: Rnd, { yaw = 0, pitch = 0, roll = 0, rough = 0, worn = false, under = false, foot = 1 }: Cut = {}): void {
+type Cut = { yaw?: number; pitch?: number; roll?: number; rough?: number; worn?: boolean; under?: boolean; foot?: number; cut?: boolean };
+/** A box on its foot. `rough`: how far its corners go in, for a stone cut by hand, whose edges are then rounded by their normals. `worn`: its top edges are gone too. `foot`: how light its bottom is. `under`: with its bottom. `cut`: sawn smooth. */
+export function block(heap: Heap, at: Vector3, [w, h, d]: Triple, colour: Color | string, rnd: Rnd, { yaw = 0, pitch = 0, roll = 0, rough = 0, worn = false, under = false, foot = 1, cut = false }: Cut = {}): void {
   const turn = new Matrix4().compose(at, new Quaternion().setFromEuler(new Euler(pitch, yaw, roll, 'YXZ')), new Vector3(1, 1, 1)), middle = new Vector3(0, h / 2, 0).applyMatrix4(turn), paint = new Color(colour);
   const corners = Array.from({ length: 8 }, (_, i) => new Vector3((i & 1 ? 0.5 : -0.5) * w * (1 - rough * rnd()), (i & 2 ? h * (1 - 0.6 * rough * rnd()) : 0), (i & 4 ? 0.5 : -0.5) * d * (1 - rough * rnd())).applyMatrix4(turn));
   const quad = (all: Vector3[], light: (k: number) => number) => {
     const flat = all[1].clone().sub(all[0]).cross(all[3].clone().sub(all[0])).normalize(), tone = 1 + (rnd() - 0.5) * 0.1;
-    for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, all[k], rough ? flat.clone().multiplyScalar(0.8).add(all[k].clone().sub(middle).normalize()).normalize() : flat, FULL, FULL, paint, light(k) * tone);
+    for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, all[k], rough ? flat.clone().multiplyScalar(0.8).add(all[k].clone().sub(middle).normalize()).normalize() : flat, FULL + (cut ? CUT : 0), FULL, paint, light(k) * tone);
   };
   const foots = corners.map((_, i) => corners[i & 5]), tops = corners.map((_, i) => corners[i | 2]), rings = [foots, tops]; // from below, each point under its corner
   if (worn) rings.splice(1, 1, foots.map((p, i) => p.clone().lerp(tops[i], 0.62)), tops.map(p => p.clone().lerp(new Vector3(middle.x, p.y, middle.z), 0.2 + 0.12 * rnd())));
