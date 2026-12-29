@@ -139,7 +139,7 @@ const KINDS: Record<string, Draw> = {
       deep = lerp(0.6, 1.05, rnd());
       for (const [a, b] of spans([line], [1, 0], z + deep / 2)) for (let x = a, long = 0; x < b - 0.3; x += long) {
         long = Math.min(b - x, lerp(0.6, 1.5, rnd())); const e = 0.03, slab: P[] = [[x + e, z + e], [x + long - e, z + e], [x + long - e, z + deep - e], [x + e, z + deep - e]];
-        fill(ground, [slab], LIFT + 0.01, { ...use, colour: new Color(palette.stone[1]).multiplyScalar(lerp(0.9, 1.12, rnd())) }, () => [1]);
+        fill(ground, [slab], LIFT, { ...use, colour: new Color(palette.stone[1]).multiplyScalar(lerp(0.9, 1.12, rnd())) }, () => [1]);
       }
     }
   },
@@ -440,10 +440,10 @@ const KINDS: Record<string, Draw> = {
   /** Rows of melons, `rows` degrees to the right of the front: large leaves, and pale fruit along them. */
   melonField(item, heaps, place) {
     const { height, rnd } = place, { size = 0.42 } = item;
-    field(item, heaps, place, '#a98c62', 2.4, () => lerp(0.62, 0.95, rnd()), (x, z) => {
+    field(item, heaps, place, '#a38b68', 2.4, () => lerp(0.68, 1.02, rnd()), (x, z) => {
       const a = x + (rnd() - 0.5) * 0.5, b = z + (rnd() - 0.5) * 0.5; if (rnd() < 0.06) return; // a few have failed
       melonPlant(heaps.low, new Vector3(a, height(a, b), b), size * lerp(0.75, 1.2, rnd()), LEAVES.melon, rnd);
-      if (rnd() < 0.6) { const r = lerp(0.19, 0.29, rnd()), u = a + (rnd() - 0.5) * 1.5, v = b + (rnd() - 0.5) * 1.5; fruit(heaps.low, new Vector3(u, height(u, v) + r * 0.75, v), r, melonOf(rnd)); }
+      if (rnd() < 0.45) { const r = lerp(0.2, 0.31, rnd()), u = a + (rnd() - 0.5) * 1.5, v = b + (rnd() - 0.5) * 1.5; fruit(heaps.low, new Vector3(u, height(u, v) + r * 0.75, v), r, melonOf(rnd)); }
     });
   },
   wheatField(item, heaps, place) {
