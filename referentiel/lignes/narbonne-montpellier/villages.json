@@ -4,7 +4,7 @@
   { "id": "beziers", "s": 40160, "name": "Miel-d’Orb", "place": "Béziers", "kind": "mast" },
   { "id": "vias", "s": 58760, "name": "Croisée-des-Nectars", "place": "Vias", "kind": "stilts" },
   { "id": "marseillan", "s": 77080, "name": "Nacre-de-Miel", "place": "Marseillan", "kind": "barge" },
-  { "id": "sete", "s": 95640, "name": "Clair-de-Miel", "place": "Sète", "kind": "air" },
+  { "id": "sete", "s": 96020, "name": "Clair-de-Miel", "place": "Sète", "kind": "air" },
   { "id": "maguelone", "s": 118420, "name": "Lido-aux-Essaims", "place": "Villeneuve-lès-Maguelone", "kind": "barge" },
   { "id": "montpellier", "s": 133951, "name": "Arceaux-de-Cire", "place": "Montpellier", "end": true }
 ]

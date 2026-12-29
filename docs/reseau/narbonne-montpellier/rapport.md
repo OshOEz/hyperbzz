@@ -49,45 +49,51 @@ Regardé sur `controle.jpg`, puis relu sur les chiffres. Le vol va de 5 à 169 m
 - **Au ras de l'eau** : l'abeille vole sous 6 m d'altitude sur 18 km : l'étang de Thau (km 87,3 à 92,8), Ingril (105,5 à 107,5), les étangs de Vic (109,9 à 113,9), l'Arnel (119,5 à 121).
 - **Aucun toit traversé.** Relu tous les 5 m, sur 3 m de part et d'autre : le toit le plus proche est à 2,3 m, au km 86,9, sur le côté, à Mèze. Dans les 850 derniers mètres, où la ligne vient
   d'être écartée d'un toit, il reste 8,6 m au moins au-dessus de tout.
-- **Des houppiers sur la ligne** : les arbres du bord de l'eau, tels que le jeu les dessine, débordent au-dessus du canal. L'axe du vol passe sous le haut d'un houppier sur une centaine de
-  mètres en tout, en touches de 5 à 10 m : km 2,1 à 2,2, km 3 à 3,1 et km 4,1 à 4,7, sur la Robine, et km 42,6, sur le canal du Midi. Au pire, à 3 m sur le côté, 4,9 m sous la cime
-  (km 2,1). Le LiDAR, lui, y voit le ciel libre : beaucoup de ces arbres ont leur pied dans l'eau, et le filtre à venir devrait en retirer une partie (non vérifié).
+- **Des houppiers sur la ligne** : les arbres du bord de la Robine, tels que le jeu les dessine, débordent au-dessus du canal. L'axe du vol passe sous le haut d'un houppier six fois, sur 5 m
+  environ à chaque fois : km 2,1, 2,2, 3 (deux fois), 3,1 et 4,1. À 3 m sur le côté, l'abeille est au pire à 4,6 m sous la cime (km 2,1). Le LiDAR, lui, y voit le ciel libre. Avant le filtre des
+  arbres dans l'eau, repris de `dev` le 2026-12-29, il y en avait trois fois plus.
 
 ## Ce qui est fabriqué
 
 | | |
 |---|---|
 | Ligne | 1 341 points ; 33 passages de commune, 134 reliefs, 186 bâtiments, 92 eaux |
-| Emplacements d'objets | 479 (146 berges, 66 toits, 267 arbres), au moins 101 demandés |
+| Emplacements d'objets | 479 (149 berges, 66 toits, 264 arbres), au moins 101 demandés ; refaits avec le filtre des arbres dans l'eau |
 | Carreaux | 424 : 413 faits pour cette route, 11 partagés, tous à Narbonne (11 avec `carcassonne-narbonne`, dont 9 aussi avec `perpignan-narbonne`) |
 | Carrés lointains | 88 : 37 faits, 51 partagés |
 | Poids ajouté | 31,2 Mo (30,8 de carreaux, 0,4 de lointain), soit **0,23 Mo par km** |
 | Carreau le plus lourd | `717_6249`, à Béziers : 275 Ko |
 
 - **LiDAR HD partout, sauf sur un bout de l'étang de Thau** : cinq carreaux y sont comblés par le MNS corrélé, km 90,8 à 90,9 et 91,1 à 92,1. Aucun arbre inconnu, aucun trou du relief.
+- **Un cap corrigé à la main** : au km 3,4, `ligne.json` portait 360,0 degrés, refusé par un test ; il est écrit 0,0, le même cap. C'est un arrondi de `fabrique/line.py`, déjà signalé par
+  `marseille-manosque`.
 - **Une altitude corrigée à la main** : au bord nord du carreau `697_6239`, 10,7 m devient 10,8 m, celle du carreau voisin. Sans cela, `check.mjs` refusait la jointure.
 - **Trois longs passages sans emplacement d'objet**, tous sur l'eau : 6,2 km à partir du km 86,9, sur l'étang de Thau, soit quinze minutes de vol à 25 km/h ; 4,4 km à partir du km 109,6, sur
   l'étang de Vic et les salins ; 2,3 km à partir du km 105,2, sur l'étang d'Ingril.
 
 ## Le budget du moteur
 
-Mesuré le 2026-12-29 par `budget-ligne.mjs` au pas de 100 m, une fois `dev` repris : 1 340 lieux, sur cinq tailles d'écran, puis 324 lieux pendant qu'un niveau de détail en remplace un
+Mesuré le 2026-12-29 par `budget-ligne.mjs` au pas de 100 m, une fois `dev` repris, villages et filtre des arbres compris : 1 340 lieux, sur cinq tailles d'écran, puis 324 lieux pendant qu'un niveau de détail en remplace un
 autre. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 
 | Pire vue | Valeur | Où |
 |---|---|---|
-| Triangles | 393 782 | km 131, carreau `771_6279`, ordinateur et téléphone couché : Antigone, à Montpellier |
+| Triangles | 393 553 | km 131, carreau `771_6279`, ordinateur et téléphone couché : Antigone, à Montpellier |
 | Appels de dessin | 134 | km 95,6, carreau `755_6256`, ordinateur et téléphone couché : le mont Saint-Clair |
-| Triangles, pendant un changement de niveau | 355 787 | km 40,5, carreau `717_6249` : la cathédrale de Béziers |
+| Triangles, pendant un changement de niveau | 355 776 | km 40,5, carreau `717_6249` : la cathédrale de Béziers |
+
+Autour du village de Sète, au pas de 20 m (km 94,5 à 97) : 393 506 triangles et 139 appels au plus. C'est pour ce budget que la gare n'est pas au sommet du mont Saint-Clair : au km 95,64, la vue
+montait à 149 appels ; aux km 95,72 et 95,78, à 153, au-dessus de la limite.
 
 ## Ce qui se voit dans le jeu
 
-Vingt et une images prises au moteur (km 0,3, 2, 4,5, 22,8, 23, 30,2, 38,8, 40,1, 40,5, 59, 66, 69, 77, 88, 92, 95,4, 96,6, 118,3, 125, 131 et 132,9), toutes regardées ; six sont ici. Aucun
+Vingt-deux lieux pris au moteur (km 0,3, 2, 4,5, 22,8, 23, 30,2, 38,8, 40,1, 40,5, 59, 66, 69, 77, 88, 92, 95,4, 95,9, 96,6, 118,3, 125, 131 et 132,9), toutes les images regardées ; six sont
+ici. Onze de ces lieux, dont les six, ont été repris après le filtre des arbres dans l'eau. Aucun
 trou dans le relief, aucun bâtiment flottant, aucune erreur de console.
 
 | Image | Ce qu'on voit |
 |---|---|
-| `km-039.jpg` (km 38,8) | Fonseranes : le canal du Midi file vers Béziers, la ville haute au fond ; des arbres au travers de l'eau |
+| `km-039.jpg` (km 38,8) | Fonseranes : le canal du Midi file vers Béziers, la ville haute au fond |
 | `km-040.jpg` (km 40,1) | L'Orb en bas, les maisons du faubourg, la ville haute de Béziers sur sa falaise à droite |
 | `km-069.jpg` (km 69) | Le mont Saint-Loup sous les pins, l'étang de Thau au loin |
 | `km-095.jpg` (km 95,4) | Sète et son port, du haut du mont Saint-Clair |
@@ -96,10 +102,10 @@ trou dans le relief, aucun bâtiment flottant, aucune erreur de console.
 
 Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
-1. **Des arbres dans l'eau** : 4 117 arbres isolés sur 310 326 (1,3 %), dans 236 carreaux, comptés sur les surfaces d'eau de la BD TOPO. Le plus visible est aux écluses de Fonseranes
-   (km 38,8), où une rangée barre le canal ; un arbre seul au milieu du canal au km 59, un autre sur la Robine au km 2. Le filtre accordé pour tout le réseau doit y répondre.
+1. **Les arbres dans l'eau ont disparu**, grâce au filtre de `dev`. Les carreaux en portent toujours 4 117 sur 310 326 (1,3 %), comptés sur les surfaces d'eau de la BD TOPO ; le moteur ne les
+   plante plus. Aux écluses de Fonseranes (km 38,8), la rangée qui barrait le canal n'y est plus, ni l'arbre seul au milieu du canal au km 59.
 2. **Des rubans clairs, en éclats, sur l'eau** : vus aux km 0,3, 2, 4,5, 38,8, 40,1, 59, 92 et 96,6. C'est sans doute l'axe du cours d'eau, dessiné à la même hauteur que la surface. Il pèse ici plus
-   qu'ailleurs, puisque la moitié de la route suit des canaux. Au km 92, il traverse aussi l'étang de Thau.
+   qu'ailleurs, puisque la moitié de la route suit des canaux. Au km 92, il traverse aussi l'étang de Thau, selon l'angle de la vue.
 3. **Les monuments ressemblent à des immeubles** : toits de tuiles et rangées de fenêtres sur la collégiale de Capestang et sur la cathédrale de Béziers.
 4. **Les parcs à coquillages de Thau ne se voient pas** (km 88) : l'eau est nue. La feuille de route les annonce ; l'image ne les montre pas.
 
@@ -109,10 +115,11 @@ Sept villages et l'arrivée à Montpellier, dans `villages.json` ; leurs places,
 
 - **Répartition** : quatre en bas (57 %), deux entre deux (29 %), un en l'air (14 %) ; six sortes, `barge` deux fois. La règle pour quatre à sept villages est tenue.
 - **Un seul écart sur les sortes proposées par l'outil** : `roofs` au lieu de `clearing` à Narbonne, pour le pont des Marchands, bâti de maisons.
-- **Écarts** : 22,9, 17,2, 18,6, 18,3, 18,6, 22,8 et 15,5 km. Le dernier ne laisse que 530 m de jeu à la gare de Maguelone, vers l'avant.
+- **Écarts** : 22,9, 17,2, 18,6, 18,3, 18,9, 22,4 et 15,5 km. Le dernier ne laisse que 530 m de jeu à la gare de Maguelone, vers l'avant.
 - **Les voisins** : on arrive de Perpignan par une `barge`, de Carcassonne par une `ledge` ; on repart de Montpellier par une `clearing`. Aucune sorte ne se répète.
 - **Les sept vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé, et aucun n'entre dans un arbre, un toit ou un autre plancher (le test du dépôt le dit aussi). À Narbonne, la
-  passerelle fait 23 m, au-dessus d'une rue. À Sète, le village n'a que trois maisons, et l'une est au-dessus d'une route, 46 m plus haut. Capestang est passé du km 22,8 au km 22,92 :
+  passerelle fait 23 m, au-dessus d'une rue. À Sète, le village n'a que trois maisons, à plus de 60 m
+  au-dessus d'un parc et de son bassin. Capestang est passé du km 22,8 au km 22,92 :
   les arbres y sont plus serrés.
 - **À la première gare**, ni le virage (3,5 degrés) ni la zone de vol (1 336 m) n'a donné de note.
 - **Sorte neuve proposée** : aucune.
@@ -156,6 +163,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## À reporter dans les fichiers communs
 
 - `outils/villages.mjs` : le remède ci-dessus, sans lequel `check.mjs` reste rouge.
+- `fabrique/line.py` : arrondir le cap avant de le ramener sous 360 degrés.
 - `referentiel/SOURCES.md` : le paragraphe `narbonne-montpellier/`, depuis `referentiel/lignes/narbonne-montpellier/sources.md` ; la ligne des villages ; les totaux de `carreaux/` (+ 413) et de
   `lointain/` (+ 37).
 - `referentiel/reseau.json` : Narbonne → Béziers, 40,6 km tracés pour 25,8 inscrits ; Béziers → Montpellier, 93,4 km pour 65,1. État à passer de « à faire » à « fait », une fois la route relue.

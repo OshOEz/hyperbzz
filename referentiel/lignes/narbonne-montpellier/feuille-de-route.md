@@ -119,11 +119,11 @@ sont ; `sites.json`, calculé par `outils/villages.mjs`, porte la place de chaqu
 | 40,2 | Miel-d’Orb | Béziers | Au pied d'un mât (`mast`) | aucune, à part l'air | La rive de l'Orb, 79 m sous la gare : la descente se fait face au Pont Vieux et à la cathédrale sur sa falaise |
 | 58,8 | Croisée-des-Nectars | Vias | Sur pilotis (`stilts`) | `clearing`, `canopy` | Le canal du Midi, entre deux rangs d'arbres, 240 m avant l'endroit où le Libron le traverse |
 | 77,1 | Nacre-de-Miel | Marseillan | Sur l'eau (`barge`) | `clearing`, `stilts` | L'étang de Thau, juste après le port de Marseillan ; les coquillages sont élevés au large |
-| 95,6 | Clair-de-Miel | Sète | En l'air (`air`) | `canopy`, `ledge` | Le mont Saint-Clair : le sol tombe de 107 m autour, la mer d'un côté, l'étang de l'autre |
+| 96 | Clair-de-Miel | Sète | En l'air (`air`) | `mast`, `roofs`, `canopy` | Le flanc du mont Saint-Clair, 55 m au-dessus d'un parc : les canaux de Sète s'ouvrent droit devant, le port à droite |
 | 118,4 | Lido-aux-Essaims | Villeneuve-lès-Maguelone | Sur l'eau (`barge`) | `stilts` | L'eau plate au bord de la passerelle du Pilou, l'entrée de Maguelone, entre les étangs et la mer |
 | 134,0 | Arceaux-de-Cire | Montpellier | L'arrivée | | Le premier village de `montpellier-avignon` |
 
-Les écarts : 22,9, 17,2, 18,6, 18,3, 18,6, 22,8 et 15,5 km, pour 15 à 25 permis.
+Les écarts : 22,9, 17,2, 18,6, 18,3, 18,9, 22,4 et 15,5 km, pour 15 à 25 permis.
 
 **La répartition** (règle pour 4 à 7 villages) :
 
