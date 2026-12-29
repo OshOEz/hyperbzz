@@ -7,6 +7,8 @@ description: Use when créer, construire, habiller ou reprendre un village d'abe
 
 **La photo d'ambiance est la cible, pas les quatre pièces.** Un village fini, c'est ses bâtiments, ce qui les entoure, ce qui vit au milieu et sa nuit.
 **Quand la photo et le jeu se contredisent, la photo gagne** (OshOEz, 2026-12-28) : on change le terrain, l'eau, les champs et les objets du jeu autour du village, on n'enlève rien à la photo.
+**Quand on peut, on reste dans le vrai paysage** (OshOEz, 2026-12-29) : le fond lointain est celui du vrai lieu, choisi pour ressembler à la photo ; on ne modèle que ce qui manque près du village, raccordé sans couture au vrai terrain, vu de la voie
+compris. Le niveau de qualité à atteindre est celui de Valensole.
 Restent seulement la voie, la gare, l'engin qui descend l'abeille et sa table ; on les place et on les habille pour qu'ils gênent le moins la vue de la photo.
 Tout ce que montre la photo est écrit dans la **fiche d'habillage**, `docs/villages/<NN-nom>.md`, et chaque ligne y a un sort. Rien n'est écarté en silence.
 
