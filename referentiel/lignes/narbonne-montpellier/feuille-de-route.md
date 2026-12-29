@@ -27,8 +27,8 @@ Ensérune, la cathédrale de Béziers, le volcan d'Agde et le mont Saint-Clair.
 | 41,9 | 64,8 | **Le canal du Midi** : Villeneuve, Cers, Portiragnes, Roque Haute, l'ouvrage du Libron, Vias. De petits écarts dans les vignes cassent les biefs droits |
 | 64,8 | 70,6 | Agde, ville de basalte, puis le mont Saint-Loup, son volcan. Pas de fil |
 | 70,6 | 74,9 | **Le canal du Midi** et **l'étang du Bagnas**, jusqu'à la fin du canal, au phare des Onglous |
-| 74,9 | 86,9 | **L'étang de Thau**, par sa rive nord-ouest : Marseillan, puis Mèze, les parcs à coquillages alignés au large |
-| 86,9 | 92 | La traversée de l'étang, cap sur le mont Saint-Clair, jusqu'au rocher de Roquerols. Cinq kilomètres d'eau, d'abord au-dessus des parcs, pas de fil |
+| 74,9 | 86,9 | **L'étang de Thau**, par sa rive nord-ouest : Marseillan, puis Mèze. Les parcs à coquillages du large ne sont pas dans les données : le jeu montre l'eau nue |
+| 86,9 | 92 | La traversée de l'étang, cap sur le mont Saint-Clair, jusqu'au rocher de Roquerols. Cinq kilomètres d'eau, pas de fil |
 | 92 | 95,5 | La pointe du Barrou, puis le flanc nord du mont Saint-Clair |
 | 95,5 | 99,5 | Sète par ses ponts, puis **le canal de la Peyrade** |
 | 99,5 | 106 | **Le canal du Rhône à Sète** : l'Îlou, Frontignan |
@@ -55,6 +55,7 @@ Les positions, les noms et les natures viennent de l'IGN ; ce qu'on voit est un 
 |---|---|---|---|
 | 0 | Pont des Marchands, à Narbonne | 53 m | Un pont bâti de maisons, sur la Robine |
 | 0,1 | Cathédrale Saint-Just, à Narbonne | 123 m | Le chœur, très haut au-dessus de la vieille ville |
+| 0,1 | Donjon Gilles Aycelin, à Narbonne | 11 m | La plus haute tour du palais |
 | 0,1 | Palais des Archevêques, à Narbonne | 52 m | Les tours du palais, sur la place du départ |
 | 0,4 | Pont de la Concorde | 16 m | La Robine entre ses quais |
 | 1,2 | Jardin médiéval du Moulin du Gua | 78 m | La sortie de Narbonne, au fil du canal |
@@ -67,6 +68,7 @@ Les positions, les noms et les natures viennent de l'IGN ; ce qu'on voit est un 
 | 31,6 | Le Malpas | 73 m | Le canal du Midi disparaît sous la colline et ressort de l'autre côté |
 | 33,2 | Château de Colombiers | 42 m | Le village et son port sur le canal |
 | 40,2 | Pont Vieux de Béziers | 12 m | Le vieux pont sur l'Orb, au pied de la falaise |
+| 40,5 | Jardin des Évêques, à Béziers | 15 m | Le jardin en terrasse, au pied de la cathédrale |
 | 40,5 | Cathédrale Saint-Nazaire, à Béziers | 43 m | La cathédrale au bord du vide, l'Orb en bas |
 | 41,4 | Plateau des Poètes | 25 m | Le parc en pente, vers le port du canal |
 | 41,8 | Pont du Midi, à Béziers | 37 m | On retrouve le canal |
@@ -107,6 +109,9 @@ Les positions, les noms et les natures viennent de l'IGN ; ce qu'on voit est un 
 | 133,9 | Église Sainte-Eulalie, à Montpellier | 202 m | L'église au pied du Peyrou, au sud |
 | 134,0 | Arc de triomphe de Montpellier | 156 m | L'arc, droit devant, au bout du Peyrou : c'est la route suivante qui le passe |
 
+Tout près aussi, sans être dans le tableau : l'Horreum de Narbonne (205 m) et le panoramique du mont Saint-Clair (135 m). Trop loin pour compter : la cathédrale de Maguelone (584 m au km 118,6),
+l'étang rond de Montady (2 km), le phare Saint-Clair (900 m), Bouzigues et Balaruc (1,5 km), le fort de Brescou (4,1 km).
+
 ## Les villages d'abeilles
 
 Sept villages, et l'arrivée à Montpellier. Leurs places et leurs noms sont des choix de l'agent, sauf ceux des deux nœuds, fixés pour tout le réseau. `villages.json` dit où ils
@@ -118,8 +123,8 @@ sont ; `sites.json`, calculé par `outils/villages.mjs`, porte la place de chaqu
 | 22,9 | Étang-de-Pollen | Capestang | Dans les cimes (`canopy`) | `clearing` | Un grand bouquet d'arbres à 300 m de la collégiale. L'étang asséché est derrière : l'eau est partie, les fleurs sont restées |
 | 40,2 | Miel-d’Orb | Béziers | Au pied d'un mât (`mast`) | aucune, à part l'air | La rive de l'Orb, 79 m sous la gare : la descente se fait face au Pont Vieux et à la cathédrale sur sa falaise |
 | 58,8 | Croisée-des-Nectars | Vias | Sur pilotis (`stilts`) | `clearing`, `canopy` | Le canal du Midi, entre deux rangs d'arbres, 240 m avant l'endroit où le Libron le traverse |
-| 77,1 | Nacre-de-Miel | Marseillan | Sur l'eau (`barge`) | `clearing`, `stilts` | L'étang de Thau, juste après le port de Marseillan ; les coquillages sont élevés au large |
-| 96 | Clair-de-Miel | Sète | En l'air (`air`) | `mast`, `roofs`, `canopy` | Le flanc du mont Saint-Clair, 55 m au-dessus d'un parc : les canaux de Sète s'ouvrent droit devant, le port à droite |
+| 77,1 | Nacre-aux-Butineuses | Marseillan | Sur l'eau (`barge`) | `clearing`, `stilts` | L'étang de Thau, juste après le port de Marseillan ; les coquillages sont élevés au large |
+| 96 | Clair-de-Miel | Sète | En l'air (`air`) | `mast`, `roofs`, `canopy` | Le flanc du mont Saint-Clair, 55 m au-dessus des arbres d'un parc, plus de 60 m au-dessus de son sol : les canaux de Sète s'ouvrent droit devant, le port à droite |
 | 118,4 | Lido-aux-Essaims | Villeneuve-lès-Maguelone | Sur l'eau (`barge`) | `stilts` | L'eau plate au bord de la passerelle du Pilou, l'entrée de Maguelone, entre les étangs et la mer |
 | 134,0 | Arceaux-de-Cire | Montpellier | L'arrivée | | Le premier village de `montpellier-avignon` |
 

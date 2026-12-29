@@ -3,8 +3,7 @@
 La route est faite : ligne, 424 carreaux, 88 carrés lointains, sept villages, documents. `make.py trace` ne reproche rien, aucune vue ne dépasse le budget du moteur, et les virages aux
 deux nœuds sont de 9 degrés au plus.
 
-**Un contrôle reste rouge, et il faut une décision de l'agent principal** : `villages.mjs --controle` refuse l'arrivée, « Montpellier is not a commune less than 3 km away along the
-line ». Le même refus fait échouer un test de `check.mjs`. Rien dans la route ne peut le corriger ; la cause et le remède sont dans « Les gares ».
+`villages.mjs --controle` et `check.mjs` sont verts, depuis que l'outil accepte la commune passée avant la gare (accord d'OshOEz, 2026-12-29).
 
 L'idée : suivre l'eau que l'on a tenue, jusqu'à celle que l'on ne tient plus, d'un canal à l'autre, puis de lagune en lagune.
 
@@ -59,8 +58,8 @@ Regardé sur `controle.jpg`, puis relu sur les chiffres. Le vol va de 5 à 169 m
 |---|---|
 | Ligne | 1 341 points ; 33 passages de commune, 134 reliefs, 186 bâtiments, 92 eaux |
 | Emplacements d'objets | 479 (149 berges, 66 toits, 264 arbres), au moins 101 demandés ; refaits avec le filtre des arbres dans l'eau |
-| Carreaux | 424 : 413 faits pour cette route, 11 partagés, tous à Narbonne (11 avec `carcassonne-narbonne`, dont 9 aussi avec `perpignan-narbonne`) |
-| Carrés lointains | 88 : 37 faits, 51 partagés |
+| Carreaux | 424 : 401 nouveaux, 23 déjà dans `dev`, à Narbonne et à Montpellier |
+| Carrés lointains | 88 : 7 nouveaux, 81 déjà dans `dev` |
 | Poids ajouté | 31,2 Mo (30,8 de carreaux, 0,4 de lointain), soit **0,23 Mo par km** |
 | Carreau le plus lourd | `717_6249`, à Béziers : 275 Ko |
 
@@ -124,14 +123,8 @@ Sept villages et l'arrivée à Montpellier, dans `villages.json` ; leurs places,
 - **À la première gare**, ni le virage (3,5 degrés) ni la zone de vol (1 336 m) n'a donné de note.
 - **Sorte neuve proposée** : aucune.
 
-**Ce qui n'a pas tenu : le contrôle de l'arrivée.** L'outil refuse une commune citée dont le point est à plus de 3 km le long de la ligne. Il ne connaît qu'un point par commune, celui de la mairie.
-Celle de Montpellier est au bord du Lez, à Port Marianne : la ligne passe devant au km 129,5, puis fait encore 4,5 km pour contourner la vieille ville et finir au Peyrou. La gare est pourtant
-bien dans Montpellier, où la ligne est entrée au km 128,4 et dont elle ne sort plus. Ni le nœud, ni le tracé, ni le nom de la commune, fixé pour tout le réseau, ne peuvent changer.
-
-- **Le remède proposé**, une ligne dans `outils/villages.mjs`, que cette route n'a pas le droit de modifier : accepter aussi une gare qui est dans la commune, c'est-à-dire quand la dernière entrée de
-  commune de `lieux.json` avant elle porte ce nom. Chaque passage de commune y a déjà son `s` de départ.
-  Essayé sur une copie de l'outil, hors du dépôt : « 7 villages, every check holds ».
-- Le seuil de 3 km n'a pas été changé et `lieux.json` n'a pas été retouché : le contrôle reste rouge pour cette seule raison.
+**L'arrivée à Montpellier** : la mairie, au bord du Lez, est à 4,5 km de la gare le long de la ligne, pour 3 permis. La gare est pourtant dans la commune depuis le km 128,4.
+`outils/villages.mjs` accepte maintenant ce cas.
 
 **À reporter dans `referentiel/SOURCES.md`**, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 
@@ -149,7 +142,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 - **La traversée de l'étang de Thau** (km 87,3 à 92,8) : treize minutes au ras d'une eau nue, sans parcs visibles et sans objet. Au km 88, l'image ne montre que l'eau et une rive très loin. Beau ou
   monotone, à juger en volant.
 - **Les houppiers de la Robine** (km 2 à 4,8) : la vue y est prise entre les arbres. C'est joli sur l'image ; il faut voir si la caméra traverse le feuillage.
-- **La longueur**, 1,58 pour 1,6 permis : aucun détour de plus n'est possible.
+- **La longueur**, 1,58 pour 1,6 permis : il reste 1,7 km. Un écart de 300 m vers la cathédrale de Maguelone (584 m de la ligne) semble possible ; pas fait.
 
 ## Ce qui n'est pas vérifié
 
@@ -162,10 +155,9 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 ## À reporter dans les fichiers communs
 
-- `outils/villages.mjs` : le remède ci-dessus, sans lequel `check.mjs` reste rouge.
 - `fabrique/line.py` : arrondir le cap avant de le ramener sous 360 degrés.
-- `referentiel/SOURCES.md` : le paragraphe `narbonne-montpellier/`, depuis `referentiel/lignes/narbonne-montpellier/sources.md` ; la ligne des villages ; les totaux de `carreaux/` (+ 413) et de
-  `lointain/` (+ 37).
+- `referentiel/SOURCES.md` : le paragraphe `narbonne-montpellier/`, depuis `referentiel/lignes/narbonne-montpellier/sources.md` ; la ligne des villages ; les totaux de `carreaux/` (+ 401) et de
+  `lointain/` (+ 7).
 - `referentiel/reseau.json` : Narbonne → Béziers, 40,6 km tracés pour 25,8 inscrits ; Béziers → Montpellier, 93,4 km pour 65,1. État à passer de « à faire » à « fait », une fois la route relue.
 - `docs/passation.md` : l'état de la route.
 - Les traductions : les noms des lieux, si le jeu les affiche.
