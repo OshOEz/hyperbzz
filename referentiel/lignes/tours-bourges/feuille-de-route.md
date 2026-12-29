@@ -6,7 +6,7 @@ l'Indrois à Montrésor, le Nahon à Valençay, l'Yèvre à Mehun, jusqu'à la c
 208,4 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont Wilson à Tours, au cap 110°. `angers-tours` y arrive au cap 105° et `le-mans-tours` au cap 109° : les virages sont de 5° et de 1°.
-- **Arrivée** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 123°. `bourges-moulins` repart au cap 135° : le virage est de 12°. On arrive
+- **Arrivée** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 123°. `bourges-moulins` repart au cap 134° : le virage est de 11°. On arrive
   du nord-ouest par l'Yèvre, dans le sens où l'on repart : rien n'est ajouté pour tourner.
 
 Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 décembre 2026.
@@ -19,10 +19,10 @@ Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 dé
 | 1,8 | 24,5 | **La Loire**, vers l'amont, d'une rive à l'autre : Marmoutier, Rochecorbon, les îles de Vouvray, Montlouis, Lussault |
 | 24,5 | 28,5 | Amboise : le château, le Clos Lucé, puis la pagode de Chanteloup |
 | 28,5 | 32,4 | La forêt d'Amboise, par ses étangs |
-| 32,4 | 38,5 | Les vignes, le vallon du **ruisseau de Mesvres**, puis Civray |
+| 32,4 | 38,5 | Les vignes, le vallon du ruisseau de Mesvres, coupé au km 35, puis Civray |
 | 38,5 | 40,4 | Le Cher et Chenonceau |
 | 40,4 | 47,3 | **Le Pilette**, un ruisseau, vers l'amont : Francueil, le moulin du Beugnon, l'étang de Brosse |
-| 47,3 | 51 | Luzillé et l'étang de Fosse-Maure |
+| 47,3 | 51 | Luzillé, puis un étang sans nom au sud du hameau de Fosse Maure |
 | 51 | 56,7 | **Le ruisseau d'Orfeuil**, vers l'aval, jusqu'à Chédigny |
 | 56,7 | 61 | **L'Indrois**, vers l'aval, jusqu'à l'Indre et au château d'Azay-sur-Indre |
 | 61 | 71 | **L'Indre**, vers l'amont : l'Isle Thimé, les prés de Chambourg |
@@ -40,7 +40,7 @@ Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 dé
 | 207 | 208,4 | Bourges : le palais Jacques-Cœur, puis la cathédrale |
 
 Le contrôle compte comme suivis 76 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins (le minimum est de 60 %). Le ruisseau
-de Mesvres est trop court pour compter : il n'est pas déclaré. Aucun tronçon ne dépasse 2 km tout droit ; le plus long en fait 1,85. Aucun virage ne dépasse 30°.
+de Mesvres est coupé, pas suivi : il n'est pas déclaré. Aucun tronçon ne dépasse 2 km tout droit ; le plus long en fait 1,85. Aucun virage ne dépasse 30°.
 
 Deux traversées de ville sont déclarées, 2,8 km en tout : Tours (km 0,7 à 2,7) et Bourges (km 207,5 à 208,3). Vierzon, longé par le Cher (km 173 à 179), n'en a pas besoin.
 
@@ -51,7 +51,7 @@ Deux traversées de ville sont déclarées, 2,8 km en tout : Tours (km 0,7 à 2,
 - **Le poste électrique de Marmagne**, d'où partent cinq grandes lignes. Du km 195,5 au km 197,3, on les coupe en travers, entre deux pylônes, à plus de 60 m de chacun. On ne peut
   pas les éviter : elles barrent toute la vallée de l'Yèvre.
 - **Les voies ferrées de Saint-Pierre-des-Corps**, en restant sur la Loire, et **les zones industrielles** de Chabris, de Vierzon et de Bourges.
-- **Les autoroutes** : elles sont croisées, jamais suivies. A10 (km 2), A85 (km 44,5), A20 (km 173), A71 (km 186,5).
+- **Les autoroutes** : elles sont croisées, jamais suivies. A10 (km 2,3), A85 (km 44,3), A20 (km 173,9), A71 (km 186,8).
 - **La forêt** : 4 km dans celle d'Amboise et 3 km dans celle de Loches, par les étangs et la clairière du Liget.
 
 ## Les lieux remarquables
@@ -106,10 +106,10 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus.
 | 149,8 | Église Saint-Julien de Saint-Julien-sur-Cher | 265 m | Le village au bord d'un méandre du Cher |
 | 155,2 | Église de Saint-Loup-sur-Cher | 279 m | L'église au bord de la rivière |
 | 157,6 | Église Saint-Urbain de Mennetou-sur-Cher | 208 m | La petite ville close, contre le canal de Berry |
-| 160,5 | Église Saint-Martin de Châtres-sur-Cher | 222 m | Le bourg entre le canal et le Cher |
+| 160,5 | Église Saint-Martin de Châtres-sur-Cher | 222 m | Le bourg sur la rive droite ; le canal de Berry le sépare du Cher |
 | 166,4 | Château de Rozay | 154 m | Le château, au bord des bois |
 | 168 | Île du Prieuré | 234 m | Une île du Cher |
-| 174 | Pont Charles-Cliquet, à Vierzon | 27 m | Le premier pont de Vierzon |
+| 174 | Pont Charles-Cliquet, à Vierzon | 27 m | Le pont de l'autoroute A20 sur le Cher, à l'entrée de Vierzon |
 | 175,9 | Île du Saint-Esprit, à Vierzon | 8 m | L'île, au milieu des ponts de Vierzon |
 | 178,7 | Château de Chaillot | 165 m | Le château, à la sortie de la ville |
 | 183,1 | Église Saint-Aignan de Brinay | 241 m | La petite église de Brinay, connue pour ses fresques |
@@ -118,7 +118,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus.
 | 191,3 | Collégiale Notre-Dame de Mehun-sur-Yèvre | 103 m | La collégiale, à côté du château |
 | 198,8 | Église de Marmagne | 231 m | Le village au bord du canal de Berry |
 | 207,5 | Chapelle de l'Hôtel-Dieu de Bourges | 72 m | Les premières rues de Bourges |
-| 207,9 | Palais Jacques-Cœur | 33 m | Les tourelles et les toits du palais |
+| 207,9 | Palais Jacques-Cœur | 33 m | Les tourelles et les toits du palais : la ligne survole son côté nord-est |
 | 208,3 | Cathédrale Saint-Étienne de Bourges | 69 m | Les cinq portails et les deux tours : l'arrivée est à leur pied |
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les fresques de Brinay, le château disparu de Chanteloup, les pyramides de Saint-Ours, le passé de la Corroirie.
@@ -126,7 +126,7 @@ Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les fresq
 ## Les grands lieux laissés de côté
 
 - **Montrichard et Saint-Aignan** : le Cher y passe, mais il aurait fallu choisir entre lui et Loches, qui est 20 km plus au sud. Faire les deux dépasse 1,6 fois le vol d'oiseau.
-- **Selles-sur-Cher** : le Nahon rejoint le Cher par Chabris, 8 km en amont. Aller à Selles obligerait à revenir sur ses pas.
+- **Selles-sur-Cher** : le Nahon mène au Fouzon, puis on rejoint le Cher à Chabris, 8 km en amont. Aller à Selles obligerait à revenir sur ses pas.
 - **Graçay** : à l'écart des deux rivières ; le Cher et Mennetou sont plus beaux et font un vrai fil.
 - **Montpoupon** : le château est à 6 km du tracé, sur une autre route vers Loches, sans rivière à suivre.
 - **Villandry, Azay-le-Rideau et le bas de la Loire** : de l'autre côté de Tours.
