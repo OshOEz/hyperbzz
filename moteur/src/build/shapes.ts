@@ -45,6 +45,8 @@ export function rod(heap: Heap, a: Vector3, b: Vector3, ra: number, rb: number, 
   const around = Array.from({ length: sides + 1 }, (_, i) => { const t = i / sides * 2 * Math.PI; return side.clone().multiplyScalar(Math.cos(t)).addScaledVector(other, Math.sin(t)); });
   for (let i = 0; i < sides; i++) for (const [k, end] of [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]) corner(heap, (end ? b : a).clone().addScaledVector(around[k], end ? rb : ra), around[k], FULL, FULL, paint, shade, sway[end]);
 }
+/** A flat stone, from its rim in turn, seen from above. */
+export function slab(heap: Heap, rim: Vector3[], colour: Color): void { const up = new Vector3(0, 1, 0); for (let k = 1; k + 1 < rim.length; k++) for (const p of [rim[0], rim[k], rim[k + 1]]) corner(heap, p, up, FULL, FULL, colour, 1); }
 /** A round flat top. */
 export function disc(heap: Heap, middle: Vector3, r: number, colour: Color | string): void {
   const up = new Vector3(0, 1, 0), paint = new Color(colour), rim = (k: number) => middle.clone().add(new Vector3(Math.cos(k / 4 * Math.PI) * r, 0, -Math.sin(k / 4 * Math.PI) * r));
