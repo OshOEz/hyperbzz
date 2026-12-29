@@ -1,11 +1,11 @@
 # Les Pavillons de Zinc (07-zinc) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites, plan de l'Architecte fait le 2026-12-29 ; rien n'est posé dans le jeu, et tous les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en huit tours ; tous les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : `chartres-paris`, clairière à ouvrir dans la forêt de l'étang de la Tour (620 015 ; 6 843 705), km 53,6, voie à 98 m, façade 180° ; **choix de l'agent**, d'après [lieux.md](lieux.md). Aucune gare sur cette ligne : une halte est à concevoir
+- **Ligne et lieu** : `chartres-paris`, clairière ouverte dans la forêt de l'étang de la Tour, (619 575 ; 6 843 125), km 52,9, voie à 97 m, façade 195° ; **choix de l'agent**, voir « Le lieu ». Aucune gare sur cette ligne : le village n'est pas une halte (`"halt": null`), il se voit en vol
 - **Bâtiments** (pièce, modèle, crédits) : Auberge à arcades, Tour de l'Allée, Maison à mansarde (six fois), Orangerie, Pavillon suspendu (quatre fois). `village-zinc-{auberge,tour,maison,orangerie,pavillon}.glb`, vus sur leurs quatre côtés (6,3 m, 15 m, 4,3 m, 6,8 m et 2,4 m de haut).
   242 crédits : 132 le 2026-12-28, puis 110 le 2026-12-29 pour refaire la maison et l'orangerie et faire le pavillon, depuis la photo
-- **Dernière comparaison** : aucune
+- **Dernière comparaison** : 2026-12-29, `--place=-4.2,124.8,16.4,-1.9,11.1,20 --ciel soleil@10` : coins des bâtiments à 4,9 px en moyenne sur 1 536, médiane 4,3, au pire 14,9 (la plateforme de la tour), 60 points
 
 ## Les pièces
 
@@ -29,7 +29,12 @@ La colonne « Bord droit » donne la part du côté de la silhouette qui suit un
 
 ## Le lieu
 
-**Retenu, choix de l'agent : la forêt de l'étang de la Tour**, (620 015 ; 6 843 705) en Lambert-93, km 53,6 de `chartres-paris`, façade au sud (180°). Mesuré dans [lieux.md](lieux.md) : bois sur 100 % des 45 m et 98 % du champ de la photo, dénivelé de
+**Posé en (619 575 ; 6 843 125), façade 195°, choix de l'agent**, à 730 m du premier point retenu : celui-ci, (620 015 ; 6 843 705), est à 15 m du bord de son carreau et dans une retenue d'eau que le moteur dessine. Le nouveau est entièrement boisé, à 66 m au moins de
+chaque bord, sans eau ; `land` y rabote environ 3 m de relief, et s'arrête à 195 m derrière le milieu, où le vrai sol descend. L'abeille y arrive presque dans l'axe de la photo.
+
+### Le premier choix
+
+**La forêt de l'étang de la Tour**, (620 015 ; 6 843 705) en Lambert-93, km 53,6 de `chartres-paris`, façade au sud (180°). Mesuré dans [lieux.md](lieux.md) : bois sur 100 % des 45 m et 98 % du champ de la photo, dénivelé de
 0,9 m dans 45 m, versants boisés de 45 m derrière, aucun bâtiment à moins de 373 m. La photo gagne sur le vrai terrain : la clairière et l'allée s'ouvrent dans le bois. À y vérifier : le plan demande un sol plat de 170 m du sud au nord sur 42 m de large,
 plus 42 m de vue dégagée au sud, au-delà des 45 m mesurés ; et l'eau est à 112 m.
 
@@ -171,57 +176,57 @@ La photo gagne sur le vrai terrain (OshOEz, 2026-12-28) : aucune ligne n'attend 
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge à arcades : pierre blonde, toit à la Mansart en zinc, neuf lucarnes visibles, balcons de fer, quatre souches de cheminée | avant gauche | jour | absent | fort | réutiliser | pièce 01 refaite : balcons, lucarnes, mitres et chaînes d'angle sont dans la pièce | non | à faire |
-| 2 | Galerie ouverte sous les arcades, portes bleues au fond | rez-de-chaussée de l'auberge, deux côtés | jour | absent | fort | réutiliser | déjà dans le modèle : arches ouvertes, portes bleues au fond | non | à faire |
-| 3 | Six maisons à mansarde, trois de chaque côté de l'allée, tournées pareil, volets bleus, mitres de terre cuite | centre, en deux rangs | jour | absent | fort | réutiliser | `village-zinc-maison`, refaite depuis la photo, six fois à `scale` 1,02 | non | à faire |
-| 4 | Tour carrée très élancée, plateforme en encorbellement à garde-corps de fer, lanternon à toit de zinc et flèche | droite, dans les arbres | jour | absent | fort | réutiliser | pièce 02, 12,1 m, l'avancée vers l'avant droit. Petit socle clair : genre `yard` | non | à faire |
-| 5 | Orangerie au bout de l'axe : trois grandes baies cintrées vitrées à menuiseries bleues, long toit de zinc | fond, au centre | jour | absent | fort | réutiliser | `village-zinc-orangerie`, refaite depuis la photo, à `scale` 1,05 : baies vitrées et petits bois sont dans la pièce, sans genre `glazing` | non | à faire |
-| 6 | Quatre pavillons suspendus en l'air : plateau rond, garde-corps, petit toit de zinc, dessous en cône | deux à gauche, deux à droite, au-dessus des arbres | jour | absent | fort | réutiliser | flottants, comme sur la photo (choix de l'agent). `village-zinc-pavillon`, 2,4 m de large, quatre fois dans `pieces` avec son `up` et `scale` [1 ; 0,84 ; 1] ; l'avancée du troisième n'est pas reprise | non | à faire |
-| 7 | Cour de gravier clair autour de l'auberge | avant | jour | absent | fort | réutiliser | genre `yard`, bords nets | non | à faire |
-| 8 | Grande allée droite et claire, de l'auberge à l'orangerie | centre | jour | absent | fort | réutiliser | genre `yard` tout en longueur, 100 m sur 2,3 à 2,8 m ; `path` y creuserait des ornières | non | à faire |
-| 9 | Allées secondaires : entre les parterres, devant les maisons, vers la tour, sentiers de forêt | partout | jour | absent | moyen | réutiliser | genre `path`, 0,4 à 2,4 m selon le plan, sans ornières | non | à faire |
-| 10 | Double rang d'arbres taillés en boule, sept cimes vues à gauche, huit à droite | bords de l'allée | jour | absent | fort | réutiliser | l'`orchard` de `dressing.ts` avec un vert franc : la même couleur que demande la fiche de Lyon (n° 26) ; 3,2 m, un tous les 6 à 7 m d'après les ombres, donc une quinzaine par côté | non | à faire |
-| 11 | Hautes haies taillées au carré, autour des jardins des maisons et de l'orangerie | centre et fond | jour | absent | fort | code | genre `hedge` : un volume de feuilles à dessus plat le long d'une ligne, `size` pour la hauteur, 0,5 à 0,7 m, 1 m au fond | non | à faire |
-| 12 | Parterres à la française : bordures de buis basses, gazon, fleurs blanches et gris-vert | devant l'auberge, devant l'orangerie | jour | absent | fort | code | `hedge` à 0,25 m en contours fermés, `tuft` clairs dedans ; `bed` planterait de la lavande | oui | à faire |
-| 13 | Forêt de grands chênes serrés, tout autour | tout le pourtour | jour | partiel : les vrais bois de l'IGN, sur 98 % du champ | fort | réutiliser | la vraie forêt du lieu, ouverte par `land` au village, à l'allée et à la vue ; une couronne d'`orchard` de 4 à 6 m en lisière, pour que la tour dépasse | non | à faire |
-| 14 | Tables rondes de terrasse et leurs chaises : huit lisibles, une sous chaque arche sauf la quatrième, qui est l'entrée | sous et devant les arcades | jour | absent | moyen | code | genre `table` : plateau et pied en `rod`, trois chaises en `block`, fer sombre | oui | à faire |
-| 15 | Pots de terre cuite à boule de buis, dix de 0,6 m et trois petits ; quatre orangers en boule sur tige | pied de l'auberge ; devant l'orangerie | jour | absent | moyen | réutiliser | genre `pot`, avec une boule ronde sans fleurs roses ; tige en `rod` pour les orangers | non | à faire |
-| 16 | Ifs et cyprès en cône, six grands et une dizaine de petits | angles de la cour, jardins, côtés de l'orangerie | jour | absent | moyen | réutiliser | genre `cypress`, 0,7 à 3,6 m ; 5,6 m pour les deux de l'orangerie | non | à faire |
-| 17 | Grands chênes isolés, tronc et branches visibles | avant droit, bord gauche, derrière la tour | jour | absent | fort | réutiliser | `orchard` de 3,6 à 6 m, sept, et un de 8,4 m au bord gauche ; celui de droite, 5,9 m et très large, ferme l'image | oui | à faire |
-| 18 | Arbres moyens et buissons du premier plan | tout le bord avant | jour | absent | moyen | réutiliser | `orchard` à 2 à 4 m et `bush`, par groupes irréguliers | non | à faire |
-| 19 | Rond-point planté : allée en anneau autour d'un massif rocailleux | derrière l'auberge, à droite | jour | absent | moyen | réutiliser | `path` en boucle, `ring` de pierres, `bush` au milieu | non | à faire |
-| 20 | Muret de pierre à chaperon plat, en équerre | avant droit | jour | absent | moyen | réutiliser | genre `wall`, 0,5 m sur la photo, 0,6 dans le jeu, et une file de `block` plats dessus | oui | à faire |
-| 21 | Portail : deux piliers à boule de pierre, petite grille de fer | avant, au bout du muret | jour | absent | moyen | code | piliers en `block`, boule, grille en `rod` ; le genre `gate` est une barrière de champ | non | à faire |
-| 22 | Sous-bois : herbe rase, touffes, petites fleurs, pierres éparses | droite et avant droit | jour | partiel : le sol du jeu | faible | réutiliser | genre `rubble` et des `bush` bas | non | à faire |
-| 23 | Un gros rocher gris arrondi, et deux petits | droite | jour | absent | faible | réutiliser | le genre `rock` prévu pour Lyon (n° 33), quand il existe ; sinon un `block` très usé | non | à faire |
-| 24 | Jarre sombre et petits objets clairs dans les massifs | derrière l'auberge, à droite | jour | absent | faible | réutiliser | la jarre prévue pour Lyon (n° 25) ; les objets clairs, illisibles, ne sont pas repris | non | à faire |
-| 25 | Forêt ondulée jusqu'à l'horizon, brume légère | arrière | jour | partiel : le vrai relief et le voile du ciel | faible | réutiliser | le lointain du moteur ; derrière le lieu retenu, des versants boisés montent de 45 m | non | à faire |
+| 1 | Auberge à arcades : pierre blonde, toit à la Mansart en zinc, neuf lucarnes visibles, balcons de fer, quatre souches de cheminée | avant gauche | jour | posée, `scale` [1,04 ; 0,99 ; 1,12] | fort | réutiliser | pièce 01 refaite : balcons, lucarnes, mitres et chaînes d'angle sont dans la pièce | non | fait |
+| 2 | Galerie ouverte sous les arcades, portes bleues au fond | rez-de-chaussée de l'auberge, deux côtés | jour | présent | fort | réutiliser | déjà dans le modèle : arches ouvertes, portes bleues au fond | non | fait |
+| 3 | Six maisons à mansarde, trois de chaque côté de l'allée, tournées pareil, volets bleus, mitres de terre cuite | centre, en deux rangs | jour | posées, `scale` [1,18 ; 0,95 ; 0,96] | fort | réutiliser | `village-zinc-maison`, refaite depuis la photo, six fois à `scale` 1,02 | non | fait |
+| 4 | Tour carrée très élancée, plateforme en encorbellement à garde-corps de fer, lanternon à toit de zinc et flèche | droite, dans les arbres | jour | posée, `scale` [0,73 ; 0,88 ; 0,71], socle au genre `court` | fort | réutiliser | pièce 02, 12,1 m, l'avancée vers l'avant droit. Petit socle clair : genre `yard` | non | fait |
+| 5 | Orangerie au bout de l'axe : trois grandes baies cintrées vitrées à menuiseries bleues, long toit de zinc | fond, au centre | jour | posée, `scale` 1,05 | fort | réutiliser | `village-zinc-orangerie`, refaite depuis la photo, à `scale` 1,05 : baies vitrées et petits bois sont dans la pièce, sans genre `glazing` | non | fait |
+| 6 | Quatre pavillons suspendus en l'air : plateau rond, garde-corps, petit toit de zinc, dessous en cône | deux à gauche, deux à droite, au-dessus des arbres | jour | posés, `scale` [1 ; 0,84 ; 1], modèle recuit à 1 200 triangles | fort | réutiliser | flottants, comme sur la photo (choix de l'agent). `village-zinc-pavillon`, 2,4 m de large, quatre fois dans `pieces` avec son `up` et `scale` [1 ; 0,84 ; 1] ; l'avancée du troisième n'est pas reprise | non | fait |
+| 7 | Cour de gravier clair autour de l'auberge | avant | jour | présente | fort | réutiliser | genre `court`, nouveau : un contour de gravier à bords nets | non | fait |
+| 8 | Grande allée droite et claire, de l'auberge à l'orangerie | centre | jour | présente | fort | réutiliser | genre `court` | non | fait |
+| 9 | Allées secondaires : entre les parterres, devant les maisons, vers la tour, sentiers de forêt | partout | jour | présentes | moyen | réutiliser | genre `alley`, nouveau : gravier sans ornière ; les traverses à 0,6 m | non | fait |
+| 10 | Double rang d'arbres taillés en boule, sept cimes vues à gauche, huit à droite | bords de l'allée | jour | seize par côté | fort | réutiliser | genre `oak`, nouveau, de 3,5 m, un tous les 6 m | non | fait |
+| 11 | Hautes haies taillées au carré, autour des jardins des maisons et de l'orangerie | centre et fond | jour | présentes | fort | code | genre `hedge`, nouveau, hauteur du relevé × 1,3 | non | fait |
+| 12 | Parterres à la française : bordures de buis basses, gazon, fleurs blanches et gris-vert | devant l'auberge, devant l'orangerie | jour | présents ; gazon moins fourni que sur la photo | fort | code | genre `parterre`, nouveau, avec sa broderie quand il est grand | oui | fait |
+| 13 | Forêt de grands chênes serrés, tout autour | tout le pourtour | jour | présente dans tout le cadre | fort | réutiliser | genres `undergrowth` et `grove`, nouveaux : des couronnes de chêne qui ne portent pas d'ombre ; autour, de vrais bois du moteur par `land.woods` | non | fait |
+| 14 | Tables rondes de terrasse et leurs chaises : huit lisibles, une sous chaque arche sauf la quatrième, qui est l'entrée | sous et devant les arcades | jour | présentes ; les chaises se lisent, les plateaux moins | moyen | code | genre `table`, nouveau | oui | fait |
+| 15 | Pots de terre cuite à boule de buis, dix de 0,6 m et trois petits ; quatre orangers en boule sur tige | pied de l'auberge ; devant l'orangerie | jour | présents | moyen | réutiliser | genre `boxPot`, nouveau | non | fait |
+| 16 | Ifs et cyprès en cône, six grands et une dizaine de petits | angles de la cour, jardins, côtés de l'orangerie | jour | présents | moyen | réutiliser | genre `yew`, nouveau : plus trapu que `cypress` | non | fait |
+| 17 | Grands chênes isolés, tronc et branches visibles | avant droit, bord gauche, derrière la tour | jour | présents ; branches cachées par les feuilles | fort | réutiliser | genre `oak` | oui | fait |
+| 18 | Arbres moyens et buissons du premier plan | tout le bord avant | jour | présents | moyen | réutiliser | genre `shrub`, nouveau : un jeune chêne à partir de 1,6 m, un buisson en dessous | non | fait |
+| 19 | Rond-point planté : allée en anneau autour d'un massif rocailleux | derrière l'auberge, à droite | jour | présent | moyen | réutiliser | genres `alley` et `parterre` | non | fait |
+| 20 | Muret de pierre à chaperon plat, en équerre | avant droit | jour | présent ; pierres plus grosses que sur la photo | moyen | réutiliser | genre `parapet`, nouveau | oui | fait |
+| 21 | Portail : deux piliers à boule de pierre, petite grille de fer | avant, au bout du muret | jour | présent | moyen | code | genres `pillar` et `grille`, nouveaux | non | fait |
+| 22 | Sous-bois : herbe rase, touffes, petites fleurs, pierres éparses | droite et avant droit | jour | présent, plus lisse que sur la photo | faible | réutiliser | genres `undergrowth`, `rubble` et `shrub` bas | non | fait |
+| 23 | Un gros rocher gris arrondi, et deux petits | droite | jour | présents | faible | réutiliser | genre `rock`, nouveau | non | fait |
+| 24 | Jarre sombre et petits objets clairs dans les massifs | derrière l'auberge, à droite | jour | présente | faible | réutiliser | genre `jar`, nouveau | non | fait |
+| 25 | Forêt ondulée jusqu'à l'horizon, brume légère | arrière | jour | présent ; une bande de forêt du moteur, plus verte, dépasse au bord haut | faible | réutiliser | le lointain du moteur ; derrière le lieu retenu, des versants boisés montent de 45 m | non | fait |
 | 26 | Éclats blancs semés dans l'herbe | avant droit | jour | absent | faible | écarté | défauts de l'image : ils ne représentent rien de reconnaissable | non | écarté |
 
 ### De nuit
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 27 | Neuf lanternes pendues dans les arches, voûtes orangées | auberge | nuit | absent | fort | réutiliser | `bulbs` pour les neuf. Huit lampes au plus par bâtiment : une lampe pour deux arches dans la fiche de style | non | à faire |
-| 28 | Nappe de lumière sur le gravier, devant les arcades | cour | nuit | absent | fort | réutiliser | genre `spill`, une nappe par groupe d'arches | non | à faire |
-| 29 | Petites appliques sur les piles des arches et à l'étage | auberge, façade | nuit | absent | moyen | réutiliser | `bulbs`, une dizaine, sans lampe | non | à faire |
-| 30 | Fenêtres de l'étage et lucarnes allumées ; les deux lucarnes de gauche éteintes | auberge | nuit | absent | fort | réutiliser | genres `lit` et `pane` sur la pièce 01 | non | à faire |
-| 31 | Maisons : deux fenêtres et une lucarne allumées par petit côté | les six maisons | nuit | absent | fort | réutiliser | `pane` sur la pièce 03, pas les mêmes d'une copie à l'autre | non | à faire |
-| 32 | Orangerie allumée de l'intérieur, trois baies dorées | fond | nuit | absent | fort | réutiliser | une ou deux lampes dans la pièce, `lit` et `pane` devant les vitres, opaques, du n° 5, `spill` devant | non | à faire |
-| 33 | Lanternon de la tour, le point le plus vif de l'image, comme un phare | sommet de la tour | nuit | absent | fort | réutiliser | une lampe forte, une grosse ampoule `bulbs` (`size`), dont le halo suffit ; pas de rayons d'objectif | non | à faire |
-| 34 | Fentes de la tour allumées, dessous de la plateforme éclairé | tour | nuit | absent | moyen | réutiliser | `pane` dans les ouvertures ; deux lampes sous l'encorbellement | non | à faire |
-| 35 | Pavillons suspendus : vitres dorées, rang d'ampoules sous le plateau | les quatre | nuit | absent | fort | réutiliser | `bulbs` en cercle et une lampe par pavillon | non | à faire |
-| 36 | Balises au ras du sol, des deux côtés de l'allée | allée | nuit | absent | fort | réutiliser | genre `lamp`, huit par côté, face à face, une paire tous les 8 à 16 m, au bord de l'allée | non | à faire |
-| 37 | Balises des jardins, des haies, des sentiers et de la tour | partout | nuit | absent | moyen | réutiliser | genre `lamp`, vingt-trois relevées, plus rares vers la forêt | non | à faire |
-| 38 | Flammes plus vives : portail, bout du muret, parterre de devant | avant | nuit | absent | moyen | réutiliser | `lamp`, quatre ou cinq, plus fortes | non | à faire |
-| 39 | Troncs et rocher éclairés d'en bas | lisière droite, gauche des maisons | nuit | absent | faible | réutiliser | une `lamp` au pied de quatre ou cinq arbres du décor : leur lumière est déjà cuite sur les formes `solid` | non | à faire |
+| 27 | Neuf lanternes pendues dans les arches, voûtes orangées | auberge | nuit | présentes, huit lampes au plus | fort | réutiliser | `bulbs` pour les neuf. Huit lampes au plus par bâtiment : une lampe pour deux arches dans la fiche de style | non | fait |
+| 28 | Nappe de lumière sur le gravier, devant les arcades | cour | nuit | présente | fort | réutiliser | genre `spill`, une nappe par groupe d'arches | non | fait |
+| 29 | Petites appliques sur les piles des arches et à l'étage | auberge, façade | nuit | absent | moyen | réutiliser | `bulbs`, une dizaine, sans lampe | non | à reprendre : au-delà des huit lampes, des `bulbs` seuls ne se liraient pas à cette taille |
+| 30 | Fenêtres de l'étage et lucarnes allumées ; les deux lucarnes de gauche éteintes | auberge | nuit | présentes, sauf les deux lucarnes de gauche | fort | réutiliser | genres `lit` et `pane` sur la pièce 01 | non | fait |
+| 31 | Maisons : deux fenêtres et une lucarne allumées par petit côté | les six maisons | nuit | présentes, pareilles sur les six | fort | réutiliser | `pane` sur la pièce 03, pas les mêmes d'une copie à l'autre | non | fait |
+| 32 | Orangerie allumée de l'intérieur, trois baies dorées | fond | nuit | présente | fort | réutiliser | genre `bay`, nouveau : une grande vitre cintrée allumée | non | fait |
+| 33 | Lanternon de la tour, le point le plus vif de l'image, comme un phare | sommet de la tour | nuit | présent, moins vif que sur la photo | fort | réutiliser | une lampe forte, une grosse ampoule `bulbs` (`size`), dont le halo suffit ; pas de rayons d'objectif | non | fait |
+| 34 | Fentes de la tour allumées, dessous de la plateforme éclairé | tour | nuit | présentes | moyen | réutiliser | `pane` dans les ouvertures ; deux lampes sous l'encorbellement | non | fait |
+| 35 | Pavillons suspendus : vitres dorées, rang d'ampoules sous le plateau | les quatre | nuit | présents | fort | réutiliser | `bulbs` en cercle et une lampe par pavillon | non | fait |
+| 36 | Balises au ras du sol, des deux côtés de l'allée | allée | nuit | présentes | fort | réutiliser | genre `lamp`, huit par côté, face à face, une paire tous les 8 à 16 m, au bord de l'allée | non | fait |
+| 37 | Balises des jardins, des haies, des sentiers et de la tour | partout | nuit | présentes | moyen | réutiliser | genre `lamp`, vingt-trois relevées, plus rares vers la forêt | non | fait |
+| 38 | Flammes plus vives : portail, bout du muret, parterre de devant | avant | nuit | présentes | moyen | réutiliser | `lamp`, quatre ou cinq, plus fortes | non | fait |
+| 39 | Troncs et rocher éclairés d'en bas | lisière droite, gauche des maisons | nuit | présents | faible | réutiliser | une `lamp` au pied de quatre ou cinq arbres du décor : leur lumière est déjà cuite sur les formes `solid` | non | fait |
 | 40 | Balises qui guident l'envol au-dessus des arbres (fiche PDF, pas sur la photo) | de la tour vers la forêt | nuit | absent | moyen | plus tard | version simple maintenant : n° 35 et 36 allumés ensemble. Ensuite, le même décalage que la file de Lyon (n° 49) | non | à faire |
 | 41 | Lune, nuages et ciel bleu | en haut à droite | nuit | absent : ciel violet | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel, commun à toute la ligne | non | écarté |
 
 ## Ce que l'agent a tranché, à corriger au besoin
 
-1. **Le lieu** : la forêt de l'étang de la Tour. Il reste à poser les gares de la route et à valider la conception d'une halte, qui est une décision d'OshOEz.
-2. **La longueur de l'allée** : celle de la photo, avec six maisons. Les limites de 23 et 45 m du moteur s'élargissent pour ce village, on ne resserre pas.
+1. **Le lieu** : la forêt de l'étang de la Tour, au km 52,9. Le village se voit en vol ; en faire une halte demanderait les gares de la route, une décision d'OshOEz.
+2. **La longueur de l'allée** : celle de la photo, avec six maisons. Un village qui a son terrain (`land`) n'a plus la limite de 23 m, et les distances d'affichage comptent depuis son bord (`awayFrom`) : on ne resserre pas.
 3. **Les pavillons suspendus** (n° 6, 35) : flottants, sans mât, comme sur la photo.
 4. **Les pièces refaites** : maison, orangerie et pavillon suspendu, 110 crédits. Le pavillon garde ses dix côtés : le refaire coûterait 34 crédits, pour un objet de 80 px sur la photo.
 
@@ -347,14 +352,31 @@ Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à génér
 
 ## Ce qui n'est pas vérifié
 
-- Les trois modèles refaits n'ont été vus que dans `facades.mjs`, ni dans le jeu, ni de nuit.
-- Le lieu retenu n'a pas été regardé dans le moteur, et son sol n'est mesuré qu'à 45 m : le plan en demande davantage.
+- La fluidité sur un vrai téléphone : seuls les triangles et les appels sont comptés.
+- Le passage en vol en continu : le village n'a été vu que sur des images fixes, dont deux depuis la hauteur de la voie.
+- La pluie, le brouillard, l'aube et le crépuscule ; seuls le soleil de 10 h, la nuit et la neige au sol ont été regardés.
 - Les places du premier sondage n'ont été regardées ni sur une photo aérienne, ni dans le moteur ; les arbres comptés sont ceux des carreaux, pas ceux que le moteur plante dans les bois.
 - La distance des pavillons et des maisons, la hauteur des masses du premier plan (pieds cachés).
-- Le budget de triangles et d'appels de dessin aux trois lieux.
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire du 2026-12-28, plan du 2026-12-29 | | | |
+| 1, 2026-12-29 | 1 à 13 absents | lieu déplacé, terrain, treize bâtiments, cour et allées | non compté |
+| 2 | forêt trop claire, pavillons cachés | `grove`, hauteurs des pavillons, haies et parterres | non compté |
+| 3 | tour et auberge trop grandes | échelles recalées au pixel, tables, pots, parapet, portail | 491 000 : trop |
+| 4 et 5 | nuit sans vitres ni lampes | vitres, baies, balises, ampoules ; les bois ne portent plus d'ombre | 442 257 et 123 |
+| 6 | avant droit vide, sable trop clair | buissons, rocaille, teintes | 434 503 et 123 |
+| 7 | vu de la voie, une plaque brune nue autour du bois | sous-bois au plus près des arbres, vrais bois jusqu'au bord, pavillon recuit | 427 745 et 123 |
+| 8 | verts tous pareils, buissons en brosse | deux verts mêlés par arbre, jeunes chênes, gravier plus gris, lampes des maisons et de la tour resserrées | 440 855 et 129 |
+
+Budget du dernier tour : `countLine` du km 51 au km 55, tous les 10 m, sur les cinq écrans : 440 855 triangles au plus (km 52,68), 129 appels au plus (km 54,1, hors du village), aucun lieu au-dessus. Avant le village : 312 364 et 128 du km 52 au km 55,5.
+La marge est de 9 000 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+
+### Ce qui reste, comparé à la photo
+
+- **La nuit** : la photo baigne dans une lune bleue, le jeu dans un noir chaud ; les toits y perdent leur bleu et la forêt ses formes. C'est la lumière commune de la nuit, traitée à part.
+- **Les feuilles** : des cartes plus grandes que les vraies ; de tout près, les couronnes se lisent en brosse.
+- **Les parterres** : gazon plus plat et moins planté.
+- **Les toits des maisons** : plus gris que bleus, parce que la teinte qui réchauffe le mur touche tout le modèle.
+- **Le bord du cadre, en haut** : un liseré de la forêt lointaine du moteur, plus verte que nos chênes. Vu de la voie, le bois du village est aussi plus sombre que la vraie forêt.
