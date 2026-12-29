@@ -61,10 +61,10 @@ function strewnAlong(line: P[], half: number, gap: number, rnd: Rnd): P[] {
   walk(line, () => gap * gap / half * 0.62, (x, z, yaw) => { const side = (rnd() + rnd() - 1) * half * 0.9 + (rnd() - 0.5) * half * 0.8, p = [x + Math.sin(yaw) * side, z + Math.cos(yaw) * side]; if (out.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > gap)) out.push(p); });
   return out;
 }
-/** Dry stone: courses with broken joints, no two stones alike, and the shadow between them. `course`: about how high each one is, in metres. */
+/** Dry stone: courses with broken joints, no two stones alike, and the shadow between them. `course`: about how high each one is, in metres; from 0.25 on, a wall holds a terrace, whose rock is that shadow. */
 function stones({ low }: Heaps, { height, rnd, palette }: Place, line: P[], high: number, course = 0.17): void {
   const courses = high < 0.4 ? 1 : Math.round(high / course), each = high / courses, thick = course > 0.25 ? 0.8 : courses > 1 ? 0.42 : 0.2 + high * 0.4, at = (x: number, z: number, up: number) => new Vector3(x, height(x, z) + up, z);
-  if (courses > 1) walk(line, () => (course > 0.25 ? 0.9 : 0.45), (x, z, yaw, long) => block(low, at(x, z, -0.1), [long, each * (courses - 1) + 0.06, thick * 0.5], '#5f4d35', rnd, { yaw, foot: 0.6 }));
+  if (courses > 1 && course < 0.25) walk(line, () => 0.45, (x, z, yaw, long) => block(low, at(x, z, -0.1), [long, each * (courses - 1) + 0.06, thick * 0.5], '#5f4d35', rnd, { yaw, foot: 0.6 }));
   for (let c = 0; c < courses; c++) walk(line, () => lerp(1.5, 3.9, rnd()) * course, (x, z, yaw, long) => {
     if (c && c === courses - 1 && rnd() < 0.14) return; // the top has lost a few
     const out = (rnd() - 0.5) * (rnd() < 0.125 ? 0.22 : 0.07), tall = each * lerp(0.92, 1.22, rnd());

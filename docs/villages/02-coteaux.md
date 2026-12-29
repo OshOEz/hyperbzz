@@ -639,6 +639,15 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 | 6 | budget | gros murs à rangs de 0,36 m, vignes sans ombre portée, plants cachés retirés, bois ouverts au nord et à gauche, lande peinte sur le sol (`heath`) | 445 399 triangles au pire, vue tournée (km 74,4), et 138 appels |
 | 7 | oliviers trop verts, taillés en parasol | `silverOlive`, venu de la Durance | inchangé, à 3 000 triangles près |
 | 8 | depuis la ligne : une tache brune autour du village et un buisson géant devant le verger | lande fondue sur 14 m, buisson ramené à 2,6 m | inchangé |
+| 9 | vol libre : cœur sombre des gros murs visible à leurs angles et à leurs bouts ; ampoule de la tour en l'air au-dessus du replat | cœur retiré, la roche de la terrasse est derrière ; ampoule rentrée dans l'ouverture | vue tournée : 442 329 et 138 ; en vol libre : jamais plus de 435 000 ni 135 |
+
+### Vol libre et arrivée sur la tour
+
+- **Budget en vol libre** : 2 989 872 vues sur ordinateur, la grille d'`outils/budget-villages.mjs` limitée à ce village (tous les 10 m et 5°, à 3 et 8 m de haut). Aucune ne dépasse 435 000 triangles ni 135 appels, seuils sous lesquels l'outil ne donne pas le chiffre exact. `crowd` n'a pas servi. Compté avant le retrait du cœur des murs, qui n'a fait qu'enlever des triangles.
+- **L'arrière**, regardé de trois côtés : rien d'ouvert, de troué ni de flottant. Le dos de l'auberge a cinq volets, celui des cabanons une fenêtre ; les terrasses y finissent en roche.
+- **Le replat de la tour** est dégagé, et un essai le tient (`coteaux.test.ts`). Son milieu, dans le modèle : [0 ; 13,70 ; 1,65]. Sur le plan : 14,8 m à gauche, 33,8 m derrière, 30,4 m au-dessus du niveau 0 (altitude 198,4 m).
+- **Sa taille** : environ 1,5 m de large entre deux rebords de 0,6 m, 2,5 m de long, ouvert au bout, adossé à l'ouverture de la tour. Assez pour se poser, **pas pour une caméra derrière elle** : elle doit se tenir au-dessus ou devant.
+- **La vue du replat** : il s'ouvre au cap 324° sur le vrai bourg, le toit de l'auberge et le verger dessous, le Rhône à gauche.
 
 ### Ce qui reste, comparé à la photo
 

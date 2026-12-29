@@ -46,3 +46,13 @@ test('Les Trois Restanques: the heath only changes the colour of the fine ground
   for (const i of middle) { assert.deepEqual(rgb(i), rgb(middle[0])); assert.ok(Math.max(...rgb(i)) > 20, `${rgb(i)}`); } // dry grass, neither black nor what was there
   for (const i of outside) assert.deepEqual(rgb(i), [...bare.color!.slice(4 * i, 4 * i + 3)]);
 });
+
+test('Les Trois Restanques: nothing stands on the flat top of the tower, where she will land', () => {
+  const tower = pieces[1], [wide, high, deep] = tower.sides, c = Math.cos(tower.yaw), s = Math.sin(tower.yaw), met = new Set<string>(); assert.equal(tower.name, 'tour');
+  // in the metres of the model: 1.5 m wide between its two edges, from its opening to its end, and 2 m over it
+  for (const [name, { position: p }] of Object.entries(meshes)) for (let i = 0; i < p.length; i += 3) {
+    const [x, y, z] = [p[i] - tower.x, p[i + 1] - tower.y, p[i + 2] - tower.z], [right, up, front] = [(x * c - z * s) / wide, y / high, (x * s + z * c) / deep];
+    if (Math.abs(right) < 0.75 && up > 13.75 && up < 15.7 && front > 0.4 && front < 2.9) met.add(`${name}, ${up.toFixed(1)} m up`);
+  }
+  assert.deepEqual([...met], []);
+});
