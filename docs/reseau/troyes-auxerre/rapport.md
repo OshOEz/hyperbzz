@@ -129,10 +129,10 @@ Cinq villages d'abeilles et l'arrivée à Auxerre, dans `villages.json` ; leurs 
 
 - **Répartition** : trois villages en bas (60 %, `clearing`, `stilts` et `mast`), un entre deux (20 %, `canopy`), un en l'air (20 %) ; cinq sortes, chacune une fois. La règle pour quatre à sept
   villages est tenue. Les sortes sont celles que l'outil propose, sans écart. Avec cette ligne, le réseau de cet arbre est à 45 %, 41 % et 14 %.
-- **Écarts** : 23,8 ; 16,5 ; 17,4 ; 24,96 et 24,5 km. Entre Saint-Florentin et Chablis, il ne reste que 40 m de jeu sous la limite de 25 km.
+- **Écarts** : 23,9 ; 16,5 ; 17,4 ; 24,96 et 24,5 km. Entre Saint-Florentin et Chablis, il ne reste que 40 m de jeu sous la limite de 25 km.
 - **Le premier village, à Troyes, est au sol (`clearing`) ; le dernier, à Chablis, est au pied d'un grand mât (`mast`).** Pour les routes voisines : le dernier village de `reims-troyes`
   ne doit pas être `clearing`, et le premier d'`auxerre-chalon` ne doit être ni `mast`, ni `air`, à cause de `sens-auxerre`. Aucun des deux n'est encore posé.
-- **Deux gares glissées après avoir regardé les vues** : Crésantignes, du km 24,4 au km 23,82, des jardins du village au bois du vallon (sept maisons au lieu de quatre) ; Saint-Florentin, de 60 m en
+- **Deux gares glissées après avoir regardé les vues** : Crésantignes, du km 24,4 au km 23,86, des jardins du village au bois du vallon (sept maisons au lieu de quatre) ; Saint-Florentin, de 60 m en
   amont (six maisons au lieu de cinq, et la vue tourne tout autour).
 - **Ce qui n'a pas tenu** : pas de gare à Beine ni à Maligny, trop près de Chablis.
 - **Les cinq vues de dessus ont été regardées**, et chaque plancher comparé au sol, aux toits et aux cimes tous les 25 cm : aucun n'est dans une cime ni dans un toit. À Saint-Florentin, la passerelle
@@ -153,6 +153,9 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 ## Doutes
 
+- **L'abbaye de Pontigny est laissée à 1,8 km, au km 68,2** (choix de l'agent principal, le 2026-12-29). La relecture montre qu'un tracé par Pontigny tiendrait dans les règles, 107,7 km. Mais
+  `sens-auxerre`, qui arrive au même nœud, a fait de cette abbaye son but et y a déjà un village : les deux routes d'Auxerre montreraient la même chose. Celle-ci garde Chablis, et son plus long passage
+  sans lieu, 12,4 km de bois.
 - **Trois mesures sont au bord de leur limite** : la longueur (1,59 pour 1,6), le plus long vol droit (1 950 m pour 2 000) et la part des fils (62 % pour 60). Un tracé retouché devra perdre ailleurs ce qu'il gagne.
 - **Du km 57,2 au km 68,5, et du km 91 au km 103,5, aucun fil.** Dans les bois de Chéu, l'image est surtout une mer de cimes. À juger en volant.
 - **Le survol des tours d'Auxerre** (km 104,7) coûte une bosse de 50 m juste avant la vieille ville. Passer à côté l'éviterait ; ce n'est pas une faute, la ligne n'est pas redessinée.

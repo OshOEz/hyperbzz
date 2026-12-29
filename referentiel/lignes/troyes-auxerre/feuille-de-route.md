@@ -47,7 +47,7 @@ route passe aussi, sans qu'ils comptent, la source de la Mogne (300 m, km 24,7) 
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
-| 0 | Cathédrale Saint-Pierre-et-Saint-Paul de Troyes | 99 m | La façade et sa tour, au départ |
+| 0 | Cathédrale Saint-Pierre-et-Saint-Paul de Troyes | 99 m | La cathédrale, derrière l'abeille au départ |
 | 0,2 | Apothicairerie de l'Hôtel-Dieu-le-Comte | 31 m | Le vieil hôtel-Dieu au bord du canal |
 | 0,4 | Basilique Saint-Urbain | 62 m | Le flanc sud de la basilique |
 | 0,6 | Église Saint-Jean-au-Marché | 108 m | L'église au milieu des maisons à pans de bois |
@@ -96,6 +96,11 @@ et 1,5), et les trois tours des hauts d'Auxerre (40,5 à 44,5 m, km 104,65 à 10
 en 63 kV, six en 225 kV, une en 400 kV. De Chéu à Ligny, la route est passée par la Montagne Blanche pour laisser à l'est une ligne qui suit la
 départementale.
 
+## Ce que la route laisse de côté
+
+- **L'abbaye de Pontigny**, à 1,8 km au km 68,2 : elle est le but de `sens-auxerre`, qui arrive au même nœud et y a un village.
+- **L'abbaye Saint-Germain d'Auxerre**, à 435 m au km 106,8 : la ligne entre par le haut de la ville, de l'autre côté.
+
 ## Les villages d'abeilles
 
 Cinq villages, tous choisis par l'agent. Les noms de Troyes et d'Auxerre sont ceux fixés pour tout le réseau. Les sortes sont celles que propose
@@ -104,13 +109,13 @@ Cinq villages, tous choisis par l'agent. Les noms de Troyes et d'Auxerre sont ce
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Vitrail-de-Cire | Troyes | `clearing` | `roofs` | Au sol de la place Saint-Pierre, sur le parvis de la cathédrale |
-| 23,8 | Berceau-de-Propolis | Crésantignes | `canopy` | `clearing` | Dans les cimes d'un bois du haut vallon de la Mogne, 900 m avant sa source |
+| 23,9 | Berceau-de-Propolis | Crésantignes | `canopy` | `clearing` | Dans les cimes d'un bois du haut vallon de la Mogne, 900 m avant sa source |
 | 40,3 | Ronde-d’Alvéoles | Ervy-le-Châtel | `air` | `clearing`, `canopy`, `ledge` | Suspendu au bord de la petite ville ronde : le sol tombe de 37 m autour, vers l'Armance |
 | 57,7 | Pont-Canal-au-Nectar | Saint-Florentin | `stilts` | `clearing`, `canopy` | Sur l'Armance, juste avant le pont-canal qui l'enjambe |
 | 82,7 | Grand-Cru-de-Miel | Chablis | `mast` | aucune, sauf l'air | Au pied des coteaux des Clos, 69 m sous la ligne, dans les vignes ; Chablis est à 800 m |
 | 107,2 | Horloge-de-Cire | Auxerre | arrivée | | Le pont Paul-Bert ; premier village d'`auxerre-chalon` |
 
-Les écarts entre deux villages : 23,8 ; 16,5 ; 17,4 ; 25 ; 24,5 km.
+Les écarts entre deux villages : 23,9 ; 16,5 ; 17,4 ; 25 ; 24,5 km.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|

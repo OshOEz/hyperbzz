@@ -1,6 +1,6 @@
 [
   { "id": "troyes", "s": 0, "name": "Vitrail-de-Cire", "place": "Troyes", "kind": "clearing" },
-  { "id": "cresantignes", "s": 23820, "name": "Berceau-de-Propolis", "place": "Crésantignes", "kind": "canopy" },
+  { "id": "cresantignes", "s": 23860, "name": "Berceau-de-Propolis", "place": "Crésantignes", "kind": "canopy" },
   { "id": "ervy-le-chatel", "s": 40340, "name": "Ronde-d’Alvéoles", "place": "Ervy-le-Châtel", "kind": "air" },
   { "id": "saint-florentin", "s": 57700, "name": "Pont-Canal-au-Nectar", "place": "Saint-Florentin", "kind": "stilts" },
   { "id": "chablis", "s": 82660, "name": "Grand-Cru-de-Miel", "place": "Chablis", "kind": "mast" },
