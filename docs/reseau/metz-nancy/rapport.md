@@ -91,7 +91,7 @@ Quatre villages, avec des écarts de 15,7 ; 19,2 ; 22,6 et 16,8 km ; le tableau 
 
 - **Les voisins** : aucune route n'arrive à Metz. Le dernier village est une barge ; le premier de `nancy-dijon` est une clairière.
 - **Le réseau** avec cette ligne : 48 % en bas, 39 % entre deux, 13 % en l'air, dans la fourchette. Aucun `mast` : les dix permis sont pris. Le test « the network balances » passe.
-- **Vues de dessus, toutes regardées** : à Metz et à Liverdun, tous les planchers sont sur l'eau ; à Corny, tous sont sur le même grand toit ; à Mousson, à 20 m au-dessus du pré, loin des arbres.
+- **Vues de dessus, toutes regardées** : à Metz et à Liverdun, tous les planchers sont sur l'eau ; à Corny, tous sont sur le même grand toit, sauf un bord de la maison 5, qui dépasse au-dessus du vide ; à Mousson, à 20 m au-dessus du pré, loin des arbres.
 - **Ce qui n'a pas tenu** : un village à Prény (km 24), entre Corny et Mousson, à moins de 15 km des deux.
 - **À noter** : à Metz la ligne est à 40 m de l'eau, la descente fait 38 m ; à Corny les maisons 6 et 7 sont sur une partie basse du toit, 5,5 m sous leur plancher.
 - **Aucune sorte neuve** proposée, aucun emblème.

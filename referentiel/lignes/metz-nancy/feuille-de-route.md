@@ -44,7 +44,7 @@ Deux traversées de ville sont déclarées, 3,1 km en tout : Pont-à-Mousson (km
 
 ## Ce que le tracé évite
 
-- **L'usine de Pont-à-Mousson et la centrale de Blénod** : on quitte la Moselle à Pont-à-Mousson pour la vallée de l'Esch. L'usine reste à 1,1 km, la centrale à 2,9 km. On évite aussi
+- **L'usine de Pont-à-Mousson et la centrale de Blénod** : on quitte la Moselle à Pont-à-Mousson pour la vallée de l'Esch. L'usine reste à 1,1 km, la centrale à 2,7 km. On évite aussi
   l'autoroute A31, dans le lit du fleuve de Belleville à Custines.
 - **Les pylônes** : aucun à moins de 45 m. La route croise des lignes à haute tension en huit endroits, entre deux pylônes : km 7,4 ; 26,8 ; 29,7 ; 37,9 ; 44,1 (400 000 volts) ;
   53,3 ; 66,8 ; 70,6. Elle reste à l'ouest de celle qui longe la côte de Xon, et passe à l'ouest du poste électrique de Frouard.
@@ -116,12 +116,14 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 57,6 | Château Corbin, à Liverdun | 198 m | Le château contre la vieille ville haute de Liverdun |
 | 63,2 | Église Saint-Epvre de Pompey | 227 m | La ville au pied des ruines de l'Avant-Garde |
 | 67,9 | Pont de Bouxières | 81 m | Le pont sur la Meurthe, dans la plaine |
-| 72,6 | Pont Vayringe | 57 m | Le pont sur le canal, à l'entrée de Nancy |
+| 72,6 | Pont Vayringe | 57 m | Le pont sur la Meurthe, à l'entrée de Nancy |
 | 73,8 | Église des Cordeliers | 75 m | L'église où reposent les ducs de Lorraine |
 | 73,8 | Palais ducal de Nancy | 85 m | Le palais et sa porterie, dans la vieille ville |
 | 73,9 | Palais du Gouvernement | 6 m | Le palais au bout de la place de la Carrière : ici commence l'axe |
 | 74 | Basilique Saint-Epvre de Nancy | 119 m | La flèche, à droite de la place |
 | 74,2 | Arc Héré | 1 m | L'arc entre les deux places : on passe dessus, la place Stanislas s'ouvre |
+
+La porte de la Craffe, à environ 160 m du km 73,6, est sur le chemin de l'arrivée. L'IGN ne la donne que comme une tour sans nom : elle n'est donc pas dans le tableau.
 
 Deux ruines comptent dans l'idée, mais l'IGN les range parmi les ruines, que le contrôle n'accepte pas : la forteresse de Prény, à 200 m du km 24, et le château de l'Avant-Garde, à
 160 m du km 62,9.
