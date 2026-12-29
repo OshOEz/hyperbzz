@@ -279,7 +279,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }); // the pot of honey goes the other way
-    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride); // her cup waits on the table until she sits
+    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     const lowered = staged ? staged.lift : seated ? 1 : 0;
     village.show(line, looks ? standing : null, lowered, staged?.prop); neighbours.show(line, looks ? standing : null, lowered);

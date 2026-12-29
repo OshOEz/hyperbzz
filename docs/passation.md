@@ -708,9 +708,10 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **La méthode est un skill** : `.claude/skills/creer-village/`. Inventaire de la photo, lieu, bâtiments par Meshy, mise en place, nuit, comparaison par un agent neuf, habillage. À suivre pour les dix-neuf autres.
 - **Où est quoi** : les places dans `referentiel/lignes/lyon-valensole/decor.json` ; les lampes et les modèles dans `moteur/src/build/styles.ts` ; les formes de l'habillage dans `dressing.ts` et `shapes.ts` ; le
   dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les autres lignes qui arrivent là montrent le même village.
-- **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 2 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
-  l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. L'étape 3, la halte de Lyon, attend OshOEz (section 7).
-- **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite sur `feat/villages-3d-relief`) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Aucun village ne s'en sert
+- **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 3 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
+  l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. La halte qui a un village dans `decor.json` est « modelée » (section 7, étape 3) : ni
+  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Aucune ne l'est encore : Lyon est l'étape 4.
+- **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Aucun village ne s'en sert
   encore ; Valensole n'a pas changé d'un octet. Essayé avec les treize terrasses de la Durance (`moteur/src/build/durance.fake.ts`).
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
