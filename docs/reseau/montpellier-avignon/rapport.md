@@ -119,6 +119,8 @@ cette ligne, le réseau de cet arbre est à 44 %, 42 % et 14 %. Les écarts vont
   dire s'il préfère « Avignon », et alors d'excepter le bout de la route dans l'outil. Aucune autre route n'arrive à ce nœud. `lyon-valensole` a aussi un village à Entraigues, 1,2 km avant le nœud.
 - **Pas de village au cœur de Nîmes** : entre Sommières (km 41,7) et les gorges (km 81,4), les écarts de 15 à 25 km ne laissent que les km 64,3 à 66,4, et le budget est dépassé dès le
   km 66,27. Le village est donc dans la garrigue habitée, 1,4 km avant le temple de Diane.
+- **À Vidourlade-au-Nectar, la gare a reculé de 12 m**, du mètre 41 740 au mètre 41 728. La tour était à 2 m du quai, sans rien entre les deux : le moteur ne dessine pas de passerelle
+  pour un village sur pilotis. Elle touche maintenant le quai. Même sorte.
 - **Au Mazet-au-Miel, le budget est juste** : 448 000 triangles au plus autour de la gare, 2 000 sous la limite.
 - **À Conclave-de-Propolis, la gare a avancé de 54 m**, du mètre 132 880 au mètre 132 934. Vue dans le jeu, l'auberge était plantée dans un grand bâtiment de 29,5 m : il passe d'un
   carreau à l'autre, et l'outil ne lit un bâtiment que dans le carreau où il est rangé. Même sorte ; plus aucun plancher n'est dans un bâtiment ni sous une cime, et quatre maisons sont en

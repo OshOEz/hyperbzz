@@ -1,7 +1,7 @@
 [
   { "id": "montpellier", "s": 0, "name": "Arceaux-de-Cire", "place": "Montpellier", "kind": "clearing" },
   { "id": "castries", "s": 20400, "name": "Arches-au-Pollen", "place": "Castries", "kind": "roofs" },
-  { "id": "sommieres", "s": 41740, "name": "Vidourlade-au-Nectar", "place": "Sommières", "kind": "stilts" },
+  { "id": "sommieres", "s": 41728, "name": "Vidourlade-au-Nectar", "place": "Sommières", "kind": "stilts" },
   { "id": "nimes", "s": 65840, "name": "Mazet-au-Miel", "place": "Nîmes", "kind": "canopy" },
   { "id": "saint-nicolas", "s": 81400, "name": "Plongeon-du-Dard", "place": "Sainte-Anastasie", "kind": "air" },
   { "id": "pont-du-gard", "s": 98160, "name": "Étages-de-Cire", "place": "Vers-Pont-du-Gard", "kind": "barge" },
