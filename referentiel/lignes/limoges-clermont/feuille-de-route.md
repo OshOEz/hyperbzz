@@ -140,3 +140,39 @@ L'IGN ne donne pas de nom aux églises du Palais, de Saint-Priest, de Néoux, de
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les tapisseries d'Aubusson et de Felletin (l'IGN ne donne que le musée), la pierre de lave du château de
 Pontgibaud et de la cathédrale de Clermont, le phare de l'île de Vassivière, les fortifications de l'église de Royat.
+
+## Les villages d'abeilles
+
+Onze villages, tous choisis par l'agent. Les noms de Limoges et de Clermont-Ferrand sont ceux fixés pour tout le réseau. Un village est à côté du lieu qu'il cite, jamais
+au-dessus. La commune est celle où la gare est posée.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Émail-de-Pollen | Limoges | `barge` | `stilts`, `clearing`, `canopy` | Sur la Vienne, au pied du pont Saint-Étienne et de la cathédrale |
+| 22,4 | Noble-Essaim | Saint-Léonard-de-Noblat | `roofs` | `clearing`, `canopy`, `ledge` | Sur les toits de la vieille ville ronde, 120 m avant la collégiale. Le nom joue sur Noblat |
+| 40,4 | Escalier-de-Nectar | Bujaleuf | `stilts` | `barge` | Sur l'eau de la Maulde, 400 m après le barrage de Fleix : une marche de l'escalier de barrages |
+| 59,7 | Galerie-de-Cire | Beaumont-du-Lac | `canopy` | | Dans les arbres de l'île de Vassivière, 200 m après le centre d'art |
+| 84,7 | Mille-Sources-de-Nectar | Gioux | `clearing` | `canopy` | Sur le plateau de Millevaches, là où la Gioune commence à creuser son vallon, entre l'étang de la Pommelle et le pont de Gioux |
+| 109,7 | Tapisserie-de-Pollen | Aubusson | `ledge` | `clearing`, `canopy` | Accroché à la pente au-dessus de la ville, 800 m après la tour de l'Horloge ; le sol tombe de 77 m autour |
+| 129,4 | Jumelles-de-Propolis | Crocq | `clearing` | | Dans les prés, 800 m avant les deux tours jumelles, qu'on découvre en repartant |
+| 144,4 | Farine-de-Pollen | Mérinchal | `canopy` | `clearing` | Dans les arbres du bord de la Saunade, 360 m avant le moulin de Lazereix |
+| 160,1 | Sioulet-des-Butineuses | Pontaumur | `roofs` | `clearing`, `canopy` | Sur les toits du bourg, au bord du Sioulet, 200 m après l'église |
+| 181,9 | Anneau-de-Miel | Montfermy | `clearing` | `canopy` | Dans le pré, au bord de la boucle de la Sioule, 500 m après l'église de Montfermy |
+| 201,3 | Lave-de-Miel | Saint-Ours | `air` | `canopy`, `ledge` | Suspendu au-dessus des volcans, 200 m après le cratère du puy de la Coquille ; le sol tombe de 129 m autour |
+| 218,3 | Cratère-au-Miel | Clermont-Ferrand | arrivée | | La place de la Victoire ; premier village de `clermont-saint-etienne` |
+
+Les écarts entre deux villages : 22,4 ; 18 ; 19,3 ; 25 ; 25 ; 19,8 ; 15 ; 15,7 ; 21,8 ; 19,4 ; 17 km. Neuf villages auraient suffi. Les deux de plus permettent d'en donner un à
+l'escalier de barrages et aux volcans, sans quitter Aubusson, Crocq ni Pontaumur. **Toutes les sortes sont celles que l'outil propose** : aucun écart.
+
+| | Obtenu | Règle pour 8 villages et plus |
+|---|---|---|
+| En bas (`clearing` trois fois, `barge`, `stilts`) | 5, soit 45 % | 35 à 50 % |
+| Entre deux (`roofs` et `canopy` deux fois, `ledge`) | 5, soit 45 % | 35 à 55 % |
+| En l'air | 1, soit 9 % | 5 à 15 % |
+| Une même sorte | 3, soit 27 % | 30 % au plus |
+| Sortes différentes | 6 | cinq au moins |
+
+Le dernier village est `air`, et le premier de `clermont-saint-etienne` est `roofs` : jamais deux fois la même sorte de suite. Aucune route n'arrive à Limoges.
+Il n'y a pas de grand mât : il tenait à Crocq, sous les tours, mais alors six villages sur onze étaient en bas, plus que la fourchette.
+
+Dits de mémoire : l'émail de Limoges, la tapisserie d'Aubusson, et « Millevaches » compris comme « mille sources ».
