@@ -175,16 +175,24 @@ const cloudsOver = (noise: DataTexture) => (c: Vec3): Vec3 => {
 };
 
 const LUMINANCE = vec3(0.2126, 0.7152, 0.0722);
+const WOODS = { reach: [150, 520], moon: 0.65 } as const; // metres from the middle of a village: as far as the real woods look like its own, and where nothing of it is left. Their plain crowns send back less of the moon than its cut out ones (choix de l'agent)
 /** The light of the village of ours in sight, see Light in build/styles.ts. `around`: where its middle is, x and z, and how much the land around takes after it, 0 to 1. */
-const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), around: uniform(new Vector3()) };
+const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), wheat: uniform(new Vector4(1, 1, 1, 0)), around: uniform(new Vector3()), reach: uniform(new Vector2(...WOODS.reach)) };
 /** Purkinje shift: at night, colours go before light does. */
 const faded = (c: Vec3): Vec3 => mix(c, vec3(dot(c, LUMINANCE)), U.night.mul(air.grey));
-const WOODS = { full: 150, none: 520, moon: 0.65 }; // metres from the middle of a village: as far as the real woods look like its own, and where nothing of it is left. Their plain crowns send back less of the moon than its cut out ones (choix de l'agent)
+const moonlit = (c: Vec3): Vec3 => faded(c).mul(mix(vec3(1), air.moon.plants.mul(WOODS.moon), U.night));
 /** Radial colour grading: what is green around a village goes from the colours of its picture, by day and by moonlight, to those of the land. `c`: with its season; `painted`: without, as its own plants, that keep their leaves. */
+const nearby = () => smoothstep(air.reach.y, air.reach.x, distance(positionWorld.xz, air.around.xy)).mul(air.around.z);
 const joined = (c: Vec3, painted: Vec3, own: Vec3): Vec3 => {
-  const near = smoothstep(WOODS.none, WOODS.full, distance(positionWorld.xz, air.around.xy)).mul(air.around.z).mul(leafy(painted));
+  const near = nearby().mul(leafy(painted));
   const dyed = own.mul(mix(vec3(dot(air.woods, LUMINANCE)), air.woods, leafy(own))); // bare earth is dimmed as much, and keeps its hue
-  return mix(c, faded(dyed).mul(mix(vec3(1), air.moon.plants.mul(WOODS.moon), U.night)), near);
+  return mix(c, moonlit(dyed), near);
+};
+
+/** The same for the ripe cereals, by the hue of their paint in build/crops.ts: neither the other crops, nor the dry grass, nor the earth. */
+const ripened = (c: Vec3, painted: Vec3): Vec3 => {
+  const red = max(painted.r, 1e-4), ripe = smoothstep(0.1, 0.06, painted.g.div(red).sub(0.7).abs()).mul(smoothstep(0.28, 0.22, painted.b.div(red)));
+  return mix(c, moonlit(c.mul(air.wheat.xyz)), ripe.mul(nearby()).mul(air.wheat.w));
 };
 
 export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material>;
@@ -195,7 +203,7 @@ export function createMaterials(textured = false): Materials {
   const cloudShadow = cloudsOver(noise);
 
   const ground = lambert(), crop = grown(paint, habit);
-  ground.colorNode = cloudShadow(snowed(joined(real ? real.ground(crop, habit) : crop, paint, real ? real.ground(paint, habit) : paint)));
+  ground.colorNode = cloudShadow(snowed(ripened(joined(real ? real.ground(crop, habit) : crop, paint, real ? real.ground(paint, habit) : paint), paint)));
 
   const far = lambert(), worldXZ = positionLocal.xz.add(modelPosition.xz), afar = distance(U.eye.xz, worldXZ);
   far.colorNode = cloudShadow(snowed(real ? real.far(crop) : crop));
@@ -203,7 +211,7 @@ export function createMaterials(textured = false): Materials {
 
   // Field floor: uv = (rows, contrast). Procedural stripes, filtered with fwidth() so that far rows melt into their mean colour.
   const sheet = lambert(), v = uv().x, w = fwidth(v), from = fract(v).sub(0.5).abs(), stripe = smoothstep(0.12, 0.24, from);
-  const floored = real ? real.floor(crop) : crop, soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
+  const floored = ripened(real ? real.floor(crop) : crop, paint), soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
   sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, uv().y)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
   // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
@@ -227,7 +235,7 @@ export function createMaterials(textured = false): Materials {
     breeze = gust(worldXZ);
   row.positionNode = positionLocal.sub(vec3(0, h.mul(sink).mul(1.15), 0)).add(vec3(U.windDir.x, -0.25, U.windDir.y).mul(h.mul(h).mul(breeze.mul(U.gustForce).mul(0.75).add(U.windForce.mul(0.1)))));
   const leaning = paint.mul(varying(planted.xyz)).mul(varying(breeze).mul(U.gustForce).mul(0.55).add(0.88));
-  row.colorNode = cloudShadow(snowed(real ? real.row(leaning) : leaning));
+  row.colorNode = cloudShadow(snowed(ripened(real ? real.row(leaning) : leaning, varying(planted.xyz))));
 
   // Trees: data = (size, phase, moment of the last touch, what the season does to it). The mean wind leans them, the gusts wave them. A touched tree bends and comes back (damped spring).
   const tree = lambert(), th = positionGeometry.y, age = U.clock.sub(planted.z), shake = exp(age.mul(-1.9)).mul(sin(age.mul(13))).mul(step(0, age)).mul(step(age, 5)).mul(0.34);
@@ -282,8 +290,8 @@ export function createBuilt() {
   const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), rock = rockTexture(noise), clouds = cloudsOver(noise);
   /** Moonlight: `moon` lets the darkest channel outlive the toe of the tone mapping. */
   const outdoors = (c: Vec3, moon: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), moon, U.night));
-  const light = ({ earth, glow, moon, walls, grey, lamp, woods }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
-    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; if (woods) air.woods.value.set(...woods); air.around.value.set(x, z, woods ? share : 0);
+  const light = ({ earth, glow, moon, walls, grey, lamp, woods, wheat, reach = WOODS.reach }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
+    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; if (woods) air.woods.value.set(...woods); air.wheat.value.set(...(wheat ?? [1, 1, 1]), wheat ? 1 : 0); air.around.value.set(x, z, woods ? share : 0); air.reach.value.set(...reach);
     for (const what of ['pieces', 'plants', 'soil'] as const) air.moon[what].value.set(...moon[what]);
   };
   light();
@@ -351,13 +359,13 @@ export function createBuilt() {
     })(),
     /** Stones, planks and plants: their own normals, their sprigs cut out of one picture, and the light of the lamps carried by their corners (baked vertex lighting). */
     dressed: (() => {
-      const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.5 }), p = positionGeometry, picture = texture(sprigs), sway = vertexColor().a, away = max(fwidth(uv().x), fwidth(uv().y).mul(ROWS / 2)).mul(SIZE);
+      const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.5 }), p = positionGeometry, cut = step(1, uv().x), picture = texture(sprigs, fract(uv())), sway = vertexColor().a, away = max(fwidth(uv().x), fwidth(uv().y).mul(ROWS / 2)).mul(SIZE);
       const sharp = normalGeometry.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [p.xy, p.zy, p.xz].map(way => texture(noise, way.div(1.1))); // triplanar mapping: the grain runs straight on every side
-      const pits = vec3(xy.g.sub(0.5), xy.b.sub(0.5), 0).mul(by.z).add(vec3(0, zy.b.sub(0.5), zy.g.sub(0.5)).mul(by.x)).add(vec3(xz.g.sub(0.5), 0, xz.b.sub(0.5)).mul(by.y)), grain = dot(vec3(zy.r, xz.r, xy.r), by), albedo = vertexColor().rgb.mul(picture.rgb).mul(grain.mul(1.4).add(0.3));
+      const pits = vec3(xy.g.sub(0.5), xy.b.sub(0.5), 0).mul(by.z).add(vec3(0, zy.b.sub(0.5), zy.g.sub(0.5)).mul(by.x)).add(vec3(xz.g.sub(0.5), 0, xz.b.sub(0.5)).mul(by.y)), grain = dot(vec3(zy.r, xz.r, xy.r), by), albedo = vertexColor().rgb.mul(picture.rgb).mul(mix(grain.mul(1.4).add(0.3), grain.mul(0.4).add(0.8), cut)); // a stone cut smooth hardly shows its grain
       material.colorNode = outdoors(faded(albedo), mix(air.moon.soil, air.moon.plants, step(0.001, sway))); // what no wind moves is of stone or wood
       const facing = normalize(cross(dFdx(positionView), dFdy(positionView))).dot(normalize(positionView)).abs(), edgeOn = step(SPRIGS.bough / 2 / ROWS, uv().y).mul(smoothstep(0.4, 0.15, facing)); // a clump of leaves is as wide from all sides: a card seen edge-on would show as a streak
       material.opacityNode = picture.a.mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)).mul(edgeOn.oneMinus()); // the mipmaps thin the leaves out: from afar they would vanish
-      material.normalNode = transformNormalToView(normalize(normalGeometry.add(pits.mul(0.9)))); // the same on both sides of a leaf; pitted by the slopes of the noise
+      material.normalNode = transformNormalToView(normalize(normalGeometry.add(pits.mul(cut.mul(-0.7).add(0.9))))); // the same on both sides of a leaf; pitted by the slopes of the noise
       material.emissiveNode = air.lamp.mul(U.night).mul(albedo).mul(attribute<'float'>('light', 'float')).mul(2.4);
       material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(sin(U.beat.z.add(p.x.add(p.z).mul(3))).mul(0.05).mul(U.windForce)).mul(sway)));
       return material;

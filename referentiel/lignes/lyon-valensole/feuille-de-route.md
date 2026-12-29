@@ -8,6 +8,8 @@ Répartition : 7 villages en bas (44 %), 7 entre deux (44 %), 2 en l'air (13 %) 
 
 La conception permet un écart par route. Le nouveau tracé en demande six, tous des choix de l'agent : la règle ne connaît ni les villages dessinés en 3D, qui se posent au sol, ni le dessin des maisons, que l'essai du moteur vérifie.
 
+**Lyon** (0 km) n'est pas un écart : c'est la clairière de la règle sur le vrai sol. Depuis que son village en 3D a modelé la rive, `--options` y lit une vire, et décale ses propositions pour les haltes suivantes ; la clairière est gardée.
+
 - **Andancette** (59,3 km, `sarras`). Écart lampion : la règle dit clairière, mais Gervans, juste après, en est une.
 - **Gervans** (74,4 km, `tain`). Écart clairière : la règle dit lampion ; le village dessiné se pose au sol.
 - **Saulce-sur-Rhône** (123,8 km, `loriol`). Écart pilotis : la règle dit péniche, qui est à Mérindol.

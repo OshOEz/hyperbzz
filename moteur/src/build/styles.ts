@@ -10,10 +10,10 @@ export type Model = { file: string; lamps: Lamp[]; tint?: Tint; metal?: Tint; ru
 /** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. */
 export type Piece = Model & { most: number; spins?: Model & { hub: Triple; turn?: number } };
 export type Rock = readonly [hollow: string, face: string];
-/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. */
-export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock };
-/** How a village is lit, beyond the light of the land around it. `earth`: how much of the sun its bare earth throws back on its walls, and `glow` what it throws back at night, from the moon and the lamps (diffuse interreflection). `moon`: how many times more of each colour of the night its buildings, its plants and its soil send back than that land. `walls`: how much of that is left on what stands upright. `grey`: how much of their own colours the night takes from the plants and the soil, 0 to 1 (Purkinje shift). `lamp`: the colour of its lamps on what they light. `woods`: how much of each colour the real trees and the grass around it keep, all of it further on: from afar, one wood goes into the other. When left out, the land keeps its own, by night too. */
-export type Light = { earth: number; glow: Triple; moon: Record<'pieces' | 'plants' | 'soil', Triple>; walls: number; grey: number; lamp: string; woods?: Triple };
+/** The colours of what dresses it: its bare earth and the ruts in it, its stones between two tones, its roofs, its shutters, the painted doors and the plain ones. `rock`: that of its cliffs and boulders, in its hollows, then where the light falls: the further apart, the stronger its relief. Left out: a pale limestone. `leaf`: its bushes and its oaks, between two tones, `grass` its lawns, `verge` what grows by itself on ground with levels, `wheat` its ripe ears and what shows under them, those of a dry land when left out. */
+export type Palette = { earth: string; track: string; stone: readonly [dark: string, light: string]; tile: string; shutter: string; door: string; planks: string; rock?: Rock; leaf?: readonly [dark: string, light: string]; grass?: string; verge?: string; wheat?: readonly [ear: string, floor: string] };
+/** How a village is lit, beyond the light of the land around it. `earth`: how much of the sun its bare earth throws back on its walls, and `glow` what it throws back at night, from the moon and the lamps (diffuse interreflection). `moon`: how many times more of each colour of the night its buildings, its plants and its soil send back than that land. `walls`: how much of that is left on what stands upright. `grey`: how much of their own colours the night takes from the plants and the soil, 0 to 1 (Purkinje shift). `lamp`: the colour of its lamps on what they light. `woods`: how much of each colour the real trees and the grass around it keep, all of it further on: from afar, one wood goes into the other; `wheat`: the same for the ripe cereals, only along with `woods`. Both are under the moon of its plants. `reach`: metres from the middle of the village, as far as they hold whole, and where nothing of them is left, 150 and 520 when left out: more for a picture that looks over a plain. When left out, the land keeps its own, by night too. */
+export type Light = { earth: number; glow: Triple; moon: Record<'pieces' | 'plants' | 'soil', Triple>; walls: number; grey: number; lamp: string; woods?: Triple; wheat?: Triple; reach?: readonly [whole: number, none: number] };
 /** Measured on the picture of Valensole, for every village that says nothing (choix de l'agent). */
 export const LIGHT: Light = { earth: 1.3, glow: [0.16, 0.2, 0.42], moon: { pieces: [3.5, 4, 5.7], plants: [3.5, 4, 5.7], soil: [3.5, 4, 5.7] }, walls: 1, grey: 0, lamp: '#ffb347' };
 export type Style = { palette: Palette; pieces: Record<string, Piece>; light?: Light };
@@ -28,6 +28,19 @@ export const STYLES: Record<string, Style> = {
       sechoir: { file: 'village-valensole-sechoir.glb', most: 5000, tint: [1.12, 1.04, 0.85, 0.24], lamps: [[-2.4, 1.8, 0, 2], [0.55, 1.27, -1.2, 2], [1.7, 1.24, -1.2, 2], [2.6, 1.73, 0.6, 2]] },
     },
   },
+  confluence: {
+    palette: { earth: '#d8bfa2', track: '#9b8868', stone: ['#a88d68', '#d8c096'], tile: '#a45a35', shutter: '#5e3a22', door: '#6b3f21', planks: '#6b3f21', rock: ['#3d362e', '#a39685'], grass: '#786e4c', verge: '#a59a5c' },
+    light: { ...LIGHT, woods: [0.72, 0.48, 0.65] },
+    pieces: {
+      auberge: { file: 'village-confluence-auberge.glb', most: 8000, rubble: 0.25, tint: [1.06, 0.97, 0.82, 0.18], lamps: [[-1.15, 1.75, 2, 1.6], [1.15, 1.75, 2, 1.6], [-2.9, 1.1, 2.2, 1.3], [2.85, 1.1, 2.2, 1.3], [-4.4, 1.2, 0, 1.4]] },
+      tour: { file: 'village-confluence-tour.glb', most: 4000, rubble: 0.5, tint: [1.25, 1.1, 0.88, 0.1], lamps: [[0, 13, 0.3, 1.8], [0, 1.6, 0.6, 1.8]] },
+      maisonBasse: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.18, 1.1, 0.86, 0.38], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
+      maisonBasseClaire: { file: 'village-confluence-maison-basse.glb', most: 2500, rubble: 0, tint: [1.28, 1.17, 0.87, 0.68], lamps: [[0, 1.7, 2.35, 1.3], [0, 2.8, 2.4, 0.8]] },
+      passage: { file: 'village-confluence-maison-passage.glb', most: 3000, rubble: 0, tint: [1.12, 1, 0.76, 0.05], lamps: [[0, 1.5, 0.8, 1.6], [0, 1.5, -0.8, 1.6], [0, 1.9, 1.75, 1.2], [0, 3.3, 1.75, 1]] },
+      croupe: { file: 'village-confluence-maison-croupe.glb', most: 3000, rubble: 0, tint: [1.15, 1.02, 0.82, 0.05], lamps: [[0.4, 2.3, 4, 1.4], [2.6, 3.4, 4, 1.4], [-2.8, 2.2, 2.6, 1.4], [-4.9, 2.4, 0, 1.6]] },
+      arche: { file: 'village-confluence-arche.glb', most: 2000, rubble: 0.3, tint: [1.12, 1, 0.8, 0.1], lamps: [[0, 1.2, 0.2, 2.2]] },
+    },
+  },
   durance: {
     palette: { earth: '#d8b98f', track: '#a88461', stone: ['#8c7f69', '#ebdfca'], tile: '#b17c50', shutter: '#36402b', door: '#6f471e', planks: '#6a4426', rock: ['#4d4438', '#ddd3c1'] },
     pieces: {
@@ -35,6 +48,16 @@ export const STYLES: Record<string, Style> = {
       tour: { file: 'village-durance-tour.glb', most: 1400, rubble: 0, tint: [1.04, 1.01, 0.96, 0.4], lamps: [[0.3, 0.6, 3.2, 4], [-3.6, 0.6, -0.6, 4], [0, 14, 0.5, 1.6], [-1.6, 14, -0.8, 1.6]] },
       maison: { file: 'village-durance-maison.glb', most: 1000, rubble: 0.7, tint: [1.02, 0.99, 0.91, 0.4], lamps: [[-0.5, 0.9, 2, 1.6], [1.57, 1.1, 1.6, 1.4], [3.3, 1.2, 0.23, 1.2]] },
       troglodyte: { file: 'village-durance-troglodyte.glb', most: 800, rubble: 0.6, tint: [1.02, 0.99, 0.91, 0.35], lamps: [[-0.5, 0.9, 2.6, 1.6]] },
+    },
+  },
+  montelimar: {
+    palette: { earth: '#b3935f', track: '#8d6f50', stone: ['#b0916c', '#ecd6b2'], tile: '#a5593a', shutter: '#4d4a2c', door: '#4a3222', planks: '#6e4e37', rock: ['#8a6f4e', '#ecd9ba'], leaf: ['#423f25', '#a89d66'], grass: '#98804a', verge: '#ad8f58' },
+    light: { earth: 0.7, glow: [0.16, 0.12, 0.09], moon: { pieces: [2, 2.3, 3.2], plants: [3.6, 3.9, 5], soil: [2.6, 2.6, 3.4] }, walls: 0.5, grey: 0.4, lamp: '#ff9636', woods: [0.8, 0.5, 0.32], reach: [420, 900] },
+    pieces: {
+      auberge: { file: 'village-montelimar-auberge.glb', most: 8000, rubble: 0.5, tint: [0.78, 0.68, 0.55, 0.3], lamps: [[-3.6, 1.6, 0.7, 3.4], [-0.5, 1.6, 0.7, 3.4], [3, 1.6, 0.7, 3.6], [5.4, 1.9, 3.3, 2], [7.2, 2, 3.3, 2], [-10.3, 1.9, 3.6, 2.1], [-11.4, 1.8, -0.6, 2.1]] },
+      tour: { file: 'village-montelimar-tour.glb', most: 4000, rubble: 0.4, tint: [0.78, 0.68, 0.55, 0.25], lamps: [[0, 9.8, 0.9, 2.2], [0.4, 9.4, 1.6, 1.8], [-0.9, 6, 1.1, 1.5], [-1.5, 3, -0.4, 1.5]] },
+      maison: { file: 'village-montelimar-maison.glb', most: 2000, rubble: 0.5, tint: [0.86, 0.75, 0.6, 0.15], lamps: [[-2.3, 1.9, 2.7, 1.9], [1, 1.1, 2.7, 1.9], [3.1, 1.8, 0.4, 2]] },
+      four: { file: 'village-montelimar-four.glb', most: 3000, rubble: 0.4, tint: [0.82, 0.73, 0.58, 0.15], lamps: [[0.9, 0.8, 2.1, 2.5], [-1.9, 1.2, 0.6, 2.6], [1.9, 3.5, -0.8, 1.5]] },
     },
   },
   zinc: {
@@ -56,6 +79,17 @@ export const STYLES: Record<string, Style> = {
       maison: { file: 'village-beffroi-maison.glb', most: 2000, rubble: 0, lamps: [] },
       'maison-longue': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, lamps: [] },
       ecluse: { file: 'village-beffroi-ecluse.glb', most: 3000, rubble: 0, lamps: [] },
+    },
+  },
+  tuffeau: {
+    palette: { earth: '#cdb494', track: '#b08f68', stone: ['#d8b78c', '#fbe6c8'], tile: '#4b4d55', shutter: '#af6e37', door: '#9a5d29', planks: '#6f4c30', leaf: ['#4a5530', '#a9ad5e'], grass: '#666c38', verge: '#968a2a', wheat: ['#f6fae0', '#cfae66'] },
+    light: { earth: 0.8, glow: [0.3, 0.22, 0.16], moon: { pieces: [3.2, 4, 5.5], plants: [2, 1.9, 2.2], soil: [1.8, 1.9, 2.5] }, walls: 0.3, grey: 0.5, lamp: '#ffa040', woods: [1, 0.72, 0.74], wheat: [0.95, 0.74, 0.5] },
+    pieces: {
+      auberge: { file: 'village-tuffeau-auberge.glb', most: 8000, rubble: 0, tint: [1.12, 1.06, 1.0, 0], lamps: [[-0.62, 1.95, 1.7, 1.3], [0.62, 1.95, 1.7, 1.3], [-4.6, 0.4, 2.7, 1.8], [4.6, 0.4, 2.7, 1.8]] },
+      tour: { file: 'village-tuffeau-tour.glb', most: 6000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[-1.6, 0.8, 2.5, 1.8], [3.4, 5.8, 0.9, 1.6]] },
+      maison: { file: 'village-tuffeau-maison.glb', most: 4000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[0.55, 1.75, 3.9, 1.3], [3.7, 1.75, -0.95, 1.2]] },
+      dependance: { file: 'village-tuffeau-dependance.glb', most: 5000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[-2.95, 1.5, 1.8, 1.2], [-1.2, 1.5, 1.8, 1.2], [1.6, 1.5, 1.8, 1.2], [3.4, 1.5, 1.8, 1.2]] },
+      belvedere: { file: 'village-tuffeau-belvedere.glb', most: 5000, rubble: 0, tint: [1.28, 1.16, 1.0, 0], lamps: [[2.3, 5.8, 5.2, 1.4], [6, 5.8, 5.2, 1.4], [3.4, 0.4, 5.2, 2.2]] },
     },
   },
 };

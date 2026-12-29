@@ -89,6 +89,12 @@ test('the terraces of the Durance are flat, but for their edges', () => {
   for (let right = -20; right < 30; right += 0.5) for (let front = -30; front < 20; front += 0.5) { const last = levels.findLast(level => inside(level, [right, front])); if (last) { all++; if (Math.abs(at(right, front) - last.up) < 0.15) flat++; } }
   assert.ok(flat / all > 0.75, `${flat / all}`);
 });
+test('La Cour du Nougat: the yard is level, its terrace half a metre lower, and the valley its picture looks at stays open behind it', () => {
+  const nougat = DECORS.find(({ style }) => style === 'montelimar')!, at = heights(nougat, decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(nougat)}.json`, import.meta.url), 'utf8'))));
+  for (const spot of [[0, -4], [2, 2], [3, 7]] as Spot[]) assert.ok(Math.abs(at(...spot)) < 0.05, `yard: ${at(...spot)}`);
+  for (const spot of [[7, 11], [9, 14]] as Spot[]) assert.ok(Math.abs(at(...spot) + 0.5) < 0.05, `terrace: ${at(...spot)}`);
+  for (const spot of [[28, -112], [38, -200], [36, -160]] as Spot[]) assert.ok(at(...spot) < -2, `valley: ${at(...spot)}`); // the real hill rises there: 16 m over the yard
+});
 test('the fine ground has no crack between its squares of 0.5, 1, 2 and 4 m, and ends on the ground of the tile', () => {
   const tile = durance(), { position: p, count } = drapes(DURANCE, tile), edges = new Map<string, { n: number; at: number[][] }>(), real = new Ground(tile.ground), sizes = new Set(landed(tile, [DURANCE]).ground.finer!.sizes);
   for (const size of [1, 2, 4, 8]) assert.ok(sizes.has(size), `${size}`);

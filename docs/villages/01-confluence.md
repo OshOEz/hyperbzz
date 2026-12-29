@@ -1,11 +1,11 @@
 # La Confluence des Arches (01-confluence) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Écrite à l'étape 1 : rien n'est construit, et tous les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29 ; « Le lieu », « Les éléments » et « Les places » datent de l'inventaire, avant la pose. Tous les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de Lyon (`lyon`, « Traboule-Miel »), première gare de Lyon–Valensole, sur la rive gauche du Rhône (842 820 ; 6 518 713), regard 201°, choix de l'agent, voir [lieux.md](lieux.md). « Le lieu », plus bas, mesure l'ancienne place, Bellecour. Le même village est prévu à Vienne (`villages-3d.json`)
-- **Bâtiments** (pièce, modèle, crédits) : Auberge des Deux Rives, Tour de la Confluence, Maison de traboule (à répéter), Passage voûté (à répéter) ; `village-confluence-{auberge,tour,maison,traboule}.glb`, faits et vus sur leurs quatre côtés (8,6 × 4,7 m, 14 m, 4,6 m et 3,2 m de haut). 120 crédits dépensés
+- **Bâtiments** (pièce, modèle, crédits) : Auberge des Deux Rives, Tour de la Confluence, maison basse (dix fois, en deux teintes), maison à passage, haute maison à deux toits, arche en ruine (deux fois) ; `village-confluence-{auberge,tour,maison-basse,maison-passage,maison-croupe,arche}.glb`. `traboule` et `maison` ne servent plus : chaque modèle ou teinte de plus coûte au moins deux appels de dessin, et la vue tournée en demandait 153 pour 150. 260 crédits : 120, puis 140 le 2026-12-29 pour quatre pièces refaites avec nano-banana-3 depuis la photo recadrée
 - **Fond** : le vrai Rhône et la ville à l'horizon, pas le grand fleuve sauvage de la photo ; seuls les bâtiments au pied du village sont enlevés (OshOEz, 2026-12-29)
-- **Dernière comparaison** : aucune ; l'état du jeu est lu dans le code et les données, pas sur une vue
+- **Dernière comparaison** : 2026-12-29, `--place 1.3,29.5,9.2,2.5,15.3 --ciel soleil` puis `nuit`, à l'œil, à côté de la photo ; repères des bâtiments à 1 à 10 px sur 1 536 au calage des échelles
 
 ## Les pièces
 
@@ -210,9 +210,9 @@ Couleurs lues sur la photo de jour, au soleil du soir : elles contiennent sa lum
 | 62 | Lumières de la rive d'en face et des collines | arrière | nuit | partiel : les fenêtres des vrais immeubles | faible | réutiliser | matériau `building`, en place | non | fait |
 | 63 | Reflet de lune sur l'eau, ciel bleu de nuit | droite ; ciel | nuit | absent : ciel violet | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel ; il est commun à toute la ligne. Le reflet suit le n° 39 | non | écarté |
 
-## Ce qui ne tient pas sur cette halte : à faire valider par OshOEz
+## Ce qui ne tenait pas sur l'ancienne place
 
-Rien n'est tranché ici. Le mot « halte en hauteur » vaut pour la gare de Lyon ; pour le village lui-même, il ne vaut qu'à Vienne.
+**Réglé le 2026-12-29** : la halte est au bord du vrai Rhône, modelée sur plusieurs niveaux, et Vienne aura sa propre fiche. Ce qui suit est la liste d'avant. Le mot « halte en hauteur » vaut pour la gare de Lyon ; pour le village lui-même, il ne vaut qu'à Vienne.
 
 1. **L'eau** (n° 37, 39 à 41, 61). La fiche en fait la signature du village : le Y, le quai, « l'eau défile le long du quai ». À Lyon, elle est à 276 m. Trois façons : s'en passer et garder les arches comme
    ruines sur la place ; un bassin ou un canal inventé au pied des arches, sur une vraie place ; un autre emplacement, alors qu'OshOEz a refusé de déplacer les gares.
@@ -294,28 +294,47 @@ Tirées du plan (relevé du 2026-12-28), en mètres : [droite, devant], les axes
 | Répétition | Une seule pièce de maison pour une dizaine de maisons | Tourner, changer d'échelle, varier cheminées, fenêtres et enduit |
 | Fiche PDF | Elle parle d'un « quai » et de « bateliers » ; la photo ne montre ni quai bâti, ni bateau | Suivre la photo ; n'ajouter un quai que si OshOEz garde l'eau |
 
-## Plus tard, par Meshy
+## Ce que l'agent a choisi en posant
 
-Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à générer. Rien ici n'est nécessaire pour commencer.
-
-| N° | Élément | Image à fournir ou à générer | Crédits estimés | Autres villages qui s'en serviraient |
-|---|---|---|---|---|
-| 9 | Maison à cheval sur le passage | la maison seule, vue de trois quarts | 30 | à voir |
-| 7 | Arche antique mince, à claveaux de brique | une arche seule | 30 | à voir : 04-comtat |
-| 33, 34 | Deux ou trois rochers à lichen, à répéter | un rocher par image | 60 à 90 | la plupart |
-| 11, 12 | Une seconde maison, plus basse, à enduit clair | la maison seule | 30 | aucun connu |
-| 5, 6 | Modules de muret | ceux de la fiche 06 | 0 de plus | tous ceux à pierres sèches |
+- **Niveau** : `z` 167,7, celui du vrai quai haut ; la terrasse de l'abeille monte avec lui, et l'engin descend 7,4 m. Le Rhône, vrai, est 5,6 m plus bas.
+- **Immeubles retirés** : ceux du pied, et deux grands immeubles à 75 et 150 m environ, qui remplissaient le haut gauche de l'image. Le contour `land.line` les atteint par une pointe étroite. Les arbres réels perdus avec eux sont replantés par `woods`. Tout le reste de la ville est gardé.
+- **Terrasse** : le bord du niveau 0 avance vers l'avant droit pour que l'engin se pose juste sous le quai. Deux mètres plus loin, le plongeon de la sortie rapide frôlait un poteau de sa tour.
+- **Appentis rose** gardé au fond gauche, à côté de la haute maison : la photo y montre un petit toit de plus.
+- **Portes** de 1,2 à 1,4 m : les maisons sont à l'échelle de la photo.
 
 ## Ce qui n'est pas vérifié
 
-- Le solde de crédits Meshy : aucun appel n'a été fait.
-- Aucune vue du jeu n'a été prise à Lyon : la colonne « Dans le jeu » vient du code et des données.
-- Dans « Les éléments », les tailles en mètres et les nombres d'objets sont lus à l'œil ; ceux de « Le plan » et de « Les places » sont calculés.
-- Le budget de triangles et d'appels de dessin à Lyon, avec ce village.
-- L'arrière des quatre pièces, et la coupe du passage voûté.
+- La fluidité et la mémoire sur un vrai téléphone.
+- La neige, la pluie et l'aube sur ce village : seuls le jour, 17 h et la nuit ont été vus.
+- L'arrière du village, que la photo ne montre pas.
+- L'arrivée de l'abeille n'a été filmée que de jour, sur ordinateur, en version longue (`capture-animations.mjs --village lyon`, vue tournée de 60° de chaque côté) : le village est derrière elle, dégagé, sans erreur de console, 363 532 triangles et 105 appels au plus. De nuit et sur téléphone : non vue. Tournée de 60° à droite, la vue montre de grands immeubles tout près.
 
 ## Les tours
 
+Au cadrage de la photo, `--place 1.3,29.5,9.2,2.5,15.3`, le 2026-12-29.
+
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire du 2026-12-28 | | | |
+| 1 | tout | promontoire, rive, rochers, cour, lanternes, bâtiments de la première série | non compté |
+| 2 | maisons hautes et étroites, passage et arches épais | maisons larges et basses, passage sous la maison ocre, haute maison à deux toits, deux arches ; tuiles ramenées à la photo | non compté |
+| 3 | deux immeubles géants à gauche, arche gauche cachée, prairie en boules | immeubles retirés et arbres remis, rochers plus petits, `ledge`, `paving` et `meadow`, chênes et oliviers | non compté |
+| 4, puis la nuit | paille orange, dalles perdues sur un lit brun, façades trop éclairées la nuit | paille pâle, lit clair, rose moins vif, deux lampes par maison au lieu de quatre | 395 058 et 140 ; vue tournée : 418 511 et 153, trop |
+| 5, puis la vue depuis sa chaise | cour sans dalles, sol nu devant la terrasse, 153 appels | dalles relevées dans la cour, prairie devant la terrasse, une teinte et un modèle de moins | vue tournée : 426 354 et 149 |
+| 6, après la fusion de Zinc et de la Durance | vrais arbres vert clair, en boules à facettes, lie-de-vin la nuit | vrais bois et herbe aux verts de la photo, jour et nuit, jusqu'à 150 m puis de moins en moins jusqu'à 520 m (`light.woods`) ; douze chênes en rameaux devant le premier rang ; sous-bois sec gardé (`grass` de la palette, et `verge` pour le sol fin) | vue tournée : 417 027 et 149 |
+
+Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 417 027 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 2 989 872 vues (grille de `outils/budget-villages.mjs`) : jamais plus de 435 000 triangles ni de 135 appels, seuils sous lesquels l'outil ne donne pas le chiffre exact. Mesuré après la fusion du Seuil des Blés.
+Le genre `grove` donnait le même rang d'arbres, mais avec un appel de plus, 150 en tout : les chênes (`oak`) vont dans un maillage qui existe déjà.
+**Il reste un seul appel de dessin** : un modèle ou une teinte de plus doit prendre la place d'un autre.
+
+Sol fin : `land.flat` reste à 0,3 m. Le village n'a pas de marches, et cette tolérance n'ajoute pas plus de 12 cm de sol au pied d'une maison.
+
+### Ce qui reste, comparé à la photo
+
+Du plus visible au moins visible :
+
+- **Le fond** : la ville et un pont là où la photo a un fleuve en Y et des collines boisées. Décidé par OshOEz. Les vrais arbres ont maintenant les verts de la photo, mais gardent leurs boules à facettes, qui se voient au-dessus des chênes et sur le pont.
+- **Entre l'auberge et la tour** : le bâtiment bas à deux portes rondes (n° 16) ne se voit pas au cadrage de la photo ; on y voit l'herbe du fond.
+- **Le premier plan** : ni trèfles flous, ni herbes hautes ; les buissons sont en boules et le sol se voit entre eux.
+- **Les rochers** : lisses et beiges, sans lichen ni fentes ; bruns la nuit, bleutés sur la photo.
+- **Les maisons** : la même maison dix fois. L'enduit rose est marbré, plus que sur la photo ; pas de volets ; la porte de la façade est plus petite.
+- **La nuit** : les murs de l'auberge et de la haute maison sont plus clairs, le ciel est violet (commun, conservé), l'eau n'a pas de reflets de lampes, et la guirlande de la tour (n° 60) n'est pas faite.
