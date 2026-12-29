@@ -144,8 +144,8 @@ const KINDS: Record<string, Draw> = {
   paving(item, { low }, place) {
     const { height, rnd, palette } = place, line = lineOf(item, place), half = (item.size ?? 0) / 2, tone = new Color(palette.earth);
     for (const [x, z] of half ? strewnAlong(line, half, 0.34, rnd) : strewn(line, 0.55, rnd)) {
-      const wide = half ? lerp(0.15, 0.23, rnd()) : lerp(0.2, 0.36, rnd()), turn = rnd() * 7, paint = stoneOf(rnd, palette).lerp(tone, 0.45), top = height(x, z) + 0.015;
-      slab(low, Array.from({ length: 6 }, (_, k) => { const a = turn + (k + rnd() * 0.5) / 6 * 2 * Math.PI, r = wide * lerp(0.8, 1.2, rnd()), [u, v] = [x + Math.cos(a) * r, z - Math.sin(a) * r]; return new Vector3(u, Math.max(top, height(u, v) + 0.015), v); }), paint);
+      const wide = half ? lerp(0.15, 0.23, rnd()) : lerp(0.2, 0.36, rnd()), turn = rnd() * 7, paint = stoneOf(rnd, palette).lerp(tone, 0.45), top = height(x, z) + 0.04; // under that, the earth would come over them
+      slab(low, Array.from({ length: 6 }, (_, k) => { const a = turn + (k + rnd() * 0.5) / 6 * 2 * Math.PI, r = wide * lerp(0.8, 1.2, rnd()), [u, v] = [x + Math.cos(a) * r, z - Math.sin(a) * r]; return new Vector3(u, Math.max(top, height(u, v) + 0.04), v); }), paint);
     }
   },
   /** The shadow under a roof or at the foot of walls, inside its outline and `size` metres around it. */
@@ -412,7 +412,7 @@ const KINDS: Record<string, Draw> = {
       const at = new Vector3(x, height(x, z) - 0.03, z), h = size * lerp(0.6, 1.3, rnd()), kind = rnd();
       if (kind < 0.12) bush(low, at, h * 1.3, rnd() < 0.5 ? LEAVES.dusty : LEAVES.bush, rnd);
       else if (kind < 0.8) tuft(low, at, h, h * 1.5, new Color(rnd() < 0.5 ? '#b59a62' : LEAVES.dusty[1]).multiplyScalar(lerp(0.65, 1, rnd())), rnd, 'leaf', 4, fine);
-      else tuft(low, at, h * 0.9, h, new Color(['#fff4e2', '#f0a9c0', '#d9b3d8'][Math.floor(rnd() * 3)]), rnd, 'blossom', 3, fine);
+      else tuft(low, at, h * 0.9, h, new Color(['#fff4e2', '#ecc9d0', '#d8c4d6'][Math.floor(rnd() * 3)]), rnd, 'blossom', 3, fine);
     }
   },
   /** A bed of lavender alone. */
