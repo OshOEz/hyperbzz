@@ -118,7 +118,8 @@ export function faultsOf(open) {
     if (!/^[a-z]+(-[a-z]+)*$/.test(id)) faults.push(`${id}: an id is made of small letters and hyphens`);
     if (!called.trim()) faults.push(`${id}: no name`);
     if (/^(Les?|La)[ -]|^L['’]/.test(called)) faults.push(`${id}: « ${called} » begins with an article`);
-    if (!places.some((p) => p.kind === 'commune' && p.name === place && Math.abs(p.at - villages[i].s) < NEAR)) faults.push(`${id}: ${place} is not a commune less than ${NEAR / 1000} km away along the line`);
+    const communes = places.filter((p) => p.kind === 'commune'), passed = communes.filter((p) => p.at <= villages[i].s).sort((a, b) => a.at - b.at).at(-1); // a large commune may have its town hall further than that
+    if (passed?.name !== place && !communes.some((p) => p.name === place && Math.abs(p.at - villages[i].s) < NEAR)) faults.push(`${id}: ${place} is not a commune less than ${NEAR / 1000} km away along the line`);
     if (emblem && !EMBLEMS.includes(emblem)) faults.push(`${id}: no emblem is called « ${emblem} »`);
     for (const [key, value] of Object.entries({ id, name: called, emblem })) if (value && [...villages.slice(0, i), ...(i < stations.length ? elsewhere : [])].some((one) => one[key] === value)) faults.push(`${id}: the ${key} « ${value} » is already taken`);
   }
