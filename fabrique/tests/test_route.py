@@ -19,7 +19,8 @@ NODES = {"west": {"name": "West", "point": WEST}, "east": {"name": "East", "poin
 LINE = {"type": "LineString"}
 # The straight flights over 2 km of the published routes that control() allows along a thread, which this file cannot see:
 # {route: [(from this metre, to this one, the name of the thread)]}.
-ALLOWED = {"paris-sens": [(132_950, 136_850, "la dérivation de Courlon")]}
+ALLOWED = {"paris-sens": [(132_950, 136_850, "la dérivation de Courlon")],
+           "lille-amiens": [(23_350, 25_750, "le canal de la Deûle"), (26_400, 29_100, "le canal de la Deûle")]}
 
 
 def wave(height=0.007, points=161):

@@ -15,7 +15,7 @@ import { createTunnel } from '../scene/tunnel.ts';
 import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Grid, type Point } from '../../../commun/tile.ts';
-import { buildings } from './buildings.ts';
+import { buildings, shapeOf } from './buildings.ts';
 import { Ground, SIDE, Sheet, alongHilbert, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
@@ -151,10 +151,19 @@ test('from afar every building has a sloping roof, whatever its footprint: a fla
       buildings(ground, [building], sheet, plain);
       const [{ position: p, uv }] = sheet.meshes();
       for (let i = 0; i < p.length; i += 9) if (uv![(i / 9) * 6 + 1] <= -75) flat.push(new Triangle(...[0, 3, 6].map(k => new Vector3().fromArray(p, i + k)) as [Vector3, Vector3, Vector3]).getNormal(new Vector3()).y);
-      assert.ok(flat.length > 1 && flat.every(up => up >= 0 && up < 0.99), `${plain?.off ?? 'near'}: ${flat}`);
+      assert.ok(flat.length > 1 && flat.every(up => up >= 0 && up < 0.9999), `${plain?.off ?? 'near'}: ${flat}`);
     }
   }
 });
+test('the ridge of a wide building stays 5 m above its eaves at most, whatever its kind, and that of a house keeps its slope', () => {
+  const ground = new Ground(tile.ground), risen = (width: number, kind: string) => {
+    const ring: Point[] = [[100, 100], [100 + 3 * width, 100], [100 + 3 * width, 100 + width], [100, 100 + width]], { eave, roof } = shapeOf(ground, { kind, height: 12, rings: [ring] });
+    return roof([100 + width, 100 + width / 2]) - eave;
+  };
+  for (const kind of ['Indifférenciée/Commercial et services', 'Industriel, agricole ou commercial/Industriel', 'Serre/Agricole']) assert.ok(Math.abs(risen(120, kind) - 5) < 1e-6, `${kind}: ${risen(120, kind)}`);
+  assert.ok(Math.abs(risen(10, 'Indifférenciée/Résidentiel') - 1.6) < 1e-6, `${risen(10, 'Indifférenciée/Résidentiel')}`);
+});
+
 test('a wall that a neighbour hides is not drawn, one that shows is', () => {
   const ground = new Ground(new Grid(0, 0, 20, 51, new Float32Array(51 * 51))), house = (x: number, height: number) => ({ kind: 'Indifférenciée/Résidentiel', height, rings: [[[x, -110], [x + 10, -110], [x + 10, -100], [x, -100]] as Point[]] });
   const count = (...list: ReturnType<typeof house>[]) => { const sheet = new Sheet('building', SIDE); buildings(ground, list, sheet); return sheet.triangles; };
@@ -191,7 +200,7 @@ test('from afar a square metre of the ground is drawn once, whatever the distanc
   }
 });
 test('a single tree is three triangles at level 1, as high as the tree, and trees that touch are one crown', () => {
-  const alone = { ...tileOf('849_6428'), woods: [], hedges: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
+  const alone = { ...tileOf('849_6428'), woods: [], hedges: [], basins: [], roads: [] }, [bare, planted] = [{ ...alone, trees: [] }, alone].map(tile => buildTile(tile, 1).meshes);
   const [more, squares] = [weight(seenFrom(planted, -5000)) - weight(seenFrom(bare, -5000)), new Set(alone.trees.map(({ x, y }) => `${Math.floor((x - alone.ground.x) / 12)}|${Math.floor((alone.ground.y - y) / 12)}`)).size];
   assert.equal(more, 3 * squares);
   assert.ok(squares < alone.trees.length);

@@ -1,0 +1,7 @@
+[
+  { "id": "sens", "s": 0, "name": "Pollen-sur-Yonne", "place": "Sens", "kind": "roofs" },
+  { "id": "saint-julien-du-sault", "s": 21680, "name": "Chapelle-au-Pollen", "place": "Saint-Julien-du-Sault", "kind": "mast" },
+  { "id": "bonnard", "s": 45060, "name": "Serein-en-Nectar", "place": "Bonnard", "kind": "canopy" },
+  { "id": "pontigny", "s": 60640, "name": "Vaisseau-de-Cire", "place": "Pontigny", "kind": "air" },
+  { "id": "auxerre", "s": 79496.6, "name": "Horloge-de-Cire", "place": "Auxerre", "end": true }
+]

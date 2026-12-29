@@ -1,0 +1,6 @@
+[
+  { "id": "gap", "s": 0, "name": "Col-des-Alvéoles", "place": "Gap", "kind": "clearing" },
+  { "id": "curbans", "s": 18600, "name": "Pommeraie-au-Miel", "place": "Curbans", "kind": "barge" },
+  { "id": "la-motte-du-caire", "s": 38500, "name": "Grand-Vallon-au-Pollen", "place": "La Motte-du-Caire", "kind": "canopy" },
+  { "id": "sisteron", "s": 61865.4, "name": "Cluse-du-Dard", "place": "Sisteron", "end": true }
+]
