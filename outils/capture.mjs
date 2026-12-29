@@ -664,7 +664,8 @@ if (options.page === 'rangee') {
     const before = async (seconds) => { const glimmer = await signal(game.clock.t); await goTo(Math.round(glimmer.passesAt - seconds * 1000)); };
     const drawn = page.waitForResponse(/\/presence$/, { timeout: 120_000 });
     await settles('Miellette'); // a player from before the collection: she has the twenty that every hive was given, and the five that are left can be found
-    for (const { id, model } of game.accessories) if (model && !['acc-canotier', 'acc-masque-concombre', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-botte'].includes(id)) await game.store.addItem(1, id, 'given', 0);
+    const kept = ['acc-canotier', 'acc-masque-concombre', 'acc-sac-a-dos', 'acc-ordinateur', 'acc-botte'], given = game.accessories.filter(({ id, model }) => model && !kept.includes(id)), toFind = `À trouver : ${game.accessories.length - given.length - 1}`; // she catches one
+    for (const { id } of given) await game.store.addItem(1, id, 'given', 0);
     await leaveFor('Gradins-Dorés');
     const { glimmer } = await (await drawn).json();
     console.log(`objet: ${glimmer.item} on ${glimmer.spot.id}, in ${Math.round((glimmer.passesAt - game.clock.t) / 1000)} s`);
@@ -706,9 +707,9 @@ if (options.page === 'rangee') {
     console.log(`objet: asked ${asked} times, the last answer is ${(await again).status()}`);
     if (asked !== 2 || (await again).status() !== 409) report('objet: the lost answer was not asked again');
     await page.evaluate(() => document.querySelector('dialog[open] .go').click());
-    await picture('sac', 'deck', 'À trouver : 178', 2000);
+    await picture('sac', 'deck', toFind, 2000);
     await page.evaluate(() => document.querySelector('.missing').scrollIntoView());
-    await picture('a-trouver', 'deck', 'À trouver : 178');
+    await picture('a-trouver', 'deck', toFind);
     await page.evaluate(() => document.querySelector('dialog[open] h2').scrollIntoView());
     for (const name of ['Masque aux concombres', 'Béret', 'Écharpe', 'Bottes', 'Baskets']) await page.evaluate((name) => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes(name))?.click(), name); // the boots are not hers yet
     await page.waitForLoadState('networkidle');
@@ -722,12 +723,12 @@ if (options.page === 'rangee') {
     await page.waitForSelector('.trunk .item', { state: 'attached', timeout: 180_000 });
     await page.evaluate(() => [...document.querySelectorAll('.trunk .item')].find((button) => button.textContent.includes('Béret')).click());
     await page.waitForLoadState('networkidle');
-    await picture('sac-paysage', 'deck', 'À trouver : 178', 3000);
+    await picture('sac-paysage', 'deck', toFind, 3000);
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await picture('paysage-sans-beret', 'deck', 'Tableau de vol', 4000);
     await click('#vision');
     await click('#trunk');
-    await picture('sac-tube', 'deck', 'À trouver : 178', 3000);
+    await picture('sac-tube', 'deck', toFind, 3000);
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await click('#logbook');
     await picture('carnet', 'deck', 'Elle trouve : Masque aux concombres');
