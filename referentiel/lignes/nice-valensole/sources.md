@@ -34,7 +34,7 @@ d'endroits courts ; le huitième, `971_6301`, est à 110 m d'elle, près du km 1
 | 48,3 à 48,5 | Après le col de Cabris | `1009_6290` |
 | 111,3 à 112,8 | Le Point Sublime et le couloir Samson | `973_6304` |
 | 113,2 à 113,8 | Le Grand Canyon, sous Trescaire | `972_6303` |
-| 119,6 à 120,4 | L'étroit des Cavaliers | `970_6298` |
+| 119,7 à 120,5 | L'étroit des Cavaliers | `970_6298` |
 
 Nulle part les deux modèles ne manquent ensemble. La fabrique n'a pas cherché les arbres inconnus dans 13 carreaux déjà faits, faute de fichier brut.
 

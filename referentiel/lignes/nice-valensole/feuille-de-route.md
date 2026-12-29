@@ -130,11 +130,11 @@ point le plus bas à moins de 50 m d'elle :
 | Km | Passage | Hauteur médiane | Au plus haut | Part à plus de 100 m |
 |---|---|---|---|---|
 | 111,8 à 112,8 | Le couloir Samson | 57 m | 62 m | 0 % |
-| 117,1 à 118,1 | La brèche Imbert et la Mescla | 42 m | 59 m | 0 % |
-| 122,7 à 129,7 | Le bas du canyon, du Styx à Maireste | 49 m | 123 m | 13 % |
-| 112 à 132,5 | Tout le Grand Canyon | 41 m | 123 m | 4 % |
+| 117,1 à 118,1 | La brèche Imbert et la Mescla | 42 m | 60 m | 0 % |
+| 122,7 à 129,7 | Le bas du canyon, du Styx à Maireste | 49 m | 124 m | 13 % |
+| 112 à 132,5 | Tout le Grand Canyon | 41 m | 124 m | 4 % |
 
-**Ce qui ne descend pas** : du km 124,5 au km 125,4, dans le coude de l'Imbut et sous le Bau Béni, l'abeille reste de 100 à 123 m au-dessus de l'eau. Le canyon y est trop
+**Ce qui ne descend pas** : du km 124,5 au km 125,5, dans le coude de l'Imbut et sous le Bau Béni, l'abeille reste de 100 à 124 m au-dessus de l'eau. Le canyon y est trop
 serré pour la bande de 20 m, même décalée de 40 m. Du km 123,8 au km 126,8, elle est presque toujours à plus de 60 m : le Styx et la voûte d'Émeraude se voient d'en haut.
 
 ## Les villages d'abeilles
@@ -143,7 +143,7 @@ Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des
 
 | Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
-| 0 | Galets-de-Miel | Nice | clairière (`clearing`) | `canopy` | Le départ, sur la place Masséna : un sol plat et dégagé, à deux pas des galets de la plage |
+| 0 | Galets-de-Miel | Nice | arbres (`canopy`) | `clearing` | Le départ, sur la place Masséna : cinq maisons dans les arbres de la place, à deux pas des galets de la plage |
 | 20 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `roofs`, `canopy` | Le Loup, juste après la chapelle Saint-Donat, avant ses gorges basses |
 | 40,1 | Essence-de-Pollen | Grasse | toits (`roofs`) | `clearing`, `canopy`, `ledge` | Les maisons en terrasses, 1 km avant la vieille ville et ses parfums |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | arbres (`canopy`) | `ledge` | La forêt des gorges de la Siagne, 400 m avant la source de la Foux |
@@ -158,21 +158,21 @@ Les écarts : 20 ; 20,1 ; 16,1 ; 16,2 ; 21,6 ; 19,1 ; 20,3 ; 15 et 15,2 km, tous
 
 | | Cette route | Fourchette pour 9 villages |
 |---|---|---|
-| En bas | 5, soit 56 % | 35 à 50 % |
-| Entre deux | 3, soit 33 % | 35 à 55 % |
+| En bas | 4, soit 44 % | 35 à 50 % |
+| Entre deux | 4, soit 44 % | 35 à 55 % |
 | En l'air | 1, soit 11 % | 5 à 15 % |
-| Une même sorte | 3 au plus (clairière), 33 % | 30 % au plus |
+| Une même sorte | 3 au plus (arbres), 33 % | 30 % au plus, soit 2 |
 | Sortes différentes | 6 | 5 au moins |
 
-Trois nombres sortent de la fourchette et restent sous leur limite (60 % en bas, 25 % entre deux). La cause est la même, à Séranon :
+Un seul nombre sort de la règle :
 
-Écart low : à Séranon, la seule place libre est un pré ; la corniche boisée du km 73,7 mettait l'auberge et les maisons dans des arbres de 13 à 18 m.
+Écart canopy : les seules autres sortes solides à Saint-Cézaire et à Castellane sont des corniches, et aux treize endroits essayés près de ces deux gares, elles mettent des maisons dans des arbres qui les dépassent de 8 à 25 m ; à Nice, la clairière ferait trois villages en clairière avec Séranon et Roumoules, où la gare ne permet aucune autre sorte solide.
 
-Écart middle : aucune corniche n'est libre d'arbres du km 71,2 au km 78,4, et les arbres (`canopy`) feraient deux fois la même sorte de suite.
+**Deux écarts avec la proposition de l'outil**, un de plus que le cahier ne le permet (choix de l'agent) :
 
-Écart clearing : Nice et Roumoules sont déjà des clairières ; Roumoules ne permet rien d'autre, et Nice est une place dégagée.
-
-**Le seul écart avec la proposition de l'outil** : à Grasse, il proposait la corniche (`ledge`). Les toits sont pris parce que le lieu l'appelle : c'est la
-grande ville de la montée, bâtie en terrasses, et la route n'aurait sinon aucun village de toits.
+- **À Grasse**, il proposait la corniche (`ledge`). L'auberge et trois maisons y seraient dans des arbres. Les toits sont pris parce que le lieu l'appelle : c'est la grande ville de la
+  montée, bâtie en terrasses, et la route n'aurait sinon aucun village de toits.
+- **À Nice**, il proposait la clairière (`clearing`). Sa proposition complète sort de la règle en trois points (en bas 56 %, entre deux 33 %, trois clairières) ; avec les arbres, il n'en
+  reste qu'un.
 
 Le lac et Moustiers sont à 6 km l'un de l'autre : un seul des deux pouvait avoir sa gare. Le lac est choisi pour le radeau. Gourdon, trop près de Grasse, n'en a pas non plus.
