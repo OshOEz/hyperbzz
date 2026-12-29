@@ -28,9 +28,9 @@ test('landed in a village, she is at its station; elsewhere, at one without a na
   const village = { id: 'x', s: 120_000, name: 'Gradins-Dorés', place: 'Vienne' }, at = (landed: boolean, s = 120_000) => { fakePage(); const replay = createReplay(fr, line, [village], {}); replay.play({ ...sample, s }, landed, ''); return replay.next(0)!.station; };
   assert.deepEqual([at(true), at(true, 120_001), at(false)], [{ s: 120_000, name: 'Gradins-Dorés' }, undefined, undefined]);
 });
-test('landed at Bédarrides, the village is under the station, with its homes', () => {
-  fakePage(); const replay = createReplay(fr, line, villages as Village[], sites), { s, name } = villages.find(({ id }) => id === 'entraigues')!; replay.play({ ...sample, s }, true, '');
-  const { station, rest } = replay.next(0)!; assert.deepEqual([rest, station], ['coffee', { s, name, kind: 'clearing', emblem: station!.emblem, site: sites.entraigues }]); assert.ok(piecesOf(station!).site.homes.length > 2);
+test('landed at Orange, the village is under the station, with its homes', () => {
+  fakePage(); const replay = createReplay(fr, line, villages as Village[], sites), { s, name, kind } = villages.find(({ id }) => id === 'orange')!; replay.play({ ...sample, s }, true, '');
+  const { station, rest } = replay.next(0)!; assert.deepEqual([rest, station], ['coffee', { s, name, kind, emblem: station!.emblem, site: sites.orange }]); assert.ok(piecesOf(station!).site.homes.length > 2);
 });
 test('after thirty seconds she hovers there, in air that still moves', () => {
   assert.deepEqual(replayAt(line, sample, false, 100), { s: 120_300, t: T + 30_000, air: T + 100_000, weather: sample.weather, speed: 0 });
