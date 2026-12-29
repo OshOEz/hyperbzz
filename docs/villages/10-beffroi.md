@@ -537,11 +537,24 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 | 1 | tout | bâtiments, étages, canaux et quais aux places du plan | — |
 | 2 | place nue, aucun treuil ni barque | pavés et bandes claires, quais de bois, treuil, barques, bollards, arbres, massifs ; halte au km 19,6 | — |
 | 3 à 5 | nuit éteinte, eau sans reflets, pavés trop lâches | lampes, vitres, longs reflets sur l'eau ; pavés serrés ; briques et ardoises aux teintes de la photo | 512 737 et 135 |
-| 6 et 7 | porche qui semble muré, quais bruns en trop gros blocs, eau qui perçait les terrasses, maison du fond aux murs nus | porche assombri dans sa texture ; quais en pierres de 0,4 m, grises à beiges ; canal en une seule nappe plate ; labours de gauche remplacés par des prés ; maison du fond sous tuiles | compte après la dernière fusion |
+| 6 et 7 | porche qui semble muré, quais bruns en trop gros blocs, eau qui perçait les terrasses, maison du fond aux murs nus | porche assombri dans sa texture ; quais en pierres de 0,4 m, grises à beiges ; canal en une seule nappe plate ; labours de gauche remplacés par des prés ; maison du fond sous tuiles | 441 548 et 144 |
+| 8 | la nuit, eau du premier plan vert foncé, comme de l'herbe ; reflets courts et jaunes | lit de l'eau tourné vers le bleu la nuit (`materials.ts`, toutes les eaux du jeu en mode Texture), reflets plus longs et orangés ; aucun triangle | les mêmes |
 
 ### Le budget
 
-Compté après la dernière fusion.
+Compté le 2026-12-29, à l'heure la plus lourde ; les limites sont 450 000 triangles et 150 appels de dessin.
+
+| Où | Triangles au plus | Appels au plus |
+|---|---|---|
+| Vol libre autour du village, 2 989 872 vues, tous les 10 m et 5°, à 3 et 8 m de haut | 441 548 | 144 |
+| Ligne, km 18,4 à 21 | 429 339 (km 19,605) | 150 (km 19,297) |
+| Ligne, km 19 à 20,2, vue tournée | 417 378 (km 19,5) | 149 (km 19,3) |
+| Ligne, km 0 à 1 ; vue tournée au km 0 | 382 996 ; 436 779 | 129 ; 135 |
+| Ligne, km 149 à 149,5 ; vue tournée | 389 136 ; 383 709 | 112 ; 121 |
+| Ligne, km 150,3 à 153 | 447 130 (km 152,55) | 119 |
+| **Même endroit, vue tournée : dépasse** | **463 093** (km 151,3), 453 294 (km 152,5) | 123 |
+
+Ces deux derniers dépassements sont dans Amiens, hors du village. Ils viennent des ombres des immeubles, des arbres proches et du relief des carreaux lointains : à traiter à part.
 
 Ce qui a été retiré ou allégé pour y arriver, choix de l'agent :
 
@@ -550,7 +563,7 @@ Ce qui a été retiré ou allégé pour y arriver, choix de l'agent :
 - **l'eau drapée de la Deûle** : le même canal, au même contour et à la même hauteur, en une seule nappe plate entre le village et 330 m ; 15 000 de moins de derrière ;
 - **les ruisseaux et fossés** de cette zone, cachés depuis la photo (`drained`) ;
 - **les vrais bois** de la tuile du village, hors du cadre de la photo : 30 % d'arbres en moins (`thin` 0,7), en groupes plus petits à moins de 600 m (`crowd` 75) ;
-- **les routes, chemins et ruisseaux** de toute la carte : là où le sol est régulier à 8 cm près, deux triangles d'un bout à l'autre au lieu d'un pavage.
+- **les routes, chemins et ruisseaux** de toute la carte : là où le sol est régulier, deux triangles d'un bout à l'autre au lieu d'un pavage ; jamais plus de 8 cm au-dessus du sol, jamais sous les champs.
 
 ### Le vrai paysage et ce qui est modelé
 
@@ -564,7 +577,7 @@ Ce qui a été retiré ou allégé pour y arriver, choix de l'agent :
 
 ### Ce qui reste, comparé à la photo, du plus visible au moins visible
 
-1. **L'eau** : plus claire et plus ridée le jour, sans reflet des murs ; vert sombre au premier plan la nuit, au lieu de bleu. Son shader est commun à tout le jeu.
+1. **L'eau** : plus claire et plus ridée le jour, sans reflet des murs ; la nuit, quelques taches d'écume claires, et une traînée d'un seul tenant sur le canal du fond, là où la photo sépare les reflets ; une seule lampe se reflète devant la porte, au lieu de deux.
 2. **Le ciel** : violet la nuit, sans nuages le jour. Commun à la ligne, décidé par OshOEz.
 3. **Le fond** : prés d'un seul ton, peu de haies ; bois de l'horizon en blocs à facettes, plus proches et plus sombres ; à gauche, les arbres font un rideau, là où la photo les espace.
 4. **Les maisons** : deux modèles pour neuf maisons, sans lierre ni jardinières ; brique un peu plus rouge et plus contrastée.
