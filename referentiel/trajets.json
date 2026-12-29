@@ -1,4 +1,6 @@
 [
 { "id": "lyon", "version": 1, "parts": [{ "line": "lyon-valensole", "from": 0, "to": 317804.8 }] },
-{ "id": "saint-etienne", "version": 1, "parts": [{ "line": "saint-etienne-vienne", "from": 0, "to": 62219.4 }, { "line": "lyon-valensole", "from": 26085.9, "to": 317804.8 }] }
+{ "id": "saint-etienne", "version": 1, "parts": [{ "line": "saint-etienne-vienne", "from": 0, "to": 62219.4 }, { "line": "lyon-valensole", "from": 26085.9, "to": 317804.8 }] },
+{ "id": "marseille", "version": 1, "parts": [{ "line": "marseille-manosque", "from": 0, "to": 106427.5 }, { "line": "lyon-valensole", "from": 301600, "to": 317804.8 }] },
+{ "id": "clermont-ferrand", "version": 1, "parts": [{ "line": "clermont-saint-etienne", "from": 0, "to": 165413.1 }, { "line": "saint-etienne-vienne", "from": 0, "to": 62219.4 }, { "line": "lyon-valensole", "from": 26085.9, "to": 317804.8 }] }
 ]

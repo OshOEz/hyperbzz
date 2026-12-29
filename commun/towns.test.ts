@@ -19,8 +19,8 @@ test('the 36 towns: 20 and 16, each with a bee and an item of its own, on the ne
   assert.equal(new Set(towns.map(x => x.region)).size, 13);
 });
 
-test('until the other lines are flown, bees leave from two towns only', () => {
-  assert.deepEqual(towns.filter(x => x.open).map(x => x.id), ['lyon', 'saint-etienne']); // each line that enters the game changes this list
+test('until the other lines are flown, bees leave from four towns only', () => {
+  assert.deepEqual(towns.filter(x => x.open).map(x => x.id), ['marseille', 'lyon', 'saint-etienne', 'clermont-ferrand']); // each line that enters the game changes this list
 });
 
 test('the nearest open town: a closed one is never given', () => {

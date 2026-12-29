@@ -1,6 +1,6 @@
 [
 {"id":"paris","name":"Paris","tier":"main","lon":2.352,"lat":48.856,"region":"11","bee":"Flo","item":"zinc-roof-hat","open":false},
-{"id":"marseille","name":"Marseille","tier":"main","lon":5.37,"lat":43.297,"region":"93","bee":"Mélissa","item":"petanque-balls","open":false},
+{"id":"marseille","name":"Marseille","tier":"main","lon":5.37,"lat":43.297,"region":"93","bee":"Mélissa","item":"petanque-balls","open":true},
 {"id":"lyon","name":"Lyon","tier":"main","lon":4.835,"lat":45.768,"region":"84","bee":"Lucie","item":"lyon-candle","open":true},
 {"id":"toulouse","name":"Toulouse","tier":"main","lon":1.444,"lat":43.605,"region":"76","bee":"Aurore","item":"space-pack","open":false},
 {"id":"nice","name":"Nice","tier":"main","lon":7.271,"lat":43.696,"region":"93","bee":"Lisa","item":"sunscreen-nose","open":false},
@@ -20,7 +20,7 @@
 {"id":"nimes","name":"Nîmes","tier":"main","lon":4.36,"lat":43.837,"region":"76","bee":"Romane","item":"overalls","open":false},
 {"id":"ajaccio","name":"Ajaccio","tier":"main","lon":8.739,"lat":41.919,"region":"94","bee":"Laetitia","item":"duck-swim-ring","open":false},
 {"id":"aix-en-provence","name":"Aix-en-Provence","tier":"rare","lon":5.447,"lat":43.53,"region":"93","bee":"Manon","item":"paint-palette","open":false},
-{"id":"clermont-ferrand","name":"Clermont-Ferrand","tier":"rare","lon":3.086,"lat":45.78,"region":"84","bee":"Sarah","item":"firefighter-helmet","open":false},
+{"id":"clermont-ferrand","name":"Clermont-Ferrand","tier":"rare","lon":3.086,"lat":45.78,"region":"84","bee":"Sarah","item":"firefighter-helmet","open":true},
 {"id":"le-mans","name":"Le Mans","tier":"rare","lon":0.197,"lat":48.007,"region":"52","bee":"Audrey","item":"racing-helmet","open":false},
 {"id":"brest","name":"Brest","tier":"rare","lon":-4.485,"lat":48.391,"region":"53","bee":"Solène","item":"yellow-rain-hat","open":false},
 {"id":"tours","name":"Tours","tier":"rare","lon":0.689,"lat":47.391,"region":"24","bee":"Margot","item":"paper-crown","open":false},

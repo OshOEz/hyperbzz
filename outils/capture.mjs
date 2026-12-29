@@ -56,7 +56,7 @@
 // --parcours album opens nearly every town, on the server and in the page: an empty bag, an arrival, the profile and its badges, the album, a sister sent from her card, another bee sent, and the bag with what
 // the sister wears, taken after a yes; then the same screens on a desktop. It fails when a card sends nobody, and when the key is on the profile.
 // --parcours collection plays a hive of several bees, on a phone 360 px wide then on a desktop, with every town open: a level won at an inn, the talk and its card, a second bee, from one portrait to the other, an arrival and its scenes, a page loaded again where none comes back, then five bees. The other journeys pass every scene and every talk.
-// --parcours trajets is born in Saint-Étienne, sends a bee from Lyon, passes from one to the other ten times and reads what the graphics card holds before and after, follows the first one over the join at Vienne, then looks at both on the map, on a phone and on a desktop.
+// --parcours trajets is born in Saint-Étienne, sends a bee from Lyon, passes from one to the other ten times and reads what the graphics card holds before and after, follows the first one over the join at Vienne, then looks at both on the map, on a phone and on a desktop. Last, the other journeys: their first inn and their last join.
 // The journey is served by the game's own server, under its content security policy.
 // --url looks at a site already in place, first the game as a newcomer finds it. It creates no hive there.
 // Software rendering: its frame times are not those of a phone. Without --webgpu, this sees the WebGL 2 fallback.
@@ -1324,7 +1324,7 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'collection, bureau');
   } else if (options.parcours === 'trajets') {
     const { store, clock, journeys } = game, { line } = journeys.get('saint-etienne'), NODE = line.parts[1].s, NAME = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')).find(({ id }) => id === 'saint-etienne').bee;
-    const put = async (sister, s) => { const { id, flight } = await store.bee(1, sister), way = journeys.get(sister === 1 ? 'saint-etienne' : 'lyon').villages; await store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: way.find((v) => v.s > s && !v.end).s }, samples: [], events: [] }); };
+    const put = async (sister, s) => { const { id, town, flight } = await store.bee(1, sister), way = journeys.get(town).villages; await store.save(id, { flight: { ...flight, phase: 'flying', s, t: clock.t, stage: 2, wokenAt: clock.t - HOUR, destination: way.find((v) => v.s > s && !v.end).s }, samples: [], events: [] }); };
     const memory = () => page.evaluate(() => { const { geometries, textures, attributes, indexAttributes, programs, total } = globalThis.renderer.info.memory; return { geometries, textures, attributes, indexAttributes, programs, total, buffers: globalThis.buffers }; });
     /** Each of her bees is on the map, inside the picture. */
     const both = async (name) => { const seen = await page.evaluate(() => { const chart = document.querySelector('dialog.map .chart').getBoundingClientRect(); return [...document.querySelectorAll('dialog.map .bee')].filter((bee) => { const { x, y } = bee.getBoundingClientRect(); return x > chart.left && x < chart.right && y > chart.top && y < chart.bottom; }).length; }); if (seen !== 2) report(`${name}: ${seen} bee(s) on the map`); };
@@ -1371,6 +1371,15 @@ if (options.page === 'rangee') {
     await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 }); await ready(page);
     await passTo(0, NAME); await click('#vision'); await picture('bureau-saint-etienne', 'deck', NAME, 3000);
     await click('#minimap'); await page.waitForTimeout(500); await click('.map .turn'); await picture('bureau-carte', 'deck', 'Suivre', 1500); await both('bureau-carte'); await click('.map .close');
+    await store.setLevel(1, 5);
+    for (const [i, [town, { line: way, villages }]] of [...journeys].filter(([id]) => !['lyon', 'saint-etienne'].includes(id)).slice(0, 3).entries()) { // the other journeys, as many as there are seats: their first inn, then the last join
+      await store.addCard(1, town, 'talk', clock.t);
+      const { bee } = JSON.parse(readFileSync(path('../referentiel/villes.json'), 'utf8')).find(({ id }) => id === town), sent = await page.evaluate(async (town) => (await fetch('/api/bees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town);
+      if (sent !== 201) report(`trajets: the bee of ${town} is answered ${sent}`);
+      await page.reload(); await page.waitForFunction((nth) => document.querySelectorAll('#portraits button:not(.seat, #plateau)').length > nth, i + 2, { timeout: 180_000 }); await ready(page);
+      await passTo(i + 2, bee); await click('#vision'); await picture(`${town}-auberge`, 'waiting', villages[0].name, 3000);
+      await put(i + 3, way.parts.at(-1).s + 300); await goTo(clock.t); await seated(); await picture(`${town}-raccord`, 'deck', bee, 3000);
+    }
     await checkShaders(page, 'trajets, bureau');
   } else if (options.parcours === 'plateau') {
     const { store, line, clock, sky } = game;

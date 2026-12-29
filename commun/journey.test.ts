@@ -18,7 +18,7 @@ test('every open town has a journey that ends at Valensole, and each join is whe
   for (const { id } of towns.filter(town => town.open)) assert.ok(routes.some(route => route.id === id), id);
   for (const route of routes) {
     const { id, line, villages, spots } = open(route), last = line.points.at(-1)!, [lon, lat] = nodes.valensole.point;
-    assert.deepEqual([route.parts[0].from, line.version, line.points[0].s, last.s, villages[0].id, villages.at(-1)!.id, villages.at(-1)!.s === line.length], [0, route.version, 0, line.length, id, 'valensole', true], id);
+    assert.deepEqual([route.parts[0].from, line.version, line.points[0].s, last.s, villages[0].s, villages[0].place, villages.at(-1)!.id, villages.at(-1)!.s === line.length], [0, route.version, 0, line.length, 0, towns.find(town => town.id === id)!.name, 'valensole', true], id);
     assert.ok(Math.abs(last.lon - lon) < 0.01 && Math.abs(last.lat - lat) < 0.01, id);
     for (const list of [villages, spots]) assert.equal(new Set(list.map(x => x.id)).size, list.length, id);
     route.parts.slice(1).forEach((part, i) => { // the closest metre to the end of the line before, or a village less than 100 m from it
