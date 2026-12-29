@@ -7,7 +7,7 @@ Siagne et le Rieu Tort, on passe un col, puis on descend l'eau turquoise au fond
 
 - **Départ** : la place Masséna, à 230 m de la mer. On fait d'abord le tour de la vieille ville et de la colline du Château, puis on revient par le
   bord de l'eau : on repasse à 200 m au sud du départ, au bord de la plage.
-- **Arrivée** : le dernier point de la ligne `lyon-valensole`, à Valensole. On y vient par l'est, par le plateau, en passant au sud du village. La fin, depuis le km 163,7, a été redessinée le 2026-12-29 (choix de l'agent), pour finir au nouveau départ du vol libre, devant le Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout.
+- **Arrivée** : le dernier point de la ligne `lyon-valensole`, à Valensole. On y vient par l'est, par le plateau, en passant au sud du village. La fin, depuis le km 163,7, a été redessinée le 2026-12-29 (choix de l'agent), pour finir au nouveau départ du vol libre, au sud du Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout.
 - **Étapes** : Nice → Grasse, 41 km ; Grasse → Castellane, 53,4 km ; Castellane → Valensole, 72,2 km.
 
 ## Les tronçons
@@ -33,7 +33,7 @@ Siagne et le Rieu Tort, on passe un col, puis on descend l'eau turquoise au fond
 | 140,7 | 142,9 | **Le Maïre**, encore, jusqu'au bord du plateau |
 | 142,9 | 145,1 | Le plateau : Notre-Dame de Ségriès |
 | 145,1 | 154,9 | **Le Colostre**, vers l'aval : Roumoules, Riez et ses colonnes romaines (km 154,2) |
-| 154,9 | 166,6 | Le plateau de Valensole : des ravins, des bois, les champs jusqu'au village, puis l'arrivée face au Moulin des Lavandes |
+| 154,9 | 166,6 | Le plateau de Valensole : des ravins, des bois, les champs jusqu'au village, puis l'arrivée avec le Moulin des Lavandes à main droite |
 
 ## Les lieux remarquables
 

@@ -1442,7 +1442,7 @@ Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont d
 **Les villages 3D et la collection sont réunis** sur `feat/villages-3d-dev`, le 2026-12-29, pas poussé. Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
 
 - **Lyon** : `chalon-lyon` et `roanne-lyon` finissent au nouveau départ de la ligne, sur le Rhône, par Bellecour et le pont de la Guillotière (écart 0,0 m, virage 49° pour 60° permis). Elles arrivent un mètre plus bas que le départ : la gare de Lyon n'a pas bougé.
-- **Valensole** : `nice-valensole`, `toulon-valensole` et `sisteron-valensole` finissent au nouveau départ du vol libre (écart 0,0 m), face au Moulin des Lavandes. Le petit Rucher est 17 m devant ce départ, 5 m plus bas ; le moulin reste à sa droite.
+- **Valensole** : `nice-valensole`, `toulon-valensole` et `sisteron-valensole` finissent au nouveau départ du vol libre (écart 0,0 m), avec le Moulin des Lavandes à main droite. Le petit Rucher est 17 m devant ce départ, 5 m plus bas ; le moulin reste à sa droite.
   `sisteron-valensole` traverse le plateau dès Brunet : par la vieille ville, elle faisait 1,67 fois le vol d'oiseau, pour 1,6 permis.
 - **Manosque** : c'est `marseille-manosque` qui a bougé, pas la halte ni la ligne de Lyon. Elle finit sur la halte (301 220), dans son axe (écart 0,1 m, virage 0°). Marseille et Aix-en-Provence gardent donc Manosque.
 - **Une halte au raccord garde le cap de sa propre ligne** (`commun/journey.ts`) : sa gare, son auberge et la vue assise vers le village sont les mêmes d'où que l'on vienne. Un essai le tient.
