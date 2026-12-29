@@ -16,6 +16,7 @@
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-calanque-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 4 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-estuaire-*.glb`, 5 fichiers | Images de l'auberge, de la tour et de la maison basse fournies par OshOEz, faites avec une IA ; celle des deux autres maisons refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles et volets recolorés, lanterne de la tour rétrécie, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -220,4 +221,22 @@ node batiment.mjs auberge.glb village-doubs-auberge.glb --triangles 8000 --heigh
 node batiment.mjs tour.glb    village-doubs-tour.glb    --triangles 5000 --height 18
 node batiment.mjs maison.glb  village-doubs-maison.glb  --triangles 3000 --height 6.1 --turn 270
 node batiment.mjs pont.glb    village-doubs-pont.glb    --triangles 3000 --height 5
+```
+
+Ceux des Marches de l'Estuaire, avec les mêmes réglages. `tuiles.mjs --paint` éclaircit les volets rouges, après les toits, avec la même valeur
+pour les cinq ; `replat.mjs` rétrécit la lanterne de la tour pour dégager la galerie où l'abeille se pose :
+
+```
+node tuiles.mjs auberge.glb       auberge-tuiles.glb       182,118,70,0,1,1.2
+node tuiles.mjs tour.glb          tour-tuiles.glb          176,116,76,0,1,1.2
+node tuiles.mjs maison.glb        maison-tuiles.glb        182,114,68,0,1,1.2
+node tuiles.mjs maison-haute.glb  maison-haute-tuiles.glb  178,112,74,0,1,1.2
+node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 180,114,68,0,1,1.2
+for m in auberge tour maison maison-haute maison-longue; do node tuiles.mjs --paint $m-tuiles.glb $m-teinte.glb 122,42,34,0,1; done
+node replat.mjs estuaire tour-teinte.glb tour-replat.glb
+node batiment.mjs auberge-teinte.glb       village-estuaire-auberge.glb       --triangles 8000 --height 10.4 --turn 90
+node batiment.mjs tour-replat.glb          village-estuaire-tour.glb          --triangles 5000 --height 15
+node batiment.mjs maison-teinte.glb        village-estuaire-maison.glb        --triangles 4000 --height 4.4
+node batiment.mjs maison-haute-teinte.glb  village-estuaire-maison-haute.glb  --triangles 4000 --height 7.2
+node batiment.mjs maison-longue-teinte.glb village-estuaire-maison-longue.glb --triangles 4000 --height 6.8
 ```
