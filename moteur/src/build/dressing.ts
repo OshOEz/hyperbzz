@@ -177,7 +177,7 @@ const KINDS: Record<string, Draw> = {
       const [dx, dz] = [Math.cos(yaw) * l / 2, -Math.sin(yaw) * l / 2], rise = height(x + dx, z + dz) - height(x - dx, z - dz);
       block(solid, new Vector3(x, height(x, z) + up, z), [l * 1.005, high, deep], new Color(palette.stone[0]).lerp(new Color(palette.stone[1]), lerp(0.55, 1, rnd())), rnd, { yaw, roll: Math.atan2(rise, l), cut: true, ...more });
     }); };
-    for (let c = 0; c < courses; c++) lay(1.2, c * each, each * 1.01, 0.42 + rnd() * 0.02, { foot: c ? 0.86 : 0.66 });
+    for (let c = 0; c < courses; c++) lay(1.45, c * each, each * 1.01, 0.42 + rnd() * 0.02, { foot: c ? 0.86 : 0.66 });
     if (cap) lay(1.5, size - cap, cap, 0.56, { under: true });
   },
   /** Square stone pillars under a flat cap, `size` metres wide, each so many metres high. */
