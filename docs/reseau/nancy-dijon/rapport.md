@@ -5,7 +5,7 @@ traversé et aucune vue ne dépasse le budget du moteur. Elle est relue : un vil
 
 1. **Deux mesures sont près de leur limite** : la route fait 1,58 fois le vol d'oiseau pour 1,6 permis, et suit ses fils sur 61 % pour 60 demandés. Toute retouche du tracé doit les revoir.
 2. **La ligne passe sous la cime dessinée des arbres en dix endroits**, 314 m en tout ; le pire est au km 154,2, 5 m sous la cime.
-3. **La route de Metz à Nancy ne devra pas finir par un village `clearing`** : celui de Nancy en est un.
+3. **La route de Metz à Nancy ne devra pas finir par un village `roofs`** : celui de Nancy en est un.
 
 L'idée : monter sur le toit de trois mers. On remonte la Meuse presque jusqu'à sa source, on passe la crête où l'eau se partage entre la mer du Nord, la Manche et la Méditerranée,
 puis on redescend par Langres et la Vingeanne.
@@ -102,7 +102,7 @@ Treize villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille
 
 | Km | Village | Sorte | Pièces |
 |---|---|---|---|
-| 0 | Grilles-d’Alvéoles, à Nancy | `clearing` | 176 |
+| 0 | Grilles-d’Alvéoles, à Nancy | `roofs` | 306 |
 | 25 | Deux-Eaux-de-Miel, à Flavigny-sur-Moselle | `stilts` | 258 |
 | 48,8 | Fer-à-Cheval-au-Miel, à Saxon-Sion | `air` | 170 |
 | 73,3 | Vraine-au-Miel, à Balléville | `canopy` | 296 |
@@ -117,10 +117,10 @@ Treize villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille
 | 251,3 | Dame-de-Miel, à Beire-le-Châtel | `canopy` | 257 |
 | 276 | Moutarde-au-Miel, à Dijon | arrivée | |
 
-**Répartition** : 46 % en bas, 46 % entre deux, 8 % en l'air, sept sortes différentes, la même trois fois au plus. Dans la fourchette partout. L'essai du réseau (« the network
+**Répartition** : 38 % en bas, 54 % entre deux, 8 % en l'air, sept sortes différentes, la même trois fois au plus. Dans la fourchette partout. L'essai du réseau (« the network
 balances ») passe avec cette route.
 
-`planchers.mjs` : aucun plancher dans un arbre ni dans un toit, la vue au repos est toujours à 1,1 m ou plus du premier obstacle, et aucun village ne dépasse 296 pièces pour 320 permises.
+`planchers.mjs` : aucun plancher dans un arbre ni dans un toit, la vue au repos est toujours à 1,1 m ou plus du premier obstacle, et aucun village ne dépasse 306 pièces pour 320 permises.
 
 **Ce qui n'a pas tenu, ou se paie :**
 
