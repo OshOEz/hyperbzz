@@ -123,7 +123,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. Sisteron (934 500 ; 6 348 980)**, km 61,4, voie à 687 m, façade 75°, regard 255°. Eau à 17 m, 6 m plus bas, large de 130 m ; versant de +99 m à gauche avec des barres de 44 m ; montagnes de +1 028 m à 13 km, 4,4°. Un bâtiment dans le champ, à 181 m au plus près.
 - **B. Lac de Curbans (940 420 ; 6 373 900)**, km 19,9, voie à 111 m, façade 225°, regard 45°. Lac à 40 m, large de 200 à 270 m ; vrais grands sommets, +2 010 m à 38 km, 3 à 4° ; mais ni versant ni sapins.
-- **C. Lac d'Annecy, vers Talloires, non mesuré** (Annecy–Chambéry, à construire) : lac large, versant boisé, hautes parois. Probablement plus ressemblant que A et B ; aucun glacier n'y est en vue.
+- **C. Roc de Chère, lac d'Annecy (947 625 ; 6 531 975)**, 5 km environ au sud de la halte d'Annecy, regard vers 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Annecy–Chambéry, à construire). Lac à 13 m, 18 m plus bas ; versant raide à
+  gauche ; sommets de 2 224 à 2 351 m à 7,7 km, 12,9° ; aucun bâtiment à moins de 1 097 m. **C'est le lieu à viser** (choix de l'agent) ; il manque la neige et le glacier. Comparé au lac du Chambon et à Serre-Ponçon dans la fiche [17-alpes](17-alpes.md).
 - **Manque en A** : la neige et la taille des sommets. À attendre si la route d'Annecy se construit d'abord.
 
 ## 19 Calanque
