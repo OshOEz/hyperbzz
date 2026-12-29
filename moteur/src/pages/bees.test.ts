@@ -118,6 +118,6 @@ test('what the card says of her', () => {
 });
 test('three states: at rest, since when and at which inn; in flight, to which village; arrived', async () => {
   const { rows, card } = setup(), row = (nth: number) => rows()[nth].all('span')[0].textContent, status = async (nth: number) => { rows()[nth].click(); await settle(); return card().all('p').find(({ className }) => className === 'status')!.textContent.replaceAll('\u00a0', ' '); };
-  assert.deepEqual([0, 1, 2, 3].map(row), ['en vol, km 20, vers Arc-en-Cire, Chuzelles', 'posée, km 40, auberge de fortune, Cheyssieu', 'arrivée, km 317, Valensole', 'posée, km 0, à l’auberge : Traboule-Miel, Lyon']);
+  assert.deepEqual([0, 1, 2, 3].map(row), ['en vol, km 20, vers Arc-en-Cire, Chuzelles', 'posée, km 40, auberge de fortune, Cheyssieu', 'arrivée, km 316, Valensole', 'posée, km 0, à l’auberge : Traboule-Miel, Lyon']);
   assert.deepEqual([await status(0), await status(1), await status(2), await status(3)], ['en vol depuis 3 h 00, vers Arc-en-Cire', 'se repose depuis 3 h 00, auberge de fortune, sœur n° 3', 'arrivée depuis 3 h 00', 'se repose depuis 2 h 00, à l’auberge : Traboule-Miel']);
 });

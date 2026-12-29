@@ -6,6 +6,9 @@ qu'on peut défaire. Aucune question n'est ouverte. Les étapes 1 et 2 du travai
 Mesures : vrais carreaux et fonctions du moteur ; vues et budgets : essai jetable, tiré de `ffe8d2b`. Le code de l'essai est gardé hors de git, sur la machine d'OshOEz : `fabrique/bruts/essai-lyon/` ; ses images :
 `fabrique/bruts/captures/essai-lyon/`. Fiche et plan mesuré de la photo : [01-confluence](../../villages/01-confluence.md). Lieux des autres villages : [lieux.md](../../villages/lieux.md).
 
+**Le fond de Lyon est le vrai (OshOEz, 2026-12-29).** On garde le Rhône à sa vraie largeur, 150 à 170 m, la vraie rive d'en face et la ville à l'horizon. On n'enlève que les bâtiments au pied du village. Cela remplace, partout dans ce
+document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés à la place de la ville ; les mesures de l'essai (sections 4 et 5) sont à refaire sans eux.
+
 ## 1. Ce que voit le joueur à Lyon
 | | Avant | Après |
 |---|---|---|
@@ -34,6 +37,7 @@ Mesures : vrais carreaux et fonctions du moteur ; vues et budgets : essai jetabl
 **Retenu, au format de `lieux.md`** : 01 Confluence, rive gauche du Rhône (842 846 ; 6 518 767), carreau `842_6518`, `lyon-valensole` km 0, voie à 25 m, façade 21°, regard 201°, ressemblance **forte**. Dénivelé 5,2 m dans 17 m et
 6,5 m dans 45 m. Eau à 16 m, 5,6 m sous la place, 150 à 170 m de large ici. Trois bâtiments dans 45 m, dont un sous le village. À modeler d'abord : le promontoire, un Rhône plus large derrière, l'autre rive.
 
+- **Fait le 2026-12-29, 59 m plus au sud sur le même quai** : (842 820 ; 6 518 713), regard 201°, choix de l'agent. À la place ci-dessus, un immeuble de 20 m était dans la place de la gare. Voir [lieux.md](../../villages/lieux.md), « Fait ».
 - **Effet sur les écarts : aucun.** Lyon reste au km 0, donc Vienne garde 25 km et la liste de `lieux.md` ne change pas : 15 à 25 km partout.
 - **Comment** : les 50 premiers points de `ligne.json` deviennent une courbe de même longueur, qui rejoint l'ancien tracé au km 5 (pas de 99,92 à 100,06 m, 3,5° par 100 m au plus, 741 m d'écart au plus). Ne changent ni les
   distances, ni `villages.json`, ni l'énergie, ni le serveur ; une abeille en route avant le km 5 est seulement décalée de côté.

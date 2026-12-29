@@ -2,7 +2,7 @@
 
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites, plan de l'Architecte fait le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : halte de `lyon-valensole`, champ de melons de Bédarrides (853 463 ; 6 327 912), km 200,2, façade 217°, regard 37° ; **choix de l'agent**, d'après [lieux.md](lieux.md). Voir « Le lieu »
+- **Ligne et lieu** : halte de `lyon-valensole`, champ de melons de Bédarrides (853 463 ; 6 327 912), km 201,4, façade 217°, regard 37° ; **choix de l'agent**, d'après [lieux.md](lieux.md). Voir « Le lieu »
 - **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; trois maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-rose,tour,rempart}.glb`, vus sur leurs quatre côtés. 208 crédits dépensés ; `maison-pignon` attend sa 3D
 - **Dernière comparaison** : aucune
 
@@ -48,7 +48,7 @@ Les façades regardent +Z : les arches de l'auberge, le long mur à porte des de
 
 ## Le lieu
 
-**Retenu, choix de l'agent : un champ de melons à Bédarrides**, (853 463 ; 6 327 912) en Lambert-93, km 200,2 de `lyon-valensole`, façade au sud-ouest (217°), regard au nord-est (37°). La halte d'Entraigues recule de 203,6 à 200,2. Mesuré dans [lieux.md](lieux.md) : vrai champ de
+**Retenu, choix de l'agent : un champ de melons à Bédarrides**, (853 463 ; 6 327 912) en Lambert-93, km 201,4 de `lyon-valensole`, façade au sud-ouest (217°), regard au nord-est (37°). La halte d'Entraigues recule de 203,6 à 201,4. Mesuré dans [lieux.md](lieux.md) : vrai champ de
 melons de 6,4 ha qui couvre les 45 m et 39 % du champ de la photo ; dénivelé de 0,1 m dans 45 m ; aucun bâtiment à moins de 169 m ; le Ventoux à droite, à 33 km et 3° de haut (sur la photo, la barre claire monte à 2,5°).
 
 **Ce que la photo exige et que ce lieu n'a pas**, à faire en code puisque la photo gagne :
