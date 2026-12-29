@@ -8,6 +8,7 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 | `trace.json` | Le tracé, dessiné pour Hyperbzz (choix de l'agent) : l'axe des cours d'eau, adouci, et des points de passage près des lieux remarquables ; ses virages de plus de 30 degrés sont adoucis | BD TOPO |
 | `fils.json` | Les cours d'eau suivis et les lieux survolés, par leur clé dans la BD TOPO ; lu par `make.py trace` | BD TOPO |
 | `feuille-de-route.md` | Les tronçons et les lieux, pour le lecteur | Aucune |
+| `villages.json`, `sites.json` | Les villages d'abeilles, inventés pour Hyperbzz ; leurs places, calculées depuis les carreaux par `outils/villages.mjs` | Les carreaux |
 
 Les deux bouts sont les nœuds `lille` et `amiens` de `noeuds.json`, recopiés tels quels.
 

@@ -39,6 +39,33 @@ Le contrôle compte comme suivis les 77 % de la route, villes à part, où un m�
 une coupure de 100 m au plus étant pardonnée. L'étang de la Tour, la
 Mérantaise, la pièce d'eau des Suisses et les étangs de Corot sont longés moins longtemps : ils sont de vrais passages, mais ne comptent pas.
 
+## Les gares et les villages d'abeilles
+
+Cinq villages, donc cinq écarts, de 20 à 24,7 km. Cinq sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms sont un choix de
+l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Blé-et-Pollen | Chartres | clairière | sur les toits, en l'air | Le nœud : au sol du parvis, devant le portail royal |
+| 20 | Piliers-de-Propolis | Maintenon | sur les toits | clairière, en l'air | Sur les toits du bourg, 60 m après le château ; les piles de l'aqueduc inachevé sont 600 m plus tôt |
+| 44,3 | Laiterie-de-Miel | Rambouillet | barge | sur pilotis, dans les arbres, en l'air | Sur l'eau du parc, juste avant le château ; la laiterie du domaine est citée de mémoire |
+| 66,4 | Haute-Vallée-de-Miel | Chevreuse | en l'air | clairière, dans les arbres | Suspendu au flanc de la vallée, 400 m après le château de la Madeleine : 65 m de dénivelé à 150 m à la ronde |
+| 91 | Grandes-Eaux-de-Nectar | Versailles | sur pilotis | barge, clairière, en l'air | Sur l'eau du Grand Canal, 1,4 km avant le château |
+| 114,2 | Lutèce-en-Nectar | Paris | le bout : on n'y dort pas | — | Le nœud : le parvis de Notre-Dame |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 60 % (3) | 20 % (1) | 20 % (1) | une fois | 5 |
+| Règle, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | 3 au moins |
+
+`node outils/villages.mjs chartres-paris --controle` : « 5 villages, every check holds ». Signalé, non refusé : à Chartres, la ligne tourne de 6,1° à la gare, pour 5 voulus. C'est le nœud, il ne bouge pas.
+
+- **Les voisins** : aucune route n'arrive à Chartres. Le dernier village, à Versailles, est sur pilotis ; le premier de `paris-sens` est une clairière.
+- **La vue au repos la plus basse** est à Chartres : 0,8 m au-dessus du sol, et le joueur ne peut pas la tourner de plus de 90° à gauche.
+- **Les cinq vues de dessus sont regardées**, et un outil d'atelier, hors du dépôt, ne trouve aucun plancher dans une cime ni dans un toit tels que le moteur les dessine. À Chartres, deux maisons sont sous le tube et la maison 7 est de l'autre côté ; à Versailles, la
+  passerelle fait 16 m, de l'allée à l'eau. Les villages n'ont pas été vus dans le jeu.
+- **Aucune sorte neuve** proposée, aucun emblème.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. La

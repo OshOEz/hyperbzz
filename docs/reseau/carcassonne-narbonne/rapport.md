@@ -120,7 +120,8 @@ Cinq villages d'abeilles et l'arrivée à Narbonne, dans `villages.json` ; leurs
 - **Répartition** : deux en bas (40 %), deux entre deux (40 %), un en l'air (20 %), cinq sortes différentes, celles que l'outil propose. La règle est tenue.
 - **Écarts** : de 15,2 à 20,4 km. Quatre villages suffisaient ; le cinquième est pour Fontfroide.
 - **Ce qui n'a pas tenu** : la gare de Lagrasse est dans la vallée du Sou, 3,6 km avant l'abbaye. À Fontfroide, la relecture a trouvé des planchers dans les arbres, au
-  km 66,58 : la gare a reculé au km 66,34.
+  km 66,58 : la gare a reculé au km 66,34. Une maison y était encore dans un arbre, ce que `--controle` ne voit pas : la gare a reculé de 4 m de plus, au km 66,336. La place libre ne fait que 3 m de long. La suivante, au km 66,52,
+  demanderait une passerelle de 31 m.
 - **À Carcassonne**, la maison 7 est seule sur l'autre rive de l'Aude, 5 m plus haut que les autres.
 - **Pour les routes voisines** : `toulouse-carcassonne` ne doit pas finir par `canopy` ; le premier village de `narbonne-montpellier` ne doit être ni `ledge`, ni `barge`.
 - **Pas vérifié** : les villages n'ont pas été vus dans le jeu, seulement de dessus.
