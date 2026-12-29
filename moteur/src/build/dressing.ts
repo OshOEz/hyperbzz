@@ -15,7 +15,7 @@ type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
 const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', IRON = '#2e2a27', PANE = '#3d4258';
-const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'] } as const;
+const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#434229', '#b0a55f'], shade: ['#394230', '#96a070'], box: ['#454c22', '#98933f'], lawn: ['#786e4c', '#7f7b48'], silver: ['#73775a', '#d6d8b8'], golden: ['#645822', '#c4ae4a'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
 /* ---------- on the ground ---------- */
@@ -110,7 +110,7 @@ const each = (draw: (at: Vector3, size: number, heaps: Heaps, rnd: Rnd) => void)
 /** The green of one tree of a wood: from the grey one of the shade to the golden one of the sun. */
 const greenOf = (rnd: Rnd): [string, string] => { const t = rnd(); return [0, 1].map(k => `#${new Color(LEAVES.shade[k]).lerp(new Color(LEAVES.oak[k]), t).getHexString()}`) as [string, string]; };
 /** A tree of the orchards that she flies over. */
-const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', bark: string, cards: number) => each((at, h, { solid, crowns }, rnd) => { tree(solid, at, h, { colours, sprig, bark, cards }, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); });
+const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', bark: string, cards: number, low = false) => each((at, h, { solid, crowns }, rnd) => { tree(solid, at, h, { colours, sprig, bark, cards, low }, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); });
 
 /** A flight of steps as wide as `size`, from its foot to its head, each of two stones. `lit`: a lamp every fourth step, on one side then on the other. */
 const flight = (lit: boolean): Draw => (item, heaps, place) => {
@@ -341,6 +341,8 @@ const KINDS: Record<string, Draw> = {
 
   /* plants */
   bush: each((at, h, { solid }, rnd) => bush(solid, at, h, rnd() < 0.3 ? LEAVES.dusty : LEAVES.bush, rnd)),
+  /** The same, as gold as broom or mastic in the sun. */
+  goldenBush: each((at, h, { solid }, rnd) => bush(solid, at, h, LEAVES.golden, rnd)),
   /** Box cut square along a line, `size` metres high. */
   hedge(item, heaps, place) { clipped(item.size! < 0.4 ? heaps.low : heaps.solid, place, lineOf(item, place), item.size ?? 0.6); },
   /** A bed of a French garden: short grass inside a low edge of box, and small pale flowers. `size`: how high its edge is. */
@@ -365,6 +367,10 @@ const KINDS: Record<string, Draw> = {
   /** The bushes of a wood: the tall ones are young oaks, the small ones cast nothing. */
   shrub: each((at, h, { solid, low }, rnd) => (h < 1.6 ? bush(low, at, h, greenOf(rnd), rnd) : oak(solid, at.clone().setY(at.y - h * 0.18), h * 1.15, greenOf(rnd), rnd))),
   olive: orchard(LEAVES.olive, 'leaf', '#6d5c49', 8),
+  /** An olive tree of dry terraces: silver, and round from near its foot. */
+  silverOlive: orchard(LEAVES.silver, 'leaf', '#6d5c49', 8, true),
+  /** A mastic tree in the sun, the same shape in gold. */
+  goldenTree: orchard(LEAVES.golden, 'leaf', '#54432f', 8, true),
   /** A leafy tree that stands alone. */
   tree: each((at, h, { solid, crowns }, rnd) => { oak(solid, at, h, LEAVES.tree, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
   /** Dry grass. */
