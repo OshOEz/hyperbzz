@@ -1,10 +1,12 @@
 // The real land around a village of ours, brought to what its picture shows: `land` of its decor.json. Pure: whatever reads the ground of a tile goes through it.
-import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
-import { Grid, type Point, type Tile } from '../../../commun/tile.ts';
+import { spotAt, tileOf, type Decor, type High, type Spot } from '../../../commun/decor.ts';
+import { Grid, tileKey, type Point, type Tile } from '../../../commun/tile.ts';
 import { DECORS } from './decor.ts';
-import { Ground, area, clamp, clip, lerp, signedArea, smoothstep, type P } from './ground.ts';
+import { Ground, SIDE, area, clamp, clip, lerp, nearest, signedArea, smoothstep, spans, type P } from './ground.ts';
 
 const SLOPE = 60; // metres around that land where the real relief comes back (choix de l'agent)
+const FINE = { reach: 46, soft: 8, grain: 0.5, most: 4, flat: 0.08, same: 0.02 }; // metres: how far from its middle the ground of a village is drawn finely, over how many it goes back to that of the tile, between two readings, the side of the largest square, how far a square may be from what it joins, and what nobody sees (choix de l'agent)
+const BLOCK = 20, UNDER = 0.5; // metres: the side of what goes down as one, that of a cell of the plainer relief (FAR_STEP), and how far under the fine ground it goes: nearer, the two would flicker from afar
 type Sides = ((p: P) => number)[];
 
 /** What is left of a shape outside: what is beyond the first side, then beyond the second one, and so on. The shape itself when it does not come in. */
@@ -31,25 +33,98 @@ function stretches(line: P[], sides: Sides): P[][] {
   return out;
 }
 
-/** A tile as the villages of ours want it: level where they stand, free there of the fields, the trees, the hedges, the roads and the houses that no picture shows, and with their own far fields. The water stays. */
+/** The height that the levels of a village make of the real one, each over those before it, and what they may touch: its corners, and how far around them. */
+function shaper(decor: Decor) {
+  const { z, levels = [] } = decor.land!, all = levels.map(level => {
+    const way = 'way' in level, at = (way ? level.way : [...level.line, level.line[0]]).map((spot: Spot | High): P => [...spotAt(decor, spot), spot[2] ?? 0]), half = way ? level.size / 2 : 0, { fade } = level, reach = half + fade;
+    const [west, south] = [0, 1].map(k => Math.min(...at.map(p => p[k])) - reach), [east, north] = [0, 1].map(k => Math.max(...at.map(p => p[k])) + reach);
+    return { at, up: way ? null : level.up, half, fade, reach, west, south, east, north };
+  });
+  return { reached: all.map(({ at, reach }) => ({ at, reach })), shape(x: number, y: number, real: number): number {
+    for (const { at, up, half, fade, west, south, east, north } of all) {
+      if (x < west || x > east || y < south || y > north) continue;
+      const near = nearest([x, y], at), out = up === null ? Math.max(0, near.far - half) : spans([at], [1, 0], y).some(([a, b]) => x >= a && x <= b) ? 0 : near.far, share = out ? 1 - out / fade : 1;
+      if (share > 0) real = lerp(real, z + (up ?? near.up), fade > 6 ? smoothstep(0, 1, share) : share);
+    }
+    return real;
+  } };
+}
+type Shape = ReturnType<typeof shaper>['shape'];
+
+/** The relief of a tile as those levels want it. Around the village that stands on it, a finer one hides it: there it goes down in whole blocks, under the lowest point of each, so that it never comes through, neither near nor far. */
+function carved(decor: Decor, real: Grid, shape: Shape): Grid {
+  const { x: west, y: south, step, cols } = real, north = south + SIDE, base = new Ground(real).grid, shaped = new Grid(west, south, step, cols, base.z.map((v, k) => shape(west + (k % cols) * step, north - Math.floor(k / cols) * step, v)));
+  if (tileOf(decor) !== tileKey(west / 1000, south / 1000)) return shaped;
+  const drawn = new Ground(shaped), old = drawn.grid, { reach, soft, grain, most, flat, same } = FINE, n = BLOCK / grain, k = step / grain;
+  const [first, back] = [decor.x - west, north - decor.y].map(v => clamp(Math.floor((v - reach) / BLOCK) - 1, 0, SIDE / BLOCK)), [last, front] = [decor.x - west, north - decor.y].map(v => clamp(Math.ceil((v + reach) / BLOCK) + 1, 0, SIDE / BLOCK));
+  const wide = last - first, deep = front - back, across = wide * n + 1, down = deep * n + 1, z = new Float32Array(across * down), sizes = new Uint8Array((across - 1) * (down - 1)), x0 = west + first * BLOCK, y0 = north - back * BLOCK;
+  const blocks = Array.from({ length: wide * deep }, (_, b) => ({ i: b % wide, j: Math.floor(b / wide), own: false, low: Infinity }));
+  /** Every point from one corner of a square to the other one. */
+  const each = (i: number, j: number, size: number, use: (at: number, u: number, v: number) => void) => { for (let v = 0; v <= size; v++) for (let u = 0; u <= size; u++) use((j + v) * across + i + u, u / size, v / size); };
+  const fixed = new Uint8Array(z.length).fill(1), moved = new Uint8Array(z.length); // the edge of the fine ground is that of the tile
+  for (let at = 0; at < z.length; at++) {
+    const x = x0 + (at % across) * grain, y = y0 - Math.floor(at / across) * grain, was = old.height(x, y), share = clamp((Math.min(reach - Math.hypot(x - decor.x, y - decor.y), Math.min(x - west, west + SIDE - x, y - south, north - y) - BLOCK) / soft), 0, 1);
+    z[at] = share ? lerp(was, shape(x, y, base.height(x, y)), share) : was;
+    if (Math.abs(z[at] - was) > same) moved[at] = 1;
+  }
+  for (const block of blocks) { each(block.i * n, block.j * n, n, at => { if (moved[at]) block.own = true; }); if (block.own) each(block.i * n, block.j * n, n, at => { fixed[at] = 0; }); }
+  for (const { i, j, own } of blocks) if (!own) each(i * n, j * n, n, at => { fixed[at] = 1; });
+  // Squares, from the largest: each one that is nearly flat is drawn whole, and all its points move onto its two facets, as in `Ground`.
+  const facet = (i: number, j: number, size: number) => { const [nw, ne, sw, se] = [[0, 0], [size, 0], [0, size], [size, size]].map(([u, v]) => z[(j + v) * across + i + u]); return (u: number, v: number) => (u > v ? nw + (ne - nw) * u + (se - ne) * v : nw + (sw - nw) * v + (se - sw) * u); };
+  const joined: [i: number, j: number, size: number][] = [];
+  const join = (i: number, j: number, size: number): void => {
+    const on = facet(i, j, size); let whole = true;
+    if (size > 1) each(i, j, size, (at, u, v) => { if (Math.abs(z[at] - on(u, v)) > (fixed[at] ? same : flat)) whole = false; });
+    if (whole) joined.push([i, j, size]); else for (const u of [0, size / 2]) for (const v of [0, size / 2]) join(i + u, j + v, size / 2);
+  };
+  for (const { i, j, own } of blocks) if (own) for (let v = 0; v < n; v += most / grain) for (let u = 0; u < n; u += most / grain) join(i * n + u, j * n + v, most / grain);
+  for (const [i, j, size] of joined.sort((a, b) => b[2] - a[2])) {
+    const on = facet(i, j, size); each(i, j, size, (at, u, v) => { z[at] = on(u, v); });
+    for (let v = 0; v < size; v++) sizes.fill(size, (j + v) * (across - 1) + i, (j + v) * (across - 1) + i + size);
+  }
+  const low = new Float32Array(old.z.length).fill(Infinity), nodes = (i: number, j: number) => Array.from({ length: (BLOCK / step + 1) ** 2 }, (_, m) => ((back + j) * BLOCK / step + Math.floor(m / (BLOCK / step + 1))) * cols + (first + i) * BLOCK / step + m % (BLOCK / step + 1));
+  for (const { i, j, own } of blocks) if (own) { let least = Infinity; each(i * n, j * n, n, at => { least = Math.min(least, z[at]); }); for (const node of nodes(i, j)) low[node] = Math.min(low[node], least - UNDER); }
+  if (!joined.length) return shaped;
+  // Beside them, the tile has lost an edge: the fine ground takes its place there too, with the very squares of the tile.
+  for (const { i, j, own } of blocks) if (!own && nodes(i, j).some(node => low[node] < Infinity)) for (let v = 0; v < n; v += k) for (let u = 0; u < n; u += k) {
+    const size = drawn.square((first * n + i * n + u) / k, (back * n + j * n + v) / k).size * k;
+    for (let row = 0; row < k; row++) sizes.fill(size, (j * n + v + row) * (across - 1) + i * n + u, (j * n + v + row) * (across - 1) + i * n + u + k);
+  }
+  return new Grid(west, south, step, cols, old.z.map((v, node) => (low[node] < Infinity ? low[node] : v)), { grid: new Grid(x0, y0 - deep * BLOCK, grain, across, z), sizes });
+}
+
+/** A tile as the villages of ours want it: level where they stand, free there of the fields, the trees, the hedges, the roads and the houses that no picture shows, and with their own far fields, water and woods. The real water stays. */
 export function landed(tile: Tile, decors: Decor[] = DECORS): Tile {
   for (const decor of decors) if (decor.land) {
-    const { z: level, line, crops } = decor.land, lay = (spots: Spot[]): Point[] => spots.map(spot => spotAt(decor, spot)), outline = lay(line), way = Math.sign(signedArea(outline));
+    const { z: level, line, crops, levels, water = [], woods = [] } = decor.land, { reached, shape } = shaper(decor), lay = (spots: Spot[]): Point[] => spots.map(spot => spotAt(decor, spot)), outline = lay(line), way = Math.sign(signedArea(outline));
     const edges = outline.map(([x, y], i) => { const [a, b] = outline[(i + 1) % outline.length], l = Math.hypot(a - x, b - y); return { x, y, u: (a - x) / l, v: (b - y) / l, l }; });
     const sides: Sides = edges.map(({ x, y, u, v }) => p => way * (u * (p[1] - y) - v * (p[0] - x))), inside = (p: P) => sides.every(side => side(p) >= 0);
     const away = (p: P) => (inside(p) ? 0 : Math.min(...edges.map(({ x, y, u, v, l }) => { const t = clamp((p[0] - x) * u + (p[1] - y) * v, 0, l); return Math.hypot(x + u * t - p[0], y + v * t - p[1]); })));
     const { ground: { x, y, step, cols, rows, z } } = tile, east = x + (cols - 1) * step, north = y + (rows - 1) * step;
-    if (outline.every(p => p[0] < x - SLOPE) || outline.every(p => p[0] > east + SLOPE) || outline.every(p => p[1] < y - SLOPE) || outline.every(p => p[1] > north + SLOPE)) continue;
+    const beyond = ({ at, reach }: { at: P[]; reach: number }) => at.every(p => p[0] < x - reach) || at.every(p => p[0] > east + reach) || at.every(p => p[1] < y - reach) || at.every(p => p[1] > north + reach);
+    if ([{ at: outline, reach: levels ? 0 : SLOPE }, ...reached, ...[...water, ...woods].map(({ line }) => ({ at: lay(line), reach: 0 }))].every(beyond)) continue;
+    /** What of an outline is on this tile: none when it is under a square metre. */
+    const onTile = (spots: Spot[]): Point[][] => { const whole = lay(spots), part = [(p: P) => p[0] - x, (p: P) => east - p[0], (p: P) => p[1] - y, (p: P) => north - p[1]].reduce<P[]>(clip, whole) as Point[]; return part.length > 2 && area(part) > 1 ? [part] : []; };
     const shapes = <T extends { rings: Point[][] }>(list: T[]) => list.flatMap(one => leftOf(one.rings, sides).map(rings => ({ ...one, rings: rings as Point[][] })));
     const lines = <T extends { line: Point[] }>(list: T[]) => list.flatMap(one => stretches(one.line, sides).map(line => ({ ...one, line: line as Point[] })));
     tile = {
-      ...tile, ground: new Grid(x, y, step, cols, z.map((v, k) => lerp(level, v, smoothstep(0, SLOPE, away([x + (k % cols) * step, north - Math.floor(k / cols) * step]))))),
+      ...tile, ground: levels ? carved(decor, tile.ground, shape) : new Grid(x, y, step, cols, z.map((v, k) => lerp(level, v, smoothstep(0, SLOPE, away([x + (k % cols) * step, north - Math.floor(k / cols) * step]))))),
       crops: [...shapes(tile.crops), ...crops.map(({ code, rows, line }) => ({ code, axis: ((90 - decor.heading - rows) % 180 + 180) % 180, rings: [lay(line)] }))],
-      woods: shapes(tile.woods), hedges: lines(tile.hedges), roads: lines(tile.roads),
+      woods: [...shapes(tile.woods), ...woods.flatMap(({ line, height, trees }) => onTile(line).map(ring => ({ kind: 'Bois', height, trees: Math.round(trees * area(ring) / area(lay(line))), rings: [ring] })))],
+      basins: [...tile.basins, ...water.flatMap(({ up, line, dry = [] }) => onTile(line).map(ring => ({ kind: 'Plan d\'eau', permanent: true, up: level + up, rings: [ring, ...dry.flatMap(onTile)] })))], hedges: lines(tile.hedges), roads: lines(tile.roads),
       buildings: tile.buildings.filter(({ rings }) => !rings[0].some(inside)), trees: tile.trees.filter(({ x, y }) => !inside([x, y])),
     };
   }
   return tile;
 }
-/** The relief that is drawn, and that all stands on. */
-export const groundOf = (tile: Tile): Ground => new Ground(landed(tile).ground);
+/** The relief that is drawn, and that all stands on: around a village with levels, in its own squares, far smaller than those of the tile. */
+export function groundOf(tile: Tile, decors?: Decor[]): Ground {
+  const ground = new Ground(landed(tile, decors).ground), { finer } = ground.grid;
+  if (!finer) return ground;
+  const { grid: { x, y, rows, cols, step }, sizes } = finer, k = ground.step / step, left = (x - tile.ground.x) / step, back = (tile.ground.y + SIDE - y) / step - rows + 1;
+  return ground.like({ step, cells: SIDE / step, square(i, j) {
+    const u = i - left, v = j - back, size = u >= 0 && v >= 0 && u < cols - 1 && v < rows - 1 ? sizes[v * (cols - 1) + u] : 0;
+    if (size) return { i: i - i % size, j: j - j % size, size };
+    const far = ground.square(Math.floor(i / k), Math.floor(j / k)); return { i: far.i * k, j: far.j * k, size: far.size * k };
+  } });
+}

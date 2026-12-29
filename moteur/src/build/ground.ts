@@ -37,6 +37,16 @@ export function spans(rings: P[][], [ux, uz]: P, side: number): [number, number]
   return Array.from({ length: cuts.length >> 1 }, (_, i) => [cuts[2 * i], cuts[2 * i + 1]]);
 }
 
+/** How far a point is from a line, and how high the line is there, when its points carry a third number. */
+export function nearest([x, z]: P, line: P[]): { far: number; up: number } {
+  let far = Infinity, up = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [a, b, from = 0] = line[i - 1], [c, d, to = 0] = line[i], u = c - a, v = d - b, t = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v || 1), 0, 1), here = Math.hypot(a + u * t - x, b + v * t - z);
+    if (here < far) { far = here; up = lerp(from, to, t); }
+  }
+  return { far, up };
+}
+
 /** Keeps the part of a convex polygon where f(p) >= 0. */
 export function clip(poly: P[], f: (p: P) => number): P[] {
   const out: P[] = [];
@@ -80,7 +90,7 @@ export function along(line: P[], gap: number): P[] {
 /* ---------- the relief, in local axes ---------- */
 const USUAL = 10, FLAT = 1, FLAT_AFAR = 1.5; // metres: the step of most tiles, and how far a joined square may be from the finer relief (choix de l'agent)
 /** A square of the relief, of two facets, from its north-west cell. `size`: in cells. */
-type Square = { i: number; j: number; size: 1 | 2 };
+type Square = { i: number; j: number; size: number };
 export class Ground {
   readonly grid: Grid; readonly step: number; readonly cells: number;
   /**
@@ -94,7 +104,7 @@ export class Ground {
     if (this.step < USUAL || alike) { this.joined = new Uint8Array((this.cells / 2) ** 2); grid = this.join(grid, this.joined, alike); }
     this.grid = grid;
   }
-  private join({ x, y, step, cols, z: fine }: Grid, joined: Uint8Array, alike = (_i: number, _j: number) => true): Grid {
+  private join({ x, y, step, cols, z: fine, finer }: Grid, joined: Uint8Array, alike = (_i: number, _j: number) => true): Grid {
     const z = fine.slice();
     for (let j = 0; j + 1 < cols; j += 2) for (let i = 0; i + 1 < cols; i += 2) {
       const k = j * cols + i, [nw, ne, sw, se] = [k, k + 2, k + 2 * cols, k + 2 * cols + 2], between = [[k + 1, nw, ne], [k + cols, nw, sw], [k + cols + 1, nw, se], [k + cols + 2, ne, se], [k + 2 * cols + 1, sw, se]];
@@ -102,17 +112,20 @@ export class Ground {
       joined[(j >> 1) * (this.cells / 2) + (i >> 1)] = 1;
       for (const [middle, a, b] of between) z[middle] = (fine[a] + fine[b]) / 2;
     }
-    return new Grid(x, y, step, cols, z);
+    return new Grid(x, y, step, cols, z, finer);
   }
+  /** This ground, read or cut in another way. */
+  like(other: Partial<Pick<Ground, 'step' | 'cells' | 'square' | 'height'>>): Ground { return Object.assign(Object.create(this) as Ground, other); }
   /** The square that holds a cell. */
   square(i: number, j: number): Square { return this.isJoined(i, j) ? { i: i & ~1, j: j & ~1, size: 2 } : { i, j, size: 1 }; }
   /** False outside the tile. */
   isJoined(i: number, j: number): boolean { return !!this.joined && i >= 0 && j >= 0 && i < this.cells && j < this.cells && this.joined[(j >> 1) * (this.cells / 2) + (i >> 1)] === 1; }
   height(x: number, z: number): number { return this.grid.height(this.grid.x + x, this.grid.y - z); }
-  /** The same relief with fewer points, and fewer still where it is nearly flat under one `cover`. */
+  /** The same relief with fewer points, and fewer still where it is nearly flat under one `cover`, but not under a finer one: it would come through. */
   coarser(step: number, cover: Cover): Ground {
     const { grid } = this, k = step / grid.step, cols = this.cells / k + 1;
-    return new Ground(new Grid(grid.x, grid.y, step, cols, Float32Array.from({ length: cols * cols }, (_, i) => grid.z[Math.floor(i / cols) * k * grid.cols + (i % cols) * k])), (i, j) => {
+    return new Ground(new Grid(grid.x, grid.y, step, cols, Float32Array.from({ length: cols * cols }, (_, i) => grid.z[Math.floor(i / cols) * k * grid.cols + (i % cols) * k]), grid.finer), (i, j) => {
+      if ([0.5, 1.5].some(a => [0.5, 1.5].some(b => grid.hidden(grid.x + (i + a) * step, grid.y + SIDE - (j + b) * step)))) return false;
       const under = (a: number, b: number) => cover.at((i + a) * step, (j + b) * step - SIDE), thirds = [1 / 3, 2 / 3, 4 / 3, 5 / 3]; // the middles of the facets
       return thirds.every(a => thirds.every(b => under(a, b) === under(1 / 3, 1 / 3)));
     });
@@ -121,7 +134,7 @@ export class Ground {
 
 /** Cuts a triangle along the facets of the relief, so that a flat drawing lies exactly on them (draping by clipping). */
 function drape(ground: Ground, tri: P[], emit: (part: P[], facet: number) => void): void {
-  const { step: s, cells: n } = ground, cell = (v: number) => clamp(Math.floor(v / s), 0, n - 1), joined = new Set<number>();
+  const { step: s, cells: n } = ground, cell = (v: number) => clamp(Math.floor(v / s), 0, n - 1), joined = new Map<number, Square>();
   /** Cuts what lies in the square of north-west cell (i, j) along its diagonal. */
   const halve = (quad: P[], i: number, j: number) => {
     if (quad.length > 2) for (const half of [0, 1]) {
@@ -136,14 +149,15 @@ function drape(ground: Ground, tri: P[], emit: (part: P[], facet: number) => voi
     if (row.length < 3) continue;
     const [west, east] = range(row, 0);
     for (let i = cell(west); i <= cell(east); i++) {
-      if (ground.isJoined(i, j)) { joined.add((j >> 1) * n + (i >> 1)); continue; }
+      const square = ground.square(i, j);
+      if (square.size > 1) { joined.set(square.j * n + square.i, square); i = square.i + square.size - 1; continue; }
       const x0 = i * s;
       halve(clip(clip(row, p => p[0] - x0), p => x0 + s - p[0]), i, j);
     }
   }
-  for (const k of joined) {
-    const i = (k % n) * 2, j = Math.floor(k / n) * 2, x0 = i * s, z0 = j * s - SIDE;
-    halve(clip(clip(clip(clip(tri, p => p[0] - x0), p => x0 + 2 * s - p[0]), p => p[1] - z0), p => z0 + 2 * s - p[1]), i, j);
+  for (const { i, j, size } of joined.values()) {
+    const x0 = i * s, z0 = j * s - SIDE, side = size * s;
+    halve(clip(clip(clip(clip(tri, p => p[0] - x0), p => x0 + side - p[0]), p => p[1] - z0), p => z0 + side - p[1]), i, j);
   }
 }
 
@@ -313,6 +327,7 @@ const DRY = new Color('#d9cb72').lerp(new Color('#adc25e'), 0.5), SCRUB = new Co
 /** Colour of bare ground, from its slope and altitude. */
 export const bare = (out: Color, slope: number, altitude: number) =>
   out.copy(DRY).lerp(SCRUB, smoothstep(0.08, 0.3, slope)).lerp(CLAY, smoothstep(0.5, 0.75, slope) * 0.6).lerp(ROCK, smoothstep(1300, 2000, altitude));
+const STEEP = 0.45; // the slope from which the finer relief of a village turns to rock, all of it at twice that (choix de l'agent)
 /** One brightness per facet of the relief, shared by everything drawn on it. */
 const shade = (facet: number) => 0.94 + mulberry32(facet * 7919 + 3)() * 0.12;
 
@@ -373,6 +388,25 @@ export function relief(ground: Ground, streams: Local['streams'], cover: Cover, 
   }
 }
 
+/** The finer relief around a village, one colour per facet, rock where it is steep. Its squares are of many sizes: each one is cut at every corner that the smaller ones have on its edges, or pixels would show through. */
+export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Sheet): void {
+  if (!finer) return;
+  const { grid: { x, y, step: s, cols, rows, z: h }, sizes } = finer, n = cols - 1, c = new Color(), left = x - west, back = south - y - (rows - 1) * s;
+  const sizeAt = (i: number, j: number) => (i >= 0 && j >= 0 && i < n && j < rows - 1 ? sizes[j * n + i] : 0), at = (i: number, j: number): P => [left + i * s, h[j * cols + i], back + j * s];
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) {
+    const size = sizeAt(i, j);
+    if (!size || i % size || j % size) continue;
+    const steps = Array.from({ length: size - 1 }, (_, t) => t + 1), across = (row: number, beside: number) => steps.filter(t => (i + t) % (sizeAt(i + t, beside) || Infinity) === 0).map(t => at(i + t, row)), down = (column: number, beside: number) => steps.filter(t => (j + t) % (sizeAt(beside, j + t) || Infinity) === 0).map(t => at(column, j + t));
+    const nw = at(i, j), ne = at(i + size, j), sw = at(i, j + size), se = at(i + size, j + size), slope = Math.hypot(ne[1] - nw[1] + se[1] - sw[1], sw[1] - nw[1] + se[1] - ne[1]) / (2 * size * s), heap = sheet.at(nw[0], nw[2]);
+    // Of each facet: its right angle, then one of its short edges and the other one, from there.
+    ([[ne, [...across(j, j - 1).reverse(), nw], [...down(i + size, i + size), se]], [sw, [...across(j + size, j + size), se], [...down(i, i - 1).reverse(), nw]]] as [P, P[], P[]][]).forEach(([corner, one, other], half) => {
+      bare(c, slope, nw[1]).lerp(ROCK, smoothstep(STEEP, 2 * STEEP, slope)).multiplyScalar(shade(2 * (j * n + i) + half));
+      const end = other.at(-1)!, facets = [...other.map((p, k) => [one[0], p, k ? other[k - 1] : corner]), ...one.slice(1).map((p, k) => [end, one[k], p])];
+      for (const facet of facets) for (const p of facet) put(heap, p[0], p[1], p[2], c);
+    });
+  }
+}
+
 /* ---------- flat things, cut along the facets of the relief ---------- */
 /** Draws a polygon already cut to one facet. `write` adds what the material needs for each point. */
 export type Pen = { sheet: Sheet; write: (heap: Heap, p: P) => void; colour: Color };
@@ -391,7 +425,7 @@ export function fill(ground: Ground, rings: P[][], lift: number, use: Pen, carry
   const facets = new Map<number, P[][]>(), { step: s, cells: n } = ground;
   for (const t of triangles(rings)) drape(ground, t, (part, k) => { const parts = facets.get(k); if (parts) parts.push(part); else facets.set(k, [part]); });
   for (const [k, parts] of facets) {
-    const i = (k >> 1) % n, j = Math.floor((k >> 1) / n), side = ground.square(i, j).size * s, x = i * s, z = j * s - SIDE, whole = parts.reduce((sum, p) => sum + area(p), 0) > (side * side) / 2 - 0.1;
+    const i = (k >> 1) % n, j = Math.floor((k >> 1) / n), side = ground.square(i, j).size * s, x = i * s, z = j * s - SIDE, whole = parts.reduce((sum, p) => sum + area(p), 0) > (side * side) / 2 - Math.min(0.1, side * side / 100);
     for (const part of whole ? [[[x, z], [x + side, z + side], k & 1 ? [x, z + side] : [x + side, z]]] : parts) draw(ground, part.map(p => [...p, ...carry(p)]), k, lift, use);
   }
 }
@@ -450,7 +484,7 @@ export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet,
     const [a, b] = [line[0], line[line.length - 1]], fall = clamp((ground.height(a[0], a[1]) - ground.height(b[0], b[1])) / (lengthOf(line) || 1), 0, 0.12), speed = 1.2 + fall * 24;
     strip(ground, line, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet);
   }
-  for (const { rings } of basins) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
+  for (const { rings, up } of basins) if (up === undefined) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]); else for (const t of triangles(rings)) draw(ground.like({ height: () => up }), t.map(p => [...p, 0, 0, 1, 0]), 0, 0, wet);
 }
 
 /* ---------- a tile in local axes ---------- */

@@ -1,16 +1,16 @@
 // What dresses a village of ours: one small shape for each kind of its decor.json, gathered by the way it is drawn, so that a thousand stones stay one draw call. The stones, planks and plants themselves:
 // build/shapes.ts. Local axes: those of its tile.
 import { CatmullRomCurve3, Color, Vector3 } from 'three';
-import type { Decor, Item, Spot } from '../../../commun/decor.ts';
-import { localAt, yawAt, type Placed } from './decor.ts';
-import { SIDE, Sheet, clamp, fill, hash, lengthOf, lerp, mulberry32, pen, put, signedArea, spans, strip, type Ground, type MeshData, type P } from './ground.ts';
+import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
+import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
+import { SIDE, Sheet, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, soil, spans, strip, type Ground, type MeshData, type P } from './ground.ts';
 import { block, bush, cypress, patch, rod, straw, tree, tuft, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
 /** `earth`: flat on the ground. `solid`: what casts a shadow. `low`: what is seen from close by only, and casts none: small plants, dry stone, furniture. `fine`: the part of the `low` plants that goes first with the distance. `glow`: light, at night only. `lamps`: what lights the corners of all that. `crowns`: the trees she flies over. */
 type Heaps = { earth: Sheet; solid: Heap; low: Heap; fine: Heap; glow: Sheet; lamps: Lamp[]; crowns: Pick<Placed, 'foot' | 'top'>[] };
-/** `to`: the local place of a point of the item, in metres to its right and to its front. `on`: the same on the ground, or `up` over it. `hung`: `up` over the foot of the piece it stands against. `yaw`: how far it is turned, in radians around y. `height`: that of the ground, or of the bare earth laid on it. `palette`: the colours of the style. `grow`: for what is FLAT, the scale of the piece it stands against. */
-type Place = { to(spot: Spot): P; on(right: number, front: number, up?: number): Vector3; hung(right: number, up: number, front: number): Vector3; yaw: number; ground: Ground; height(x: number, z: number): number; rnd: Rnd; palette: Palette; grow: number };
+/** `to`: the local place of a point of the item, in metres to its right and to its front. `on`: the same on the ground, or `up` over it. `hung`: `up` over the foot of the piece it stands against. `yaw`: how far it is turned, in radians around y. `ground`: what it stands on, or the height that its `up` gives it. `height`: that of the ground, or of the bare earth laid on it. `palette`: the colours of the style. `grow`: for what is FLAT, the scale of the piece it stands against. */
+type Place = { to(spot: Spot | High): P; on(right: number, front: number, up?: number): Vector3; hung(right: number, up: number, front: number): Vector3; yaw: number; ground: Ground; height(x: number, z: number): number; rnd: Rnd; palette: Palette; grow: number };
 type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
@@ -44,8 +44,6 @@ function walk(line: P[], step: () => number, use: (x: number, z: number, yaw: nu
     u += long;
   }
 }
-/** From a point to a segment. */
-const distance = ([x, z]: P, [a, b]: P, [c, d]: P): number => { const u = c - a, v = d - b, t = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1); return Math.hypot(a + u * t - x, b + v * t - z); };
 const stoneOf = (rnd: Rnd, { stone }: Palette) => { const c = new Color(stone[0]).lerp(new Color(stone[1]), rnd()); return rnd() < 0.15 ? c.lerp(new Color('#a39c8c'), 0.6) : c; };
 /** Points strewn inside an outline, at least `gap` metres from one another. */
 function strewn(outline: P[], gap: number, rnd: Rnd): P[] {
@@ -284,15 +282,15 @@ function field(item: Item, heaps: Heaps, place: Place, soil: string, gap: number
   for (let v = Math.min(...sides) + gap * 0.6; v < Math.max(...sides); v += gap) for (const [from, to] of spans([outline], [ux, uz], v)) for (let u = from + 0.4; u < to - 0.3; u += step()) { const off = v + (place.rnd() - 0.5) * 0.14; plant(u * ux - off * uz, u * uz + off * ux); }
 }
 
-/** All that dresses a village, at most one mesh of each sort: `flow` holds the normal and the light of the lamps, and in `glow` how far a corner is from the middle of its bulb. `pieces`: its buildings, in the order of decor.json. */
-export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes: Partial<Record<'earth' | 'solid' | 'low' | 'fine' | 'glow', MeshData>>; crowns: Heaps['crowns'] } {
+/** All that dresses a village, at most one mesh of each sort: `flow` holds the normal and the light of the lamps, and in `glow` how far a corner is from the middle of its bulb. `soil`: its own ground, when its land has levels. `pieces`: its buildings, in the order of decor.json. */
+export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes: Partial<Record<'earth' | 'solid' | 'low' | 'fine' | 'glow' | 'soil', MeshData>>; crowns: Heaps['crowns'] } {
   const { palette, pieces: cards } = STYLES[decor.style];
-  const sheets = { earth: new Sheet('sheet', SIDE), solid: new Sheet('sheet', SIDE), low: new Sheet('sheet', SIDE), fine: new Sheet('sheet', SIDE), glow: new Sheet('sheet', SIDE) }, [x0, z0] = localAt(decor, ground, [0, 0]);
+  const sheets = { earth: new Sheet('sheet', SIDE), solid: new Sheet('sheet', SIDE), low: new Sheet('sheet', SIDE), fine: new Sheet('sheet', SIDE), glow: new Sheet('sheet', SIDE), soil: new Sheet('ground', SIDE) }, [x0, z0] = localAt(decor, ground, [0, 0]);
   const heaps: Heaps = { ...sheets, solid: sheets.solid.at(x0, z0), low: sheets.low.at(x0, z0), fine: sheets.fine.at(x0, z0), lamps: [], crowns: [] };
   const items = decor.dressing.map(item => {
     const { kind, at: [right, front] = [0, 0], turn = 0, on } = item, piece = on === undefined ? null : pieces[on], flat = FLAT.test(kind), grow = piece?.scale ?? 1, sides = piece?.sides ?? [1, 1, 1], a = turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     if (!Object.hasOwn(KINDS, kind)) throw new Error(`no shape for « ${kind} »`);
-    const to = ([u, v]: Spot): P => {
+    const to = ([u, v]: Spot | High): P => {
       const r = (right + u * c + v * s) * sides[0] / grow, f = (front - u * s + v * c) * sides[2] / grow;
       if (!piece) return localAt(decor, ground, [r, f]);
       const [pc, ps] = [Math.cos, Math.sin].map(way => way(piece.yaw) * (flat ? grow : 1)); return [piece.x + r * pc + f * ps, piece.z + f * pc - r * ps];
@@ -301,16 +299,20 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
   });
   const bare = items.filter(({ item }) => /^yard|^path|^terrace|Field$/.test(item.kind)).map(({ item: { kind, line = [], size = 2.5 }, to }) => {
     const way = line.map(to), edge = kind === 'yard' ? smooth(way, true) : way, up = kind === 'terrace' ? size : LIFT;
-    return { up, under: kind === 'path' ? (p: P) => way.some((q, i) => i > 0 && distance(p, way[i - 1], q) < size / 2) : ([x, z]: P) => spans([edge], [1, 0], z).some(([a, b]) => x > a && x < b) };
+    return { up, under: kind === 'path' ? (p: P) => nearest(p, way).far < size / 2 : ([x, z]: P) => spans([edge], [1, 0], z).some(([a, b]) => x > a && x < b) };
   });
-  const height = (x: number, z: number) => ground.height(x, z) + bare.reduce((most, { up, under }) => (up > most && under([x, z]) ? up : most), 0);
+  soil(ground, sheets.soil);
+  const laid = (x: number, z: number) => bare.reduce((most, { up, under }) => (up > most && under([x, z]) ? up : most), 0);
   const drawn = [heaps.solid, heaps.low, sheets.glow.at(x0, z0), heaps.fine];
   items.forEach(({ item, piece, to, yaw, grow, times }, n) => {
+    // What says how high it is leaves the ground: only the earth laid there still raises it, not a terrace.
+    const { up = 0, line = [] } = item, says = item.up !== undefined || line.some(spot => spot.length > 2), way = line.map(spot => [...to(spot), spot[2] ?? up]);
+    const own = says ? ground.like({ height: (x, z) => zeroOf(decor, () => ground.height(x, z)) + (way.length > 1 ? nearest([x, z], way).up : up) }) : ground, height = (x: number, z: number) => own.height(x, z) + (says ? Math.min(LIFT, laid(x, z)) : laid(x, z));
     // What grows whole is drawn as large as its model, over a ground brought to that size, then grown `times` around the foot of its piece.
     const { x: px, y: py, z: pz } = piece ?? { x: 0, y: 0, z: 0 }, grown = (v: number, from: number, by = times) => v + (v - from) * (by - 1); // exactly v by 1
     const under = (x: number, z: number) => grown(height(grown(x, px), grown(z, pz)), py, 1 / times), over = (up: number, [x, z]: P, foot = under(x, z)) => new Vector3(x, foot + up, z);
     const before = drawn.map(({ position }) => position.length), [lamps, crowns] = [heaps.lamps.length, heaps.crowns.length];
-    KINDS[item.kind](item, heaps, { to, on: (u, v, up = 0) => over(up, to([u, v])), hung: (u, up, v) => over(up * (piece ? piece.sides[1] / grow : 1), to([u, v]), piece?.y), yaw, ground, height: under, rnd: mulberry32(n * 7919 + 1), palette, grow });
+    KINDS[item.kind](item, heaps, { to, on: (u, v, up = 0) => over(up, to([u, v])), hung: (u, up, v) => over(up * (piece ? piece.sides[1] / grow : 1), to([u, v]), piece?.y), yaw, ground: own, height: under, rnd: mulberry32(n * 7919 + 1), palette, grow });
     if (times === 1) return;
     drawn.forEach(({ position: p }, k) => { for (let i = before[k]; i < p.length; i += 3) { p[i] = grown(p[i], px); p[i + 1] = grown(p[i + 1], py); p[i + 2] = grown(p[i + 2], pz); } });
     for (let i = before[2] / 3 * 4, { flow } = drawn[2]; i < flow.length; i++) flow[i] *= times; // the halos

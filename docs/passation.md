@@ -710,6 +710,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les autres lignes qui arrivent là montrent le même village.
 - **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 2 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
   l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. L'étape 3, la halte de Lyon, attend OshOEz (section 7).
+- **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite sur `feat/villages-3d-relief`) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Aucun village ne s'en sert
+  encore ; Valensole n'a pas changé d'un octet. Essayé avec les treize terrasses de la Durance (`moteur/src/build/durance.fake.ts`).
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.

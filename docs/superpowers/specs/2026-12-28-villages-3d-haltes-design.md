@@ -50,13 +50,13 @@ Mesures : vrais carreaux et fonctions du moteur ; vues et budgets : essai jetabl
 - `sites.json` ne change pas pour Lyon si `land` met le sol sous la terrasse et l'engin à l'altitude qu'il attend (167,7 m). `outils/villages.mjs --controle` doit donc lire le carreau remodelé, par `landed`.
 
 ## 4. Le terrain modelé
-**On étend `land`, écrit pour Valensole (ebc8e1e), sans second mécanisme.** Valensole ne change pas d'un octet : sans les clés neuves, tout se passe comme aujourd'hui.
+**Construit** (étape 1, 2026-12-29) : les chiffres de cette section sont ceux du code, sauf « essai ». **On étend `land`, écrit pour Valensole (ebc8e1e), sans second mécanisme.** Valensole ne change pas d'un octet : sans les clés neuves, tout se passe comme aujourd'hui.
 
 ```ts
 land?: { z: number; line: Spot[]; crops: […];                                          // z : l'altitude du 0 du plan ; line : ce qui est vidé
   levels?: { up: number; line: Spot[]; fade: number }                                   // un étage : plat dans son contour, creux permis
          | { way: [droite, devant, haut][]; size: number; fade: number }[];             // un sentier ou une rampe
-  water?: { line: Spot[]; dry?: Spot[][] }[];                                           // une eau, et ses îles
+  water?: { up: number; line: Spot[]; dry?: Spot[][] }[];                               // une eau plate, sa hauteur, et ses îles
   woods?: { line: Spot[]; height: number; trees: number }[] }                           // les bois du fond
 ```
 
@@ -64,39 +64,39 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 |---|---|
 | **Étages** | Avec `levels`, `z` n'aplanit plus tout `line` : chaque étage pose sa hauteur, **le dernier de la liste gagne**. On écrit donc du plus large au plus précis : le versant, la butte, les bancs, les terrasses |
 | **Raccord, falaise** | `fade` : les mètres où l'étage rejoint ce qui est déjà là. 0,3 fait une falaise, 2 un talus, 25 une colline. Linéaire sous 6 m, `smoothstep` au-delà |
-| **Eau** | Le lit est un étage plus bas ; `water` y pose un bassin comme ceux de l'IGN, 0,2 m au-dessus, qui rejoint le vrai fleuve. L'eau vraie reste |
+| **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur |
 | **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
-| **Sol fin** | Le relief IGN a un point tous les 5 ou 10 m. À moins de 46 m (36 dans l'essai de Lyon), un maillage à part (`soil`) a un point tous les 0,5 m, réuni en carrés de 1, 2 ou 4 m là où c'est plat à 8 cm près. Le carreau est abaissé dessous |
+| **Sol fin** | Le relief IGN a un point tous les 5 ou 10 m. À moins de 46 m du 0 du plan, un maillage à part (`soil`) a un point tous les 0,5 m, réuni en carrés de 1, 2 ou 4 m là où c'est plat à 8 cm près (quadtree). Chaque carré est coupé aux coins de ses voisins plus petits : aucune fente. Le carreau descend dessous par blocs de 20 m, 0,5 m sous le point le plus bas : il ne perce ni de près, ni au loin. Autour, le sol fin reprend les carrés du carreau. **À plus de 66 m du bord du carreau** : plus près, le sol fin s'arrête de ce côté |
 | **Loin** | Au-delà de 46 m, les étages à long `fade` agissent sur le relief du carreau : un coteau, un vallon, une île. Le relief lointain, hors des carreaux chargés, ne change pas |
-| **Roche** | La couleur du sol passe de l'herbe à la roche quand la pente dépasse 45 % |
+| **Roche** | La couleur du sol fin passe de l'herbe à la roche entre 45 et 90 % de pente, avec la matière du sol des carreaux. Au-delà de 46 m, le relief garde ses couleurs d'aujourd'hui |
 | **Hauteur des pièces** | `up` compte **depuis `z`**, pas depuis le sol : c'est ce que rend `plan.mjs`, et Valensole donne le même résultat. Sans `up`, la pièce est posée sur le sol fin |
 | **Éléments de sol** | `Item.up`, même sens : un mur de soutènement, une cour, un arbre se posent à `z + up`. Un point de `line` peut porter sa hauteur, pour une volée |
 
-`landed` rend le carreau remodelé, `groundOf` le sol fin. La scène, le worker, la page d'essai et le budget passent déjà par ces deux fonctions ; `outils/villages.mjs` est à y brancher.
+`landed` rend le carreau remodelé, `groundOf` le sol fin. Le worker, le budget et `outils/villages.mjs` passent par ces deux fonctions. La scène ne calcule plus le sol : elle envoie la boîte de chaque modèle au worker, qui rend les places des pièces et l'habillage. La page d'essai compte sa hauteur depuis `z`.
 
-**Ce que coûte chaque forme**, en triangles, mesuré sur un sol plat sauf mention. Une forme n'ajoute aucun appel : tout le sol fin d'un village en fait un seul, sans ombre portée.
+**Ce que coûte chaque forme**, en triangles, seule sur un sol plat sauf mention. Environ 1 000 sont le tour, compté une fois par village : deux formes voisines coûtent moins que leur somme. Une forme n'ajoute aucun appel : tout le sol fin d'un village en fait un seul, sans ombre portée.
 
 | Forme | Triangles |
 |---|---|
-| Terrasse de 30 × 10 m, haute de 0,5 ou de 1,2 m | 900 |
-| Falaise de 6 m autour d'un plateau de 30 × 10 m ; la même en talus de 2 m | 950 ; 1 750 |
-| Butte de 6 m, fondue sur 25 m | 850 |
-| Sentier en pente, 20 m de long | 700 |
-| Plateau de 30 × 30 m taillé dans un versant de 20 %, `fade` de 0,3, 3, 8 ou 15 m | 1 900 ; 3 600 ; 10 900 ; **19 400**. Sur une pente, un long fondu courbe tout le sol fin : raccorder court |
-| Eau posée (Lyon, 1,2 km de fleuve) | 1 300 |
+| Terrasse de 30 × 10 m, haute de 0,5 ou de 1,2 m | 1 900 |
+| Falaise de 6 m autour d'un plateau de 30 × 10 m ; la même en talus de 2 m | 2 000 ; 3 100 |
+| Butte de 6 m, fondue sur 25 m | 1 700 |
+| Sentier en pente, 20 m de long | 1 300 |
+| Plateau de 30 × 30 m taillé dans un versant de 20 %, `fade` de 0,3, 3, 8 ou 15 m | 3 000 ; 3 800 ; 2 800 ; 2 200. Un long fondu ne coûte plus rien : l'essai montait à 19 400 |
+| Eau posée (Lyon, 1,2 km de fleuve) | quelques dizaines : elle est plate (1 300 dans l'essai) |
 | Un arbre des bois du fond, ombres comprises, dans la pire vue | 15 |
 | Un bâtiment retiré | rend des triangles : à Lyon, 467 bâtiments sur 1 116 restent |
 
-**Les quatre villages, avec le même outil.** Calculé sur leurs vrais carreaux, avec les étages de leurs plans ; seul Lyon a été dessiné. Le carreau ne perce nulle part le sol fin.
+**Les quatre villages, avec le même outil.** Calculé sur leurs vrais carreaux, avec les étages de leurs plans ; Lyon a été dessiné dans l'essai, la Durance dans le vrai moteur. Le carreau ne perce nulle part le sol fin.
 
 | Village | Ce qui le demande | Sol fin | À savoir |
 |---|---|---|---|
-| Lyon | Lit élargi jusqu'à 1 250 m, place à 0, sentier de 0 à −3,6, creux à −1,1, île boisée | 4 400 | Ville retirée du champ de la photo, bois à la place |
-| Coteaux | Sept niveaux de −2,6 à 6, la cour à 6,5 ; le fleuve | 8 100 | Niveaux 6 et 7 (11 à 18 m) et crête : pas encore comptés. Rhône à 760 m : le rapprocher de 550 m est un lit de plus |
-| Montélimar | Cour à 0, four à −0,5, garrigue à −0,9 ; coteau à +10, vallon à −30, talus de lavande sous la vue | 2 900 | Le coteau et le vallon se font sur le carreau. Le talus est une rampe (`way`) large de 28 m |
-| Durance | Treize étages de 0 à 16,1 m, crête à 21,5, fleuve à −44 | 18 100 | Une maison creusée se pose à son `up` et s'enfonce dans la paroi : son modèle a déjà la roche derrière lui |
+| Lyon | Lit élargi jusqu'à 1 250 m, place à 0, sentier de 0 à −3,6, creux à −1,1, île boisée | 7 600 | Ville retirée du champ de la photo, bois à la place |
+| Coteaux | Sept niveaux de −2,6 à 6, la cour à 6,5 ; le fleuve | 8 100 | **Le lieu retenu est à 20 m du bord sud de son carreau : à éloigner d'au moins 46 m**, ou le sol fin y est coupé (le compte est fait 50 m plus au nord). Niveaux 6 et 7 (11 à 18 m) et crête : pas encore comptés. Rhône à 760 m : le rapprocher de 550 m est un lit de plus |
+| Montélimar | Cour à 0, four à −0,5, garrigue à −0,9 ; coteau à +10, vallon à −30, talus de lavande sous la vue | 4 800 | Le coteau et le vallon se font sur le carreau. Le talus est une rampe (`way`) large de 28 m |
+| Durance | Treize étages de 0 à 16,1 m, crête à 21,5, fleuve à −44 | 17 900 | Une maison creusée se pose à son `up` et s'enfonce dans la paroi : son modèle a déjà la roche derrière lui |
 
-- **Un point tous les 1 m ne suffit pas** : les terrasses de 2 m de la Durance n'étaient plates qu'à moitié. À 0,5 m, elles le sont aux deux tiers ou plus ; le reste est le bord, que leurs murs cachent. Calcul : 0,1 à 0,3 s, hors de la scène.
+- **Un point tous les 1 m ne suffit pas** : les terrasses de 2 m de la Durance n'étaient plates qu'à moitié. À 0,5 m, elles le sont aux deux tiers ou plus ; le reste est le bord, que leurs murs cachent. Calcul : 0,01 à 0,08 s sur un ordinateur, hors de la scène.
 - **Les plans ne donnent que le bord visible de chaque étage.** Entre ces bandes, le vrai versant réapparaît, 8 à 20 m plus bas à la Durance. L'Architecte doit fermer les contours sous les bâtiments, et ajouter deux ou trois larges étages dessous.
 - **Un étage n'a qu'une hauteur.** La crête de la Durance va de 20,5 à 23 m, sue à 3 m près : un seul étage à 21,5 suffit. Un sol qui penche se fait avec `way`.
 
@@ -115,7 +115,7 @@ Triangles et appels, au pire. Limites : 450 000 et 150. L'habillage est celui du
 | En vol, vue tournée de tous côtés, km 0 à 3 avant, 0 à 1 dans l'essai | 354 781 et 137 | **413 911 et 126** |
 
 Il reste **36 000 triangles** au pire endroit, le km 0,44. Deux plafonds : **1 900 arbres** dans les bois inventés (avec 7 500, le budget est dépassé au km 0,44), et 14 000 triangles d'habillage en plus, ombres comprises ; le reste est gardé pour les modèles à refaire.
-Le sol fin comptait 5 900 triangles dans ces mesures, à 4 cm près ; il en fait 4 400 à 8 cm.
+Le sol fin comptait 5 900 triangles dans ces mesures, à 4 cm près ; il en fait 7 600 dans le moteur, soit 1 700 de moins sur ce qui reste.
 
 ## 6. Ce qui reste différent de la photo, et pourquoi
 1. **Les pièces** : le passage est trois fois trop profond, la maison n'a qu'un modèle, sans dos ni fenêtre de côté. C'est l'étape 3 du skill ; seize pièces ne feront pas illusion avec quatre modèles.
@@ -124,7 +124,7 @@ Le sol fin comptait 5 900 triangles dans ces mesures, à 4 cm près ; il en fait
 4. **L'engin en bois** au bord droit, quand elle est assise. C'est une des quatre choses du jeu qui restent.
 
 ## 7. Le travail qui reste, un commit par étape
-1. **Le terrain** : `levels`, `water`, `woods` et le sol fin dans `build/land.ts`, `up` depuis `z`, `Item.up`. *Contrôle* : l'empreinte de Valensole inchangée ; un essai de `land.test.ts` par besoin de la section 4, dont « le carreau ne perce
+1. **Le terrain** (fait) : `levels`, `water`, `woods` et le sol fin dans `build/land.ts`, `up` depuis `z`, `Item.up`. *Contrôle* : l'empreinte de Valensole inchangée ; un essai de `land.test.ts` par besoin de la section 4, dont « le carreau ne perce
    jamais le sol fin », avec les étages de la Durance comme cas ; le sol fin compté par les outils de budget ; `scene/decor.test.ts`.
 2. **La ligne** : les 5 premiers km de Lyon, **dans le même passage de fabrique que les autres haltes** de `lieux.md`. *Contrôle* : `commun/referentiel.test.ts`, `commun/villages.test.ts`, `outils/villages.mjs --controle` ; longueur totale et km 5 et suivants inchangés.
 3. **La halte** : `modelled` sur une halte qui a un village ; ni ruches, ni emblème, ni chalet ; l'habitante au sol. *Contrôle* : `village`, `neighbours`, `terrace`, `station`, et tous les essais d'`acts`.
@@ -139,8 +139,9 @@ Lyon) ; « what the count adds » (la terrasse perd son chalet) ; « its buildin
 
 ## 8. Ce qui n'est pas vérifié
 - **La ligne** : l'altitude de vol des 5 premiers km est approchée dans l'essai ; ni la fabrique ni le contrôle des haltes n'ont tourné sur le nouveau tracé.
-- **`up` depuis `z`, `Item.up` et les volées** : conçus, pas essayés. Le sol fin a été essayé sur une version d'avant le `land` de Valensole : la fusion des deux reste à faire.
-- **Coteaux, Montélimar, Durance** : relief calculé, jamais dessiné dans le jeu ; les contours qui manquent sont posés par l'agent, et le budget entier de ces villages n'est pas compté.
-- **Le sol fin réuni à 8 cm près** : compté, mais les images de Lyon sont faites à 4 cm. À regarder : des fentes entre carrés de tailles différentes.
+- **`Item.up` et les volées** : vus sur une clôture, un muret et un chemin. Aucun genre « escalier » n'existe.
+- **Coteaux, Montélimar** : relief calculé, jamais dessiné dans le jeu ; pour la Durance aussi, les contours qui manquent sont posés par l'agent, et le budget entier de ces villages n'est pas compté.
+- **Le sol fin** : aucune fente, ni au calcul (chaque arête a ses deux triangles) ni sur les images de près et à 600 m. Le bord entre l'herbe et la roche est en dents de scie, au pas des carrés. Sous un bois ou près d'un ruisseau, il n'a pas leur teinte.
+- **La tour de la Durance** et tout ce qui est à plus de 46 m du 0 du plan se posent sur le relief du carreau, à 5 ou 10 m près : leur donner un `up`.
 - La pluie et la neige ; WebGPU ; un vrai téléphone, où le calcul du sol sera plus long.
 - Le budget avec les futurs modèles et la prairie. À part Lyon, `budget-tour.mjs` dépasse déjà un peu sur `lille-amiens` et `paris-sens` : mesuré dans l'essai, sans lien avec ce village.
