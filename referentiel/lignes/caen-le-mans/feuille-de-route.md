@@ -42,19 +42,23 @@ Une traversée de ville est déclarée : Caen (km 0 à 2,4). Le Mans est trop co
 
 **Contournés** : le clocher de Saint-Étienne-le-Vieux à Caen (km 1), une antenne-relais au pont du Coudray (km 16), les cheminées de Saint-Rémy (km 37), du Bô (km 44,9) et de
 Saint-Denis-sur-Sarthon (km 125), un bâtiment de 31 m à Pont-d'Ouilly (km 52), une antenne (km 55,6) et un pylône de 41 m (km 61) près d'Oëtre, les clochers du Ménil-Glaise
-(km 82), de Vieux-Pont (km 96,6), de Sainte-Marie (km 100,7), de Fresnay (km 163) et de Montbizot (km 191,8), un pylône à Sainte-Jamme (km 190) et une antenne-relais au Mans (km 210,8).
-Chacun reste à 60 m au moins de la ligne.
+(km 82), de Vieux-Pont (km 96,6), de Sainte-Marie (km 100,7), de Fresnay (km 163) et de Montbizot (km 191,8), un pylône à Sainte-Jamme (km 190,9), une antenne-relais au Mans (km 210,8) et la grande tribune du stade
+Beaulieu, haute de 22,8 m (km 210,9).
+La tribune reste à 39 m de la ligne, tous les autres à 60 m au moins. Aucune éolienne à moins de 300 m.
 
 **Croisés, faute de mieux** : la rocade de Caen (km 7), la voie rapide d'Écouché (km 89), l'A28 (km 188) et l'A11 (km 205), chaque fois d'un trait ; l'usine de Sainte-Jamme (km 190 à 191), qui
 borde la Sarthe.
 
-**Passages boisés** où le cours d'eau est étroit, à regarder après la fabrication : le pied de la roche d'Oëtre (km 58 à 59,6), le bois de Crochet (km 101,5 à 104), le bas du
+**Lignes électriques croisées**, à regarder après la fabrication : km 8,1 (90 kV), 9,1 (400 kV, un pylône de 61 m à 68 m de la ligne), 50,3 (225 kV), 61,4 (90 kV), 92,7 (225 kV), 146,4, 190,8
+et 207,7 (90 kV).
+
+**Passages boisés** où le cours d'eau est étroit, à regarder après la fabrication : la Rouvre au pied de la roche d'Oëtre, où le vol monte de 100 m en 1 km (km 58 à 60), le bois de Crochet (km 101,5 à 104), le bas du
 Sarthon (km 132 à 134).
 
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte : la roche d'Oëtre, les rochers des Parcs à Clécy et la
-butte de Narbonne n'y sont pas, mais la ligne passe devant (km 59,3, km 43 et km 141,9).
+butte de Narbonne n'y sont pas, mais la ligne passe devant (km 59,7, km 43,3 et km 141,9).
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
@@ -74,7 +78,7 @@ butte de Narbonne n'y sont pas, mais la ligne passe devant (km 59,3, km 43 et km
 | 40,3 | Le Pain de Sucre | 267 m | La butte abrupte au-dessus du méandre de Clécy |
 | 52,2 | Église de Pont-d'Ouilly | 113 m | Le bourg du confluent, où le Noireau rejoint l'Orne |
 | 57,4 | Église de Rouvrou | 209 m | La petite église au bout de son méandre, au pied de la roche d'Oëtre |
-| 62,8 | Le Château, à la Forêt-Auvray | 37 m | Le manoir et ses tours, au bord de l'Orne retrouvée |
+| 62,8 | Le Château, à la Forêt-Auvray | 37 m | Le château et les tours de son enceinte, vus d'en haut, au bord de l'Orne retrouvée |
 | 63,2 | Pont du Château | 13 m | Le pont, juste après |
 | 67,5 | Gorges de Saint-Aubert | 61 m | La vallée la plus sauvage de la route, sans une maison |
 | 69,3 | Barrage de Rabodanges | 64 m | Le mur, au bout des gorges, et le lac derrière |
@@ -88,7 +92,7 @@ butte de Narbonne n'y sont pas, mais la ligne passe devant (km 59,3, km 43 et km
 | 87,2 | Moulin de Serans | 42 m | Le moulin, où la vallée s'ouvre sur la plaine |
 | 88,7 | Église Notre-Dame d'Écouché | 118 m | La grande église du bourg ; on quitte l'Orne ici |
 | 96,6 | Église de Vieux-Pont | 58 m | Le village au bord de l'Udon |
-| 100,7 | Église de Sainte-Marie-la-Robert | 86 m | Le hameau et son petit château, dans les haies |
+| 100,7 | Église de Sainte-Marie-la-Robert | 86 m | Le hameau et son manoir, dans les haies |
 | 109,2 | Château de Carrouges | 163 m | Le grand château de brique dans ses douves, que l'on contourne de près |
 | 124,0 | Château du Fault | 121 m | Le château au bord du Sarthon, la butte Chaumont derrière |
 | 126,2 | Église de Saint-Denis-sur-Sarthon | 79 m | Le village au pied des hauteurs de Multonne |
@@ -97,24 +101,23 @@ butte de Narbonne n'y sont pas, mais la ligne passe devant (km 59,3, km 43 et km
 | 137,0 | Les Toyères | 288 m | Le cirque de rochers et d'arbres, dans la boucle suivante |
 | 141,1 | Pont du Chapelet, à Saint-Léonard-des-Bois | 74 m | Le pont à l'entrée du village, au fond des Alpes mancelles |
 | 141,2 | Église de Saint-Léonard-des-Bois | 157 m | Le village au pied des éboulis, la butte de Narbonne au-dessus |
-| 142,1 | Manoir de Linthe | 118 m | Le manoir, sa tour et sa chapelle, à la sortie des Alpes mancelles |
+| 142,1 | Manoir de Linthe | 118 m | Le manoir du XVIe siècle, son pavillon carré et sa fuie (un pigeonnier), à la sortie des Alpes mancelles |
 | 143,7 | Pont de la Folie | 63 m | La vallée s'élargit |
-| 151,1 | Manoir de Moré | 64 m | Un manoir et sa tour, dans une grande boucle |
+| 151,1 | Manoir de Moré | 64 m | Un manoir au bord de l'eau, dans une grande boucle |
 | 162,9 | Église Notre-Dame de Fresnay-sur-Sarthe | 251 m | La ville haute, son château et son église, sur le rocher au-dessus de la Sarthe |
 | 165,3 | Église de Saint-Ouen-de-Mimbré | 96 m | Le village, au bord du plan d'eau de la Carrière |
 | 166,2 | Château de Mimbré | 62 m | Le château au milieu des champs |
 | 168,0 | Château de la Guyarderie | 62 m | Un petit château, avant la Hutte |
-| 169,2 | Musée de l'Abeille, à la Hutte | 40 m | Un musée des abeilles, au bord de la route d'Alençon : le tracé fait quatre kilomètres de plus pour le voir |
-| 179,9 | Pont romain de Beaumont-sur-Sarthe | 160 m | Le vieux pont sur la Sarthe, sous la ville |
+| 169,2 | Musée de l'Abeille, à la Hutte | 40 m | Un musée des abeilles, au bord de la route d'Alençon : pour le voir on quitte la Sarthe entre Fresnay et Beaumont, sans allonger la route (17 km des deux façons) |
+| 179,9 | Vieux pont de Beaumont-sur-Sarthe | 160 m | Le vieux pont sur la Sarthe, sous la ville ; on le dit « romain », il est plutôt du Moyen Âge |
 | 182,1 | Moulin de Radray | 95 m | Le moulin dans les prés |
 | 185,8 | Prieuré Saint-Julien, à Saint-Marceau | 169 m | Le prieuré au bord de la rivière |
 | 186,7 | Moulin de Chadenière | 49 m | Le moulin et sa chaussée en travers de l'eau |
-| 188,7 | Notre-Dame de la Merci-Dieu | 56 m | Le monastère, juste après l'autoroute |
+| 188,7 | Notre-Dame de la Merci-Dieu | 56 m | L'ancien monastère, juste après l'autoroute ; le départ des sœurs a été annoncé pour 2026 |
 | 189,9 | Château d'Antoigné | 114 m | Le château et son parc, dans un tournant |
 | 191,8 | Église de Montbizot | 108 m | Le village au confluent de l'Orne saosnoise |
-| 201,0 | Château de Monthéard | 176 m | Le château de Neuville, au-dessus des prés |
 | 202,7 | Le Vieux Moulin, à Neuville-sur-Sarthe | 124 m | Le moulin sur la rivière |
-| 211,5 | Église Notre-Dame du Pré, au Mans | 138 m | L'église romane sur la rive droite |
+| 211,6 | Église Notre-Dame du Pré, au Mans | 138 m | L'église romane sur la rive droite |
 | 211,6 | Cathédrale Saint-Julien du Mans | 292 m | La cathédrale au sommet de la vieille ville |
 | 211,6 | Enceinte romaine du Mans | 200 m | La muraille rose et ses tours, en face, de l'autre côté de la Sarthe |
 
@@ -128,5 +131,9 @@ butte de Narbonne n'y sont pas, mais la ligne passe devant (km 59,3, km 43 et km
 - **L'Abbaye aux Dames de Caen** : à 700 m du départ, dans l'autre sens.
 - **La boucle du Hom, à Thury-Harcourt, et la grande boucle de la Courbe** : vues de leur col, sans en faire le tour.
 
-Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : l'abbaye fondée par Guillaume, les mines de Saint-Rémy, la brique et les douves de Carrouges, les églises romanes de
-Saint-Céneri et du Pré, ce que montre le musée de l'Abeille.
+- **Le château de Monthéard, à Neuville-sur-Sarthe** (km 201) : à 176 m, mais les arbres du parc le cachent.
+- **L'écomusée de l'Abeille de Clécy** : à 760 m du km 43, sur le plateau, derrière les rochers des Parcs. Y monter ferait quitter la rivière ; le musée de la Hutte, lui, est sous la ligne.
+
+Vérifiés le 2026-12-30 dans des sources publiques : la brique, le granit et les douves de Carrouges ; les mines de fer de Saint-Rémy, fermées en 1968 ; l'enceinte et les tours de la Forêt-Auvray ;
+le manoir de Linthe ; ce que montre le musée de l'Abeille (du matériel d'apiculteur, les parties de la ruche). Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : l'abbaye fondée par
+Guillaume, les églises romanes de Saint-Céneri et du Pré, l'âge du pont de Beaumont, et si le musée de l'Abeille est toujours ouvert.
