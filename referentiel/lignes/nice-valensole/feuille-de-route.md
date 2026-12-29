@@ -3,12 +3,12 @@
 **L'idée** : quitter l'azur de la mer pour retrouver celui du Verdon. On longe la baie des Anges, on monte aux Préalpes par trois torrents, le Loup, la
 Siagne et le Rieu Tort, on passe un col, puis on descend l'eau turquoise au fond du Grand Canyon, jusqu'au lac de Sainte-Croix et à la lavande.
 
-163,1 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+163,6 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : la place Masséna, à 230 m de la mer. On fait d'abord le tour de la vieille ville et de la colline du Château, puis on revient par le
   bord de l'eau : on repasse à 200 m au sud du départ, au bord de la plage.
 - **Arrivée** : le dernier point de la ligne `lyon-valensole`, à Valensole. On y vient par l'est, par le plateau.
-- **Étapes** : Nice → Grasse, 41 km ; Grasse → Castellane, 53,4 km ; Castellane → Valensole, 68,7 km.
+- **Étapes** : Nice → Grasse, 41 km ; Grasse → Castellane, 53,4 km ; Castellane → Valensole, 69,2 km.
 
 ## Les tronçons
 
@@ -22,18 +22,18 @@ Siagne et le Rieu Tort, on passe un col, puis on descend l'eau turquoise au fond
 | 41 | 52,5 | Le vieux Grasse, Cabris, le col de Cabris, le plateau de Saint-Cézaire |
 | 52,5 | 60,5 | **La Siagne**, vers l'amont : la plongée, les moulins, la Foux, les gorges |
 | 60,5 | 63,6 | **La Siagne de Pare**, vers l'amont : un vallon sans route |
-| 63,6 | 68,5 | La montée : Escragnolles, la cascade de Clars, le col de Valferrière (km 68,1), le point haut de la route |
+| 63,6 | 68,5 | La montée : Escragnolles, la cascade de Clars, le col de Valferrière (km 68,1), puis l'épaule qui le suit (km 68,4), le point haut de la route |
 | 68,5 | 78,5 | **Le Rieu Tort**, vers l'aval : la plaine perchée de Séranon, sous la montagne de Lachens |
 | 78,5 | 83,8 | Le château de Taulane, les bois de La Martre |
 | 83,8 | 86,3 | **Le Jabron**, vers l'amont |
 | 86,3 | 92,7 | Le col de Luens, puis **le ravin de Destourbes**, vers l'aval (km 87,2 à 93,5) : La Garde |
-| 92,7 | 133,9 | **Le Verdon**, vers l'aval, au fil de l'eau : Castellane sous son Roc (km 94,4), les clues, le couloir Samson, tout le Grand Canyon (km 112 à 132), le lac de Sainte-Croix |
-| 133,9 | 138,6 | **Le Maïre**, vers l'amont : du lac au Petit Lac, puis la montée vers Moustiers |
-| 138,6 | 140,2 | Moustiers-Sainte-Marie, au pied de sa falaise |
-| 140,2 | 142,4 | **Le Maïre**, encore, jusqu'au bord du plateau |
-| 142,4 | 144,6 | Le plateau : Notre-Dame de Ségriès |
-| 144,6 | 154,4 | **Le Colostre**, vers l'aval : Roumoules, Riez et ses colonnes romaines (km 153,7) |
-| 154,4 | 163,1 | Le plateau de Valensole : des ravins, des bois, puis les champs jusqu'au village |
+| 92,7 | 134,4 | **Le Verdon**, vers l'aval, au fil de l'eau : Castellane sous son Roc (km 94,4), les clues, le couloir Samson, tout le Grand Canyon (km 112 à 132,5), le lac de Sainte-Croix |
+| 134,4 | 139,1 | **Le Maïre**, vers l'amont : du lac au Petit Lac, puis la montée vers Moustiers |
+| 139,1 | 140,7 | Moustiers-Sainte-Marie, au pied de sa falaise |
+| 140,7 | 142,9 | **Le Maïre**, encore, jusqu'au bord du plateau |
+| 142,9 | 145,1 | Le plateau : Notre-Dame de Ségriès |
+| 145,1 | 154,9 | **Le Colostre**, vers l'aval : Roumoules, Riez et ses colonnes romaines (km 154,2) |
+| 154,9 | 163,6 | Le plateau de Valensole : des ravins, des bois, puis les champs jusqu'au village |
 
 ## Les lieux remarquables
 
@@ -77,13 +77,13 @@ La distance est celle du tracé au point que l'IGN donne au lieu.
 | 58,9 | Gorges de la Siagne | 46 m | Les parois et la forêt, sans route |
 | 62,3 | Source de la Pare | 14 m | Le vallon sauvage de la Siagne de Pare |
 | 63,8 | Pont du Ray | 33 m | La fin du vallon, sous Escragnolles |
-| 65,9 | Cascade de Clars | 0 m | La chute, juste sous le tracé |
-| 68,1 | Col de Valferrière | 43 m | Le toit de la route : on quitte le versant de la mer |
+| 65,9 | Cascade de Clars | 0 m | La chute vue d'en haut : elle est juste sous le tracé, mais à plus de 70 m sous l'abeille |
+| 68,1 | Col de Valferrière | 43 m | On quitte le versant de la mer ; le sol monte encore un peu, de 1 178 à 1 228 m, sur l'épaule qui suit |
 | 72,2 | Notre-Dame de Gratemoine, à Séranon | 196 m | La chapelle au bord de la plaine perchée |
 | 79,5 | Château de Taulane | 121 m | Le château au milieu de ses prés et de ses bois |
 | 82,6 | Chapelle Saint-Pierre | 22 m | La chapelle de La Martre, dans les bois |
 | 87,3 | Col de Luens | 14 m | Le second col, et la vue vers le Verdon |
-| 90,8 | Chapelle Saint-Sébastien, à La Garde | 193 m | Le hameau de La Garde |
+| 90,8 | Chapelle Saint-Sébastien, à La Garde | 193 m | Le village de La Garde |
 | 93,3 | Chapelle Sainte-Victoire | 172 m | La première eau du Verdon |
 | 94,3 | Notre-Dame du Roc, à Castellane | 136 m | La chapelle posée sur son rocher de près de 200 m |
 | 94,4 | Pont du Roc | 6 m | Le vieux pont sous le rocher |
@@ -95,37 +95,47 @@ La distance est celle du tracé au point que l'IGN donne au lieu.
 | 108,6 | Pont de Carajuan | 2 m | Le pont, à l'entrée du défilé |
 | 109 | Clue de Carajuan | 21 m | Le défilé avant le Grand Canyon |
 | 111 | Pont du Tusset | 6 m | La passerelle au fond de la gorge |
-| 111,7 | Point Sublime | 139 m | Le belvédère, vu d'en bas |
-| 112,3 | Couloir Samson | 19 m | La porte du Grand Canyon |
+| 111,7 | Point Sublime | 133 m | Le belvédère, vu d'en bas |
+| 112,3 | Couloir Samson | 4 m | La porte du Grand Canyon |
 | 113,3 | Belvédère de Trescaire | 57 m | Les hautes falaises de la rive droite |
 | 116,6 | Baume aux Chiens | 102 m | Les parois du canyon |
-| 117 | Défilé des Baumes Fères | 9 m | Le passage étroit avant la Mescla |
-| 117,4 | Brèche Imbert | 21 m | L'entaille dans la crête |
-| 117,7 | Balcon de la Mescla | 139 m | Le grand virage où l'Artuby rejoint le Verdon |
-| 120,3 | Étroit des Cavaliers | 196 m | La falaise des Cavaliers |
-| 121,7 | Passerelle de l'Estellier | 26 m | La passerelle au ras de l'eau |
-| 123,7 | Le Styx | 40 m | L'eau resserrée dans le rocher |
-| 124,8 | Belvédère de Bau Béni | 173 m | La rive droite, là-haut |
-| 125,4 | Voûte d'Émeraude | 41 m | L'eau sous le surplomb |
-| 126,1 | Bau de la Quille | 146 m | Le bas du canyon |
-| 128,5 | Belvédère de Maireste | 150 m | Le canyon s'ouvre |
-| 132,3 | Belvédère du Galetas | 156 m | La porte du lac |
-| 132,8 | Pont du Galetas, à l'entrée du lac de Sainte-Croix | 10 m | D'un coup, l'eau large et turquoise du lac |
-| 136,3 | Petit Lac | 25 m | Le petit lac, sur le chemin de Moustiers |
-| 139,3 | Notre-Dame de Beauvoir | 239 m | La chapelle dans l'entaille de la falaise |
-| 139,3 | Notre-Dame de l'Assomption, à Moustiers | 31 m | Le clocher et le village, au pied de la falaise ; un seul lieu avec la chapelle |
-| 143,8 | Notre-Dame de Ségriès | 6 m | La chapelle au bord du plateau |
-| 145,4 | Chapelle Saint-Apollinaire | 191 m | Le plateau, sous Puimoisson |
-| 151,8 | Château de Campagne | 171 m | Le château au bord du Colostre |
-| 153,7 | Les Colonnes de Riez | 18 m | Quatre colonnes romaines debout dans un pré |
-| 162,7 | Chapelle Saint-Mayeul, à Valensole | 169 m | La chapelle au-dessus du village |
-| 162,8 | Église Saint-Blaise de Valensole | 179 m | Le village, le clocher, le plateau : l'arrivée |
+| 117 | Défilé des Baumes Fères | 7 m | Le passage étroit avant la Mescla |
+| 117,4 | Brèche Imbert | 27 m | L'entaille dans la crête |
+| 117,8 | Balcon de la Mescla | 111 m | Le grand virage où l'Artuby rejoint le Verdon |
+| 120,4 | Étroit des Cavaliers | 196 m | La falaise des Cavaliers |
+| 121,8 | Passerelle de l'Estellier | 26 m | La passerelle au ras de l'eau |
+| 123,9 | Le Styx | 38 m | L'eau resserrée dans le rocher |
+| 125,1 | Belvédère de Bau Béni | 166 m | La rive droite, là-haut |
+| 125,7 | Voûte d'Émeraude | 43 m | L'eau sous le surplomb |
+| 126,4 | Bau de la Quille | 125 m | Le bas du canyon |
+| 128,9 | Belvédère de Maireste | 162 m | Le canyon s'ouvre |
+| 132,8 | Belvédère du Galetas | 156 m | La porte du lac |
+| 133,3 | Pont du Galetas, à l'entrée du lac de Sainte-Croix | 10 m | D'un coup, l'eau large et turquoise du lac |
+| 136,8 | Petit Lac | 25 m | Le petit lac, sur le chemin de Moustiers |
+| 139,8 | Notre-Dame de Beauvoir | 239 m | La chapelle dans l'entaille de la falaise |
+| 139,8 | Notre-Dame de l'Assomption, à Moustiers | 31 m | Le clocher et le village, au pied de la falaise ; un seul lieu avec la chapelle |
+| 144,3 | Notre-Dame de Ségriès | 6 m | La chapelle au bord du plateau |
+| 145,9 | Chapelle Saint-Apollinaire | 191 m | Le plateau, sous Puimoisson |
+| 152,3 | Château de Campagne | 171 m | Le château au bord du Colostre |
+| 154,2 | Les Colonnes de Riez | 18 m | Quatre colonnes romaines debout dans un pré |
+| 163,2 | Chapelle Saint-Mayeul, à Valensole | 169 m | La chapelle au-dessus du village |
+| 163,3 | Église Saint-Blaise de Valensole | 179 m | Le village, le clocher, le plateau : l'arrivée |
 
 ## Le vol dans le Grand Canyon
 
-Du km 120 au lac, le tracé suit l'axe du Verdon, à 40 m près, et reste entre les parois. Mais du km 122,7 au km 128,9 l'eau passe entre des éperons si
-serrés que la bande de 20 m que l'abeille doit franchir touche leur flanc : elle monte alors jusqu'à 260 m au-dessus de l'eau, toujours sous le plus haut
-des deux bords. Ailleurs dans le canyon, elle vole le plus souvent à une trentaine de mètres de la rivière.
+Du km 112 au lac, le tracé suit le Verdon entre ses parois. L'abeille doit franchir tout ce qui touche une bande de 20 m de large : là où l'eau passe entre des
+éperons, le tracé s'écarte donc de l'axe de la rivière, de 40 m au plus, pour rester dans le large du canyon. La hauteur est celle de l'abeille au-dessus du
+point le plus bas à moins de 50 m d'elle :
+
+| Km | Passage | Hauteur médiane | Au plus haut | Part à plus de 100 m |
+|---|---|---|---|---|
+| 111,8 à 112,8 | Le couloir Samson | 57 m | 62 m | 0 % |
+| 117,1 à 118,1 | La brèche Imbert et la Mescla | 42 m | 59 m | 0 % |
+| 122,7 à 129,7 | Le bas du canyon, du Styx à Maireste | 49 m | 123 m | 13 % |
+| 112 à 132,5 | Tout le Grand Canyon | 41 m | 123 m | 4 % |
+
+**Ce qui ne descend pas** : du km 124,5 au km 125,4, dans le coude de l'Imbut et sous le Bau Béni, l'abeille reste de 100 à 123 m au-dessus de l'eau. Le canyon y est trop
+serré pour la bande de 20 m, même décalée de 40 m. Du km 123,8 au km 126,8, elle est presque toujours à plus de 60 m : le Styx et la voûte d'Émeraude se voient d'en haut.
 
 ## Les villages d'abeilles
 
@@ -137,22 +147,30 @@ Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des
 | 20 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `roofs`, `canopy` | Le Loup, juste après la chapelle Saint-Donat, avant ses gorges basses |
 | 40,1 | Essence-de-Pollen | Grasse | toits (`roofs`) | `clearing`, `canopy`, `ledge` | Les maisons en terrasses, 1 km avant la vieille ville et ses parfums |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | arbres (`canopy`) | `ledge` | La forêt des gorges de la Siagne, 400 m avant la source de la Foux |
-| 73,7 | Haute-Plaine-au-Miel | Séranon | corniche (`ledge`) | `canopy` | Le bord boisé de la plaine perchée, au-dessus du Rieu Tort |
+| 72,4 | Haute-Plaine-au-Miel | Séranon | clairière (`clearing`) | `air` | Un pré de la plaine perchée, 200 m après Notre-Dame de Gratemoine, sous la montagne de Lachens |
 | 94 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 250 m avant le Roc : on voit la chapelle là-haut |
 | 113,2 | Canyon-au-Nectar | Rougon | en l'air (`air`) | `canopy`, `ledge` | Le Grand Canyon, juste après le couloir Samson, sous le belvédère de Trescaire : le plus grand vide de la route |
-| 132,9 | Turquoise-au-Miel | Aiguines | radeau (`barge`) | `stilts` | L'entrée du lac de Sainte-Croix, 120 m après le pont du Galetas |
-| 147,9 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
-| 163,1 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
+| 133,4 | Turquoise-au-Miel | Aiguines | radeau (`barge`) | `stilts` | L'entrée du lac de Sainte-Croix, 120 m après le pont du Galetas |
+| 148,4 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
+| 163,6 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
 
-Les écarts : 20 ; 20,1 ; 16,1 ; 17,5 ; 20,3 ; 19,1 ; 19,8 ; 15 et 15,2 km, tous entre 15 et 25.
+Les écarts : 20 ; 20,1 ; 16,1 ; 16,2 ; 21,6 ; 19,1 ; 20,3 ; 15 et 15,2 km, tous entre 15 et 25.
 
 | | Cette route | Fourchette pour 9 villages |
 |---|---|---|
-| En bas | 4, soit 44 % | 35 à 50 % |
-| Entre deux | 4, soit 44 % | 35 à 55 % |
+| En bas | 5, soit 56 % | 35 à 50 % |
+| Entre deux | 3, soit 33 % | 35 à 55 % |
 | En l'air | 1, soit 11 % | 5 à 15 % |
-| Une même sorte | 2 au plus (clairière, arbres), 22 % | 30 % au plus |
-| Sortes différentes | 7 | 5 au moins |
+| Une même sorte | 3 au plus (clairière), 33 % | 30 % au plus |
+| Sortes différentes | 6 | 5 au moins |
+
+Trois nombres sortent de la fourchette et restent sous leur limite (60 % en bas, 25 % entre deux). La cause est la même, à Séranon :
+
+Écart low : à Séranon, la seule place libre est un pré ; la corniche boisée du km 73,7 mettait l'auberge et les maisons dans des arbres de 13 à 18 m.
+
+Écart middle : aucune corniche n'est libre d'arbres du km 71,2 au km 78,4, et les arbres (`canopy`) feraient deux fois la même sorte de suite.
+
+Écart clearing : Nice et Roumoules sont déjà des clairières ; Roumoules ne permet rien d'autre, et Nice est une place dégagée.
 
 **Le seul écart avec la proposition de l'outil** : à Grasse, il proposait la corniche (`ledge`). Les toits sont pris parce que le lieu l'appelle : c'est la
 grande ville de la montée, bâtie en terrasses, et la route n'aurait sinon aucun village de toits.
