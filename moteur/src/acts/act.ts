@@ -53,8 +53,8 @@ export function brinks(site: Site): Place[] {
 export function roundInn(site: Site): { places: Place[]; dive: Place[]; aboard: Framing; near: Framing } {
   const { foot } = aboard(site), inn = innOf(site), at = (right: number, ahead: number): Place => [inn[0] + right, inn[1] + 0.3, inn[2] + ahead];
   /** Where the landing is higher than the inn, off its planks before she goes down. */
-  const off = (places: Place[]): Place[] => { const [to] = places, far = Math.hypot(to[0] - foot[0], to[2] - foot[2]), k = 2.4 / far; return foot[1] - to[1] > 0.3 ? [[foot[0] + (to[0] - foot[0]) * k, foot[1], foot[2] + (to[2] - foot[2]) * k], ...places] : places; };
-  const left = [at(-2.75, 4.3), at(-2.75, -2.6)];
+  const off = (places: Place[]): Place[] => { const [to] = places, far = Math.hypot(to[0] - foot[0], to[2] - foot[2]), k = far < 3 ? 1 : 2.4 / far; return foot[1] - to[1] > 0.3 ? [[foot[0] + (to[0] - foot[0]) * k, foot[1], foot[2] + (to[2] - foot[2]) * k], ...places] : places; };
+  const left = [at(-2.75, Math.min(4.3, foot[2] - inn[2] - 2.7)), at(-2.75, -2.6)]; // where the landing is right beside, past its planks and its leaves before she goes down
   if (foot[0] < inn[0] - 0.4) return { places: off(left), dive: left, aboard: { turn: -1.3, tilt: 0.25, back: 8 }, near: { turn: -1.3, tilt: 0.25, back: 5.2 } }; // along its wall, seen from that side
   const right = foot[0] - inn[0], ahead = foot[2] - inn[2], straight = right >= 1.9 && right - 2.6 < 0.43 * ahead; // or she would leave the tower through one of its posts
   return { places: off(straight ? [at(2.6, 0)] : [at(2.6, Math.min(4.3, ahead)), at(2.6, 0)]), dive: [at(2.6, 0)], aboard: ABOARD, near: { turn: 0, tilt: 0.1, back: 5.2 } };

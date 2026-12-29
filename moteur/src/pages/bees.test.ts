@@ -17,7 +17,7 @@ import type { Point } from './atlas.ts';
 import { createBees, factsOf, matches, type Ground } from './bees.ts';
 import { createWords } from './words.ts';
 
-const NOW = Date.parse('2026-06-21T12:00Z'), journeys = readJourneys(), { line } = journeys.get('lyon')!, ground: Ground = { journeys, towns: towns as Town[], network: network as unknown as Network, france: france as Point[][] };
+const NOW = Date.parse('2026-06-21T12:00Z'), journeys = readJourneys(), { line } = journeys.get('lyon')!, ground: Ground = { journeys, towns: towns as Town[], network: network as unknown as Network, france: france as Point[][], villages: [] };
 const bee = (id: number, pseudo: string, more: Partial<PanelBee> = {}): PanelBee => ({ id, hive: id + 10, town: 'lyon', pseudo, sister: 1, phase: 'resting', halt: null, s: id * 20_000, since: NOW - 3 * HOUR, seenAt: NOW - 20 * DAY, flown: true, visitAt: null, ...more });
 const detail = (one: PanelBee, more: Partial<BeeDetail> = {}): BeeDetail => ({ ...one, now: NOW, stage: 2, energy: 71.6, speed: 0, weather: { ...CALM, windSpeed: 20, windFrom: 350 }, outfit: [], finds: [], trace: [], ...more });
 const report = (bees: PanelBee[], now = NOW): AdminReport => ({
@@ -119,7 +119,7 @@ test('what the card says of her', () => {
 });
 test('three states: at rest, since when and at which inn; in flight, to which village; arrived', async () => {
   const { rows, card } = setup(), row = (nth: number) => rows()[nth].all('span')[0].textContent, status = async (nth: number) => { rows()[nth].click(); await settle(); return card().all('p').find(({ className }) => className === 'status')!.textContent.replaceAll('\u00a0', ' '); };
-  assert.deepEqual([0, 1, 2, 3].map(row), ['Lucie (Lyon), sœur n° 1, en vol, km 20, vers Arc-en-Cire, Chuzelles', 'Lucie (Lyon), sœur n° 3, posée, km 40, auberge de fortune, Cheyssieu', 'Lucie (Lyon), sœur n° 1, arrivée, km 317, Valensole', 'Lucie (Lyon), sœur n° 1, posée, km 0, à l’auberge : Traboule-Miel, Lyon']);
+  assert.deepEqual([0, 1, 2, 3].map(row), ['Lucie (Lyon), sœur n° 1, en vol, km 20, vers Arc-en-Cire, Chuzelles', 'Lucie (Lyon), sœur n° 3, posée, km 40, auberge de fortune, Cheyssieu', 'Lucie (Lyon), sœur n° 1, arrivée, km 316, Valensole', 'Lucie (Lyon), sœur n° 1, posée, km 0, à l’auberge : Traboule-Miel, Lyon']);
   assert.deepEqual([await status(0), await status(1), await status(2), await status(3)], ['en vol depuis 3 h 00, vers Arc-en-Cire', 'se repose depuis 3 h 00, auberge de fortune', 'arrivée depuis 3 h 00', 'se repose depuis 2 h 00, à l’auberge : Traboule-Miel']);
 });
 test('two bees of one hive on two journeys: each one is on her own, under her own name', async () => {

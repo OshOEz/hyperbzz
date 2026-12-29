@@ -1,0 +1,61 @@
+// A village of ours, from its decor.json to what stands where. Pure: the scene, the tests and the budget share it. Local axes: those of the tile that holds it.
+import { Box3, Sphere as Ball, Vector3 } from 'three';
+import chartresParis from '../../../referentiel/lignes/chartres-paris/decor.json' with { type: 'json' };
+import lyonValensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
+import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
+import type { Grid } from '../../../commun/tile.ts';
+import type { Ground, MeshData, P, Triple } from './ground.ts';
+
+/** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
+export const DECORS = [...lyonValensole, ...chartresParis] as Decor[];
+/** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
+export const REACH = { load: 2000, draw: 900, free: 3000 };
+/** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */
+export const NEAR = { earth: 470, solid: REACH.draw, wood: REACH.draw, low: 200, fine: 90, glow: 470, soil: REACH.draw, shade: 100 };
+/** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. A village with a land of its own goes as far as that land. */
+export const RADIUS = { pieces: 23, dressing: 45 };
+/** Metres from a point to a village, for REACH and NEAR: to its middle, or to the circle as wide as its furthest building is past RADIUS.pieces, for one that is long. */
+export const awayFrom = ({ x, y, pieces }: Decor, at: { x: number; y: number }): number => Math.max(0, Math.hypot(at.x - x, at.y - y) - Math.max(0, ...pieces.map(({ at: [right, front] }) => Math.hypot(right, front) - RADIUS.pieces)));
+
+const beside = (decor: Decor, tile: { x: number; y: number }, { x, z }: { x: number; z: number }, within = 600): boolean => Math.hypot(tile.x + x - decor.x, tile.y - z - decor.y) < within;
+/** Whether a cell of a tile lies around the village of an arrival, `x` and `z` in the axes of the tile: what grows there is cut finer, since the village costs triangles, and no tube nor station takes draw calls. Along a line they would go over, but for the `rows` around a village only seen in flight, in the middle of fields: calls are left there (choix de l'agent). */
+export const nearArrival = (tile: { x: number; y: number }, { x, z }: { x: number; z: number }, rows = false): boolean => DECORS.some(decor => (decor.halt === undefined || (rows && decor.halt === null && !!decor.land?.crops.length)) && beside(decor, tile, { x, z }));
+/** How many trees of one shape a cell may hold there, as the villages around ask for: see `crowd` in commun/decor.ts. */
+export const crowdAt = (tile: { x: number; y: number }, cell: { x: number; z: number }): number => Math.min(...DECORS.map(decor => (decor.land?.crowd && beside(decor, tile, cell, decor.land.crowdWithin) ? decor.land.crowd : Infinity)));
+
+type Corner = { x: number; y: number; z: number };
+/** The bounding box of a model, a Box3 or what its file says. */
+export type Bounds = { min: Corner; max: Corner };
+/** `yaw`: radians around y. `scale`: that of its model, the mean one of its `sides`, that each have their own. `y`: the lowest ground under it, so that no wall floats, or what its `up` says. `foot`: points all over what it covers, at most a metre apart. */
+export type Placed = { name: string; x: number; y: number; z: number; yaw: number; scale: number; sides: Triple; top: number; foot: P[] };
+
+/** A spot, in local axes. */
+export const localAt = (decor: Decor, { grid }: Ground, at: Spot): Spot => { const [x, y] = spotAt(decor, at); return [x - grid.x, grid.y - y]; };
+/** The altitude that every `up` is counted from: the `z` of its land, as the ground of its tile holds it, or the ground itself where it has none. */
+export const zeroOf = (decor: Decor, ground: () => number): number => (decor.land ? Math.fround(decor.land.z) : ground());
+/** Radians around y of what is turned by `turn` degrees. */
+export const yawAt = ({ heading }: Decor, turn: number) => (180 - heading + turn) * Math.PI / 180;
+
+export function placed(decor: Decor, ground: Ground, boundsOf: (name: string) => Bounds): Placed[] {
+  return decor.pieces.map(({ name, at, turn, scale = 1, up }) => {
+    const bounds = boundsOf(name), sides: Triple = typeof scale === 'number' ? [scale, scale, scale] : scale, [min, max] = [bounds.min, bounds.max].map(({ x, y, z }) => ({ x: x * sides[0], y: y * sides[1], z: z * sides[2] })), [x, z] = localAt(decor, ground, at), yaw = yawAt(decor, turn), c = Math.cos(yaw), s = Math.sin(yaw), foot: P[] = [], n = Math.ceil(max.x - min.x), m = Math.ceil(max.z - min.z);
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const a = min.x + (max.x - min.x) * i / n, b = min.z + (max.z - min.z) * j / m; foot.push([x + a * c + b * s, z + b * c - a * s]); }
+    const lowest = () => Math.min(...foot.map(([a, b]) => ground.height(a, b))), y = up === undefined ? lowest() : zeroOf(decor, lowest) + up;
+    return { name, x, y, z, yaw, scale: Math.cbrt(sides[0] * sides[1] * sides[2]), sides, top: y + max.y, foot };
+  });
+}
+
+/** What surrounds the pieces of one model, and what surrounds what dresses them: for what may cast into the view (shadowInView). */
+export function around(pieces: Placed[]): Pick<MeshData, 'sphere' | 'box'> {
+  const { center: { x, y, z }, radius } = new Box3().setFromPoints(pieces.flatMap(({ foot, y, top }) => foot.flatMap(([x, z]) => [new Vector3(x, y, z), new Vector3(x, top, z)]))).getBoundingSphere(new Ball());
+  return ball([x, y, z, radius + 4 * Math.max(...pieces.map(({ scale }) => scale))]); // the sails go 4 m past the tower
+}
+export const ball = (sphere: MeshData['sphere']): Pick<MeshData, 'sphere' | 'box'> => ({ sphere, box: [sphere[3], sphere[3], sphere[3]] });
+
+/** Raises the tops of a plateau (build/top.ts) over the pieces, and the tall trees that dress them: read between two points, they are nowhere lower than a piece. What spins does not count. */
+export function raiseTops(top: Grid, { grid }: { grid: { x: number; y: number } }, pieces: Pick<Placed, 'foot' | 'top'>[]): void {
+  for (const { foot, top: y } of pieces) for (const [x, z] of foot) {
+    const u = (grid.x + x - top.x) / top.step, v = top.rows - 1 - (grid.y - z - top.y) / top.step;
+    for (const i of [Math.floor(u), Math.ceil(u)]) for (const j of [Math.floor(v), Math.ceil(v)]) if (i >= 0 && j >= 0 && i < top.cols && j < top.rows) top.z[j * top.cols + i] = Math.max(top.z[j * top.cols + i], y);
+  }
+}

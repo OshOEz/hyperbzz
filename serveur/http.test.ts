@@ -431,7 +431,7 @@ test('the server refuses to start without a pepper, without a database in produc
     await store.addHive('resting', 'Miellette', born, 99, flight);
   } finally { await store.close(); }
   const other = await new Promise<string>(done => { execFile(process.execPath, [MAIN], { cwd: folder, env: { HYPERBZZ_PEPPER, HYPERBZZ_PORT: '0', HYPERBZZ_DATABASE_URL: base.url } }, (error, stdout, stderr) => { assert.equal(error?.code, 1); done(stderr); }); }); // not `start`: the database answers from this process
-  assert.match(other, /version 99.*version 1\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
+  assert.match(other, /version 99.*version 2\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
   for (const HYPERBZZ_FRONT of MALFORMED.slice(0, 6)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
   for (const HYPERBZZ_FRONT of HOLDS_IPV4.slice(0, 4)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT.*write the IPv4 range/);
   for (const HYPERBZZ_HOST of ['jeu.example', 'localhost', '0.0.0.0:8787', '0.0.0.0/0']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_HOST }), /HYPERBZZ_HOST/);

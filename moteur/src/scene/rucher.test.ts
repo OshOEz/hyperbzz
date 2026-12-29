@@ -24,7 +24,7 @@ test('it stands near the end of the line, where the free flight starts, over its
   const { x, y, z } = plateau.start, end = poseAt(line, line.length);
   assert.ok(seesRucher(end) && seesRucher(plateau.start) && !seesRucher({ x: x + 200, y }));
   assert.ok(Math.hypot(x - RUCHER.x, y - RUCHER.y) < 20 && RUCHER.z < z - 5 && RUCHER.heading === plateau.start.heading);
-  const top = buildTop(openViews('lyon-valensole').tileOf('939_6309')), low = Math.min(...[...piecesOfRucher()].map(([, up, , , tall]) => up - tall / 2)) + RUCHER.z;
+  const top = buildTop(openViews('lyon-valensole').tileOf('936_6309')), low = Math.min(...[...piecesOfRucher()].map(([, up, , , tall]) => up - tall / 2)) + RUCHER.z;
   const at = new Grid(top.x, top.y, top.step, top.cols, top.z).height(RUCHER.x, RUCHER.y);
   assert.ok(at < RUCHER.z - 1 && low < at, `the top of what stands there is at ${at}, the feet of its posts at ${low}`);
 });

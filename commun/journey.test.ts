@@ -47,6 +47,12 @@ test('at the join: one point, no step in the altitude nor in the heading, nothin
   for (const p of joined.line.points) if (p.s >= FROM) assert.ok(at(NODE + p.s - FROM).z >= p.z - 0.02, String(p.s)); // the metres are rounded
   assert.ok(at(NODE).z > 206 && at(NODE - 0.1).z > 206 && at(NODE - 5000).z === pointAt(arriving.line, NODE - 5000).z);
 });
+test('a halt at the join keeps the place and the heading it has on its own line, and its altitude where a village of ours stands or no line comes in higher', () => {
+  for (const [id, line, s] of [['dijon', 'lyon-valensole', 0], ['marseille', 'lyon-valensole', 301_220], ['paris', 'chalon-lyon', 0]] as const) {
+    const { line: journey } = open(routes.find(route => route.id === id)!), part = journey.parts!.find(one => one.id.startsWith(line))!, own = grounds.get(line)!.line;
+    for (const d of [0, 9, 60, 100]) { const [a, b] = [pointAt(journey, part.s + d), pointAt(own, s + d)]; assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.2 && (id === 'paris' || Math.abs(a.z - b.z) < 0.2) && Math.abs(a.heading - b.heading) < 0.2, `${id}, ${d} m: ${JSON.stringify([a, b])}`); }
+  }
+});
 test('what is told along the way: nothing twice, nothing from behind the join, the halts to the very metre', () => {
   const { line, places, spots, villages } = joinLines(parts());
   assert.deepEqual(villages.map(v => v.id).slice(0, 6), ['saint-etienne', 'le-bessat', 'la-terrasse-sur-dorlay', 'longes', 'roussillon', 'sarras']); // Vienne is a kilometre before the join
@@ -64,7 +70,7 @@ test('she may leave from a village in the middle of a line: nothing of what is b
   assert.deepEqual([places, spots].map(list => list.filter(({ s }) => s < 0 || s > line.length)), [[], []]);
   assert.deepEqual([places.length, spots.length], [whole.places.filter(p => p.s >= START).length + 1, whole.spots.filter(p => p.s >= START).length]);
   for (const s of [100, 40_000]) { const [a, b] = [pointAt(line, s), pointAt(whole.line, s + START)]; assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 0.01); }
-  assert.deepEqual(joinLines([{ ...whole, from: START, to: null }, { ...joined, from: 204_783.2, to: null }]).line.parts, [{ id: 'montpellier-avignon', s: 0, from: START }, { id: 'lyon-valensole', s: 83_070.9, from: 204_783.2 }]);
+  assert.deepEqual(joinLines([{ ...whole, from: START, to: null }, { ...joined, from: 206_045.5, to: null }]).line.parts, [{ id: 'montpellier-avignon', s: 0, from: START }, { id: 'lyon-valensole', s: 83_070.9, from: 206_045.5 }]);
 });
 test('a start where no inn is, by a metre or at the end of the line, is refused', () => {
   for (const from of [65_841, 148_910.9]) assert.throws(() => joinLines([{ ...grounds.get('montpellier-avignon')!, from, to: null }]), new RegExp(`montpellier-avignon: she leaves from metre ${from}, and no village with an inn is there`));

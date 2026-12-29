@@ -16,7 +16,7 @@ const block = (cols: number, rows: number, without: string[] = []) => {
 };
 
 const AXIS = 9; // metres from the halt to the axis of its station: BEFORE in moteur/src/scene/station.ts
-test('the sixteen stations have 928 m to the edge of their zone or more, on tiles that are all there, five a side at most', () => {
+test('the sixteen stations have 936 m to the edge of their zone or more, on tiles that are all there, five a side at most', () => {
   const tiles = new Set(Object.keys(index.tiles)), edges: Record<string, number> = {};
   for (const { id, s } of villages.slice(0, -1)) {
     const { x, y } = pointAt(line, s + AXIS), zone = zoneAround(tiles, x, y)!;
@@ -24,7 +24,7 @@ test('the sixteen stations have 928 m to the edge of their zone or more, on tile
     for (let i = zone.x - zone.w / 2; i < zone.x + zone.w / 2; i += 1000) for (let j = zone.y - zone.d / 2; j < zone.y + zone.d / 2; j += 1000) assert.ok(tiles.has(tileKey(i / 1000, j / 1000)), id);
     edges[id] = Math.round(edgeAround(tiles, x, y));
   }
-  assert.deepEqual([Math.min(...Object.values(edges)), edges.mirabeau, Math.max(...Object.values(edges)), edges.vienne], [928, 928, 1498, 1498]);
+  assert.deepEqual([Math.min(...Object.values(edges)), edges.mirabeau, Math.max(...Object.values(edges)), edges.vienne], [936, 1074, 1498, 1498]);
 });
 
 test('five tiles a side at most, however many there are', () => {

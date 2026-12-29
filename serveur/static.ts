@@ -11,7 +11,7 @@ import { note } from './log.ts';
 /** What leaves: a file of any other kind is not served. */
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
 // `blob:`: the picture inside the model of the bee.
 // `frame-src`: the player of the radio (moteur/src/ui/radio.ts).
@@ -45,7 +45,7 @@ export function openSite(folders: Record<string, string>, limit = TILES_KEPT): S
 
   async function learn(file: string): Promise<Known> {
     const content = await readFile(file);
-    const packed = ['.woff2', '.png'].includes(extname(file)) ? null : await compress(content, { params: { [constants.BROTLI_PARAM_QUALITY]: 10 } }); // 11 takes three times longer, for 1 %
+    const packed = ['.woff2', '.png', '.webp'].includes(extname(file)) ? null : await compress(content, { params: { [constants.BROTLI_PARAM_QUALITY]: 10 } }); // 11 takes three times longer, for 1 %
     return { print: createHash('sha1').update(content).digest('hex').slice(0, 10), packed }; // as fabrique/make.py names the tiles
   }
 

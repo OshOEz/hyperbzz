@@ -41,11 +41,12 @@ function join(before: Ground, part: Part): Ground {
   if (!a || !b) return refuse(`a line is shorter than ${AROUND} m`);
   const turn = Math.abs(((bearing(entry, b) - bearing(a, entry) + 540) % 360) - 180);
   if (turn > TURN) refuse(`a turn of ${turn.toFixed(0)}°, and ${TURN}° is the most`);
+  const [c, d] = villages.some(({ s, end }) => !s && !end) ? [points.findLast(p => p.s <= node - 2 * AROUND) ?? a, points.find(p => p.s === node)!] : [a, b]; // before a halt she has turned already: its station stands as on its own line
 
   const under = communeAt(places, 0), told = under.name === communeAt(before.places, node).name; // the one she is over at the node: the first line may have opened it
   const lastSpot = before.spots.at(-1)?.s ?? -Infinity;
   return {
-    line: { id, version: line.version, length: at(line.length), parts: [...partsOf(before.line), { id: joined, s: node, from }], points: points.map(p => (p.s > a.s && p.s < b.s ? { ...p, heading: pointAt({ ...line, points: [a, b] }, p.s).heading } : p)) },
+    line: { id, version: line.version, length: at(line.length), parts: [...partsOf(before.line), { id: joined, s: node, from }], points: points.map(p => (p.s > c.s && p.s < d.s ? { ...p, heading: pointAt({ ...line, points: [c, d] }, p.s).heading } : p)) },
     places: [...before.places, ...(told ? [] : [{ ...under, s: node, at: Math.max(node, at(under.at)) }]), ...places.filter(p => p !== under).map(p => ({ ...p, s: at(p.s), at: at(p.at) }))],
     spots: [...before.spots, ...spots.map(p => ({ ...p, s: at(p.s) })).filter(p => p.s - lastSpot >= APART)],
     villages: [...before.villages.filter(v => v.s < node), ...villages.map(v => ({ ...v, s: at(v.s) }))], // the end of a line has no inn: here she flies on

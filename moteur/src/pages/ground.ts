@@ -12,7 +12,7 @@ export async function readGround(get: (path: string) => Promise<Response> = fetc
       return await response.json();
     } catch (error) { console.error(error); return none; }
   };
-  const [routes, towns, network, france] = await Promise.all([read<Route[]>('trajets', []), read<Ground['towns']>('villes', []), read<Ground['network']>('reseau', null), read<Ground['france']>('france', [])]);
+  const [routes, towns, network, france, villages] = await Promise.all([read<Route[]>('trajets', []), read<Ground['towns']>('villes', []), read<Ground['network']>('reseau', null), read<Ground['france']>('france', []), read<Ground['villages']>('villages-3d', [])]);
   const lines = new Map<string, Told>(), journeys: Ground['journeys'] = new Map();
   await Promise.all([...new Set(routes.flatMap(({ parts }) => parts.map(({ line }) => line)))].map(async id => {
     const [line, places, villages] = await Promise.all([read<Line | null>(`lignes/${id}/ligne`, null), read<Place[]>(`lignes/${id}/lieux`, []), read<Village[]>(`lignes/${id}/villages`, [])]);
@@ -22,5 +22,5 @@ export async function readGround(get: (path: string) => Promise<Response> = fetc
     if (!route.parts.every(({ line }) => lines.has(line))) continue;
     try { journeys.set(route.id, journeyOf(route, route.parts.map(({ line }) => lines.get(line)!))); } catch (error) { console.error(error); }
   }
-  return { journeys, towns, network, france };
+  return { journeys, towns, network, france, villages };
 }

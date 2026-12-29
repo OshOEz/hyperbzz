@@ -84,11 +84,11 @@ test('in flight the weather is read up to the next halt and a little more; the r
 test('a journey that changed, or that is gone, while a bee flies it: the server does not start', async () => {
   const { store, open } = await setup(), changed = (town: string, version: number) => new Map(journeys).set(town, { ...journeys.get(town)!, line: { ...journeys.get(town)!.line, version } });
   const world = await open(changed('saint-etienne', 5)), hive = (await world.create('hash', 'Miellette', 'lyon'))!;
-  await assert.rejects(open(changed('lyon', 2)), /^Error: journey lyon: some bees fly on version 1, and this server has version 2\./);
+  await assert.rejects(open(changed('lyon', 9)), /^Error: journey lyon: some bees fly on version 2, and this server has version 9\./);
   await open(changed('saint-etienne', 6)); // nobody is on her way there
   await world.firstTown(hive, 'saint-etienne');
   assert.equal((await world.state(hive, 1))!.lineVersion, 5);
-  await assert.rejects(open(), /journey saint-etienne: some bees fly on version 5, and this server has version 1\./);
+  await assert.rejects(open(), /journey saint-etienne: some bees fly on version 5, and this server has version 2\./);
   const gone = changed('saint-etienne', 5); gone.delete('saint-etienne');
   await assert.rejects(open(gone), /no journey from saint-etienne/); // open, and without a way
   const bee = (await store.bee(hive))!;
