@@ -10,10 +10,10 @@ import { allLines, around, aroundSaid, checksAt, faultsOf, halts, imageOf, openL
 const lyon = openLine('lyon-valensole'), kindsOf = ({ villages }) => halts(villages).map(({ kind }) => kind);
 const opened = allLines().filter(({ villages }) => villages).map(({ id }) => (id === lyon.id ? lyon : openLine(id)));
 
-test('the kinds that the rule finds for the line, with nothing to tell; six villages stand apart, by hand', () => {
+test('the kinds that the rule finds for the line, with nothing to tell; four villages stand apart, by hand', () => {
   const stations = stationsOf(lyon).map((one) => (one.id === 'lyon' ? { ...one, options: one.options.filter(({ kind }) => kind === 'clearing') } : one)); // held: the ground there is shaped by its own village, for a clearing
-  const kinds = ['clearing', 'air', 'canopy', 'clearing', 'air', 'canopy', 'barge', 'canopy', 'clearing', 'roofs', 'clearing', 'mast', 'stilts', 'ledge', 'canopy', 'roofs'];
-  const apart = { sarras: 'air', tain: 'clearing', loriol: 'stilts', montelimar: 'clearing', 'trois-chateaux': 'canopy', merindol: 'barge' }; // why: the road book
+  const kinds = ['clearing', 'air', 'canopy', 'clearing', 'air', 'canopy', 'barge', 'clearing', 'canopy', 'roofs', 'clearing', 'mast', 'stilts', 'ledge', 'canopy', 'roofs'];
+  const apart = { sarras: 'air', tain: 'clearing', loriol: 'stilts', merindol: 'barge' }; // why: the road book
   assert.deepEqual(choose(stations), { kinds, told: [] }); assert.deepEqual(kindsOf(lyon), kinds.map((kind, i) => apart[lyon.villages[i].id] ?? kind));
 });
 
@@ -75,7 +75,7 @@ test('--controle: one sentence for each fault', () => {
   refused(spoiled({ roussillon: { s: 51_000 } }), /^vienne: 26.0 km to roussillon/, /^sites.json is not up to date|^roussillon: .* does not allow/, /^roussillon: 51000 m: |^roussillon: Roussillon is not a commune/);
   refused(spoiled({ lyon: { s: 100 } }), /^lyon: the first station is at 100 m/); refused(spoiled({ valensole: { s: 317_000 } }), /^valensole: the end is at 317000 m/);
   refused(spoiled({ vienne: { place: 'Valence' } }), /^vienne: Valence is not a commune less than 3 km away/);
-  refused(spoiled({ montelimar: { kind: 'canopy' } }), /^canopy: twice in a row, at trois-chateaux: move the station, or take another kind that holds there$/, /^sites.json is not up to date/);
+  refused(spoiled({ montelimar: { kind: 'canopy' } }), /^canopy: twice in a row, at trois-chateaux: move the station, or take another kind that holds there$/, /^montelimar: .* the ground does not allow canopy/);
   refused(spoiled({ lyon: { kind: 'canopy' } }), /^lyon: 0 m: the ground does not allow canopy, but clearing, stilts, barge, ledge/); refused(spoiled({ lyon: { kind: 'cave' } }), /^lyon: 0 m: the ground does not allow « cave », which is no kind/); refused(without('kind'), /^lyon: no kind/);
   refused(spoiled({ vienne: { name: 'Mont-Nectar' }, tain: { emblem: 'pots' } }), /^manosque: the name « Mont-Nectar » is already taken/, /^manosque: the emblem « pots » is already taken/);
   refused(spoiled({ vienne: { name: 'La Ruche', emblem: 'dragon', id: 'Vienne 2' } }), /begins with an article/, /no emblem is called « dragon »/, /an id is made of/);

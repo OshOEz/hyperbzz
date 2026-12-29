@@ -291,6 +291,17 @@ const KINDS: Record<string, Draw> = {
       }
     }
   },
+  /** A table of planks between two opposite corners, the front one last, `size` metres high, and the trays that cool on it: a sheet of nougat in a rim of pale wood. */
+  trays({ line = [], size = 0.75 }, { low }, { on, yaw, rnd }) {
+    const [[x0, back], [x1, front]] = line, wide = x1 - x0, deep = front - back, n = Math.max(1, Math.round(wide / 1.2)), piece = (right: number, up: number, ahead: number, box: [number, number, number], colour = GREY_WOOD) => block(low, on(right, ahead, up), box, new Color(colour).multiplyScalar(lerp(0.85, 1.15, rnd())), rnd, { yaw, foot: 0.8, under: up > 0 });
+    for (let k = 0; k < 4; k++) piece((x0 + x1) / 2, size - 0.06, lerp(back, front, (k + 0.5) / 4), [wide, 0.06, deep / 4 * 0.97]);
+    for (const right of [x0 + 0.08, x1 - 0.08]) for (const ahead of [back + 0.08, front - 0.08]) piece(right, 0, ahead, [0.09, size - 0.06, 0.09]);
+    for (let i = 0; i < n; i++) {
+      const middle = lerp(x0, x1, (i + 0.5) / n), w = wide / n * 0.86, d = deep * 0.8, ahead = (back + front) / 2;
+      piece(middle, size, ahead, [w, 0.05, d], '#d59a3e');
+      for (const side of [-1, 1]) { piece(middle, size, ahead + side * d / 2, [w + 0.06, 0.09, 0.05], '#a9845a'); piece(middle + side * w / 2, size, ahead, [0.05, 0.09, d], '#a9845a'); }
+    }
+  },
   /** An oil jar, `size` metres high. */
   jar({ spots = [] }, { low }, { on }) { for (const [right, front, size] of spots) [[0, 0.16], [0.35, 0.34], [0.65, 0.33], [0.88, 0.17], [1, 0.21]].reduce(([a, r], [b, q]) => { rod(low, on(right, front, a * size), on(right, front, b * size), r * size, q * size, 8, '#5d4a3b'); return [b, q]; }); },
   /** A ball of box in a pot, `size` metres high in all: on a stem when it is taller than a metre. */
