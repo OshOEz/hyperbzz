@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test, { before } from 'node:test';
-import { InstancedMesh, Matrix4, type Material } from 'three/webgpu';
-import type { RawTile } from '../../../commun/tile.ts';
+import { InstancedMesh, Matrix4, MeshBasicNodeMaterial, type Material } from 'three/webgpu';
+import { tileOf, type Decor } from '../../../commun/decor.ts';
 import { DECORS, REACH } from '../build/decor.ts';
 import { RETRY, TRIES } from '../stream.ts';
-import type { Dressed, openTile } from '../worker.ts';
+import type { Dressed } from '../worker.ts';
 import { createDecor, spinOf } from './decor.ts';
 import { U, createBuilt } from './materials.ts';
 
@@ -19,27 +19,27 @@ before(() => {
 
 test('a village that does not come is asked for again as a tile is: three times, 5 s apart, then the land goes without it', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const warn = t.mock.method(console, 'warn', () => {}), read = t.mock.fn(async () => { throw new Error('no network'); });
-  const village = createDecor(decor, { read, calm: false } as unknown as Steps), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 0.016);
+  const warn = t.mock.method(console, 'warn', () => {}), dress = t.mock.fn(async () => { throw new Error('no network'); });
+  const village = createDecor(decor, { dress, built: createBuilt(), calm: false } as unknown as Steps), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 0.016);
   show(2100);
-  assert.deepEqual([read.mock.callCount(), village.pending], [0, false]); // too far
+  assert.deepEqual([dress.mock.callCount(), village.pending], [0, false]); // too far
   for (let n = 1; n <= TRIES + 1; n++) {
     show(1900);
+    while (dress.mock.callCount() < Math.min(n, TRIES)) await tick(); // its models come first
     for (let i = 0; i < 10; i++) await tick();
     show(100);
-    assert.deepEqual([read.mock.callCount(), warn.mock.callCount(), village.pending, village.group.visible], [Math.min(n, TRIES), n < TRIES ? 0 : 1, n < TRIES, false]); // on its way between two tries too
+    assert.deepEqual([dress.mock.callCount(), warn.mock.callCount(), village.pending, village.group.visible], [Math.min(n, TRIES), n < TRIES ? 0 : 1, n < TRIES, false]); // on its way between two tries too
     t.mock.timers.tick(RETRY);
   }
   village.dispose();
 });
-const dress = async (pieces: Extract<Parameters<typeof openTile>[0], { level: 'dress' }>['pieces']): Promise<Dressed> => {
-  const answer = await (await import('../worker.ts')).openTile({ key: tileOf(decor), level: 'dress', url: tileAt(tileOf(decor)).href, decor, pieces });
+const dressOf = (decor: Decor): Steps['dress'] => async (boxes): Promise<Dressed> => {
+  const answer = await (await import('../worker.ts')).openTile({ key: tileOf(decor), level: 'dress', url: tileAt(tileOf(decor)).href, decor, boxes });
   assert.ok('dressed' in answer, JSON.stringify(answer)); return answer.dressed;
 };
-const read = async (key: string): Promise<RawTile> => JSON.parse(await readFile(tileAt(key), 'utf8'));
 test('a village that comes shows from 900 m, what is flat and what is low from closer, its lights at night only, and its sails stand still for who wants calm', async () => {
   for (const calm of [true, false]) {
-    const village = createDecor(decor, { read, dress, prepare: async () => {}, settle() {}, built: createBuilt(), calm }), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 1);
+    const village = createDecor(decor, { dress: dressOf(decor), prepare: async () => {}, settle() {}, built: createBuilt(), land: new MeshBasicNodeMaterial(), calm }), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 1);
     const seen = () => village.group.children.filter(({ name, visible }) => name && visible).map(({ name }) => name).sort().join(' '), turned = () => village.group.children.filter(mesh => mesh instanceof InstancedMesh).map(mesh => [...mesh.instanceMatrix.array]);
     show(950);
     while (village.pending) await tick();
@@ -58,8 +58,8 @@ test('a village that comes shows from 900 m, what is flat and what is low from c
   }
 });
 test('a village is freed once she is 3 km away, asked for once more when she comes back, and its pieces are as large as they are said to be', async t => {
-  const asked = t.mock.fn(read), larger = { ...decor, pieces: decor.pieces.map(piece => ({ ...piece, scale: 1.3 })) };
-  const village = createDecor(larger, { read: asked, dress, prepare: async () => {}, settle() {}, built: createBuilt(), calm: false }), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 1);
+  const larger = { ...decor, pieces: decor.pieces.map(piece => ({ ...piece, scale: 1.3 })) }, asked = t.mock.fn(dressOf(larger));
+  const village = createDecor(larger, { dress: asked, prepare: async () => {}, settle() {}, built: createBuilt(), land: new MeshBasicNodeMaterial(), calm: false }), show = (away: number) => village.show({ x: decor.x + away, y: decor.y }, true, null, 1);
   const come = async () => { show(1900); while (village.pending) await tick(); show(500); }, meshes = () => [...village.group.children] as InstancedMesh[];
   await come();
   const first = meshes(), pieces = first.filter(mesh => mesh instanceof InstancedMesh), freed = new Set<object>(), held = [...first.map(({ geometry }) => geometry), ...pieces, ...pieces.flatMap(({ material }) => { const { map, normalMap } = material as Material & Record<'map' | 'normalMap', InstancedMesh>; return [material as Material, map, normalMap]; })];

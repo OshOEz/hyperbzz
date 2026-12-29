@@ -117,6 +117,9 @@ test('with a site she rests at its inn, on the ground, seen from no lower than s
   scene.zoom(9); show(rest, 0.02); near(away(seat), 6);
   const stays = () => { const boxes = things().inn.children[0] as InstancedMesh, at = new Matrix4(); let none = 0; for (let i = 0; i < boxes.count; i++) { boxes.getMatrixAt(i, at); if (!at.elements[0] && !at.elements[5]) none++; } return none; };
   assert.equal(stays(), 2); // it stands: nothing holds it from above
+  const { length } = things().inn.children.filter(({ visible }) => visible), feet = () => (things().rest as Object3D[])[1].position.y, floor = feet();
+  show({ ...rest, station: { ...rest.station, modelled: true } }); assert.ok(stays() > 2); assert.equal(things().inn.children.filter(({ visible }) => visible).length, length - 1); near(floor - feet(), site.homes[0].air); // no chalet, and the neighbour on the ground
+  show(rest); assert.equal(stays(), 2);
   show({ rest: 'coffee' }); assert.deepEqual([stays(), village().visible], [0, false]); stands(things().bee, placeAt(line, S, INN)); // without a site, as before
   show(rest, 0, 'tunnel'); assert.equal(village().visible, true);
 });
@@ -170,7 +173,7 @@ test('on a boat she, her inn, the village and its neighbour roll as one, only on
   assert.equal(lean(picture(scene, {}, 0).inn), 0); for (let i = 0; i < 100; i++) assert.equal(lean(picture(scene, {}).inn), 0); // `scene` was opened with less motion
 });
 test('an inn of fortune does not hang where it would touch a roof', () => {
-  const s = 186_001;
+  const s = 120_060;
   show({ s, rest: 'coffee' }); assert.ok(clearAt(s) < s); stands(things().inn, placeAt(line, clearAt(s), INN)); stands(things().bee, placeAt(line, clearAt(s), INN));
 });
 test('the free flight has the zoom and not the turn, and both its ways in and out give the usual view back', () => {

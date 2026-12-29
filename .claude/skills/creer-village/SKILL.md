@@ -94,7 +94,7 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
    **Compare aussi chaque pièce au même bâtiment sur la photo d'ambiance** : nombre de baies et d'étages, longueur, toit. Si elle s'en écarte nettement, refais-la de la même façon avant la 3D :
    34 crédits en tout, contre 64 si on s'en aperçoit après. Une maison présente en plusieurs exemplaires mérite deux modèles différents si la photo en montre deux sortes.
 2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
-   Meshy rend souvent les tuiles trop rouges et la pierre trop brune : `tuiles.mjs` ramène la couleur moyenne d'un toit à celle de la photo, avant `batiment.mjs`.
+   Meshy rend souvent les tuiles trop rouges et la pierre trop brune : `tuiles.mjs` ramène la couleur moyenne d'un toit à celle de la photo, avant `batiment.mjs`. Un sixième nombre, le contraste, de 1,3 à 2, marque les rangs.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
    abeilles : une porte fait 1,6 à 1,9 m. Jamais `alleger.mjs`, qui efface des modèles suivis.
@@ -110,14 +110,18 @@ Limites : auberge 8 000 triangles, tour 6 000, séchoir ou équivalent 5 000, ma
 2. Donne à chaque pièce de `decor.json` l'échelle du plan (`scale`). Sans vrai terrain pour tout tenir : `shrink` dans le relevé, le plus proche de 1 possible, puis un nouveau calcul.
 3. Règle les points de « Ce qui ne passe pas ». Ordre à garder quand tout ne tient pas : qui cache qui, les vides, les angles, puis les distances. Un écart au plan s'écrit dans la fiche avec sa raison.
 4. Recopie places, angles et tracés dans `decor.json`, puis prends la vue au cadrage `place` du plan et compare-la à `overlay.png`.
-   - `scale` prend un nombre, ou trois : largeur, hauteur, profondeur. `up` lève une pièce, à poser sur une `terrace` de la même hauteur (`size`).
-   - `land` retire autour du village ce que la photo ne montre pas (relief, champs, arbres, maisons ; l'eau reste) et met ses champs lointains à la place : un contour sans creux, une altitude, `crops`.
+   - `scale` prend un nombre, ou trois : largeur, hauteur, profondeur. `up` donne sa hauteur, comptée depuis le `z` de `land`, le 0 du plan ; sans `up`, elle est posée sur le sol. Un élément d'habillage prend `up` aussi, et un point de `line` peut porter sa hauteur (`[droite, devant, haut]`), pour une volée ou un mur qui monte.
+   - `land` retire autour du village ce que la photo ne montre pas (relief, champs, arbres, maisons ; l'eau reste) et met ses champs lointains à la place : un contour sans creux, une altitude, `crops`. S'il a plusieurs hauteurs : `levels` (étages et rampes, le dernier gagne), `water`, `woods` ; format et coûts en section 4 de `docs/superpowers/specs/2026-12-28-villages-3d-haltes-design.md`.
    - `on` fait grandir l'objet avec sa pièce : pose sans `on` ce qui garde sa taille (banc, pots, charrette).
    - `tint`, dans la fiche de style, rapproche un modèle des couleurs de la photo. L'heure compte autant : essaie `soleil@6` à `soleil@9`.
 
 ### 4 et 5. Poser et éclairer
 
 - Quoi et où : `referentiel/lignes/<ligne>/decor.json`. Comment : la fiche de style, `moteur/src/build/styles.ts`. Une forme nouvelle est un genre de plus dans `build/dressing.ts`.
+- Ce que chaque village reçoit sans rien écrire : clair de lune, terre qui renvoie le soleil sur les murs, moellons sur ce qui est droit et couleur de pierre. L'ombre sous les toits est dans le GLB depuis `ombre.mjs` : un modèle plus ancien
+  se refait avec sa commande de `SOURCES.md`, à géométrie identique.
+- Genres de `decor.json` pour la lumière et l'ombre : `shade` (sous un toit, au pied des murs), `sconces` (appliques ; leur lampe dans `styles.ts`, au même point, rayon de 1 à 1,3), `bulbs`, `spill`. Une ampoule sur un mur trop éclairé ne se voit plus.
+- Règle dans cet ordre : `tint` d'après les murs au soleil, puis les tuiles, qui passent par le même `tint`, puis les lampes.
 - La lumière teinte la pierre ; elle ne la remplace pas par un aplat.
 - Un bâtiment accepte huit lampes. Les ampoules, vitres, guirlandes et nappes au sol passent par le genre d'habillage `glow`.
 - Le cadrage de comparaison est le `place` du plan. L'horizon peut tomber plus bas que sur la photo : ce sont les bâtiments qui doivent coïncider.

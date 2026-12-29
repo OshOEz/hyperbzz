@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ShapeUtils, Vector2 } from 'three';
-import { spotAt, tileOf } from '../../../commun/decor.ts';
-import { decodeTile, type Point } from '../../../commun/tile.ts';
-import { DECORS } from './decor.ts';
-import { Ground, SIDE, area, spans, type P } from './ground.ts';
-import { landed } from './land.ts';
+import { spotAt, tileOf, type Decor, type Spot } from '../../../commun/decor.ts';
+import { Grid, decodeTile, type Point, type Tile } from '../../../commun/tile.ts';
+import { DECORS, NEAR, localAt, placed } from './decor.ts';
+import { dress } from './dressing.ts';
+import { DURANCE } from './durance.fake.ts';
+import { Cover, Ground, SIDE, Sheet, area, soil, spans, type P } from './ground.ts';
+import { buildTile, buildTop } from './index.ts';
+import { groundOf, landed } from './land.ts';
 
 const sizeOf = ([outer, ...holes]: Point[][]) => area(outer) - holes.reduce((sum, hole) => sum + area(hole), 0);
 const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring => ring.map(([x, y]) => new Vector2(x, y))), all = [outer, ...holes].flat(); return ShapeUtils.triangulateShape(outer, holes).reduce((sum, [a, b, c]) => sum + Math.abs((all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[c].x - all[a].x) * (all[b].y - all[a].y)) / 2, 0); };
@@ -38,4 +41,115 @@ for (const decor of DECORS) if (decor.land) {
 test('a tile away from every village stays as it is', () => {
   const tile = decodeTile(JSON.parse(readFileSync(new URL('../../../referentiel/carreaux/935_6305.json', import.meta.url), 'utf8')));
   assert.equal(landed(tile), tile);
+});
+
+/* ---------- levels ---------- */
+/** A bare tile, that climbs by `slope` towards the east. */
+const plain = (slope = 0, west = 500_000, step = 10): Tile => ({ sources: [], buildings: [], streams: [], basins: [], crops: [], woods: [], hedges: [], roads: [], trees: [], ground: new Grid(west, 6_500_000, step, SIDE / step + 1, Float32Array.from({ length: (SIDE / step + 1) ** 2 }, (_, k) => 100 + slope * (west - 500_000 + k % (SIDE / step + 1) * step))) });
+const box = (right: number, front: number, wide: number, deep: number): Spot[] => [[right - wide / 2, front - deep / 2], [right + wide / 2, front - deep / 2], [right + wide / 2, front + deep / 2], [right - wide / 2, front + deep / 2]];
+/** A village in the middle of that tile, its front to the south, so that its right is the east. */
+const village = (land: Partial<NonNullable<Decor['land']>>, more: Partial<Decor> = {}): Decor => ({ style: 'valensole', x: 500_503.3, y: 6_500_497.1, heading: 180, pieces: [], dressing: [], land: { z: 100, line: box(0, 0, 200, 200), crops: [], levels: [], ...land }, ...more });
+/** How high the ground is over the 0 of the plan. */
+const heights = (decor: Decor, tile = plain()) => { const ground = groundOf(tile, [decor]); return (right: number, front: number) => ground.height(...localAt(decor, ground, [right, front])) - decor.land!.z; };
+const near = (a: number, b: number, most = 0.1, what = '') => assert.ok(Math.abs(a - b) < most, `${what} ${a}, not ${b}`);
+const drapes = (decor: Decor, tile = plain()) => { const sheet = new Sheet('ground', SIDE); soil(groundOf(tile, [decor]), sheet); return sheet.meshes()[0]; };
+const durance = () => decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(DURANCE)}.json`, import.meta.url), 'utf8')));
+
+test('levels: each one is flat, the last of the list wins, and its fade makes a cliff, a bank or a hill', () => {
+  const at = heights(village({ levels: [{ up: 6, line: box(0, 0, 40, 20), fade: 20 }, { up: 2, line: box(0, 0, 10, 10), fade: 0.3 }, { up: 1, line: box(-10, 0, 6, 6), fade: 4 }] }));
+  near(at(0, 0), 2); near(at(15, 0), 6); near(at(6, 0), 6); near(at(-10, 0), 1); // a hollow in a hill
+  near(at(-15, 0), 3.5, 0.15); // half way up a bank of 4 m, a straight one
+  near(at(0, 20), 3, 0.15); near(at(0, 15), 6 * 0.84375, 0.15); // a hill is round
+  near(at(0, 31), 0); near(at(60, 60), 0);
+});
+test('a way climbs from point to point, as wide as it is said to be', () => {
+  const at = heights(village({ levels: [{ way: [[0, 10, 0], [0, 0, 4], [10, 0, 4]], size: 3, fade: 0.5 }] }));
+  near(at(0, 5), 2); near(at(1.2, 5), 2); near(at(0, 0), 4); near(at(8, 1), 4); near(at(3, 5), 0); near(at(8, -3), 0);
+});
+test('the tile never comes through the fine ground, near nor far, with the thirteen terraces of the Durance too', () => {
+  for (const [name, tile, decor] of [['Durance', durance(), DURANCE], ['a slope', plain(0.2), village({ z: 200, levels: [{ up: 0, line: box(0, 0, 30, 30), fade: 0.3 }, { up: -6, line: box(12, 0, 8, 8), fade: 0.3 }] })]] as [string, Tile, Decor][]) {
+    const { ground } = landed(tile, [decor]), { finer, ...raw } = ground, bare = new Ground(ground), far = bare.coarser(20, new Cover()), real = new Ground(tile.ground).grid;
+    const { grid: fine, sizes } = finer!; let hidden = 0;
+    for (const { grid: { step, cols, z } } of [bare, far]) {
+      const drawn = new Grid(raw.x, raw.y, step, cols, z);
+      sizes.forEach((size, k) => {
+        if (!size) return;
+        const x = fine.x + (k % (fine.cols - 1)) * fine.step + 0.25, y = fine.y + (fine.rows - 1 - Math.floor(k / (fine.cols - 1))) * fine.step - 0.25, over = fine.height(x, y) - drawn.height(x, y);
+        if (step < 20 || Math.abs(real.height(x, y) - fine.height(x, y)) > 0.05) assert.ok(over > -0.021, `${name}, ${step} m: the tile is ${-over} m over it at ${x}, ${y}`); // from afar, the plainer relief is as far from the real ground here as anywhere else
+        if (over > 0.4) hidden++;
+      });
+    }
+    assert.ok(hidden > 5000, `${hidden}`);
+  }
+});
+test('the terraces of the Durance are flat, but for their edges', () => {
+  const at = heights(DURANCE, durance()), levels = DURANCE.land!.levels!.slice(4) as { up: number; line: Spot[] }[], inside = ({ line }: { line: Spot[] }, p: P) => spans([line], [1, 0], p[1]).some(([a, b]) => p[0] > a && p[0] < b);
+  let flat = 0, all = 0;
+  for (let right = -20; right < 30; right += 0.5) for (let front = -30; front < 20; front += 0.5) { const last = levels.findLast(level => inside(level, [right, front])); if (last) { all++; if (Math.abs(at(right, front) - last.up) < 0.15) flat++; } }
+  assert.ok(flat / all > 0.75, `${flat / all}`);
+});
+test('the fine ground has no crack between its squares of 0.5, 1, 2 and 4 m, and ends on the ground of the tile', () => {
+  const tile = durance(), { position: p, count } = drapes(DURANCE, tile), edges = new Map<string, { n: number; at: number[][] }>(), real = new Ground(tile.ground), sizes = new Set(landed(tile, [DURANCE]).ground.finer!.sizes);
+  for (const size of [1, 2, 4, 8]) assert.ok(sizes.has(size), `${size}`);
+  for (let i = 0; i < p.length; i += 9) {
+    const corners = [0, 3, 6].map(k => [...p.subarray(i + k, i + k + 3)]), [a, b, c] = corners;
+    assert.ok((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 1e-3, 'a facet turned down, or flat as a thread');
+    corners.forEach((from, k) => { const at = [from, corners[(k + 1) % 3]], name = at.map(q => q.join(' ')).sort().join(' | '), edge = edges.get(name) ?? { n: 0, at }; edge.n++; edges.set(name, edge); });
+  }
+  for (const { n, at } of edges.values()) if (n === 1) for (const [x, y, z] of at) near(y, real.height(x, z), 0.03, `an edge without its second triangle, at ${x} ${z}:`); else assert.equal(n, 2);
+  assert.ok(count / 3 < 20_000, `${count / 3} triangles`);
+});
+test('the fine ground is of the colour of the tile where it is flat, and turns to rock over 45 %', () => {
+  const { position: p, color } = drapes(village({ levels: [{ up: 6, line: box(0, 0, 20, 20), fade: 6 }] })), reds: number[][] = [[], []];
+  for (let i = 0; i < p.length / 9; i++) { const y = [1, 4, 7].map(k => p[9 * i + k]), steep = Math.max(...y) - Math.min(...y) > 0.4; reds[steep ? 1 : 0].push(color[12 * i] / color[12 * i + 2]); } // red over blue
+  const [flat, steep] = reds.map(list => list.reduce((sum, v) => sum + v, 0) / list.length);
+  assert.ok(flat > 1.5 * steep, `${flat} and ${steep}`); // the rock is grey, the grass is not
+});
+test('water lies flat over its bed, around its islands, cut at the edge of each tile, and none of the real one goes', () => {
+  const decor = village({ levels: [{ up: -7, line: box(400, 0, 700, 60), fade: 4 }], water: [{ up: -5.6, line: box(400, 0, 706, 66), dry: [box(200, 0, 40, 20)] }] }), real = { kind: 'Lac', permanent: true, rings: [[[500_010, 6_500_010], [500_020, 6_500_010], [500_020, 6_500_020]] as Point[]] };
+  let size = 0;
+  for (const west of [500_000, 501_000]) {
+    const tile = { ...plain(0, west), basins: [real] }, { basins: [kept, mine], ground } = landed(tile, [decor]);
+    assert.equal(kept, real); near(mine.up!, 94.4, 1e-6);
+    size += sizeOf(mine.rings); near(ground.height(west ? 501_000 : 0, 6_500_497), 93, 0.01); // the same bed on both sides
+    const { position: p } = buildTile({ ...landed(tile, [decor]), basins: [mine] }, 0).meshes.find(({ layer }) => layer === 'water')!;
+    for (let i = 1; i < p.length; i += 3) near(p[i], 94.4, 1e-3);
+  }
+  near(size, 706 * 66 - 40 * 20, 1);
+});
+test('woods are planted where the picture shows them, shared between the tiles, and nothing real is left in the outline', () => {
+  const decor = village({ woods: [{ line: box(450, 0, 200, 100), height: 12, trees: 300 }] }), mine = [500_000, 501_000].map(west => landed({ ...plain(0, west), trees: [{ x: 500_503, y: 6_500_497, height: 5 }, { x: west + 900, y: 6_500_900, height: 5 }] }, [decor]));
+  assert.equal(mine.reduce((sum, { woods }) => sum + woods[0].trees, 0), 300);
+  assert.deepEqual(mine.map(({ trees }) => trees.length), [1, 1]);
+  assert.ok(buildTile(mine[0], 0).instances.length > 0);
+});
+test('a wood cut by the outline keeps as many trees to the hectare', () => {
+  const rings = [[[500_400, 6_500_300], [500_800, 6_500_300], [500_800, 6_500_700], [500_400, 6_500_700]] as Point[]], { woods } = landed({ ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 1600, rings }] }, [village({})]);
+  assert.ok(woods.length > 1); near(woods.reduce((sum, { trees }) => sum + trees, 0), 1600 * (1 - 200 * 200 / 400 ** 2), 5); // 200 m of its 400, both ways
+});
+test('far from the village the levels shape the relief of the tiles themselves, the same on both sides of an edge', () => {
+  const decor = village({ levels: [{ up: 30, line: box(480, 0, 60, 60), fade: 100 }] }), [west, east] = [500_000, 501_000].map(x => landed(plain(0, x), [decor]).ground);
+  assert.equal(east.finer, undefined); near(west.height(500_983, 6_500_497), 130, 0.5);
+  for (let y = 6_500_000; y <= 6_501_000; y += 10) assert.equal(west.height(501_000, y), east.height(501_000, y));
+});
+test('near the edge of its tile the fine ground stops, and the edge stays where the next tile has it', () => {
+  const { ground } = landed(plain(0), [village({ levels: [{ up: 5, line: box(0, 0, 30, 30), fade: 1 }] }, { y: 6_500_030 })]), last = ground.z.subarray(-ground.cols);
+  assert.ok(ground.finer); assert.ok(last.every(z => z === 100 || z === 105) && ground.height(500_503, 6_500_030) > 104);
+});
+test('`up` is counted from the 0 of the plan, for a piece as for what dresses it, and a line may carry its own heights', () => {
+  const levels = [{ up: 3, line: box(0, 0, 40, 40), fade: 0.3 }], pieces = [{ name: 'a', at: [0, 0] as Spot, turn: 0, up: 1.5 }, { name: 'a', at: [5, 0] as Spot, turn: 0 }], decor = village({ levels }, { pieces }), ground = groundOf(plain(), [decor]);
+  const cube = { min: { x: -1, y: 0, z: -1 }, max: { x: 1, y: 2, z: 1 } }, [raised, laid] = placed(decor, ground, () => cube); near(raised.y, 101.5, 1e-4); near(laid.y, 103, 1e-4);
+  const stands = (item: Decor['dressing'][number], dressing = [item]) => { const { position: p } = dress({ ...decor, dressing }, ground, []).meshes.solid!; const ys = Array.from({ length: p.length / 3 }, (_, i) => [p[3 * i], p[3 * i + 1]]); return (from: number, to: number) => Math.min(...ys.filter(([x]) => x - localAt(decor, ground, [0, 0])[0] >= from && x - localAt(decor, ground, [0, 0])[0] <= to).map(([, y]) => y)); };
+  near(stands({ kind: 'menhir', spots: [[0, 0, 1]] })(-9, 9), 102.9, 0.02); near(stands({ kind: 'menhir', up: 7, spots: [[0, 0, 1]] })(-9, 9), 106.9, 0.02);
+  const climbs = stands({ kind: 'fence', line: [[-6, 0, 4], [6, 0, 10]] }); near(climbs(-6.2, -5.8), 103.8, 0.2); near(climbs(5.8, 6.2), 109.8, 0.2);
+  const yard = dress({ ...decor, dressing: [{ kind: 'yard', up: 8, line: box(0, 0, 10, 10) }] }, ground, []).meshes.earth!.position; for (let i = 1; i < yard.length; i += 3) near(yard[i], 108.12, 1e-3);
+});
+test('the fine ground is one more mesh of what dresses a village, so the budgets count it, and there is none without levels', () => {
+  const { meshes } = dress(DURANCE, groundOf(durance(), [DURANCE]), []);
+  assert.deepEqual(Object.keys(meshes), ['soil']); assert.ok(NEAR.soil > 0 && meshes.soil!.count > 0);
+  assert.equal(landed(plain(), [village({ levels: undefined })]).ground.finer, undefined);
+});
+test('she flies over the cliffs of a village and over its water', () => {
+  const decor = village({ levels: [{ up: 6, line: box(0, 0, 21, 21), fade: 0.3 }, { up: -9, line: box(25, 0, 20, 20), fade: 1 }], water: [{ up: -2, line: box(25, 0, 20, 20) }] }), tile = landed(plain(), [decor]), top = buildTop(tile);
+  for (let right = -40; right < 40; right += 0.7) for (let front = -30; front < 30; front += 0.7) { const [x, y] = spotAt(decor, [right, front]), water = Math.abs(right - 25) < 10 && Math.abs(front) < 10 ? 98 : 0; assert.ok(top.height(x, y) > Math.max(water, tile.ground.height(x, y)) - 0.1, `${right}, ${front}`); }
 });

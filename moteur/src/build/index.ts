@@ -34,7 +34,7 @@ function standing(real: Tile) {
 /** Altitudes of the ground, the roofs and the crowns, every 4 m: what she flies over. See top.ts. */
 export function buildTop(tile: Tile): Grid {
   const { local, ground, trees, closed } = standing(tile);
-  return topOf(ground, local.buildings, [...trees, ...closed]);
+  return topOf(ground, local, [...trees, ...closed]);
 }
 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {

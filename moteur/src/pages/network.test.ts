@@ -13,7 +13,7 @@ import { boxOf, fit, flat, spot, type Point } from './atlas.ts';
 import { createCoverage, namesOf, squareOf } from './network.ts';
 import { createWords } from './words.ts';
 
-const network = reseau as unknown as Network, tiles = Object.keys(index.tiles), told: Coverage = { lines: [{ id: 'lyon-valensole', from: 'Lyon', to: 'Valensole', km: 317.8, tiles }], tiles: 1041, far: 179, bytes: 160e6 };
+const network = reseau as unknown as Network, tiles = Object.keys(index.tiles), told: Coverage = { lines: [{ id: 'lyon-valensole', from: 'Lyon', to: 'Valensole', km: 316.2, tiles }], tiles: 1024, far: 178, bytes: 160e6 };
 const settle = () => new Promise<void>(done => setImmediate(done));
 function setup(answer: Coverage | string = told, map: Network | null = network) {
   fakePage();
@@ -44,7 +44,7 @@ test('the kilometres of each state, and what the server says of the tiles once t
   assert.deepEqual([asked(), paths('tiles').length], [0, 0]);
   made.opened(); await settle();
   assert.equal(paths('tiles').length, 1);
-  assert.ok(said().includes('1 041') && said().includes('179') && view.all('dd').some(({ textContent }) => /^160\sMo$/.test(textContent)) && said().includes('Lyon – Valensole'));
+  assert.ok(said().includes('1 024') && said().includes('178') && view.all('dd').some(({ textContent }) => /^160\sMo$/.test(textContent)) && said().includes('Lyon – Valensole'));
   assert.deepEqual(view.all('section').find(({ className }) => className === 'land')!.children.map(one => (one as FakeNode).tag), ['dl']); // the weight is told, not judged: neither a bar nor an alert
   made.opened(); await settle();
   assert.equal(asked(), 1); // it only changes with the version

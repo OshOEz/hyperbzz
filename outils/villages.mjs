@@ -16,6 +16,7 @@ import { edgeAround } from '../commun/zone.ts';
 import { shapeOf } from '../moteur/src/build/buildings.ts';
 import { Ground, localise, spans } from '../moteur/src/build/ground.ts';
 import { buildTile } from '../moteur/src/build/index.ts';
+import { landed } from '../moteur/src/build/land.ts';
 
 const DATA = new URL('../referentiel/', import.meta.url), JOIN = 50, OVER_ROOF = 0.2; // metres between two points that are the same node; and from a roof up to the planks over it
 const at = (path) => new URL(path, DATA);
@@ -33,11 +34,11 @@ export const allLines = () => readdirSync(at('lignes')).filter((id) => existsSyn
 export function openLine(id) {
   const line = read(`lignes/${id}/ligne.json`);
   if (!line) throw new Error(`${id}: no such line. There are: ${allLines().map((one) => one.id).join(', ')}`);
-  const tiles = new Set(Object.keys(read(`lignes/${id}/carreaux.json`).tiles)), tileOf = once((key) => (tiles.has(key) ? decodeTile(read(`carreaux/${key}.json`)) : null));
+  const tiles = new Set(Object.keys(read(`lignes/${id}/carreaux.json`).tiles)), realOf = (key) => decodeTile(read(`carreaux/${key}.json`)), tileOf = once((key) => (tiles.has(key) ? landed(realOf(key)) : null));
   /** The trees as the engine plants them: in a wood, IGN gives their number, not their places. */
   const treesOf = (key) => {
     const [west, south] = key.split('_').map((km) => Number(km) * 1000);
-    return buildTile(tileOf(key), 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shade').flatMap(({ matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => i * 16)
+    return buildTile(realOf(key), 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shade').flatMap(({ matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => i * 16)
       .map((i) => ({ x: west + m[i + 12], y: south - m[i + 14], r: Math.hypot(m[i], m[i + 2]) * 0.45, height: m[i + 5] })));
   };
   const ground = terrain(line, tileOf, treesOf);

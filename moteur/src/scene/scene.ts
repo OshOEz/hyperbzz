@@ -8,7 +8,7 @@ import type { Site } from '../../../commun/kinds.ts';
 import { gridConvergence, pointAt, type Line } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { sunAt } from '../../../commun/sun.ts';
-import { Grid, decodeFar, type RawTile, type TileIndex } from '../../../commun/tile.ts';
+import { Grid, decodeFar, type TileIndex } from '../../../commun/tile.ts';
 import { CALM, type Weather } from '../../../commun/weather.ts';
 import { AXIS, CHAIR, INN, innOf, type Place, type Staged } from '../acts/act.ts';
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
@@ -231,8 +231,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.group, f.x, f.y); };
 
   const near = DECORS.filter(decor => available.has(tileOf(decor))), built = near.length ? createBuilt() : null, hamlets = near.map(decor => createDecor(decor, {
-    read: key => readData<RawTile>(`carreaux/${key}.json`, index.tiles[key]), settle, built: built!, calm,
-    dress: async pieces => (await ask({ key: tileOf(decor), level: 'dress', url: urlOf(tileOf(decor)), decor, pieces }) as { dressed: Dressed }).dressed,
+    settle, built: built!, calm, land: materials.ground,
+    dress: async boxes => (await ask({ key: tileOf(decor), level: 'dress', url: urlOf(tileOf(decor)), decor, boxes }) as { dressed: Dressed }).dressed,
     async prepare(root) { for (const mesh of [...root.children]) await compile(mesh); await cast(root); }, // one at a time: each sends its pictures to the graphics card
   }));
   for (const { group } of hamlets) scene.add(group);
@@ -279,7 +279,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }); // the pot of honey goes the other way
-    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride); // her cup waits on the table until she sits
+    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     const lowered = staged ? staged.lift : seated ? 1 : 0;
     village.show(line, looks ? standing : null, lowered, staged?.prop); neighbours.show(line, looks ? standing : null, lowered);
@@ -313,7 +313,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
   // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
   const under = (place: Place) => ({ at: place, air: 1 }), NEARBY: Site = { inn: under([INN[0], INN[1] - CHAIR, INN[2]]), ride: { top: [-7.4, -0.9, 1.4], foot: [-7.4, -4, 1.4] }, homes: [under([-6, -5, 8])], emblem: under([-6, -5, 12]) }; // a village under her eyes
-  const warm = raise(specks(), materials, shapes), swatch = itemSwatch(), speck = built && decorSwatch(built); // no model waits on another line
+  const warm = raise(specks(), materials, shapes), swatch = itemSwatch(), speck = built && decorSwatch(built, materials.ground); // no model waits on another line
   warm.group.add(swatch); if (speck) warm.group.add(speck.group);
   set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', station: { s: 0, name: null, kind: 'clearing', site: NEARBY } }, 0, true);
   warm.group.position.copy(here);

@@ -417,6 +417,7 @@ l'agent :
 |---|---|---|
 | Deterministic replay | Le carnet et les cinq moments du soir : rouvrir un lieu à l'instant noté, à partir d'une vingtaine de nombres | Adoptée au lot 12 ; non vérifiée sur téléphone |
 | Damped spring | Un arbre plié d'un geste rapide revient en place | Adoptée au lot 4 |
+| Quadtree, stitched edges | Le sol fin autour d'un village en 3D : des carrés de 0,5 à 4 m, coupés aux coins de leurs voisins pour qu'aucune fente ne se voie | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
 l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières

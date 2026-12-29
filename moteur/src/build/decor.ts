@@ -10,26 +10,28 @@ export const DECORS = [...lyonValensole] as Decor[];
 /** Metres from her to the middle of a village: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */
-export const NEAR = { earth: 420, solid: REACH.draw, low: 200, fine: 90, glow: 420, shade: 100 };
+export const NEAR = { earth: 420, solid: REACH.draw, low: 200, fine: 90, glow: 420, soil: REACH.draw, shade: 100 };
 /** Metres around its middle that hold its buildings, then all that dresses it: neither meets a row, a tree or a building of the real land. */
 export const RADIUS = { pieces: 23, dressing: 45 };
 
 type Corner = { x: number; y: number; z: number };
 /** The bounding box of a model, a Box3 or what its file says. */
 export type Bounds = { min: Corner; max: Corner };
-/** `yaw`: radians around y. `scale`: that of its model, the mean one of its `sides`, that each have their own. `y`: the lowest ground under it, so that no wall floats. `foot`: points all over what it covers, at most a metre apart. */
+/** `yaw`: radians around y. `scale`: that of its model, the mean one of its `sides`, that each have their own. `y`: the lowest ground under it, so that no wall floats, or what its `up` says. `foot`: points all over what it covers, at most a metre apart. */
 export type Placed = { name: string; x: number; y: number; z: number; yaw: number; scale: number; sides: Triple; top: number; foot: P[] };
 
 /** A spot, in local axes. */
 export const localAt = (decor: Decor, { grid }: Ground, at: Spot): Spot => { const [x, y] = spotAt(decor, at); return [x - grid.x, grid.y - y]; };
+/** The altitude that every `up` is counted from: the `z` of its land, as the ground of its tile holds it, or the ground itself where it has none. */
+export const zeroOf = (decor: Decor, ground: () => number): number => (decor.land ? Math.fround(decor.land.z) : ground());
 /** Radians around y of what is turned by `turn` degrees. */
 export const yawAt = ({ heading }: Decor, turn: number) => (180 - heading + turn) * Math.PI / 180;
 
 export function placed(decor: Decor, ground: Ground, boundsOf: (name: string) => Bounds): Placed[] {
-  return decor.pieces.map(({ name, at, turn, scale = 1, up = 0 }) => {
+  return decor.pieces.map(({ name, at, turn, scale = 1, up }) => {
     const bounds = boundsOf(name), sides: Triple = typeof scale === 'number' ? [scale, scale, scale] : scale, [min, max] = [bounds.min, bounds.max].map(({ x, y, z }) => ({ x: x * sides[0], y: y * sides[1], z: z * sides[2] })), [x, z] = localAt(decor, ground, at), yaw = yawAt(decor, turn), c = Math.cos(yaw), s = Math.sin(yaw), foot: P[] = [], n = Math.ceil(max.x - min.x), m = Math.ceil(max.z - min.z);
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const a = min.x + (max.x - min.x) * i / n, b = min.z + (max.z - min.z) * j / m; foot.push([x + a * c + b * s, z + b * c - a * s]); }
-    const y = Math.min(...foot.map(([a, b]) => ground.height(a, b))) + up;
+    const lowest = () => Math.min(...foot.map(([a, b]) => ground.height(a, b))), y = up === undefined ? lowest() : zeroOf(decor, lowest) + up;
     return { name, x, y, z, yaw, scale: Math.cbrt(sides[0] * sides[1] * sides[2]), sides, top: y + max.y, foot };
   });
 }
@@ -42,7 +44,7 @@ export function around(pieces: Placed[]): Pick<MeshData, 'sphere' | 'box'> {
 export const ball = (sphere: MeshData['sphere']): Pick<MeshData, 'sphere' | 'box'> => ({ sphere, box: [sphere[3], sphere[3], sphere[3]] });
 
 /** Raises the tops of a plateau (build/top.ts) over the pieces, and the tall trees that dress them: read between two points, they are nowhere lower than a piece. What spins does not count. */
-export function raiseTops(top: Grid, { grid }: Ground, pieces: Pick<Placed, 'foot' | 'top'>[]): void {
+export function raiseTops(top: Grid, { grid }: { grid: { x: number; y: number } }, pieces: Pick<Placed, 'foot' | 'top'>[]): void {
   for (const { foot, top: y } of pieces) for (const [x, z] of foot) {
     const u = (grid.x + x - top.x) / top.step, v = top.rows - 1 - (grid.y - z - top.y) / top.step;
     for (const i of [Math.floor(u), Math.ceil(u)]) for (const j of [Math.floor(v), Math.ceil(v)]) if (i >= 0 && j >= 0 && i < top.cols && j < top.rows) top.z[j * top.cols + i] = Math.max(top.z[j * top.cols + i], y);

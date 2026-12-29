@@ -15,7 +15,7 @@ import { placeWords } from './deck.ts';
 import { createMap, offerOf, type Ahead, type Offer } from './map.ts';
 
 const T = Date.parse('2026-06-21T12:00Z'), villages = known as Village[];
-const reading = (facts: Partial<Flight>): Reading => ({ serverNow: T, receivedAt: T, speed: 25, landsAt: T + 3 * HOUR, flight: { phase: 'flying', s: 82_000, t: T, stage: 2, wokenAt: T, destination: null, free: false, energy: 100, ...facts } });
+const reading = (facts: Partial<Flight>): Reading => ({ serverNow: T, receivedAt: T, speed: 25, landsAt: T + 3 * HOUR, flight: { phase: 'flying', s: 82_984, t: T, stage: 2, wokenAt: T, destination: null, free: false, energy: 100, ...facts } });
 const landed = (stage: number, s: number) => ({ kind: 'landed', t: T, stage, name: null, sample: { t: T, s } }) as LogLine;
 
 /** A second later, when the map looks at her again. */
@@ -46,7 +46,7 @@ test('a touch opens the map that guides: the next town, what is left, when she l
   button.click(); assert.equal(dialog.open, false); // nobody knows yet where she is
   show(); button.click();
   assert.equal(dialog.open, true);
-  assert.deepEqual(say(), ['Au-dessus de', 'La Roche-de-Glun', 'Valence, dans 12 km', '236 km.', 'Vers Trois-Alvéoles', 'Elle se pose dans 3 h 00']);
+  assert.deepEqual(say(), ['Au-dessus de', 'La Roche-de-Glun', 'Valence, dans 12 km', '233 km.', 'Vers Trois-Alvéoles', 'Elle se pose dans 3 h 00']);
   assert.ok(names().includes('Valence') && names().includes('N') && !names().includes('Lyon'));
 });
 test('its title is the one of the flight deck, over a town that it announces and between two of them', () => {
@@ -97,10 +97,10 @@ test('closed, the focus is back on the small map; the next time it follows her a
 });
 test('at rest, arrived, in the last kilometre and in an instant drawn again, it says what is true', () => {
   const said = (facts: Partial<Flight>, ahead?: Ahead) => { const { show, button, say, turn } = shown(facts, ahead); show(); button.click(); return [...say(), turn.textContent]; }, glun = ['Au-dessus de', 'La Roche-de-Glun'], there = ['Au-dessus de', 'Valensole'];
-  assert.deepEqual(said({ phase: 'resting' }, { halt: 'Vigne-Bourdonne', landsS: 163_397 }), [...glun, 'Valence, dans 12 km', '236 km.', 'À l’auberge : Vigne-Bourdonne', 'Elle se repose', 'Toute la ligne']);
+  assert.deepEqual(said({ phase: 'resting' }, { halt: 'Vigne-Bourdonne', landsS: 163_397 }), [...glun, 'Valence, dans 12 km', '233 km.', 'À l’auberge : Vigne-Bourdonne', 'Elle se repose', 'Toute la ligne']);
   assert.deepEqual(said({ phase: 'arrived', s: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'Elle est à Valensole', 'Arrivée à 14 h 00', 'Suivre']);
   assert.deepEqual(said({ s: line.length - 420, destination: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'Vers Valensole', 'Elle arrive dans 3 h 00', 'Toute la ligne']);
-  assert.deepEqual(said({}, null), [...glun, 'Valence, dans 12 km', '236 km.', '', '', 'Toute la ligne']);
+  assert.deepEqual(said({}, null), [...glun, 'Valence, dans 12 km', '233 km.', '', '', 'Toute la ligne']);
   assert.deepEqual(said({ phase: 'arrived', s: line.length }, null), [...there, '', '0 km.', 'Elle est à Valensole', '', 'Suivre']); // her arrival, drawn again
 });
 test('without its relief or its logbook the map still opens', async () => {

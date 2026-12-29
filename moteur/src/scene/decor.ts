@@ -4,11 +4,10 @@ import {
   RepeatWrapping, SRGBColorSpace, Vector3, type Frustum, type Material, type MeshStandardMaterial, type Object3D, type Texture,
 } from 'three/webgpu';
 import { tileOf, type Decor } from '../../../commun/decor.ts';
-import { decodeTile, type Grid, type RawTile } from '../../../commun/tile.ts';
+import type { Grid } from '../../../commun/tile.ts';
 import { loader } from '../bee/gear.ts';
-import { NEAR, REACH, around, ball, placed, raiseTops, type Placed } from '../build/decor.ts';
-import type { Ground, MeshData } from '../build/ground.ts';
-import { groundOf } from '../build/land.ts';
+import { NEAR, REACH, around, ball, raiseTops, type Bounds } from '../build/decor.ts';
+import type { MeshData } from '../build/ground.ts';
 import { shadowInView, type Shadows } from '../build/index.ts';
 import { STYLES, type Model } from '../build/styles.ts';
 import { RETRY, TRIES } from '../stream.ts';
@@ -16,15 +15,15 @@ import type { Dressed } from '../worker.ts';
 import { U, createBuilt } from './materials.ts';
 
 type Steps = {
-  /** The raw tile of a key. */
-  read(key: string): Promise<RawTile>;
-  /** What dresses it around its pieces: see build/dressing.ts. */
-  dress(pieces: Placed[]): Promise<Dressed>;
+  /** Where its pieces stand, from the boxes of their models, and what dresses it around them: see worker.ts. */
+  dress(boxes: Record<string, Bounds>): Promise<Dressed>;
   /** Compiles all that a group holds, its shadows too, before it shows. */
   prepare(root: Object3D): Promise<void>;
   /** Puts a group at a Lambert-93 point, from the floating origin. */
   settle(group: Group, x: number, y: number): void;
   built: ReturnType<typeof createBuilt>; calm: boolean;
+  /** The material of the ground of the tiles, for the fine ground of a village. */
+  land: Material;
 };
 const SPIN = 2 * Math.PI / 12; // radians per second in a mean wind: a turn in 12 s
 /** How much faster than that the wind turns the sails, by U.windForce, 0.5 for a mean one. Never still. */
@@ -33,34 +32,38 @@ export const spinOf = (force: number): number => 0.3 + 1.4 * force;
 type Built = ReturnType<typeof createBuilt>;
 /** What dresses a village, from its triangles to the graphics card: see `dress`. */
 function geometryOf({ position, color, uv, flow }: Pick<MeshData, 'position' | 'color' | 'uv' | 'flow'>): BufferGeometry {
-  const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(position, 3)).setAttribute('color', new BufferAttribute(color, 4, true)).setAttribute('uv', new BufferAttribute(uv!, 2));
+  const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(position, 3)).setAttribute('color', new BufferAttribute(color, 4, true));
+  if (uv) geometry.setAttribute('uv', new BufferAttribute(uv, 2)); // none on the fine ground, as on a tile
   if (!flow?.length) return geometry; // bare earth
   const all = new InterleavedBuffer(flow, 4);
   return geometry.setAttribute('normal', new InterleavedBufferAttribute(all, 3, 0)).setAttribute('light', new InterleavedBufferAttribute(all, 1, 3)).setAttribute('corner', new InterleavedBufferAttribute(all, 2, 0));
 }
-const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built: Built) => Mesh> = {
+const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built: Built, land: Material) => Mesh> = {
   earth: (geometry, { earth }) => Object.assign(new Mesh(geometry, earth), { receiveShadow: true, renderOrder: -1 }), // under all else that is blended: the pollen, the rain
   solid: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { castShadow: true, receiveShadow: true }),
   low: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   fine: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   glow: (geometry, { glow }) => new Mesh(geometry, glow),
+  soil: (geometry, _, land) => Object.assign(new Mesh(geometry, land), { receiveShadow: true }),
 };
 
 export type Hamlet = ReturnType<typeof createDecor>;
 /** `calm`: the player asked for less motion, so the sails stand still. */
-export function createDecor(decor: Decor, { read, dress, prepare, settle, built, calm }: Steps) {
+export function createDecor(decor: Decor, { dress, prepare, settle, built, calm, land }: Steps) {
   const group = new Group(), key = tileOf(decor), [kx, ky] = key.split('_').map(v => Number(v) * 1000), kept: { dispose(): void }[] = [], sails: { mesh: InstancedMesh; at: Matrix4[] }[] = [], casters: { mesh: Mesh; data: ReturnType<typeof ball>; near: number }[] = [];
-  let asked = false, coming = false, closed = false, failures = 0, away = Infinity, stands: { ground: Ground; all: Parameters<typeof raiseTops>[2] } | null = null, raised: Grid | null = null, angle = Math.PI / 4;
+  let asked = false, coming = false, closed = false, failures = 0, away = Infinity, stands: Parameters<typeof raiseTops>[2] | null = null, raised: Grid | null = null, angle = Math.PI / 4;
   group.visible = false;
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
 
-  async function load({ file, lamps, tint }: Model) {
+  /** `stone`: see `model` in materials.ts. */
+  async function load({ file, lamps, tint }: Model, stone = 1) {
     const { scene } = await loader.loadAsync(new URL(`modeles/${file}`, document.baseURI).href), meshes: Mesh[] = [];
     scene.traverse(o => { if (o instanceof Mesh) meshes.push(o); });
     const [{ geometry, material }] = meshes, { map, normalMap } = material as MeshStandardMaterial;
     for (const thing of [geometry, map!, normalMap!]) keep(thing);
-    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint)) };
+    if (!geometry.hasAttribute('_ao')) geometry.setAttribute('_ao', new BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1)); // a file older than ombre.mjs
+    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint, stone)) };
   }
   const add = (geometry: BufferGeometry, material: Material, matrices: Matrix4[]): InstancedMesh => {
     const mesh = keep(new InstancedMesh(geometry, material, matrices.length));
@@ -72,12 +75,13 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
   const turnSails = () => { for (const { mesh, at } of sails) { at.forEach((hub, i) => mesh.setMatrixAt(i, turned.makeRotationZ(angle).premultiply(hub))); mesh.instanceMatrix.needsUpdate = true; } }, turned = new Matrix4();
 
   async function open(): Promise<void> {
-    const style = STYLES[decor.style], names = [...new Set(decor.pieces.map(({ name }) => name))], [tile, ...models] = await Promise.all([read(key), ...names.map(async name => {
-      const piece = style.pieces[name], [body, sail] = await Promise.all([load(piece), piece.spins && load(piece.spins)]);
+    const style = STYLES[decor.style], names = [...new Set(decor.pieces.map(({ name }) => name))], models = await Promise.all(names.map(async name => {
+      const piece = style.pieces[name], [body, sail] = await Promise.all([load(piece), piece.spins && load(piece.spins, 0)]);
       return { name, body, sail, hub: piece.spins?.hub, facing: piece.spins?.turn };
-    })]);
+    }));
     if (closed) return;
-    const ground = groundOf(decodeTile(tile)), boxes = Object.fromEntries(models.map(({ name, body }) => [name, new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute)])), pieces = placed(decor, ground, name => boxes[name]);
+    const { pieces, meshes: dressed, crowns } = await dress(Object.fromEntries(models.map(({ name, body }) => { const { min, max } = new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute); return [name, { min, max }]; })));
+    if (closed) return;
     for (const { name, body, sail, hub, facing } of models) {
       const mine = pieces.filter(piece => piece.name === name), at = mine.map(({ x, y, z, yaw, sides }) => new Matrix4().makeRotationY(yaw).scale(new Vector3(...sides)).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
       casters.push({ mesh: add(body.geometry, body.material, at), ...casts });
@@ -85,13 +89,11 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
       if (sail) casters.push({ mesh: sails.at(-1)!.mesh, ...casts });
     }
     turnSails();
-    const { meshes: dressed, crowns } = await dress(pieces);
-    if (closed) return;
-    for (const name of Object.keys(dressed) as (keyof typeof dressed)[]) group.add(Object.assign(DRESSED[name](keep(geometryOf(dressed[name]!)), built), { name }));
+    for (const name of Object.keys(dressed) as (keyof typeof dressed)[]) group.add(Object.assign(DRESSED[name](keep(geometryOf(dressed[name]!)), built, land), { name }));
     if (dressed.solid) casters.push({ mesh: group.getObjectByName('solid') as Mesh, data: ball(dressed.solid.sphere), near: NEAR.shade });
     await prepare(group);
     if (closed) return;
-    stands = { ground, all: [...pieces, ...crowns] }; coming = false;
+    stands = [...pieces, ...crowns]; coming = false;
   }
 
   const clear = () => { group.clear(); sails.length = casters.length = 0; for (const thing of kept.splice(0)) thing.dispose(); };
@@ -113,7 +115,7 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
       if (stands && away > REACH.free) { clear(); stands = null; asked = false; failures = 0; }
       if (!asked && away < REACH.load) { asked = coming = true; ask(); }
       group.visible = !!stands && outside && away < REACH.draw;
-      if (stands && top && raised !== top) { raised = top; raiseTops(top, stands.ground, stands.all); }
+      if (stands && top && raised !== top) { raised = top; raiseTops(top, { grid: { x: kx, y: ky } }, stands); }
       if (!group.visible) return;
       for (const mesh of group.children) if (mesh.name) mesh.visible = away < NEAR[mesh.name as keyof typeof DRESSED] && (mesh.name !== 'glow' || U.night.value > 0);
       settle(group, kx, ky);
@@ -128,11 +130,11 @@ export function createDecor(decor: Decor, { read, dress, prepare, settle, built,
 }
 
 /** A speck of a model, laid out as the files are, and one of each sort that dresses it: their shaders are compiled with the others, before the first picture. */
-export function decorSwatch(built: Built): { group: Group; dispose(): void } {
+export function decorSwatch(built: Built, land: Material): { group: Group; dispose(): void } {
   const picture = (srgb: boolean): Texture => Object.assign(new DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1), { ...(srgb && { colorSpace: SRGBColorSpace }), wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
   const map = picture(true), normalMap = picture(false), corners = Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0);
-  const model = new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setAttribute('normal', new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 32767, 0, 0, 0, 32767, 0, 0, 0, 32767, 0, 0), 4), 3, 0, true)).setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
-  const piece = new InstancedMesh(model, built.model({ map, normalMap }, []), 1), dressing = Object.entries(DRESSED).map(([name, look]) => look(geometryOf({ position: corners, color: new Uint8Array(12), uv: new Float32Array(6), flow: name === 'earth' ? undefined : new Float32Array(12) }), built));
+  const model = new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setAttribute('normal', new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 32767, 0, 0, 0, 32767, 0, 0, 0, 32767, 0, 0), 4), 3, 0, true)).setAttribute('_ao', new BufferAttribute(new Float32Array(3), 1)).setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
+  const piece = new InstancedMesh(model, built.model({ map, normalMap }, []), 1), dressing = Object.entries(DRESSED).map(([name, look]) => look(geometryOf({ position: corners, color: new Uint8Array(12), uv: name === 'soil' ? undefined : new Float32Array(6), flow: /earth|soil/.test(name) ? undefined : new Float32Array(12) }), built, land));
   piece.setMatrixAt(0, new Matrix4());
   piece.castShadow = piece.receiveShadow = true;
   return { group: new Group().add(piece, ...dressing), dispose() { piece.dispose(); for (const thing of [map, normalMap, model, piece.material as Material, ...dressing.map(({ geometry }) => geometry)]) thing.dispose(); } };
