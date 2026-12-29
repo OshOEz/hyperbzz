@@ -135,18 +135,19 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 ## Les gares
 
 Quatre villages, plus l'arrivée : Puits-de-Propolis (km 0, `clearing`), Cire-des-Neiges (km 16, `roofs`), Lacets-de-Miel (km 31,4, `barge`), Crêt-du-Pollen
-(km 47,1, `ledge`), puis Gradins-Dorés, à Vienne. Le tableau et les raisons sont dans la feuille de route. `node outils/villages.mjs saint-etienne-vienne --controle` : « 4 villages, every check holds ».
+(km 47, `clearing`), puis Gradins-Dorés, à Vienne. Le tableau et les raisons sont dans la feuille de route. `node outils/villages.mjs saint-etienne-vienne --controle` : « 4 villages, every check holds ».
 
-**Répartition** : 50 % en bas, 50 % entre deux, rien en l'air, quatre sortes différentes. Dans la fourchette. Un seul écart à la proposition de l'outil :
+**Répartition** : trois en bas, un entre deux, rien en l'air, trois sortes différentes. La règle est tenue, au plus juste. Un seul écart à la proposition de l'outil :
 `barge` au lieu de `air`, sur la retenue du Dorlay.
 
 **Ce qui n'a pas tenu, ou se paie :**
 
-- **Les écarts sont courts** : 16 ; 15,4 ; 15,7 et 15,1 km, pour 15 au moins. Ni la troisième ni la quatrième gare ne peut bouger de plus de quelques centaines de mètres.
+- **Les écarts sont courts** : 16 ; 15,4 ; 15,6 et 15,2 km, pour 15 au moins. Ni la troisième ni la quatrième gare ne peut bouger de plus de quelques centaines de mètres.
 - Le crêt de la Perdrix (km 21,2) et la chartreuse de Sainte-Croix-en-Jarez (km 41,1) n'ont pas de village. Avec trois villages au lieu de quatre, ils
   en auraient eu un, mais pas la retenue du Dorlay.
-- Au Bessat, l'auberge déborde un peu du toit : 5 m de vide jusqu'au point le plus bas. Au Crêt-du-Pollen, la relecture a trouvé la maison 6 dans une haie : la gare a
-  avancé de 40 m, du km 47,08 au km 47,12, et la maison n'est plus qu'au bord de la haie. La passerelle y fait environ 18 m. Vu de dessus seulement (`--image`), pas dans le jeu.
+- Au Bessat, l'auberge déborde un peu du toit : 5 m de vide jusqu'au point le plus bas. Vu de dessus seulement (`--image`), pas dans le jeu.
+- Au Crêt-du-Pollen, la gare a bougé deux fois : du km 47,08 au km 47,12, puis au km 47. Deux maisons restaient dans une haie, ce que `--controle` ne voit pas. Aucune corniche libre n'a été trouvée du km 46,4 au km 47,2, les
+  seules places permises par les écarts : le village est devenu une clairière, sur une pente nue. La passerelle y fait 2 m.
 - Le radeau est à 100 m du barrage. Le ruban clair du cours d'eau, signalé plus haut au km 30,5, n'a pas été cherché ici.
 - `clermont-saint-etienne` n'a pas encore de villages : son dernier, avant Saint-Étienne, ne devra pas être `clearing`.
 - La neige du Bessat et les lacets de la vallée du Dorlay viennent de la culture générale de l'agent ; la relecture les a confirmés sur Wikipédia.

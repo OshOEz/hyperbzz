@@ -1,10 +1,10 @@
 [
   { "id": "annecy", "s": 0, "name": "Lac-aux-Essaims", "place": "Annecy", "kind": "canopy" },
-  { "id": "leschaux", "s": 18240, "name": "Seuil-du-Nectar", "place": "Leschaux", "kind": "clearing" },
+  { "id": "leschaux", "s": 18210, "name": "Seuil-du-Nectar", "place": "Leschaux", "kind": "clearing" },
   { "id": "abime", "s": 33260, "name": "Abîme-de-Miel", "place": "Gruffy", "kind": "air" },
   { "id": "bon-port", "s": 53900, "name": "Radeau-de-Propolis", "place": "Tresserve", "kind": "barge" },
   { "id": "chambery", "s": 69340, "name": "Duché-de-Miel", "place": "Chambéry", "kind": "roofs" },
   { "id": "echelles", "s": 88100, "name": "Échelles-de-Cire", "place": "Saint-Christophe-sur-Guiers", "kind": "mast" },
-  { "id": "chartreuse", "s": 106360, "name": "Cloître-aux-Alvéoles", "place": "Saint-Pierre-de-Chartreuse", "kind": "ledge" },
+  { "id": "chartreuse", "s": 106400, "name": "Cloître-aux-Alvéoles", "place": "Saint-Pierre-de-Chartreuse", "kind": "canopy" },
   { "id": "grenoble", "s": 129246.1, "name": "Trois-Massifs-de-Miel", "place": "Grenoble", "end": true }
 ]

@@ -108,10 +108,10 @@ jamais au-dessus.
 | 0 | Puits-de-Propolis | Saint-Étienne | `clearing` | `canopy` | Au sol de la place Jean-Jaurès, entre ses arbres, la cathédrale Saint-Charles à 110 m |
 | 16 | Cire-des-Neiges | Le Bessat | `roofs` | `clearing` | Sur deux toits du village d'altitude, 350 m avant l'église : la neige l'hiver, juste avant les crêts |
 | 31,4 | Lacets-de-Miel | La Terrasse-sur-Dorlay | `barge` | `stilts` | Posé sur l'eau de la retenue du Dorlay, 100 m avant le barrage ; la vallée tissait des tresses et des lacets. |
-| 47,1 | Crêt-du-Pollen | Longes | `ledge` | `clearing` | Accroché à la pente de Montchard (609 m), un peu avant le crêt de la Magdeleine : les derniers crêts avant le plateau et le Rhône |
+| 47 | Crêt-du-Pollen | Longes | `clearing` | `air` | Posé sur la pente nue de Montchard (609 m), un peu avant le crêt de la Magdeleine : les derniers crêts avant le plateau et le Rhône |
 | 62,2 | Gradins-Dorés | Vienne | arrivée | | Le temple d'Auguste et de Livie ; deuxième village de `lyon-valensole` |
 
-Les écarts entre deux villages : 16 ; 15,4 ; 15,7 ; 15,1 km. Ils sont au bas de la fourchette (15 à 25 km) : trois villages auraient suffi. Le quatrième permet de
+Les écarts entre deux villages : 16 ; 15,4 ; 15,6 ; 15,2 km. Ils sont au bas de la fourchette (15 à 25 km) : trois villages auraient suffi. Le quatrième permet de
 s'arrêter sur la retenue du Dorlay, prise dans sa longueur, et de donner un village à chaque paysage : la ville, le haut plateau, le lac, la crête.
 
 **La sorte qui s'écarte de la proposition de l'outil** : à la retenue du Dorlay, il proposait `air`. Le lac est la raison d'être de cette gare, et Gradins-Dorés, à
@@ -119,8 +119,8 @@ l'arrivée, est déjà en l'air : `barge`.
 
 | | Obtenu | Règle pour 4 à 7 villages |
 |---|---|---|
-| En bas (`clearing`, `barge`) | 2 | un au moins |
-| Entre deux (`roofs`, `ledge`) | 2 | un au moins |
+| En bas (`clearing` deux fois, `barge`) | 3 | un au moins |
+| Entre deux (`roofs`) | 1 | un au moins |
 | En l'air | 0 | un au plus |
-| Une même sorte | 1 fois | deux fois au plus |
-| Sortes différentes | 4 | trois au moins |
+| Une même sorte | 2 fois | deux fois au plus |
+| Sortes différentes | 3 | trois au moins |
