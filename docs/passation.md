@@ -1392,7 +1392,7 @@ les 14 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
    - **Le calcul des auberges est plus long** : environ cinq minutes au lieu d'une, et `blocked.test.ts` le refait à chaque contrôle.
 
    À reprendre en même temps : `holdsTo` (`scene/village.fake.ts`) ne regarde que les seize villages de Lyon → Valensole. Lancé une fois sur les autres lignes des neuf premières villes, il signale deux villages, sans
-   rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°. À Limoges, première auberge du trajet, un panneau cache le haut de la vue sur un téléphone.
+   rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°. À Limoges, première auberge du trajet, un panneau cache le haut de la vue sur un téléphone. À Besançon, première auberge aussi, un panneau cache les maisons et la balayeuse, derrière l'abeille.
    Le dessin des villages est à l'agent qui en a la charge : la collection les branche, elle ne les dessine pas ;
    Le plafond d'un village est passé de 280 à 320 boîtes (choix de l'agent) : cinq villages des nouvelles lignes le dépassaient, et la page s'arrêtait en y arrivant ;
 3. la couche 7, le lancement, sur son oui : essais du passeport, de la caméra et du partage sur un vrai iPhone et un vrai Android, copie de la production s'il y a des joueurs, marques des prénoms.
