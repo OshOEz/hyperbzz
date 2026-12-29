@@ -138,3 +138,40 @@ La longueur est à 1,58 fois le vol d'oiseau, pour 1,6 au plus : chaque détour 
 - **Le canal du Rhône au Rhin**, de Neuf-Brisach à Mulhouse : une droite de 25 km. L'Ill, plus à l'ouest, serpente.
 - **Rouffach et Guebwiller** : le pied des Vosges, au sud de Colmar. Y aller, c'était renoncer à Neuf-Brisach.
 - **Le parlement européen et la Neustadt de Strasbourg** : au nord-est, à l'opposé du voyage.
+
+## Les villages d'abeilles
+
+Huit villages, tous choisis par l'agent. Les noms de Strasbourg et de Mulhouse sont ceux fixés pour tout le réseau. Un village est à côté du lieu qu'il cite, jamais au-dessus. La
+commune est celle où la gare est posée. Les autres sortes sont celles que l'outil accepte.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Colombage-de-Cire | Strasbourg | `clearing` | `roofs`, `canopy` | Sur la place au sud de la cathédrale, le grand sol nu entre les façades |
+| 20,8 | Orgues-de-Pollen | Altorf | `roofs` | `clearing` | Sur les toits du village, 240 m après l'abbatiale, connue pour son orgue |
+| 37,2 | Mur-des-Alvéoles | Ottrott | `canopy` | `ledge` | Dans les arbres de la pente, 140 m avant l'abbaye du mont Sainte-Odile, qu'on découvre en repartant. Le nom vient du Mur païen, dans cette forêt |
+| 61,4 | Grès-Rose-au-Miel | Orschwiller | `air` | `canopy`, `ledge` | Suspendu au-dessus de la forêt, 140 m avant le Haut-Koenigsbourg et ses murs roses ; le sol tombe de 132 m autour |
+| 77,9 | Vendange-au-Nectar | Kaysersberg Vignoble | `canopy` | `clearing` | Sur les petits arbres d'un pré, au bord de la Weiss, 760 m après l'église de Kaysersberg, au pied des vignes |
+| 96,9 | Petite-Venise-au-Miel | Colmar | `roofs` | `clearing` | Sur les toits des deux rives de la Lauch, dans la vieille ville, 400 m avant la collégiale |
+| 117,1 | Demi-Lune-de-Cire | Neuf-Brisach | `clearing` | `roofs`, `ledge` | Dans l'herbe, au pied du rempart sud-est, à la sortie de la ville de Vauban. La demi-lune est un ouvrage de ces remparts |
+| 132,7 | Grienle-au-Nectar | Oberentzen | `stilts` | `canopy` | Sur l'étang du Grienle, entre l'Ill et le canal Vauban |
+| 154,8 | Propolis-sur-Ill | Mulhouse | arrivée | | La place de la Réunion ; premier village de `mulhouse-besancon` |
+
+Les écarts entre deux villages : 20,8 ; 16,3 ; 24,2 ; 16,5 ; 19 ; 20,2 ; 15,6 ; 22,1 km. Sept villages auraient suffi ; le huitième permet d'en donner un à Sainte-Odile, au
+Haut-Koenigsbourg, à Kaysersberg et à Colmar.
+
+**Un seul écart à la proposition de l'outil**, au mont Sainte-Odile : il propose `ledge`, mais `planchers.mjs` trouve alors les planchers dans les arbres de la pente, aux trois places
+essayées. `canopy` y tient, et le Mur païen est dans la forêt.
+
+| | Obtenu | Règle pour 8 villages et plus |
+|---|---|---|
+| En bas (`clearing` deux fois, `stilts`) | 3, soit 38 % | 35 à 50 % |
+| Entre deux (`roofs` deux fois, `canopy` deux fois) | 4, soit 50 % | 35 à 55 % |
+| En l'air | 1, soit 13 % | 5 à 15 % |
+| Une même sorte | 2, soit 25 % | 30 % au plus |
+| Sortes différentes | 5 | cinq au moins |
+
+Aucune route n'arrive à Strasbourg. Le dernier village est `stilts`, et le premier de `mulhouse-besancon` est `clearing` : jamais deux fois la même sorte de suite.
+
+**Pas de grand mât** : le réseau en permet dix et il les a déjà.
+
+Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : l'orgue d'Altorf, le Mur païen, le grès rose du Haut-Koenigsbourg, la demi-lune de Neuf-Brisach.
