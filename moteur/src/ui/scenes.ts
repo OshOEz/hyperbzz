@@ -7,10 +7,11 @@ import { LEVELS, seatsOf } from '../../../commun/levels.ts';
 import type { Net } from '../net.ts';
 import { postmark } from './arrival.ts';
 import { drawLevel } from './badges.ts';
-import { adder } from './birth.ts';
+import { adder, wrong } from './birth.ts';
 import { createSheet } from './credits.ts';
 import type { Language } from './format.ts';
 import { DOUBLE } from './moment.ts';
+import { writePassport } from './passport.ts';
 import { TOWNS, nameOf, whereOf, writeCard } from './portraits.ts';
 
 const SPIN = 2000, TURNS = 14; // milliseconds, as in style.css, and the names that go by before the gift
@@ -22,8 +23,9 @@ export function giftWords(texts: Texts, lang: Language, gift: Gift | null): stri
   return 'card' in gift ? t(texts, 'scene.card', { name: nameOf(gift.card), where: whereOf(texts, lang, gift.card) }) : t(texts, 'scene.item', { item: t(texts, `item.${gift.item}`) });
 }
 
-export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'saw'>, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): { next(idle: boolean): void } {
-  const sheet = createSheet(texts, 'scene', 'scene.next'), say = (key: string, values?: Record<string, string | number>) => t(texts, `scene.${key}`, values), count = new Intl.NumberFormat(lang);
+export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'saw' | 'secret'>, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): { next(idle: boolean): void } {
+  const sheet = createSheet(texts, 'scene', 'scene.next'), passport = createSheet(texts), // over the scene, which waits under it
+    say = (key: string, values?: Record<string, string | number>) => t(texts, `scene.${key}`, values), count = new Intl.NumberFormat(lang);
   let playing = false, turned = 0, promised = '', settle: (() => void) | null = null; // `promised`: the landing whose gift someone will hand over. `settle`: ends the wheel that turns. `turned`: the wheel that was closed before its end
 
   function arrived(body: HTMLElement, { bees }: Player, { sister, town, item, first, t: at }: Scene & { kind: 'arrived' }): void {
@@ -43,6 +45,12 @@ export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'playe
       ['unlocked', say('seats', { count: seatsOf(level) })], ['after', next === undefined ? say('last') : say('nextAt', { name: levelName(texts, level + 1), km: count.format(next) })],
       ...(gift ? [['gift', handed ? say('handed') : giftWords(texts, lang, gift)]] : []),
     ]) { row('dt', say(key)); row('dd', words); }
+    const link = add('button', say('passport')); // its level has just changed
+    link.className = 'plain'; link.onclick = () => passport.load(net.secret(), (body, secret) => {
+      const { player } = net;
+      adder(body)('h2', t(texts, 'passport.title'));
+      if (secret && player) writePassport(texts, body, { ...player, secret }); else adder(body)('p', wrong(texts, 'offline'));
+    });
   }
   /** `still`: the result alone. */
   function wheel(body: HTMLElement, { id, gift }: Scene & { kind: 'wheel' }, still: boolean): void {
@@ -68,7 +76,7 @@ export function createScenes(texts: Texts, lang: Language, net: Pick<Net, 'playe
     playing = true;
     sheet.read(body => {
       if (scene.kind === 'arrived') arrived(body, player!, scene); else if (scene.kind === 'level') level(body, player!, scene); else wheel(body, scene, still);
-      body.onclick = () => { if (settle) { settle(); since = performance.now(); } else if (performance.now() - since > DOUBLE) sheet.close(); };
+      body.onclick = () => { if (passport.on) return; if (settle) { settle(); since = performance.now(); } else if (performance.now() - since > DOUBLE) sheet.close(); };
     }, () => {
       playing = false;
       if (settle) { settle = null; turned = scene.id; } else net.saw(scene.id); // closed while it turned: what it gave is still to be read

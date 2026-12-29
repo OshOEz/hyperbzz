@@ -20,8 +20,8 @@ export function progressOf(texts: Texts, lang: Language, { level, km, nextAt }: 
   return left <= 0 ? { share: 1, words: t(texts, 'profile.won', { name }) } : { share: km / nextAt, words: t(texts, 'profile.next', { name, left: count.format(Math.ceil(left)) }) };
 }
 
-/** Returns what opens the profile. `openCredits`: from here too, where the row of the buttons has no room for them. */
-export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'readPlayer' | 'secret' | 'send'>, towns: Town[], openCredits: () => void): () => void {
+/** Gives what opens the profile, or its album at once. `openCredits`: from here too, where the row of the buttons has no room for them. */
+export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'readPlayer' | 'secret' | 'send'>, towns: Town[], openCredits: () => void): { open(): void; openAlbum(): void } {
   const sheet = createSheet(texts, 'profile'), say = (key: string, values?: Record<string, string | number>) => t(texts, `profile.${key}`, values), count = new Intl.NumberFormat(lang);
   /** Starts a page of the sheet: the way back, and its title, which a screen reader reads. */
   function begin(body: HTMLElement, title: string, back?: { to: string; act(): void }): ReturnType<typeof adder> {
@@ -75,5 +75,6 @@ export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'play
     const { player } = net, add = begin(body, t(texts, 'passport.title'), toHome);
     if (secret && player) writePassport(texts, body, { ...player, secret }); else add('p', wrong(texts, 'offline'));
   });
-  return () => sheet.load(net.readPlayer(), home);
+  const opens = (page: (body: HTMLElement) => void) => () => { sheet.load(net.readPlayer(), body => page(body)); };
+  return { open: opens(home), openAlbum: opens(album) };
 }

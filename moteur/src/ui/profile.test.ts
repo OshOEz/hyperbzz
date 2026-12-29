@@ -22,8 +22,8 @@ const player = (more: Partial<Player> = {}): Player => ({
 function setup(mine: Player | null = player(), refusal: string | null = null) {
   const { page } = fakePage(), sent: string[] = [], net = { player: mine, readPlayer: async () => (mine ? null : 'offline'), secret: async () => SECRET, async send(town: string) { sent.push(town); return refusal; } };
   let credits = 0;
-  const open = createProfile(fr, 'fr', net as unknown as Net, TOWNS, () => { credits++; }), sheet = () => page.body.all('dialog')[0], text = () => sheet().textContent.replaceAll(/[\u202f\u00a0]/g, ' ');
-  return { page, open: async () => { open(); await settle(); }, sent, sheet, text, credits: () => credits, touch: (words: string) => sheet().all('button').find(button => button.textContent.includes(words))!.click(), cells: () => sheet().all('button').filter(button => button.className.startsWith('cell')) };
+  const { open, openAlbum } = createProfile(fr, 'fr', net as unknown as Net, TOWNS, () => { credits++; }), sheet = () => page.body.all('dialog')[0], text = () => sheet().textContent.replaceAll(/[\u202f\u00a0]/g, ' ');
+  return { page, open: async () => { open(); await settle(); }, openAlbum: async () => { openAlbum(); await settle(); }, sent, sheet, text, credits: () => credits, touch: (words: string) => sheet().all('button').find(button => button.textContent.includes(words))!.click(), cells: () => sheet().all('button').filter(button => button.className.startsWith('cell')) };
 }
 
 test('the five standings of a town, and a closed one stays unknown whatever the card', () => {
@@ -63,6 +63,11 @@ test('the album has 36 cells whose standing is a word, and a touch on one opens 
   assert.equal(page.body.all('dialog').filter(({ open }) => open).length, 1);
   touch('Retour à l’album');
   assert.equal(page.activeElement?.textContent, said('Mélissa'));
+});
+test('the album opens at once too, with its way back to the profile', async () => {
+  const { openAlbum, cells, touch, text } = setup();
+  await openAlbum(); assert.equal(cells().length, 36);
+  touch('Retour au profil'); assert.ok(text().includes('Encore 680 km'));
 });
 test('« Faire partir » sends her and closes the sheet, once however many touches; refused, it says why', async () => {
   const gone = setup(); await gone.open(); gone.touch('Album'); gone.touch('Élodie');
