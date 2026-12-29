@@ -115,6 +115,12 @@ export function ball(heap: Heap, middle: Vector3, r: number, colours: Palette, r
   core(heap, middle, new Vector3(r, r * 0.92, r).multiplyScalar(0.86), new Color(colours[0]), 0.05);
   leafage(heap, middle, new Vector3(r, r * 0.95, r), Math.round(clamp(r * 34, 8, 44)), Math.max(0.2, r * 0.62), colours, rnd, 'leaf', 0.08);
 }
+/** A vine of a row that goes along `yaw`, `h` metres high: a bent trunk, and shoots that hang on both sides of it, longer along the row. */
+export function vine(heap: Heap, at: Vector3, h: number, yaw: number, colours: Palette, rnd: Rnd): void {
+  const head = at.clone().add(new Vector3((rnd() - 0.5) * 0.12, h * 0.5, (rnd() - 0.5) * 0.12)), heart = head.clone().setY(at.y + h * 0.68), round = from(heart, 0.5), way = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(h * 0.24);
+  rod(heap, at.clone().setY(at.y - 0.1), head, h * 0.035, h * 0.028, 3, '#4f3b28', { shade: 0.9 });
+  for (const side of [-1, 1]) leafage(heap, heart.clone().addScaledVector(way, side), new Vector3(h * 0.24, h * 0.22, h * 0.24), 4, h * 0.44, colours, rnd, 'leaf', 0.15, round);
+}
 /** An oak that stands alone: a full crown, wider than high, of lobes that hide its limbs. */
 export function oak(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
   const heart = at.clone().add(new Vector3((rnd() - 0.5) * 0.08 * h, h * 0.6, (rnd() - 0.5) * 0.08 * h)), round = from(heart, 0.3), turn = rnd() * 7, wide = h * lerp(0.4, 0.48, rnd());

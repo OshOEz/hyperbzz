@@ -94,16 +94,17 @@ function carved(decor: Decor, real: Grid, shape: Shape): Grid {
   return new Grid(west, south, step, cols, old.z.map((v, node) => (low[node] < Infinity ? low[node] : v)), { grid: new Grid(x0, y0 - deep * BLOCK, grain, across, z), sizes });
 }
 
-/** A tile as the villages of ours want it: level where they stand, free there of the fields, the trees, the hedges, the roads and the houses that no picture shows, and with their own far fields, water and woods. The real water stays, unless `drained`. */
+/** A tile as the villages of ours want it: level where they stand, free there of the fields, the trees, the hedges, the roads and the houses that no picture shows, and with their own far fields, water and woods. The real water stays, unless `drained`; the real woods go from what is `cleared` too. */
 export function landed(tile: Tile, decors: Decor[] = DECORS): Tile {
   for (const decor of decors) if (decor.land) {
-    const { z: level, line, crops, levels, water = [], woods = [], drained } = decor.land, { reached, shape } = shaper(decor), lay = (spots: Spot[]): Point[] => spots.map(spot => spotAt(decor, spot)), outline = lay(line), way = Math.sign(signedArea(outline));
-    const edges = outline.map(([x, y], i) => { const [a, b] = outline[(i + 1) % outline.length], l = Math.hypot(a - x, b - y); return { x, y, u: (a - x) / l, v: (b - y) / l, l }; });
-    const sides: Sides = edges.map(({ x, y, u, v }) => p => way * (u * (p[1] - y) - v * (p[0] - x))), inside = (p: P) => sides.every(side => side(p) >= 0);
+    const { z: level, line, crops, levels, water = [], woods = [], cleared = [], drained } = decor.land, { reached, shape } = shaper(decor), lay = (spots: Spot[]): Point[] => spots.map(spot => spotAt(decor, spot)), outline = lay(line), way = Math.sign(signedArea(outline));
+    const edgesOf = (outline: Point[]) => outline.map(([x, y], i) => { const [a, b] = outline[(i + 1) % outline.length], l = Math.hypot(a - x, b - y); return { x, y, u: (a - x) / l, v: (b - y) / l, l }; });
+    const sidesOf = (edges: ReturnType<typeof edgesOf>, way: number): Sides => edges.map(({ x, y, u, v }) => p => way * (u * (p[1] - y) - v * (p[0] - x)));
+    const edges = edgesOf(outline), sides = sidesOf(edges, way), inside = (p: P) => sides.every(side => side(p) >= 0), bare = [sides, ...cleared.map(lay).map(ring => sidesOf(edgesOf(ring), Math.sign(signedArea(ring))))];
     const away = (p: P) => (inside(p) ? 0 : Math.min(...edges.map(({ x, y, u, v, l }) => { const t = clamp((p[0] - x) * u + (p[1] - y) * v, 0, l); return Math.hypot(x + u * t - p[0], y + v * t - p[1]); })));
     const { ground: { x, y, step, cols, rows, z } } = tile, east = x + (cols - 1) * step, north = y + (rows - 1) * step;
     const beyond = ({ at, reach }: { at: P[]; reach: number }) => at.every(p => p[0] < x - reach) || at.every(p => p[0] > east + reach) || at.every(p => p[1] < y - reach) || at.every(p => p[1] > north + reach);
-    if ([{ at: outline, reach: levels ? 0 : SLOPE }, ...reached, ...[...water, ...woods].map(({ line }) => ({ at: lay(line), reach: 0 }))].every(beyond)) continue;
+    if ([{ at: outline, reach: levels ? 0 : SLOPE }, ...reached, ...[...[...water, ...woods].map(({ line }) => line), ...cleared].map(line => ({ at: lay(line), reach: 0 }))].every(beyond)) continue;
     /** What of an outline is on this tile: none when it is under a square metre. */
     const onTile = (spots: Spot[]): Point[][] => { const whole = lay(spots), part = [(p: P) => p[0] - x, (p: P) => east - p[0], (p: P) => p[1] - y, (p: P) => north - p[1]].reduce<P[]>(clip, whole) as Point[]; return part.length > 2 && area(part) > 1 ? [part] : []; };
     const shapes = <T extends { rings: Point[][] }>(list: T[]) => list.flatMap(one => leftOf(one.rings, sides).map(rings => ({ ...one, rings: rings as Point[][] })));
@@ -111,7 +112,7 @@ export function landed(tile: Tile, decors: Decor[] = DECORS): Tile {
     tile = {
       ...tile, ground: levels ? carved(decor, tile.ground, shape) : new Grid(x, y, step, cols, z.map((v, k) => lerp(level, v, smoothstep(0, SLOPE, away([x + (k % cols) * step, north - Math.floor(k / cols) * step]))))),
       crops: [...shapes(tile.crops), ...crops.map(({ code, rows, line }) => ({ code, axis: ((90 - decor.heading - rows) % 180 + 180) % 180, rings: [lay(line)] }))],
-      woods: [...tile.woods.flatMap(wood => shapes([wood]).map(left => (left.rings === wood.rings ? wood : { ...left, trees: Math.round(wood.trees * sizeOf(left.rings) / sizeOf(wood.rings)) }))), ...woods.flatMap(({ line, height, trees }) => onTile(line).map(ring => ({ kind: 'Bois', height, trees: Math.round(trees * area(ring) / area(lay(line))), rings: [ring] })))],
+      woods: [...tile.woods.flatMap(wood => bare.reduce<P[][][]>((left, sides) => left.flatMap(rings => leftOf(rings, sides)), [wood.rings]).map(rings => (rings === wood.rings ? wood : { ...wood, rings: rings as Point[][], trees: Math.round(wood.trees * sizeOf(rings) / sizeOf(wood.rings)) }))), ...woods.flatMap(({ line, height, trees }) => onTile(line).map(ring => ({ kind: 'Bois', height, trees: Math.round(trees * area(ring) / area(lay(line))), rings: [ring] })))],
       streams: drained ? lines(tile.streams) : tile.streams, basins: [...(drained ? shapes(tile.basins) : tile.basins), ...water.flatMap(({ up, line, dry = [] }) => onTile(line).map(ring => ({ kind: 'Plan d\'eau', permanent: true, up: level + up, rings: [ring, ...dry.flatMap(onTile)] })))], hedges: lines(tile.hedges), roads: lines(tile.roads),
       buildings: tile.buildings.filter(({ rings }) => !rings[0].some(inside)), trees: tile.trees.filter(({ x, y }) => !inside([x, y])),
     };

@@ -25,7 +25,7 @@ export const STYLES: Record<string, Style> = {
     },
   },
   coteaux: {
-    palette: { earth: '#c9ac84', track: '#a08258', stone: ['#8d7350', '#dcc096'], tile: '#8f5a38', shutter: '#96683d', door: '#8a5a32', planks: '#523620', rock: ['#6b5a42', '#a48b67'] },
+    palette: { earth: '#c9ac84', track: '#a08258', stone: ['#8d7350', '#dcc096'], tile: '#8f5a38', shutter: '#96683d', door: '#8a5a32', planks: '#523620', rock: ['#574a35', '#9a8460'] },
     pieces: {
       auberge: { file: 'village-coteaux-auberge.glb', most: 8000, lamps: [] },
       tour: { file: 'village-coteaux-tour.glb', most: 4000, lamps: [] },
