@@ -118,6 +118,7 @@ Haltes en bois (gare, ruches, chalet) : 320 pièces par village au plus, 420 pou
    - `land` retire autour du village ce que la photo ne montre pas (relief, champs, arbres, maisons ; l'eau reste, sauf avec `drained: true`) et met ses champs lointains à la place : un contour sans creux, une altitude, `crops`. S'il a plusieurs hauteurs : `levels` (étages et rampes, le dernier gagne), `water`, `woods`, et la couleur de la roche, `rock`, dans la palette du style ; format et coûts en section 4 de `docs/superpowers/specs/2026-12-28-villages-3d-haltes-design.md`.
    - `on` fait grandir l'objet avec sa pièce : pose sans `on` ce qui garde sa taille (banc, pots, charrette).
    - `tint`, dans la fiche de style, rapproche un modèle des couleurs de la photo. L'heure compte autant : essaie `soleil@6` à `soleil@9`.
+5. Donne un `up` à la tour et un `land` au village, puis lance `node --test moteur/src/scene/perch.test.ts moteur/src/free/around.test.ts` : le replat est plat, dégagé, visible à l'arrivée avec le village, et le village a sa zone de vol.
 
 ### 4 et 5. Poser et éclairer
 
@@ -153,7 +154,14 @@ Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et
 
 ### 9. Contrôler et montrer
 
-`node outils/check.mjs`, `node outils/budget.mjs`, `node outils/budget-plateau.mjs`, la descente de l'abeille dans la cour, et une relecture du code par un agent neuf. Puis la photo et le jeu côte à côte, jour et nuit, la liste
+**Le vol libre du village**, avant le reste :
+
+1. Vole autour : `npm run dev`, puis `?page=plateau&village=<style>` (et `&ligne=<ligne>` hors de Lyon-Valensole, `&ciel=nuit` pour la nuit). Elle est posée sur son replat ; décolle, fais le tour, regarde l'arrière des bâtiments, reviens t'y poser.
+2. Compte toute sa zone : `node outils/budget-villages.mjs --village <style>` (et `--ligne`), `--coeurs 2` si d'autres agents travaillent. Le budget de 450 000 triangles et 150 appels ne se relève jamais : ce qui dépasse s'allège.
+
+Rien d'autre à écrire : un village posé dans un `decor.json` gagne son vol libre tout seul.
+
+Ensuite : `node outils/check.mjs`, `node outils/budget.mjs`, `node outils/budget-plateau.mjs`, la descente de l'abeille dans la cour, et une relecture du code par un agent neuf. Puis la photo et le jeu côte à côte, jour et nuit, la liste
 « plus tard », les crédits dépensés, et ce qui n'est pas vérifié. Mets à jour `docs/passation.md`. Si une étape de ce skill a mal servi, corrige-la dans le même lot.
 
 ## Erreurs déjà faites

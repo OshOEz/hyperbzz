@@ -1140,6 +1140,8 @@ Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
 ### Le vol libre au plateau
 
+**Dans tous les villages** : décidé par OshOEz le 2026-12-29, [plan](superpowers/plans/2026-12-29-vol-libre-villages.md) écrit, sept tâches, code essayé hors du dépôt, rien n'est encore construit.
+
 Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler librement au-dessus de Valensole, pilotée au pouce.
 
 - **L'essayer tout de suite** : `npm run dev`, puis `?page=plateau`. Ni arrivée ni beau temps à attendre, trois façons de voler, et par façon
