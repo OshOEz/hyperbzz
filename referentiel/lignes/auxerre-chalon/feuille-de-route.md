@@ -143,6 +143,39 @@ lui-même (son milieu est à plus de 300 m) et la source de la Cure (km 120, à 
 | 229,2 | **Cathédrale Saint-Vincent de Chalon** | 78 m | Contournée par le nord |
 | 229,4 | Pont Saint-Laurent, à Chalon | 50 m | L'arrivée sur la Saône |
 
+## Les villages d'abeilles
+
+Douze villages, tous choisis par l'agent. Les noms d'Auxerre et de Chalon sont ceux fixés pour tout le réseau.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Horloge-de-Cire | Auxerre | `barge` | `stilts` | Des bateaux sur l'Yonne, au pont Paul-Bert, la vieille ville derrière |
+| 18,8 | Cure-de-Miel | Deux Rivières | `stilts` | `clearing`, `canopy`, `ledge` | Sur l'Yonne, à Cravant, 500 m avant le confluent où l'on prend la Cure |
+| 36,2 | Grotte-aux-Alvéoles | Saint-Moré | `clearing` | | Le pré au creux de la seconde boucle, face aux falaises des grottes d'Arcy |
+| 54,3 | Colline-aux-Essaims | Vézelay | `mast` | `canopy`, `ledge` | Le grand mât de la route : la pente sud de la colline, 63 m sous la gare, la basilique au-dessus |
+| 71,5 | Forteresse-de-Propolis | Chastellux-sur-Cure | `air` | `clearing`, `canopy` | Suspendu au-dessus des gorges de la Cure, 200 m après le château |
+| 96,3 | Saut-du-Dard | Gouloux | `canopy` | `ledge` | Dans la forêt, au bord de l'eau, 500 m avant le saut de Gouloux |
+| 111,7 | Morvan-sur-Miel | Moux-en-Morvan | `barge` | `stilts` | Sur la queue du lac des Settons |
+| 133,5 | Boulaie-au-Pollen | La Petite-Verrière | `canopy` | `clearing` | Les arbres au bord de la Celle, près du château de la Boulaye |
+| 154,3 | Tympan-de-Cire | Autun | `roofs` | `clearing`, `canopy` | Les toits de la vieille ville, 400 m avant la cathédrale et son tympan |
+| 169,3 | Papeterie-de-Cire | Broye | `canopy` | `clearing` | Les arbres d'un méandre, dans le vallon où finit le ruisseau de la Papeterie |
+| 184,6 | Pilon-au-Pollen | Le Creusot | `roofs` | `clearing` | Les toits au pied du marteau-pilon |
+| 206,9 | Coteau-des-Essaims | Châtel-Moron | `clearing` | | Un pré en haut de la côte chalonnaise, avant de basculer vers la Saône |
+| 229,5 | Nectar-sur-Saône | Chalon-sur-Saône | arrivée | | Le pont Saint-Laurent ; premier village de `chalon-lyon` |
+
+Les écarts entre deux villages : 18,8 ; 17,5 ; 18,1 ; 17,1 ; 24,8 ; 15,4 ; 21,8 ; 20,8 ; 15 ; 15,3 ; 22,3 ; 22,6 km.
+
+Les sortes sont celles que propose `outils/villages.mjs --options`, sauf une. **À Gouloux, `canopy` au lieu de `ledge`** : la pente y est couverte de bois, et
+cinq places essayées sur le versant mettaient l'auberge et les maisons dans les arbres. En haut des arbres, tout est libre.
+
+| | Obtenu | Règle, 8 villages et plus |
+|---|---|---|
+| En bas (`barge`, `stilts`, `clearing`, `mast`) | 6 villages, 50 % | 35 à 50 % |
+| Entre deux (`canopy`, `roofs`) | 5 villages, 42 % | 35 à 55 % |
+| En l'air | 1 village, 8 % | 5 à 15 % |
+| Une même sorte | trois fois au plus (`canopy`), 25 % | 30 % au plus |
+| Sortes différentes | 7 | cinq au moins |
+
 ## Ce que le tracé évite
 
 Contrôlé dans la BD TOPO : aucun pylône, aucune antenne et aucun bâtiment de 40 m ou plus à moins de 30 m de la ligne. Au plus près : un pylône de
@@ -151,7 +184,7 @@ un immeuble de 38 m à 41 m, au km 228. Le tour de Vézelay passe à 57 m de la 
 sont à 12 m (km 32,3) et à 29 m (km 216).
 
 La ligne croise des lignes électriques, sans pouvoir l'éviter : 225 kV aux km 64,3 et 189,5, 150 kV au km 188,4, 400 kV aux km 193,9 et 206,7, et
-cinq lignes de 63 kV ou moins (km 2,2, 189,7, 191,6, 193,1 et 222,9). Elle les coupe loin des pylônes ; l'image de contrôle dira si un câble y fait
-monter le vol.
+cinq lignes de 63 kV ou moins (km 2,2, 189,7, 191,6, 193,1 et 222,9). Elle les coupe loin des pylônes. Vu sur l'image de contrôle : aucune ne fait un
+pic étroit dans le vol.
 
 Le relief de l'IGN a été lu sur tous les carreaux que la route demande, lacs du Crescent et des Settons et étangs du Creusot compris : aucun trou.
