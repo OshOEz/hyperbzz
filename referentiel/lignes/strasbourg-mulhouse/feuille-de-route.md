@@ -125,11 +125,14 @@ Haut-Koenigsbourg et à 630 m au Haut-Ribeaupierre ; la plaine est vers 200 m.
 | 154,4 | Tour du Bollwerk | 66 m | La tour de l'ancienne enceinte |
 | 154,7 | Temple Saint-Étienne de Mulhouse | 15 m | Le temple, sur la place de l'arrivée |
 
+Au km 77, deux autres murs de Kaysersberg se voient sans être dans le tableau : le donjon du château, à 217 m de la ligne, au-dessus de la ville, et une tour de l'enceinte, à 36 m.
+
 ## Les grands lieux laissés de côté
 
 La longueur est à 1,58 fois le vol d'oiseau, pour 1,6 au plus : chaque détour de plus en aurait coûté un autre.
 
 - **Rosheim et Barr** : à moins de 3 km du tracé, mais leur détour ne suit aucune eau. Altorf, Obernai et Andlau tiennent leur place.
+- **Bergheim** et ses tours : à 4 km environ du km 67. La longueur est à sa limite.
 - **Turckheim** : à moins de 2 km, en amont sur la Fecht. Kaysersberg et Eguisheim donnent déjà la petite ville au pied de sa vallée.
 - **Les Trois-Châteaux d'Eguisheim** : sur la crête, à 1,8 km du tracé. Après Sainte-Odile, l'Ortenbourg, le Haut-Koenigsbourg et Ribeaupierre, un
   cinquième sommet aurait fait perdre la descente sur Eguisheim et Colmar.
