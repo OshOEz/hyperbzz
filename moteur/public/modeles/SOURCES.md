@@ -8,7 +8,7 @@
 | `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la maison, de l'orangerie et du pavillon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ombre des toits et des murs calculée par sommet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-comtat-*.glb`, 7 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des quatre maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-comtat-*.glb`, 8 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des quatre maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 5 000 triangles au plus, mise en mètres, texture et relief recuits. Le tronçon de rempart est coupé en deux, `mur` et `tourelle` | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-coteaux-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de l'escalier refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, porte du cabanon agrandie. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-montelimar-*.glb`, 4 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-beffroi-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -70,13 +70,14 @@ node batiment.mjs escalier.glb village-durance-escalier.glb --triangles 3000 --h
 Ceux de l'Enclos du Mistral, avec les mêmes réglages :
 
 ```
-node batiment.mjs auberge.glb      village-comtat-auberge.glb      --triangles 8000 --height 6
-node batiment.mjs maison-basse.glb village-comtat-maison-basse.glb --triangles 2000 --height 4
-node batiment.mjs maison-pignon.glb village-comtat-maison-pignon.glb --triangles 2000 --height 4
-node batiment.mjs maison-haute.glb village-comtat-maison-haute.glb --triangles 2000 --height 7 --turn 270
-node batiment.mjs maison-rose.glb  village-comtat-maison-rose.glb  --triangles 2000 --height 6.9 --turn 270
-node batiment.mjs tour.glb         village-comtat-tour.glb         --triangles 4000 --height 9.7
-node batiment.mjs rempart.glb      village-comtat-rempart.glb      --triangles 3000 --height 4.6
+node batiment.mjs auberge.glb      village-comtat-auberge.glb      --triangles 5000 --height 6
+node batiment.mjs maison-basse.glb village-comtat-maison-basse.glb --triangles 1200 --height 4
+node batiment.mjs maison-pignon.glb village-comtat-maison-pignon.glb --triangles 1000 --height 4
+node batiment.mjs maison-haute.glb village-comtat-maison-haute.glb --triangles 1200 --height 7 --turn 270
+node batiment.mjs maison-rose.glb  village-comtat-maison-rose.glb  --triangles 1200 --height 6.9 --turn 270
+node batiment.mjs tour.glb         village-comtat-tour.glb         --triangles 2400 --height 9.7
+node batiment.mjs rempart.glb      village-comtat-mur.glb          --triangles 500 --height 4.6 --cut=-2.35 --keep right
+node batiment.mjs rempart.glb      village-comtat-tourelle.glb     --triangles 400 --height 4.6 --cut=-2.85 --keep left --size 512
 ```
 
 Ceux des Trois Restanques, avec les mêmes réglages :

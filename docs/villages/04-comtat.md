@@ -1,10 +1,10 @@
 # L'Enclos du Mistral (04-comtat) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites, plan de l'Architecte fait le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, à la halte de Bédarrides ; pas encore vu par OshOEz. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, champ de melons de Bédarrides (853 463 ; 6 327 912), km 201,4, façade 217°, regard 37° ; **choix de l'agent**, d'après [lieux.md](lieux.md). Voir « Le lieu »
-- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; quatre maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-pignon,maison-rose,tour,rempart}.glb`, vus sur leurs quatre côtés. 238 crédits dépensés
-- **Dernière comparaison** : aucune
+- **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; quatre maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-pignon,maison-rose,tour,mur,tourelle}.glb` ; le tronçon de rempart est coupé en deux modèles, le mur et sa tour ronde. 238 crédits dépensés
+- **Dernière comparaison** : 2026-12-29, de jour (`soleil@15.5`) et de nuit, au cadrage `--place 0.9,63.8,16.1,0.8,14.1`, dans les axes de `decor.json`
 
 ## Les pièces
 
@@ -26,15 +26,18 @@ Les images sont refaites avec `image_to_image`, modèle `nano-banana-3` (4 créd
 
 ### Les modèles
 
-| Modèle | Largeur × hauteur × profondeur | Triangles (limite) | Poids | Porte |
-|---|---|---|---|---|
-| `village-comtat-auberge.glb` | 13,59 × 6,00 × 11,90 m | 8 000 (8 000) | 877 Ko | arches de 2,1 m |
-| `village-comtat-maison-basse.glb` | 8,30 × 4,00 × 4,52 m | 2 000 (2 000) | 590 Ko | 1,75 m |
-| `village-comtat-maison-pignon.glb` | 6,20 × 4,00 × 4,31 m | 1 998 (2 000) | 537 Ko | 1,6 m |
-| `village-comtat-maison-haute.glb` | 10,28 × 7,00 × 5,88 m | 1 992 (2 000) | 467 Ko | 1,6 m |
-| `village-comtat-maison-rose.glb` | 8,54 × 6,90 × 9,64 m | 1 998 (2 000) | 467 Ko | 1,6 m |
-| `village-comtat-tour.glb` | 3,43 × 9,70 × 3,47 m, plateforme comprise | 4 000 (4 000) | 658 Ko | 1,9 m |
-| `village-comtat-rempart.glb` | 12,25 × 4,60 × 3,20 m | 3 000 (3 000) | 495 Ko | aucune |
+| Modèle | Triangles, limite dans `styles.ts` | Fois dans le village |
+|---|---|---|
+| `village-comtat-auberge.glb` | 5 000 | 1 |
+| `village-comtat-tour.glb` | 2 396 (2 400) | 2 |
+| `village-comtat-maison-basse.glb` | 1 200 | 1 |
+| `village-comtat-maison-pignon.glb` | 1 000 | 6 |
+| `village-comtat-maison-haute.glb` | 1 200 | 5 |
+| `village-comtat-maison-rose.glb` | 1 200 | 1 |
+| `village-comtat-mur.glb` : 9 m de mur crénelé | 500 | 34 |
+| `village-comtat-tourelle.glb` : la tour ronde | 400 | 9 |
+
+Ces nombres sont plus bas que ceux du premier passage (2 000 à 8 000) : choix de l'agent, pour tenir le budget. Mêmes images, mêmes tailles.
 
 Les façades regardent +Z : les arches de l'auberge, le long mur à porte des deux maisons de pierre, le pignon à porte de la maison rose, la porte de la tour, la face extérieure du rempart (tour ronde à gauche). Les hauteurs comptent les cheminées. Ce qui s'écarte encore de la photo :
 
@@ -217,151 +220,93 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge carrée à cour, trois arches, contreforts d'angle, toit de tuiles rouges | centre (650–1 020, 285–445) | jour | absent | fort | réutiliser | modèle `auberge`, une fois, l'angle droit vers la vue | non | à faire |
-| 2 | Tour de la Porte : carrée, base évasée, mâchicoulis, créneaux, deux meurtrières, porte cintrée | premier plan, à droite (1 050–1 215, 265–635) | jour | absent | fort | réutiliser | modèle `tour`, refait d'après la photo, une fois, la porte sur la route | non | à faire |
-| 3 | Plateforme de bois au sommet, mât et boule de lumière | sur le n° 2 (1 135, 250–300) | jour et nuit | absent | fort | code | la plateforme est dans l'image de la tour ; un mât de 0,9 m en `rod` et une ampoule `bulbs`, qui devient de nuit une lanterne à toit pointu | oui | à faire |
-| 4 | Couloir aérien : file de points de lumière sur un fil, de la tour au ciel | du n° 3 au coin haut droit | jour et nuit | absent | fort | code | une vingtaine d'ampoules sur une corde droite, de plus en plus serrées et petites ; c'est la voie d'envol des abeilles, à raccorder à la voie du jeu si l'étape 2 le permet | non | à faire |
-| 5 | Seconde tour, plus haute et plus mince, même couronne, quatre rangs de meurtrières, porte cintrée au pied, sur le ciel | milieu gauche, au fond (512–580, 162–335) | jour | absent | fort | réutiliser | modèle `tour` avec `scale` étiré d'environ 1,2 en hauteur, sa plateforme cachée par la distance ; pas de modèle de plus | oui | à faire |
-| 6 | Enceinte fermée, crénelée, en ovale d'environ 60 × 45 m | tout autour | jour | absent | fort | réutiliser | modèle `rempart`, refait d'après la photo : une tour et 9 m de mur, onze fois au moins, soit 33 000 triangles. Trop cher : garder le modèle pour les cinq tronçons de devant, genre `rampart` (code) derrière, un mur de 0,8 m d'épaisseur et ses merlons | oui | à faire |
-| 7 | Tours rondes en cône tronqué, sans créneaux, plus larges au pied, un rien plus hautes que le mur | sept, devant et sur les côtés (75, 170, 365, 605, 970, 1 420, 1 440) | jour | absent | fort | réutiliser | dans le modèle du n° 6 | non | à faire |
-| 8 | Tours du fond : quatre carrées, une ronde | fond (230, 430, 795, 1 065, 1 355) | jour | absent | moyen | code | blocs évasés de 2 × 2 × 4,5 m et leur rebord ; un tronc de cône pour la ronde | non | à faire |
-| 9 | Chemin de ronde et corniche claire, vus du dedans | dos du mur du fond, à gauche surtout | jour | absent | moyen | code | dans le genre `rampart` : une saillie de 0,5 m sous les merlons, côté cour | non | à faire |
-| 10 | Maison rose, pignon vers la droite, volets verts, chaînes d'angle | gauche (302–488, 350–468) | jour | absent | fort | réutiliser | modèle `maison-rose`, une fois | non | à faire |
-| 11 | Quatre maisons de pierre à deux étages | (255–360), (370–520), (580–683), (630–745) | jour | absent | fort | réutiliser | modèle `maison-haute`, quatre fois, tailles de 0,8 à 1 ; toit plus vert, brun ou rouge selon la maison | non | à faire |
-| 12 | Maison basse à toit rouge à quatre pans, porte sur la cour | devant la seconde tour (480–633, 325–410) | jour | absent | fort | réutiliser | modèle `maison-basse` | non | à faire |
-| 13 | Six ou sept autres maisons basses, à pignon | (135–285 et son annexe), (545–720), (780–905), (965–1 085), (975–1 040), (1 195–1 330), (1 200–1 290) | jour | absent | fort | réutiliser | modèle `maison-pignon`, tailles de 0,7 à 1, tournées différemment | oui | à faire |
-| 14 | Toits de couleurs mêlées : rouges au centre, ocre et vert mousse sur les bords | partout | jour | absent | moyen | code | teinte par pièce dans la fiche de style | non | à faire |
-| 15 | Petit auvent de tuiles, en arc, sur une porte | maison haute du centre gauche | jour | absent | faible | réutiliser | déjà dans le modèle `maison-haute` | non | à faire |
-| 64 | **Vu par l'Architecte, absent de l'inventaire** : un toit brun rouge derrière la seconde tour ; un appentis de tuiles entre l'auberge et la maison de l'est, un autre au pied de la Tour de la Porte ; deux bouts de toit rouge entre la maison rose et le rempart | (580–626, 263–281) ; (1 015–1 050, 325–346) ; (1 197–1 226, 436–462) ; (318–384, 440–466) | jour | absent | faible | réutiliser | genre `annex`, bords de toit dans « Les places » | non | à faire |
+| 1 | Auberge carrée à cour, trois arches, contreforts d'angle, toit de tuiles rouges | centre (650–1 020, 285–445) | jour | absent | fort | réutiliser | modèle `auberge`, une fois, l'angle droit vers la vue | non | présent |
+| 2 | Tour de la Porte : carrée, base évasée, mâchicoulis, créneaux, deux meurtrières, porte cintrée | premier plan, à droite (1 050–1 215, 265–635) | jour | absent | fort | réutiliser | modèle `tour`, refait d'après la photo, une fois, la porte sur la route | non | présent |
+| 3 | Plateforme de bois au sommet, mât et boule de lumière | sur le n° 2 (1 135, 250–300) | jour et nuit | absent | fort | code | la plateforme est dans l'image de la tour ; un mât de 0,9 m en `rod` et une ampoule `bulbs`, qui devient de nuit une lanterne à toit pointu | oui | présent |
+| 4 | Couloir aérien : file de points de lumière sur un fil, de la tour au ciel | du n° 3 au coin haut droit | jour et nuit | absent | fort | code | une vingtaine d'ampoules sur une corde droite, de plus en plus serrées et petites ; c'est la voie d'envol des abeilles, à raccorder à la voie du jeu si l'étape 2 le permet | non | présent |
+| 5 | Seconde tour, plus haute et plus mince, même couronne, quatre rangs de meurtrières, porte cintrée au pied, sur le ciel | milieu gauche, au fond (512–580, 162–335) | jour | absent | fort | réutiliser | modèle `tour` avec `scale` étiré d'environ 1,2 en hauteur, sa plateforme cachée par la distance ; pas de modèle de plus | oui | présent |
+| 6 | Enceinte fermée, crénelée, en ovale d'environ 60 × 45 m | tout autour | jour | absent | fort | réutiliser | modèle `rempart`, refait d'après la photo : une tour et 9 m de mur, onze fois au moins, soit 33 000 triangles. Trop cher : garder le modèle pour les cinq tronçons de devant, genre `rampart` (code) derrière, un mur de 0,8 m d'épaisseur et ses merlons | oui | présent |
+| 7 | Tours rondes en cône tronqué, sans créneaux, plus larges au pied, un rien plus hautes que le mur | sept, devant et sur les côtés (75, 170, 365, 605, 970, 1 420, 1 440) | jour | absent | fort | réutiliser | dans le modèle du n° 6 | non | présent |
+| 8 | Tours du fond : quatre carrées, une ronde | fond (230, 430, 795, 1 065, 1 355) | jour | absent | moyen | code | blocs évasés de 2 × 2 × 4,5 m et leur rebord ; un tronc de cône pour la ronde | non | présent |
+| 9 | Chemin de ronde et corniche claire, vus du dedans | dos du mur du fond, à gauche surtout | jour | absent | moyen | code | dans le genre `rampart` : une saillie de 0,5 m sous les merlons, côté cour | non | partiel : la corniche du modèle, sans saillie ajoutée |
+| 10 | Maison rose, pignon vers la droite, volets verts, chaînes d'angle | gauche (302–488, 350–468) | jour | absent | fort | réutiliser | modèle `maison-rose`, une fois | non | présent |
+| 11 | Quatre maisons de pierre à deux étages | (255–360), (370–520), (580–683), (630–745) | jour | absent | fort | réutiliser | modèle `maison-haute`, quatre fois, tailles de 0,8 à 1 ; toit plus vert, brun ou rouge selon la maison | non | présent |
+| 12 | Maison basse à toit rouge à quatre pans, porte sur la cour | devant la seconde tour (480–633, 325–410) | jour | absent | fort | réutiliser | modèle `maison-basse` | non | présent |
+| 13 | Six ou sept autres maisons basses, à pignon | (135–285 et son annexe), (545–720), (780–905), (965–1 085), (975–1 040), (1 195–1 330), (1 200–1 290) | jour | absent | fort | réutiliser | modèle `maison-pignon`, tailles de 0,7 à 1, tournées différemment | oui | présent |
+| 14 | Toits de couleurs mêlées : rouges au centre, ocre et vert mousse sur les bords | partout | jour | absent | moyen | code | teinte par pièce dans la fiche de style | non | partiel : pas d’ocre ni de vert mousse sur les toits du bord |
+| 15 | Petit auvent de tuiles, en arc, sur une porte | maison haute du centre gauche | jour | absent | faible | réutiliser | déjà dans le modèle `maison-haute` | non | présent |
+| 64 | **Vu par l'Architecte, absent de l'inventaire** : un toit brun rouge derrière la seconde tour ; un appentis de tuiles entre l'auberge et la maison de l'est, un autre au pied de la Tour de la Porte ; deux bouts de toit rouge entre la maison rose et le rempart | (580–626, 263–281) ; (1 015–1 050, 325–346) ; (1 197–1 226, 436–462) ; (318–384, 440–466) | jour | absent | faible | réutiliser | genre `annex`, bords de toit dans « Les places » | non | partiel : quatre appentis sur cinq, le cinquième retiré pour le budget |
 
 ### La cour et le marché
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 16 | Grande cour dallée claire, en éventail devant l'auberge, qui file entre les maisons | centre | jour | absent | fort | réutiliser | genre `yard`, 25 × 12 m environ, dalles larges et joints fins | non | à faire |
-| 17 | Quatre étals : toile écrue tendue sur quatre poteaux, bord ondulé | cour (590, 710, 805, 910) | jour | absent | fort | code | genre `stall` : toile de 4 × 2,5 m à 2 m de haut, creusée au milieu, quatre `rod` ; près du genre `awning` | non | à faire |
-| 18 | Tables, caisses, bancs et cageots sous les toiles, une vingtaine par étal | sous le n° 17 | jour | absent | fort | code | dans `stall` : deux files de `block` bruns de 0,3 à 0,6 m, `bench` autour, quelques melons dessus | oui | à faire |
-| 19 | Caisses et ballots empilés à l'écart | cour, contre le rempart de devant (815, 497) | jour | absent | faible | code | six à huit `block` | non | à faire |
-| 20 | Remise couverte de feuillage, contre la maison du n° 13 | derrière la tour de la porte (1 000, 465) | jour | absent | moyen | code | auvent de bois de 3 × 1,5 m, dessus en `vine` | non | à faire |
-| 21 | Buissons et massifs au pied des murs, dont une treille basse à fleurs ocre | pied de l'auberge et des maisons ; (450–520, 470) | jour | absent | moyen | réutiliser | `bush` de 0,3 à 0,8 m, une trentaine ; `bed` pour le massif ocre | non | à faire |
-| 22 | Petits arbres ronds dans l'enceinte, une dizaine | (530, 450), (770, 265), (1 035, 365), (930, 283), (1 345, 400)… | jour | absent | fort | réutiliser | forme `olive`, vert plus franc, 2 à 3,5 m | non | à faire |
-| 23 | Cyprès dans l'enceinte : cinq hauts, trois petits | (328, 335), (497, 255), (825, 230), (1 228, 350), (1 290, 385)… | jour | absent | fort | réutiliser | genre `cypress`, 3 à 6 m | non | à faire |
-| 24 | Tonneau, couronne et objets contre la maison basse | (500, 410), (585, 375) | jour | absent | faible | réutiliser | genre `pot`, une couronne en `bush` plat | non | à faire |
+| 16 | Grande cour dallée claire, en éventail devant l'auberge, qui file entre les maisons | centre | jour | absent | fort | réutiliser | genre `yard`, 25 × 12 m environ, dalles larges et joints fins | non | présent |
+| 17 | Quatre étals : toile écrue tendue sur quatre poteaux, bord ondulé | cour (590, 710, 805, 910) | jour | absent | fort | code | genre `stall` : toile de 4 × 2,5 m à 2 m de haut, creusée au milieu, quatre `rod` ; près du genre `awning` | non | présent |
+| 18 | Tables, caisses, bancs et cageots sous les toiles, une vingtaine par étal | sous le n° 17 | jour | absent | fort | code | dans `stall` : deux files de `block` bruns de 0,3 à 0,6 m, `bench` autour, quelques melons dessus | oui | présent |
+| 19 | Caisses et ballots empilés à l'écart | cour, contre le rempart de devant (815, 497) | jour | absent | faible | code | six à huit `block` | non | présent |
+| 20 | Remise couverte de feuillage, contre la maison du n° 13 | derrière la tour de la porte (1 000, 465) | jour | absent | moyen | code | auvent de bois de 3 × 1,5 m, dessus en `vine` | non | présent |
+| 21 | Buissons et massifs au pied des murs, dont une treille basse à fleurs ocre | pied de l'auberge et des maisons ; (450–520, 470) | jour | absent | moyen | réutiliser | `bush` de 0,3 à 0,8 m, une trentaine ; `bed` pour le massif ocre | non | partiel : sans la treille à fleurs ocre |
+| 22 | Petits arbres ronds dans l'enceinte, une dizaine | (530, 450), (770, 265), (1 035, 365), (930, 283), (1 345, 400)… | jour | absent | fort | réutiliser | forme `olive`, vert plus franc, 2 à 3,5 m | non | présent |
+| 23 | Cyprès dans l'enceinte : cinq hauts, trois petits | (328, 335), (497, 255), (825, 230), (1 228, 350), (1 290, 385)… | jour | absent | fort | réutiliser | genre `cypress`, 3 à 6 m | non | présent |
+| 24 | Tonneau, couronne et objets contre la maison basse | (500, 410), (585, 375) | jour | absent | faible | réutiliser | genre `pot`, une couronne en `bush` plat | non | partiel : des pots, sans tonneau ni couronne |
 
 ### Autour de l'enceinte
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 25 | Champ de melons en rangs obliques, sur toute la largeur : feuilles vert sombre, fruits ronds et pâles au bord des rangs | tout l'avant, puis les deux côtés | jour | absent | fort | code | genre `melonField` : rangs de 0,8 m de large tous les 2 m, touffes de feuilles larges de 0,3 à 0,5 m, un melon de 0,3 m tous les 0,5 à 1 m ; rangs parallèles qui fuient vers la droite. C'est ce que la fiche PDF nomme en premier après l'enceinte | oui | à faire |
-| 26 | Terre claire entre les rangs, sillons peignés | entre les rangs | jour | absent | moyen | réutiliser | genre `ruts` ou le fond d'un champ, teinte beige rosé | non | à faire |
-| 27 | Autres carrés de melons, en désordre, au pied des côtés | gauche (0–350, 380–690) ; droite (1 460–1 536, 400–620) | jour | absent | moyen | réutiliser | genre du n° 25, rangs plus courts et troués | non | à faire |
-| 28 | Chemin de terre au pied du rempart, tout le tour | de (40, 460) à (1 490, 520) | jour | absent | fort | réutiliser | genre `path`, 1 à 1,5 m | non | à faire |
-| 29 | Embranchement qui descend à droite, entre les rangs et le talus | (950–1 350, 660–790) | jour | absent | moyen | réutiliser | `path` | non | à faire |
-| 30 | Route d'accès large et claire, de la porte au coin avant droit, plus haute que les champs | (1 150–1 536, 620–760) | jour | absent | fort | réutiliser | `path` de 3 à 3,5 m, sur un remblai de 0,5 m | non | à faire |
-| 31 | Bordure de pierres plates le long de la route | bord droit du n° 30 | jour | absent | moyen | réutiliser | genre `wall`, 0,2 m de haut | non | à faire |
-| 32 | Talus de la route, muret couvert de lierre | bord gauche du n° 30 (1 150–1 400, 640–750) | jour | absent | moyen | réutiliser | `wall` de 0,6 m, `bush` serrés dessus, un bout nu en bas à droite | non | à faire |
-| 33 | Cyprès le long de la route : deux à gauche de la porte, quatre à droite | (1 012, 1 068), (1 285, 1 365, 1 470, 1 437) | jour | absent | fort | réutiliser | `cypress`, 3 à 5 m, larges et un peu échevelés | non | à faire |
-| 34 | Arbustes et petits arbres au pied du mur et dans les champs | (290, 565), (410, 600), (35, 440), (1 325, 610), (1 360, 780)… | jour | absent | moyen | réutiliser | `bush` et `olive` de 0,8 à 2 m, une quinzaine | non | à faire |
-| 35 | Herbes sèches au pied du rempart et au bord des chemins | partout | jour | absent | moyen | réutiliser | `tuft` et `straw`, petites touffes serrées contre le mur | non | à faire |
-| 36 | Grands pins couchés par le mistral, tous vers la droite, houppe effilée | neuf, derrière l'enceinte : (100), (205, le plus gros), (300), (400), (965), (1 045), (1 200), (1 315, gros), (1 460, gros) | jour | absent | fort | code | genre `windswept` : tronc courbe et houppes allongées dans le sens du vent, 5 à 10 m ; le sens est celui du mistral | oui | à faire |
-| 37 | Cyprès et arbres droits à gauche, hors les murs | (33, 350), (60, 330) | jour | absent | faible | réutiliser | `cypress`, `olive` | non | à faire |
-| 38 | Plaine : champs verts et blonds, haies d'arbres sombres sur plusieurs rangs | tout l'arrière-plan | jour | partiel : la vraie plaine, à vérifier | fort | réutiliser | champs, haies et arbres du carreau ; compléter avec `land.crops` | non | à faire |
-| 39 | Hameaux clairs, dispersés au loin | plaine, surtout à droite | jour | partiel : le vrai bâti | faible | réutiliser | les maisons du moteur | non | à faire |
-| 40 | Piton de rochers blancs, village à son pied | droite, à mi-distance (1 390–1 536, 145–210) | jour | absent | moyen | code | un relief de 60 à 100 m et ses rochers clairs, si le vrai lieu n'en a pas ; genre `rock` prévu pour Lyon | oui | à faire |
-| 41 | Barre de montagnes claires et ravinées | fond, à droite (840–1 536, 100–180) | jour | partiel : le vrai relief, à vérifier | fort | réutiliser | le lointain du moteur ; ses crêtes éclaircies en gris rosé | non | à faire |
-| 42 | Longue croupe bleue et petite butte isolée | fond, à gauche | jour | partiel | moyen | réutiliser | le lointain du moteur | non | à faire |
-| 43 | Grande eau plate à l'horizon | tout à gauche (0–170, 160–178) | jour | absent | faible | réutiliser | matériau `water`, si le Rhône ne se voit pas de là | non | à faire |
-| 44 | Ciel bleu franc, petits nuages blancs à gauche | haut | jour | présent selon l'heure et le temps réels | faible | réutiliser | le ciel du moteur | non | à faire |
+| 25 | Champ de melons en rangs obliques, sur toute la largeur : feuilles vert sombre, fruits ronds et pâles au bord des rangs | tout l'avant, puis les deux côtés | jour | absent | fort | code | genre `melonField` : rangs de 0,8 m de large tous les 2 m, touffes de feuilles larges de 0,3 à 0,5 m, un melon de 0,3 m tous les 0,5 à 1 m ; rangs parallèles qui fuient vers la droite. C'est ce que la fiche PDF nomme en premier après l'enceinte | oui | présent |
+| 26 | Terre claire entre les rangs, sillons peignés | entre les rangs | jour | absent | moyen | réutiliser | genre `ruts` ou le fond d'un champ, teinte beige rosé | non | présent |
+| 27 | Autres carrés de melons, en désordre, au pied des côtés | gauche (0–350, 380–690) ; droite (1 460–1 536, 400–620) | jour | absent | moyen | réutiliser | genre du n° 25, rangs plus courts et troués | non | présent |
+| 28 | Chemin de terre au pied du rempart, tout le tour | de (40, 460) à (1 490, 520) | jour | absent | fort | réutiliser | genre `path`, 1 à 1,5 m | non | présent |
+| 29 | Embranchement qui descend à droite, entre les rangs et le talus | (950–1 350, 660–790) | jour | absent | moyen | réutiliser | `path` | non | présent |
+| 30 | Route d'accès large et claire, de la porte au coin avant droit, plus haute que les champs | (1 150–1 536, 620–760) | jour | absent | fort | réutiliser | `path` de 3 à 3,5 m, sur un remblai de 0,5 m | non | partiel : au niveau des champs, sans remblai |
+| 31 | Bordure de pierres plates le long de la route | bord droit du n° 30 | jour | absent | moyen | réutiliser | genre `wall`, 0,2 m de haut | non | présent |
+| 32 | Talus de la route, muret couvert de lierre | bord gauche du n° 30 (1 150–1 400, 640–750) | jour | absent | moyen | réutiliser | `wall` de 0,6 m, `bush` serrés dessus, un bout nu en bas à droite | non | partiel : muret et buissons, sans lierre ni fossé |
+| 33 | Cyprès le long de la route : deux à gauche de la porte, quatre à droite | (1 012, 1 068), (1 285, 1 365, 1 470, 1 437) | jour | absent | fort | réutiliser | `cypress`, 3 à 5 m, larges et un peu échevelés | non | présent |
+| 34 | Arbustes et petits arbres au pied du mur et dans les champs | (290, 565), (410, 600), (35, 440), (1 325, 610), (1 360, 780)… | jour | absent | moyen | réutiliser | `bush` et `olive` de 0,8 à 2 m, une quinzaine | non | présent |
+| 35 | Herbes sèches au pied du rempart et au bord des chemins | partout | jour | absent | moyen | réutiliser | `tuft` et `straw`, petites touffes serrées contre le mur | non | présent |
+| 36 | Grands pins couchés par le mistral, tous vers la droite, houppe effilée | neuf, derrière l'enceinte : (100), (205, le plus gros), (300), (400), (965), (1 045), (1 200), (1 315, gros), (1 460, gros) | jour | absent | fort | code | genre `windswept` : tronc courbe et houppes allongées dans le sens du vent, 5 à 10 m ; le sens est celui du mistral | oui | présent |
+| 37 | Cyprès et arbres droits à gauche, hors les murs | (33, 350), (60, 330) | jour | absent | faible | réutiliser | `cypress`, `olive` | non | présent |
+| 38 | Plaine : champs verts et blonds, haies d'arbres sombres sur plusieurs rangs | tout l'arrière-plan | jour | partiel : la vraie plaine, à vérifier | fort | réutiliser | champs, haies et arbres du carreau ; compléter avec `land.crops` | non | partiel : la vraie plaine, plus nue que sur la photo |
+| 39 | Hameaux clairs, dispersés au loin | plaine, surtout à droite | jour | partiel : le vrai bâti | faible | réutiliser | les maisons du moteur | non | partiel : le vrai bâti |
+| 40 | Piton de rochers blancs, village à son pied | droite, à mi-distance (1 390–1 536, 145–210) | jour | absent | moyen | code | un relief de 60 à 100 m et ses rochers clairs, si le vrai lieu n'en a pas ; genre `rock` prévu pour Lyon | oui | écarté : le vrai fond est gardé |
+| 41 | Barre de montagnes claires et ravinées | fond, à droite (840–1 536, 100–180) | jour | partiel : le vrai relief, à vérifier | fort | réutiliser | le lointain du moteur ; ses crêtes éclaircies en gris rosé | non | partiel : le vrai Ventoux |
+| 42 | Longue croupe bleue et petite butte isolée | fond, à gauche | jour | partiel | moyen | réutiliser | le lointain du moteur | non | partiel : le vrai relief |
+| 43 | Grande eau plate à l'horizon | tout à gauche (0–170, 160–178) | jour | absent | faible | réutiliser | matériau `water`, si le Rhône ne se voit pas de là | non | écarté : le vrai fond est gardé |
+| 44 | Ciel bleu franc, petits nuages blancs à gauche | haut | jour | présent selon l'heure et le temps réels | faible | réutiliser | le ciel du moteur | non | présent selon le ciel |
 | 45 | Melons et feuilles flous en très gros plan | coins avant gauche et droit | jour et nuit | absent | faible | écarté | effet de l'appareil photo, collé à l'objectif ; les rangs du n° 25 viennent jusqu'au bord | non | écarté |
 
 ### De nuit
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 46 | Trois arches dorées, meubles et pots à l'intérieur | auberge | nuit | absent | fort | réutiliser | `lit` au fond (z 3,6 à 4,1), une lampe par arche, deux `block` | non | à faire |
-| 47 | Six fenêtres du côté droit de l'auberge allumées ; les trois volets de la façade restent sombres | auberge | nuit | absent | fort | réutiliser | genre `pane` | non | à faire |
-| 48 | Appliques entre les arches, lampes au pied des murs de l'auberge, lumière qui monte sur la pierre | auberge | nuit | absent | fort | réutiliser | trois `bulbs` à 1,7 m, quatre `lamp` au sol | non | à faire |
-| 49 | Nappe dorée sur les dalles devant les arches | cour | nuit | absent | fort | réutiliser | genre `spill` | non | à faire |
-| 50 | Bougies et petites lampes sur les tables des étals | n° 17 | nuit | absent | moyen | réutiliser | deux ou trois `bulbs` par étal | non | à faire |
-| 51 | Niche au pied de chaque tour ronde, lanterne posée devant, halo qui monte dans la pierre | les sept tours du n° 7 | nuit | absent | fort | code | fente de 0,2 × 0,7 m en `pane`, une `lamp` devant ; le mur entre les tours reste gris. C'est le rythme de l'image, et la fiche PDF le nomme | non | à faire |
-| 52 | Veilleuses dans les merlons, une sur deux ou trois | rempart de devant et de droite | nuit | absent | fort | code | `bulbs` sur la face des merlons, sept à gauche de la porte, sept à droite | non | à faire |
-| 53 | Meurtrières de la Tour de la Porte allumées, lueur sous les mâchicoulis | n° 2 | nuit | absent | fort | réutiliser | `pane` dans les trois fentes, trois `bulbs` sous les consoles | non | à faire |
-| 54 | Deux lanternes de fer de part et d'autre de la porte | n° 2 | nuit | absent | fort | réutiliser | deux `bulbs` à 1,6 m et leur cage, une lampe | non | à faire |
-| 55 | Lanterne et chapelet du couloir aérien | n° 3 et 4 | nuit | absent | fort | réutiliser | les mêmes ampoules que de jour, halo plus large | non | à faire |
-| 56 | Seconde tour : meurtrières et dessous de la couronne allumés | n° 5 | nuit | absent | fort | réutiliser | `pane` et trois `bulbs` | non | à faire |
-| 57 | Fenêtres et appliques des maisons, porte éclairée d'en haut | toutes les maisons | nuit | absent | fort | réutiliser | `pane` sur une fenêtre sur deux, une ampoule par porte, une lampe pour les plus proches | non | à faire |
-| 58 | Remise de feuillage éclairée du dedans | n° 20 | nuit | absent | moyen | réutiliser | une lampe, `lit` | non | à faire |
-| 59 | Trois ou quatre lanternes sur pied au bord droit de la route, lumière en travers du chemin | n° 30 (1 215, 1 317 et 1 435) | nuit | absent | fort | réutiliser | `lamp` et `spill` | non | à faire |
-| 60 | Lueurs au dos du rempart du fond | fond gauche et droit | nuit | absent | faible | réutiliser | quatre `bulbs` | non | à faire |
-| 61 | Hameaux allumés dans la plaine | arrière-plan | nuit | partiel : les vraies fenêtres | faible | réutiliser | matériau `building`, en place | non | à faire |
+| 46 | Trois arches dorées, meubles et pots à l'intérieur | auberge | nuit | absent | fort | réutiliser | `lit` au fond (z 3,6 à 4,1), une lampe par arche, deux `block` | non | présent |
+| 47 | Six fenêtres du côté droit de l'auberge allumées ; les trois volets de la façade restent sombres | auberge | nuit | absent | fort | réutiliser | genre `pane` | non | présent |
+| 48 | Appliques entre les arches, lampes au pied des murs de l'auberge, lumière qui monte sur la pierre | auberge | nuit | absent | fort | réutiliser | trois `bulbs` à 1,7 m, quatre `lamp` au sol | non | présent |
+| 49 | Nappe dorée sur les dalles devant les arches | cour | nuit | absent | fort | réutiliser | genre `spill` | non | présent |
+| 50 | Bougies et petites lampes sur les tables des étals | n° 17 | nuit | absent | moyen | réutiliser | deux ou trois `bulbs` par étal | non | présent |
+| 51 | Niche au pied de chaque tour ronde, lanterne posée devant, halo qui monte dans la pierre | les sept tours du n° 7 | nuit | absent | fort | code | fente de 0,2 × 0,7 m en `pane`, une `lamp` devant ; le mur entre les tours reste gris. C'est le rythme de l'image, et la fiche PDF le nomme | non | présent |
+| 52 | Veilleuses dans les merlons, une sur deux ou trois | rempart de devant et de droite | nuit | absent | fort | code | `bulbs` sur la face des merlons, sept à gauche de la porte, sept à droite | non | présent |
+| 53 | Meurtrières de la Tour de la Porte allumées, lueur sous les mâchicoulis | n° 2 | nuit | absent | fort | réutiliser | `pane` dans les trois fentes, trois `bulbs` sous les consoles | non | présent |
+| 54 | Deux lanternes de fer de part et d'autre de la porte | n° 2 | nuit | absent | fort | réutiliser | deux `bulbs` à 1,6 m et leur cage, une lampe | non | présent |
+| 55 | Lanterne et chapelet du couloir aérien | n° 3 et 4 | nuit | absent | fort | réutiliser | les mêmes ampoules que de jour, halo plus large | non | présent |
+| 56 | Seconde tour : meurtrières et dessous de la couronne allumés | n° 5 | nuit | absent | fort | réutiliser | `pane` et trois `bulbs` | non | présent |
+| 57 | Fenêtres et appliques des maisons, porte éclairée d'en haut | toutes les maisons | nuit | absent | fort | réutiliser | `pane` sur une fenêtre sur deux, une ampoule par porte, une lampe pour les plus proches | non | présent |
+| 58 | Remise de feuillage éclairée du dedans | n° 20 | nuit | absent | moyen | réutiliser | une lampe, `lit` | non | présent |
+| 59 | Trois ou quatre lanternes sur pied au bord droit de la route, lumière en travers du chemin | n° 30 (1 215, 1 317 et 1 435) | nuit | absent | fort | réutiliser | `lamp` et `spill` | non | présent |
+| 60 | Lueurs au dos du rempart du fond | fond gauche et droit | nuit | absent | faible | réutiliser | quatre `bulbs` | non | absent |
+| 61 | Hameaux allumés dans la plaine | arrière-plan | nuit | partiel : les vraies fenêtres | faible | réutiliser | matériau `building`, en place | non | partiel : les vraies fenêtres |
 | 62 | Ciel bleu nuit sans étoiles | haut | nuit | absent : ciel violet | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel, commun à toute la ligne | non | écarté |
-| 63 | Cultures qui bougent, cimes qui plient au vent (fiche PDF) | n° 25 et 36 | jour et nuit | présent pour les arbres du jeu | moyen | réutiliser | le vent du moteur, plus fort sur le genre `windswept` et sur les feuilles de melon | non | à faire |
+| 63 | Cultures qui bougent, cimes qui plient au vent (fiche PDF) | n° 25 et 36 | jour et nuit | présent pour les arbres du jeu | moyen | réutiliser | le vent du moteur, plus fort sur le genre `windswept` et sur les feuilles de melon | non | partiel : le vent du moteur, sans réglage propre |
 
 ## Les places
 
-Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] depuis `[0 ; 0]`, les axes de `decor.json` ; dans `spots`, le troisième nombre est la hauteur. Le premier mot de chaque nom est le numéro de l'élément. « Supposé » : le pied est caché, ou le tracé complète ce que
-la photo montre. Les bâtiments et les tronçons du modèle `rempart` sont dans « Le plan ». Rien n'est comparé aux vrais arbres du lieu.
+Elles sont dans `referentiel/lignes/lyon-valensole/decor.json` (halte `entraigues`), tirées du [relevé](releves/04-comtat.json).
 
-- Genres nouveaux : `rampart` (tracé, hauteur des merlons), `roundTower`, `squareTower`, `stall`, `crates`, `arbour`, `melonField`, `windswept`. Un `annex` porte ici le contour de son **toit** et son `up`, la hauteur de ce toit : pas ce que le genre existant attend.
-- Le tracé des `rampart` passe par le centre des tours ; la face extérieure du mur est 0,3 m en retrait.
-- À plus de 45 m du centre : le rempart du fond, les pins, la route et presque tous les champs. C'est voulu, voir « Ce qui ne passe pas ».
-- **Rangs de melons** : 67° devant (ils fuient vers la droite et vers le fond), 63° à gauche, 70° à droite, soit parallèles à 4° près ; 2 à 3 m d'un rang à l'autre, feuillage de 1 m de large et 0,4 m de haut, sept rangs vus devant, six à gauche.
-- **Pins** : la photo ne montre pas leur pied. À 8 m derrière le mur ils ont 9 à 13 m ; collés au mur, un mètre de moins. Ceux de gauche et de droite encadrent l'image : les garder les premiers.
-- **Lointain, sans mètres** : devant la plaine, des champs verts et blonds en bandes couchées, trois ou quatre haies d'arbres sombres, des hameaux surtout à droite. Barre claire de 4° à 33° à droite de l'axe, crête à 2,5° ; croupe bleue de 12° à 33° à gauche, crête à 1,3°.
-
-```json
-{
-"6 enceinte, face de devant, vue (vu)": {"kind":"rampart","size":4.97,"line":[[-38.9,12],[-33.4,19.9],[-24.8,28.3],[-12.6,37.8],[-3.1,41.9],[9.2,41.3],[13,41.4]]},
-"6 enceinte, à droite de la porte (vu)": {"kind":"rampart","size":4.97,"line":[[17.8,38.8],[21.2,37],[30.4,30.7],[37.1,21.7]]},
-"6 enceinte, côté droit, de T8 à T12 (supposé)": {"kind":"rampart","size":4.97,"line":[[37.1,21.7],[36.5,12.8],[37.7,4.5],[37.7,-3.9],[37.1,-9.1],[35.1,-16.5],[31.7,-23.6],[29.4,-26.6]]},
-"6 enceinte, fond, de T12 à T10 (supposé)": {"kind":"rampart","size":4.97,"line":[[29.4,-26.6],[25.9,-33.7],[22.3,-44.9],[18.4,-54.1],[13.5,-61.6],[5.8,-68.2],[-0.6,-68.2],[-7.6,-68.2],[-16.2,-66.6],[-19.2,-61.6],[-27.6,-55.6],[-30,-51.4],[-33.9,-46.1]]},
-"6 enceinte, côté gauche, de T10 à T1 (supposé)": {"kind":"rampart","size":4.97,"line":[[-33.9,-46.1],[-35.7,-42.5],[-38.4,-36.9],[-40.3,-28.9],[-40.7,-19.5],[-41.1,-13.7],[-41,-7.9],[-41.1,-1.5],[-39.1,6.7],[-38.9,12]]},
-"7 tours rondes T1 à T6, de gauche à droite, centre du pied (vu)": {"kind":"roundTower","size":5.36,"spots":[[-38.9,12,5.36],[-33.4,19.9,5.36],[-24.8,28.3,5.36],[-12.6,37.8,5.36],[-3.1,41.9,5.36],[9.2,41.3,5.36]]},
-"7 tours rondes T7 et T8, à droite de la porte (vu)": {"kind":"roundTower","size":5.36,"spots":[[30.4,30.7,5.36],[37.1,21.7,5.36]]},
-"8 tours carrées du fond T9, T10, T11, T12 (supposé)": {"kind":"squareTower","spots":[[-41.1,-13.7,5.6],[-33.9,-46.1,5.3],[5.8,-68.2,5.7],[29.4,-26.6,5.9]]},
-"8 tour ronde T13, tête vue (supposé)": {"kind":"roundTower","spots":[[36.7,11.4,6.1]]},
-"8 petits ressauts au ras des merlons (supposé)": {"kind":"squareTower","size":4.97,"spots":[[-41.1,-1.5,4.97],[-7.6,-68.2,4.97],[22.3,-44.9,4.97],[37.2,-6.1,4.97]]},
-"16 grande cour dallée (vu)": {"kind":"yard","line":[[-11.6,21.8],[-13.8,11.5],[-12.6,7.7],[-6.7,3.1],[-5.9,-0.6],[-5.2,5.6],[1.9,12],[8.7,14.9],[10.8,17.3],[18.4,5.9],[18.8,8.8],[13,18.4],[12.5,22.9],[10.7,26.9],[10.5,38],[1.5,39.6],[1.2,34],[0.2,28.4],[-2.5,22.3],[-5.7,21.4],[-9,22.5]]},
-"16 ruelle dallée entre la maison basse et l’auberge, vers la seconde tour (supposé)": {"kind":"path","size":2,"line":[[-6,1.1],[-7,-6.4],[-6.3,-12.9]]},
-"16 passage à droite de l’auberge (vu)": {"kind":"path","size":2.5,"line":[[12.1,16.3],[16.3,10.7],[20.7,4.4]]},
-"16 ruelle entre la maison rose et la maison basse (vu)": {"kind":"path","size":2,"line":[[-13.2,15.1],[-13.9,8.8],[-15.9,3.7],[-18.2,0.4]]},
-"17 étal 1, pieds des quatre poteaux (vu)": {"kind":"stall","size":1.6,"line":[[-9.7,15.3],[-7.1,12.7],[-4.7,16],[-7.6,18.8]]},
-"17 étal 2 (vu)": {"kind":"stall","size":1.6,"line":[[-3.3,15.3],[-2,12.7],[1,14.7],[-0.2,17.3]]},
-"17 étal 3 (vu)": {"kind":"stall","size":1.7,"line":[[2,19.6],[3.4,16.3],[6.8,19.4],[5.2,21.8]]},
-"17 étal 4, pieds de devant cachés (supposé)": {"kind":"stall","size":1.7,"line":[[6.8,26.6],[8.9,24.3],[11.3,26.9],[8.9,29]]},
-"19 caisses et ballots (vu)": {"kind":"crates","spots":[[4.3,27.5,0.8],[4.8,28.4,0.7],[5.8,26.2,0.4]]},
-"20 remise de feuillage contre la maison de la porte (supposé)": {"kind":"arbour","size":1.8,"line":[[11.9,23.6],[13.3,21.8],[15.3,23.6],[13.7,25.9]]},
-"13 annexe de la maison basse de gauche, bord du toit (supposé)": {"kind":"annex","up":2.2,"line":[[-29.5,7.5],[-27.2,4.4],[-30.6,-1.4],[-32.8,1]]},
-"64 maison au toit brun rouge derrière la seconde tour, bord du toit (supposé)": {"kind":"annex","up":4.3,"line":[[-15,-29.1],[-11,-30],[-13.9,-43],[-17,-43]]},
-"64 appentis de tuiles rouges entre l’auberge et la maison de l’est, bord du toit (supposé)": {"kind":"annex","up":2.2,"line":[[20.3,-4],[22.9,-4.9],[25,-13.4],[22.1,-10.7]]},
-"64 appentis de tuiles rouges au pied de la Tour de la Porte, à droite, bord du toit (supposé)": {"kind":"annex","up":2.2,"line":[[21.6,27.9],[23,27.6],[23.7,24.1],[23.3,23.1]]},
-"21 toit bas de tuiles ocre devant le pignon rose (et non une treille) (supposé)": {"kind":"annex","up":1.8,"line":[[-12.5,28],[-12.1,27],[-9.5,28.6],[-8,29.6],[-8.6,32],[-11.4,30.4]]},
-"64 deux petits toits rouges au pied de la maison rose, côté rempart (supposé)": {"kind":"annex","up":1.5,"line":[[-20,22.5],[-19.1,21.1],[-16,24.6],[-16.1,26.1]]},
-"22 arbres ronds, pied vu (vu)": {"kind":"olive","spots":[[-9.5,23.2,2.6],[20,4.4,3.8],[35.9,12.7,3.1]]},
-"22 arbres ronds du fond (supposé)": {"kind":"olive","spots":[[-34.4,-24.3,4.6],[-28.6,-41.7,5.2],[2.3,-56.2,5.3],[15.8,-46.7,4.4],[18.2,-34.9,4.9]]},
-"22 massif au pied du mur de gauche (supposé)": {"kind":"bush","spots":[[-38.3,-4,4.1],[-37.5,-5.6,3.3],[-38.3,-9.7,1.9]]},
-"23 cyprès dans l’enceinte (supposé)": {"kind":"cypress","spots":[[-29.6,-4,6.6],[-25.6,-40.5,9.2],[9.5,-65.2,10.5],[32.7,3.7,6.6],[36,5.6,3.4],[30.5,17.8,2],[-38.8,-10.6,3.8],[-23.5,-3.2,2.5]]},
-"21 buissons au pied des murs (vu)": {"kind":"bush","spots":[[-12.1,17.8,2.3],[-8.3,19.8,0.9],[-4.7,7.9,0.5],[-2.4,10.1,0.5],[0.7,11.5,0.5],[5.7,11.2,0.7],[9.5,17.8,0.7],[11.1,17.3,0.4],[13,14.2,0.5],[15.3,11.2,0.5],[17.3,7.9,0.6],[-11.7,6.2,0.5],[-9.7,4.4,0.4],[-7.6,2.1,0.7],[0.9,28.8,1.3],[-16,20.6,1.2]]},
-"24 tonneau contre le petit côté de la maison basse (vu)": {"kind":"pot","spots":[[-14,5.9,0.9]]},
-"25 grand champ de devant, bord droit et bas de l’image (vu)": {"kind":"melonField","rows":67,"line":[[-13.4,45.8],[-7.3,43.1],[-4.1,44.7],[0.2,44.7],[5.1,45],[7.3,45.9],[8.5,47.8],[10.8,49],[13.6,50.2],[15.9,51.5],[16,53],[16.4,54.3],[-5.1,54.3],[-10,49.8]]},
-"27 carrés de gauche (vu)": {"kind":"melonField","rows":63,"line":[[-36.4,21.8],[-33,22.9],[-28,28.1],[-25,31.2],[-20.7,34.1],[-17.5,37.6],[-14.2,40.4],[-9.8,42.2],[-7.3,43.1],[-13.4,45.8],[-19.4,42.2],[-27.9,34.6]]},
-"27 carrés de droite, troués (supposé)": {"kind":"melonField","rows":70,"line":[[24.9,38.5],[28.5,36.2],[34.3,29.8],[38.9,22.9],[42.6,19.4],[28,41.5],[25.1,41.2]]},
-"28 chemin au pied du rempart, devant et à gauche (vu)": {"kind":"path","size":1,"line":[[-44.8,3.7],[-42.8,10.1],[-39.5,16],[-35.2,20.2],[-31.6,23.2],[-28.5,26.6],[-25.6,29.8],[-23.1,31.5],[-20.5,33.7],[-18.5,35.9],[-16.6,38],[-14.3,39.3],[-11.8,40.3],[-9.3,41.5],[-7.1,42.4],[-5.6,43.3],[-3.5,44.3],[-0.4,44.2],[2.7,43.9],[5.8,44.1],[7.7,44],[11.1,43.1],[13.2,42.6]]},
-"28 chemin au pied du rempart, à droite (vu)": {"kind":"path","size":1.4,"line":[[17.7,40.4],[20,39],[22.3,37.8],[24.4,36.4],[27.2,34.8],[30.1,32.9],[32.4,30.9],[33.8,28.8],[34.7,26.2],[37.1,23.6],[39.1,21],[39.8,18.6],[39.5,17.8]]},
-"29 embranchement entre les rangs et le mur de lierre (vu)": {"kind":"path","size":1.1,"line":[[7.4,44.4],[8.6,46.1],[10.1,47.3],[11.6,48.2],[13.5,49.1],[14.8,49.8],[16.1,50.4],[17.1,51.1],[18.2,51.7]]},
-"30 route d’accès, de la porte au bord droit de l’image (vu)": {"kind":"path","size":2.2,"line":[[15.6,41.6],[16.5,43],[18,45],[19.3,46.3],[20.4,47.3],[21.5,48.2],[23,49.2]]},
-"30 suite de la route hors de l’image (supposé)": {"kind":"path","size":2.2,"line":[[23,49.2],[26,53.5],[29.5,57]]},
-"31 bordure de pierres plates, bord droit de la route (vu)": {"kind":"wall","size":0.15,"line":[[16.6,40.7],[18.2,43.3],[19.6,44.9],[21,46.2],[22.3,47.4],[23.5,48.4]]},
-"32 mur sous la route, couvert de lierre ; nu de 1 385 à 1 400 et au-delà de 1 465 px. Pied à 0,7 m sous la route (vu)": {"kind":"wall","up":-0.7,"size":0.7,"line":[[14.5,42.8],[15.3,43.7],[16.4,45.3],[17.7,46.6],[18.9,47.7],[19.9,48.4],[21.1,49.5],[22.3,50.5]]},
-"33 cyprès de la route et de la porte (vu)": {"kind":"cypress","spots":[[9.7,45.6,3.3],[11.2,46.2,3.5],[19.4,42.2,4.9],[20.9,44.3,4.2],[23,46.2,3.4],[18.1,53.1,3.5]]},
-"34 petits arbres au pied du mur et dans les champs (vu)": {"kind":"olive","spots":[[-14.3,39.9,2.7],[-14.9,36.5,2.1],[-34.7,21.8,2.7],[20.5,42.7,2.1],[22.6,43,1.9],[16.5,52.8,2.1],[41.6,16.9,3.5]]},
-"34 arbustes (vu)": {"kind":"bush","spots":[[-9.9,40.7,1.4],[-31.3,22.1,1.2],[-8.6,43,1],[29.6,37.3,2.1],[13.1,44.6,1.1],[16.5,49.6,0.9],[18.5,49.4,0.9]]},
-"36 pins couchés (supposé)": {"kind":"windswept","spots":[[-43.5,-0.2,9.1],[-44.2,-14.4,13.1],[-42.6,-32.7,9.1],[-38.4,-46.7,11.2],[23.3,-55.3,13.1],[28.8,-38.6,11],[38.2,-20.5,10.1],[41.2,-7,12.6],[39.2,14,10.8]]},
-"37 cyprès et arbre à gauche, hors les murs (vu)": {"kind":"cypress","spots":[[-47.4,1.8,5.7],[-50.1,-5.5,4.4]]},
-"51 lanternes au pied des tours rondes T2 à T7 (vu)": {"kind":"lamp","size":0.3,"spots":[[-34.9,17.3,0.3],[-24.3,28.4,0.3],[-12.3,38.2,0.3],[-3.4,43,0.3],[9,42.2,0.3],[30.2,31.4,0.3]]},
-"59 lanternes au bord droit de la route (vu)": {"kind":"lamp","spots":[[17.6,40.7,0.4],[19.7,43.9,0.7],[22,46.2,0.7]]}
-}
-```
+- **Milieu du village** : (853 456 ; 6 327 901), façade 217°. C'est le `[0 ; 0]` du plan ci-dessus déplacé de [1,5 ; 13] m : un point `[droite ; devant]` du plan devient `[droite − 1,5 ; devant − 13]` dans `decor.json`. Choix de l'agent.
+- **Rempart du fond** rapproché et monté jusqu'à 6 m, comme proposé dans « Ce qui ne passe pas ». Portes trop basses : maisons agrandies, comme proposé.
+- **Sol** : plat à 25,95 m dans un contour de 115 × 122 m, raccordé au vrai sol sur 60 m. Le vrai fond est gardé.
 
 ## Ce qui jure, sans être un manque
 
@@ -382,11 +327,15 @@ la photo montre. Les bâtiments et les tronçons du modèle `rempart` sont dans 
 
 - Le lieu n'est mesuré que dans 45 m ; l'emprise du plan en demande 75. Le sens du mistral vient de la culture générale, pas des carreaux.
 - Les distances de huit maisons, de la seconde tour et de tout le rempart du fond : leur pied est caché, elles tiennent à la taille supposée de chaque pièce. Si l'horizon était à 185 au lieu de 157, la maison du fond reculerait de 4 m et la Tour de la Porte avancerait d'autant.
-- Le cadrage n'a pas été essayé dans le jeu.
-- Les modèles n'ont été vus que dans `facades.mjs`, pas dans le jeu.
+- Rien n'a été vu sur un téléphone, ni sous la neige, ni par mauvais temps.
+- Le dos du village et la vue depuis la cour n'ont pas été regardés de près.
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire et six modèles, le 2026-12-29 | | | |
+| 1, 2026-12-29, vu par qui l'a construit | sol et route confondus, couloir de lumière invisible, seconde tour trop basse | enceinte, bâtiments, étals, melons, pins | non mesuré |
+| 2 et 3 | route et sentier encore invisibles, melons anguleux | teintes, melons, couloir de lumière, sol au pied du mur | 470 124 au pire : trop |
+| 4 | les mêmes | auberge et tours allégées, murs moins jaunes | 460 999 au pire : trop |
+| 5 | fenêtres de droite de l'auberge et meurtrières éteintes | route et sentier lisibles sur l'herbe sèche, cour éclairée | 446 991 triangles et 138 appels au pire |
+| 6 | 0 fort hors de l'arrière-plan ; partiels : voir les états | fenêtres et meurtrières allumées | @@BUDGET@@ |
