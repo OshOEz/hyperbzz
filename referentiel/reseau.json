@@ -91,7 +91,7 @@
   {"from":"Bordeaux","to":"Agen","km":124.1,"state":"todo"},
   {"from":"Agen","to":"Toulouse","km":98.6,"state":"todo"},
   {"from":"Toulouse","to":"Carcassonne","km":89.7,"state":"todo"},
-  {"from":"Carcassonne","to":"Narbonne","km":55.5,"state":"todo"},
+  {"from":"Carcassonne","to":"Narbonne","km":81.9,"state":"reviewed"},
   {"from":"Narbonne","to":"Béziers","km":25.8,"state":"todo"},
   {"from":"Béziers","to":"Montpellier","km":65.1,"state":"todo"},
   {"from":"Montpellier","to":"Nîmes","km":48.0,"state":"todo"},
@@ -148,7 +148,7 @@
   {"from":"Orléans","to":"Bourges","km":103.5,"state":"todo"}]},
  {"number":19,"name":"L’Auvergne","legs":[
   {"from":"Limoges","to":"Clermont-Ferrand","km":148.7,"state":"todo"},
-  {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":113.4,"state":"todo"},
+  {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":165.4,"state":"reviewed"},
   {"from":"Saint-Étienne","to":"Vienne","km":62.2,"state":"reviewed"}]},
  {"number":20,"name":"L’Atlantique","legs":[
   {"from":"La Rochelle","to":"Bordeaux","km":161.2,"state":"todo"}]},
