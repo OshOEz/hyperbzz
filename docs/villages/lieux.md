@@ -135,7 +135,8 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (937 375 ; 6 297 675)**, km 104,2, voie à 271 m, façade 262°, regard 82°. Falaise claire de 41 m à droite, à 10 m du village ; lac de 430 à 650 m de large, 28 m plus bas ; versant de +52 m à gauche ; aucun bâtiment à moins de 354 m. L'autre rive ferme la vue à 2,5 km.
 - **B. (936 585 ; 6 298 135)**, km 105,3, voie à 247 m, façade 165°, regard 345°. Lac de 440 m, 17 m plus bas, falaise de 28 m, versant de +74 m à gauche.
-- **C. Calanque de Sormiou, non mesuré** : la photo même, avec la vraie mer. Marseille–Aix-en-Provence, à construire, devrait partir de là. **C'est le lieu à viser** ; A n'est bon que si le village vient avant cette route.
+- **C. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)**, 10 km environ au sud de Marseille, regard vers 90 à 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Marseille–Aix-en-Provence, à construire). Sol de 15 à 45 m, mer à 30 m environ, roche blanche à
+  gauche, mer ouverte à droite et au fond, aucun bâtiment à moins de 628 m. **C'est le lieu à viser** (choix de l'agent) ; pente de 45 à 100 %, les terrasses sont à tailler. A n'est bon que si le village vient avant cette route. Autres pointes comparées dans la fiche [19-calanque](19-calanque.md).
 
 ## 09 Doubs
 
