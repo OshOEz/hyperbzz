@@ -31,4 +31,11 @@ Les deux bouts sont les nœuds `auxerre` et `chalon` de `noeuds.json`, recopiés
 
 ## Corrections
 
-Aucune. La fabrique n'a annoncé aucun trou du relief.
+Une, à la main, le 2026-12-29 : pour un point partagé par deux carreaux, le service de l'IGN a donné deux altitudes. Le carreau de l'ouest prend celle de son voisin, pour
+que les bords se joignent, comme dans `referentiel/SOURCES.md`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `801_6639` | bord est, 810 m au sud du coin nord-est | 312,7 m | 312,8 m |
+
+La fabrique n'a annoncé aucun trou du relief.

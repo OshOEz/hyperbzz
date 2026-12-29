@@ -143,7 +143,7 @@ Douze villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs 
 - Les villages, leurs lieux et leurs noms, sauf ceux d'Auxerre et de Chalon, fixés pour tout le réseau.
 - Le passage du km 85,8 signalé, pas corrigé.
 - `carte.jpg` est un assemblage de neuf cartes déjà téléchargées, une par tranche de 25 km, pour ne rien demander à l'IGN.
-- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main. Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
+- Un seul point de relief corrigé à la main, de 10 cm, au bord du carreau `801_6639`, pour qu'il se joigne à son voisin (voir `sources.md`). Ni un arbre, ni un bâtiment. Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 ## Doutes
 
