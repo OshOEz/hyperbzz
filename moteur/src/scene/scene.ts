@@ -290,8 +290,9 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
     orbit.shows(glow?.id); // she can touch it for less than a minute
     low = seated?.site?.ride ? 0 : RESTING_LOW; // on the ground, no lower than she is
     turns = seated?.site?.turn?.map(degrees => degrees * Math.PI / 180) as typeof turns;
+    const faces = dressing ? undefined : seated?.site?.faces; // at her mirror she faces the view; under the bulletin the tilt stays, or her face would go up behind the band
     const mine = orbit.aim, lowest = low - ALONG.tilt, most = seated?.site ? WITHIN : FARTHEST;
-    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : undefined, upright = innerWidth < innerHeight;
+    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : faces && { turn: faces[0] * Math.PI / 180, tilt: paper ? 0 : faces[1] * Math.PI / 180 }, upright = innerWidth < innerHeight;
     floor = seated ? AROUND : 0;
     const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.min(most, Math.max(orbit.back, floor)) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases

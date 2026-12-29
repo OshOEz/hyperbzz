@@ -323,11 +323,16 @@ Elles sont dans `referentiel/lignes/lyon-valensole/decor.json` (halte `entraigue
 |---|---|---|---|---|
 | 36 | Pin couché par le vent | recadrage du pin (205) | 34 | villages de bord de mer |
 
+## La halte
+
+**Assise, le village est en face d'elle (OshOEz, 2026-12-29).** Il était à 90° sur sa gauche. La vue au repos tourne maintenant de 88° et descend de 6° : `faces` dans `sites.json`, calculé pour toutes les haltes modelées
+([conception](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), section 3). On voit le rempart, la Tour de la Porte entière et sa porte, au-dessus des melons ; sur ordinateur, la seconde tour aussi. La gare, la voie, sa chaise et
+sa table n'ont pas bougé : on la voit donc de profil, tasse à la main. Vue de jour et de nuit au téléphone, de jour sur ordinateur (images de synthèse). Depuis sa chaise : 366 851 triangles et 131 appels au pire, 417 700 et 139 vue tournée.
+
 ## Ce qui n'est pas vérifié
 
 - Le lieu n'est mesuré que dans 45 m ; l'emprise du plan en demande 75. Le sens du mistral vient de la culture générale, pas des carreaux.
 - Les distances de huit maisons, de la seconde tour et de tout le rempart du fond : leur pied est caché, elles tiennent à la taille supposée de chaque pièce. Si l'horizon était à 185 au lieu de 157, la maison du fond reculerait de 4 m et la Tour de la Porte avancerait d'autant.
-- **À la halte, l'abeille s'assied dos au canal, le village à 90° sur le côté** : le joueur doit tourner la vue pour voir le rempart et la porte. Vu dans la version longue de l'arrivée, de jour, au téléphone (image de synthèse, pas un vrai appareil) ; pas vue de nuit.
 - Rien n'a été vu sur un téléphone, ni sous la neige, ni par mauvais temps.
 - Le dos du village et la vue depuis la cour n'ont pas été regardés de près.
 

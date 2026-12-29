@@ -53,6 +53,15 @@ document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés 
 - La gare et la voie sont à 30 m de haut, derrière la vue. L'engin reste en bois : habillé de pierre, il cacherait la descente.
 - `sites.json` ne change pas pour Lyon si `land` met le sol sous la terrasse et l'engin à l'altitude qu'il attend (167,7 m). `outils/villages.mjs --controle` doit donc lire le carreau remodelé, par `landed`.
 
+**Assise, elle a son village en face, à toutes les haltes modelées (OshOEz, 2026-12-29).** Lyon l'obtient par la place de sa chaise ; ailleurs, la voie ne passe pas dans l'axe de la photo. Un seul mécanisme, sans cas par village (le comment : choix de l'agent) :
+
+- **La règle** : `outils/villages.mjs` écrit `faces` dans `sites.json`, `[tour, inclinaison]` en degrés, pour toute halte qui a un village dans `decor.json`. Le tour met le milieu des bâtiments à côté d'elle (`aimAt`), dans les limites de `turn`.
+  L'inclinaison descend juste assez pour que le plus haut toit tienne sous le bord de l'image ; jamais plus bas que son propre œil, comme pour le joueur.
+- **Ce qui tourne** : la vue seule. Ni la gare, ni la voie, ni sa chaise, ni sa table. Les sorties et les retours ne changent pas : à la fin de la sortie, la vue glisse du cadrage habituel jusqu'au village.
+- **Le joueur** tourne toujours la vue ; le bouton de recentrage ramène au village. Devant son miroir, la vue habituelle. Sous le bulletin de l'auberge, le tour reste mais pas l'inclinaison : son visage passerait derrière le bandeau sur les petits écrans.
+- **Aujourd'hui** : Comtat `[88, −6]`, Durance `[−6, −14]`. Les quatorze autres haltes n'ont pas de `faces` : rien n'y change. Lyon en aura un dès que son village sera dans `decor.json`.
+- **Après avoir déplacé une pièce** d'un village de halte : `node outils/villages.mjs <ligne>`. Un essai refuse un `sites.json` en retard, et un village hors du champ au repos.
+
 ## 4. Le terrain modelé
 **Construit** (étape 1, 2026-12-29) : les chiffres de cette section sont ceux du code, sauf « essai ». **On étend `land`, écrit pour Valensole (ebc8e1e), sans second mécanisme.** Valensole ne change pas d'un octet : sans les clés neuves, tout se passe comme aujourd'hui.
 
