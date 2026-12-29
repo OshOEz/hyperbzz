@@ -8,7 +8,7 @@ La pierre antique et la garrigue la distinguent de sa voisine `narbonne-montpell
 148,9 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : la promenade du Peyrou, à Montpellier, devant l'aqueduc Saint-Clément. On part vers l'est, au-dessus du
-  palais de justice, puis on tourne vers la cathédrale : `narbonne-montpellier` arrive au cap 95°, la route repart au cap 77°, 18° à tourner.
+  palais de justice, puis on tourne vers la cathédrale : `narbonne-montpellier` arrive au cap 85°, la route repart au cap 77°, 8° à tourner.
 - **Étapes** : « Nîmes », au-dessus de la Maison Carrée (km 68,2) ; « Avignon », au palais des Papes (km 133,1).
 - **Arrivée** : le raccord d'Avignon, en pleine campagne, à 11 km à l'est de la ville : c'est un point de la ligne `lyon-valensole`, où la route continue.
   On y arrive par le nord-ouest, au cap 144°, et `lyon-valensole` repart au cap 155° : 11° à tourner.
@@ -127,3 +127,36 @@ nom, les ponts de Sommières (km 41,6) et l'arrivée de la Durance dans le Rhôn
 | 143,3 | Église Saint-Thomas de Vedène | 271 m | Le village en contrebas, à droite, pendant qu'on tourne vers le nord |
 | 145,5 | Colline de Sève | 233 m | Une colline de pins au-dessus de la plaine, contournée par l'est |
 | 147,7 | Tour des Templiers, à Entraigues | 119 m | La tour au milieu du vieux village, à gauche : le virage finit là |
+
+## Les villages d'abeilles
+
+Huit villages, tous choisis par l'agent. Les noms de Montpellier et d'Avignon sont ceux fixés pour tout le réseau. Un village est à côté du lieu qu'il cite,
+jamais au-dessus.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Arceaux-de-Cire | Montpellier | `clearing` | `canopy` | Sur l'esplanade du Peyrou, au bout de l'aqueduc Saint-Clément, que l'on appelle les Arceaux |
+| 20,4 | Arches-au-Pollen | Castries | `roofs` | `clearing`, `canopy` | Sur deux toits au bord du bourg, 800 m après le château, l'aqueduc de Castries à 160 m |
+| 41,7 | Vidourlade-au-Nectar | Sommières | `stilts` | `clearing`, `canopy`, `ledge` | Sur pilotis dans le Vidourle, 100 m après les ponts, le rocher et le château juste devant. Une « vidourlade » est une crue de la rivière |
+| 65,8 | Mazet-au-Miel | Nîmes | `canopy` | `clearing`, `roofs` | Dans les arbres des jardins de la garrigue, 1,4 km avant le temple de Diane. Un « mazet » est une petite maison de pierre de cette garrigue |
+| 81,4 | Plongeon-du-Dard | Sainte-Anastasie | `air` | `canopy`, `ledge` | Suspendu au bord des gorges du Gardon, là où la route plonge de plus de 100 m vers le pont Saint-Nicolas, 400 m plus loin |
+| 98,2 | Étages-de-Cire | Vers-Pont-du-Gard | `barge` | `stilts`, `canopy`, `ledge` | Sur l'eau du Gardon, 440 m avant le pont du Gard et ses trois étages d'arches, droit devant |
+| 113,6 | Vannerie-au-Pollen | Vallabrègues | `stilts` | `barge` | Sur pilotis, là où l'on arrive sur le Rhône, en face du village des vanniers |
+| 132,9 | Conclave-de-Propolis | Avignon | `ledge` | `clearing`, `roofs`, `canopy` | Accroché au rocher des Doms, juste après le pont Saint-Bénezet et avant le palais des Papes |
+| 148,9 | Demi-Pont-de-Miel | Entraigues-sur-la-Sorgue | arrivée | | Le raccord avec `lyon-valensole`, en pleine campagne ; le nom rappelle le pont d'Avignon |
+
+Les écarts entre deux villages : 20,4 ; 21,3 ; 24,1 ; 15,6 ; 16,8 ; 15,5 ; 19,2 ; 16 km. Six villages auraient suffi. Huit permettent d'en donner un aux gorges du
+Gardon, au pont du Gard, au Rhône et à Avignon.
+
+Les sortes sont celles que l'outil propose, sans écart.
+
+| | Obtenu | Règle pour 8 villages et plus |
+|---|---|---|
+| En bas (`stilts` deux fois, `clearing`, `barge`) | 4, soit 50 % | 35 à 50 % |
+| Entre deux (`roofs`, `canopy`, `ledge`) | 3, soit 38 % | 35 à 55 % |
+| En l'air | 1, soit 13 % | 5 à 15 % |
+| Une même sorte | 2, soit 25 % | 30 % au plus |
+| Sortes différentes | 6 | cinq au moins |
+
+Le dernier village est `ledge` ; le suivant sur `lyon-valensole`, Pollen-les-Melons, est `air` : jamais deux fois la même sorte de suite. À Montpellier, le dernier
+village de `narbonne-montpellier`, qui n'est pas encore posé, ne devra pas être `clearing`.
