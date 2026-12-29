@@ -104,7 +104,10 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. 48 lieux en 4
 ## Ce qui n'a pas trouvé place
 
 Sous 1,6 fois le vol d'oiseau, il a fallu choisir. La basilique de L'Épine demandait 7 km de plus, Épernay au moins autant ; l'église de Champaubert, sur l'autre rive du Der,
-3 km ; Rosnay-l'Hôpital et la Voire, 3 km. Garder L'Épine aurait voulu dire renoncer au Der.
+3,7 km ; Rosnay-l'Hôpital et la Voire, 3 km. Garder L'Épine aurait voulu dire renoncer au Der.
+
+Trois autres lieux restent trop loin pour compter : à Châlons, l'église Notre-Dame-en-Vaux, inscrite au patrimoine mondial, à 352 m de la ligne (km 46,4), quand un lieu compte jusqu'à
+300 m ; le fort de la Pompelle, à 1,07 km (km 8,5) ; l'île de Chantecoq, à 2,2 km, au milieu du Der.
 
 ## Ce que le tracé évite
 
@@ -123,7 +126,7 @@ Huit villages, tous choisis par l'agent, et le bout. Les noms de Reims et de Tro
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Bulles-de-Nectar | Reims | `clearing` | `roofs` | Au sol, sur le parvis, au pied de la cathédrale |
-| 21,7 | Cuvée-de-Nectar | Trépail | `mast` | `roofs`, `air` | 62 m sous la ligne, dans le village de vignerons, là où la forêt de Verzy tombe sur les vignes |
+| 21,7 | Cuvée-des-Alvéoles | Trépail | `mast` | `roofs`, `air` | 62 m sous la ligne, dans le village de vignerons, là où la forêt de Verzy tombe sur les vignes |
 | 46,7 | Jard-aux-Pollens | Châlons-en-Champagne | `canopy` | `clearing`, `air` | Dans les grands arbres du Petit Jard, 100 m après la cathédrale |
 | 68,1 | Marne-en-Miel | Ablancourt | `barge` | `stilts`, `canopy`, `air` | Sur l'étang du Bois Nolin, l'une des gravières que la Marne a remplies |
 | 86,1 | Peupliers-de-Propolis | Norrois | `stilts` | `clearing`, `canopy`, `air` | Au-dessus de la Marne, dans le pays des peupleraies ; les abeilles font la propolis avec leurs bourgeons. Le château est à 550 m |

@@ -32,7 +32,7 @@ arbres de 20 m : le vol n'y descend pas plus bas.
 
 ## Carreaux
 
-557 carreaux, tous nouveaux, et 110 carrés lointains, dont 92 nouveaux. Les 18 autres étaient déjà dans `dev`, inchangés.
+557 carreaux, dont 548 nouveaux, et 110 carrés lointains, dont 68 nouveaux. Les autres étaient déjà dans `dev`, inchangés : `troyes-auxerre` les a apportés, avec d'autres routes.
 
 ## Corrections
 

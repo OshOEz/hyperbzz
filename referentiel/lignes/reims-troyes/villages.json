@@ -1,6 +1,6 @@
 [
   { "id": "reims", "s": 0, "name": "Bulles-de-Nectar", "place": "Reims", "kind": "clearing" },
-  { "id": "trepail", "s": 21720, "name": "Cuvée-de-Nectar", "place": "Trépail", "kind": "mast" },
+  { "id": "trepail", "s": 21720, "name": "Cuvée-des-Alvéoles", "place": "Trépail", "kind": "mast" },
   { "id": "chalons", "s": 46700, "name": "Jard-aux-Pollens", "place": "Châlons-en-Champagne", "kind": "canopy" },
   { "id": "ablancourt", "s": 68140, "name": "Marne-en-Miel", "place": "Ablancourt", "kind": "barge" },
   { "id": "norrois", "s": 86120, "name": "Peupliers-de-Propolis", "place": "Norrois", "kind": "stilts" },

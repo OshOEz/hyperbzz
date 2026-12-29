@@ -43,12 +43,12 @@ Le vol va de 81 à 321 m d'altitude, avec environ 2 050 m de montée en tout. L'
 |---|---|
 | Ligne | 1 694 points ; 117 communes, 170 reliefs, 204 bâtiments, 122 eaux |
 | Emplacements d'objets | 465 (157 berges, 46 toits, 262 arbres), refaits sans les faux arbres ; plus grand écart 4 184 m, à partir du km 17,2, dans la forêt de Verzy |
-| Carreaux | 557, tous faits pour cette route |
-| Carrés lointains | 110 : 92 faits, 18 déjà dans `dev` |
-| Poids | 29,6 Mo ajoutés (28,6 de carreaux, 1,0 de lointain), soit 0,17 Mo par km |
+| Carreaux | 557 : 548 nouveaux, 9 déjà dans `dev` avec `troyes-auxerre` |
+| Carrés lointains | 110 : 68 nouveaux, 42 déjà dans `dev` |
+| Poids | 28 Mo ajoutés, soit 0,17 Mo par km |
 | Carreau le plus lourd | `776_6907`, à Reims : 260 Ko |
 
-Avec `troyes-auxerre`, pas encore dans `dev`, elle partage 9 carreaux et 42 carrés lointains, identiques octet par octet dans les deux branches.
+Les carreaux et les carrés lointains communs avec `dev` sont identiques, octet par octet.
 
 Trois altitudes ont été corrigées à la main, de 0,1 ou 0,2 m, pour que deux carreaux voisins se joignent : `784_6886`, `804_6864` et `806_6803`.
 
@@ -106,6 +106,8 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 ## Les défauts connus, tous mineurs
 
+`node outils/check.mjs` est vert.
+
 - **L'abeille passe dans les cimes d'une peupleraie, du km 83,09 au km 83,21** : 120 m, jusqu'à 9,4 m sous le haut des arbres dessinés. Cause probable : le carreau donne à
   tout le bois une seule hauteur, 32 m, alors que le LiDAR, qui règle le vol, y voit des arbres plus bas au bord d'une coupe. Quatre autres endroits frôlent une cime sur 10 m au plus et de
   1,1 m au plus : km 90,5, 108,2 (deux fois) et 108,3.
@@ -139,8 +141,8 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 ## À reporter dans les fichiers communs
 
-- `referentiel/SOURCES.md` : le paragraphe `reims-troyes/`, depuis `referentiel/lignes/reims-troyes/sources.md` ; les totaux de `carreaux/` et `lointain/` (+ 557 et + 92,
-  moins 9 et ce que `troyes-auxerre` aura déjà apporté).
+- `referentiel/SOURCES.md` : le paragraphe `reims-troyes/`, depuis `referentiel/lignes/reims-troyes/sources.md` ; les totaux de `carreaux/` et `lointain/` (+ 548 et + 68).
+- Les crédits du jeu, qui disent « 2019 à 2024 » pour le RGE ALTI : celui de la Meuse, dans le relief lointain, est du 2018-12-07.
 - `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Reims → Troyes, à passer à l'état fait ; 169,2 km tracés pour 112,2 inscrits.
 - `docs/passation.md` : l'état de la route.
