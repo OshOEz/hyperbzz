@@ -12,6 +12,7 @@
 | `village-coteaux-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de l'escalier refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, porte du cabanon agrandie. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-montelimar-*.glb`, 4 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-beffroi-*.glb`, 5 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, pointe de la tour retirée. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `abeille-r3a-athlete-t3.json` | Écrit par le projet : articulations et points d'attache | CC BY 4.0 |
 
 L'abeille est une copie de `explorations/assemblage/site/modeles/`, les accessoires de `explorations/e6-atelier/site/modeles/`
@@ -123,4 +124,32 @@ for (let t = 0; t < ids.length; t += 3) {
   if (!(Math.min(...y) > 2.72 && Math.max(...y) < 3.14 && x > -1.8 && x < 1.37 && Math.abs(x + 0.07) > 0.15)) kept.push(ids[t], ids[t + 1], ids[t + 2]);
 }
 console.log(`${(ids.length - kept.length) / 3} triangles retirés`); prim.getIndices().setArray(new Uint32Array(kept)); await io.write(output, doc);
+```
+
+Ceux du Seuil des Blés, avec les mêmes réglages ; `tuiles.mjs --slate` éclaircit d'abord les ardoises, presque noires au sortir de Meshy, puis `tuiles.mjs` ramène le faîtage à la couleur de la photo :
+
+```
+node tuiles.mjs --slate auberge.glb    auberge-ardoise.glb    82,86,96,0,1
+node tuiles.mjs --slate tour.glb       tour-ardoise.glb       82,86,96,0,1
+node tuiles.mjs --slate maison.glb     maison-ardoise.glb     82,86,96,0,1
+node tuiles.mjs --slate dependance.glb dependance-ardoise.glb 82,86,96,0,1
+node tuiles.mjs maison-ardoise.glb     maison-toits.glb       150,106,80,0,1
+node tuiles.mjs dependance-ardoise.glb dependance-toits.glb   150,106,80,0,1
+node batiment.mjs auberge-ardoise.glb  village-tuffeau-auberge.glb    --triangles 4000 --height 8.1
+node batiment.mjs tour-nette.glb       village-tuffeau-tour.glb       --triangles 1900 --height 15
+node batiment.mjs maison-toits.glb     village-tuffeau-maison.glb     --triangles 1800 --height 6
+node batiment.mjs dependance-toits.glb village-tuffeau-dependance.glb --triangles 1200 --height 4.2
+node batiment.mjs belvedere.glb        village-tuffeau-belvedere.glb  --triangles 1900 --height 5.6
+```
+
+`tour-nette.glb` est `tour-ardoise.glb` sans la pointe de fer au-dessus de la boule, que la simplification coupait en morceaux flottants ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
+
+```js
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const [input, output] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], p = prim.getAttribute('POSITION'), ids = prim.getIndices().getArray();
+const low = p.getMin([])[1], top = low + 0.937 * (p.getMax([])[1] - low), kept = []; // just over the ball
+for (let t = 0; t < ids.length; t += 3) if (![0, 1, 2].some((j) => p.getElement(ids[t + j], [])[1] > top)) kept.push(ids[t], ids[t + 1], ids[t + 2]);
+const old = new Map(), used = kept.map((i) => { if (!old.has(i)) old.set(i, old.size); return old.get(i); }); // batiment.mjs measures every vertex, used or not
+for (const name of prim.listSemantics()) { const a = prim.getAttribute(name); a.setArray(new Float32Array([...old.keys()].flatMap((i) => a.getElement(i, [])))).setNormalized(false); }
+console.log(`${(ids.length - kept.length) / 3} triangles retirés`); prim.getIndices().setArray(new Uint32Array(used)); await io.write(output, doc);
 ```
