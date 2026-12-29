@@ -1384,7 +1384,9 @@ les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
    (téléphone couché et ordinateur), de 6 % au plus. Aucun n'arrête la page.
    - En triangles : Lille → Amiens, km 150,42 à 152,92 (478 093) ; Montpellier → Avignon, km 66,28 à 67,06, à Nîmes (470 834) ; Nice → Valensole, km 22,76 (452 338).
    - En appels de dessin : Auxerre → Chalon, km 88,42 à 88,46 (154) et km 121,58 à 121,62 (157) ; Chalon → Lyon, km 69,64 (154) ; Toulon → Valensole, km 15,28 à 15,58 (155).
-   - Pas comptés : les vues tournées (`outils/budget-tour.mjs`) et le vol libre sur le plateau, depuis que la tenue la plus lourde a gagné un appel ;
+   - Le vol libre sur le plateau tient partout : 439 203 triangles et 145 appels de dessin au plus.
+   - En vue tournée, `node outils/budget-tour.mjs --pas 400` (un sondage, pas un compte complet) trouve dix lignes sur 31 avec des lieux au-dessus. Le pire en triangles est Lille → Amiens, vers le km 152,55 (500 468, 11 % de trop) ;
+     le pire en appels, Auxerre → Chalon, vers les km 88,46 et 121,6 (157). Les autres : Amiens → Paris, Grenoble → Sisteron, Limoges → Clermont-Ferrand, Marseille → Manosque, Montpellier → Avignon, Nice → Valensole et Toulon → Valensole ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd.
    - **23 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les quatorze du 2026-12-29 : Nîmes, Aix-en-Provence, Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
@@ -1402,7 +1404,7 @@ les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est 
    rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°. À Limoges, première auberge du trajet, un panneau cache le haut de la vue sur un téléphone. À Besançon, première auberge aussi, un panneau cache les maisons et la balayeuse, derrière l'abeille.
    Le dessin des villages est à l'agent qui en a la charge : la collection les branche, elle ne les dessine pas ;
    Le plafond d'un village est passé de 280 à 320 boîtes (choix de l'agent) : cinq villages des nouvelles lignes le dépassaient, et la page s'arrêtait en y arrivant ;
-3. la couche 7, le lancement, sur son oui : essais du passeport, de la caméra et du partage sur un vrai iPhone et un vrai Android, copie de la production s'il y a des joueurs, marques des prénoms.
+3. la couche 7, le lancement, sur son oui (la répétition de la base, `node outils/repetition.mjs`, est verte le 2026-12-29 avec 23 villes ouvertes : 300 voyages, 127 529 vérifications ; à refaire avec la version alors en production) : essais du passeport, de la caméra et du partage sur un vrai iPhone et un vrai Android, copie de la production s'il y a des joueurs, marques des prénoms.
 
 **D'abord, les villages abeilles** (lot 1, avec le nectar et les animations, sur `feat/ensemble`) :
 
