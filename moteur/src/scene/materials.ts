@@ -175,14 +175,14 @@ const cloudsOver = (noise: DataTexture) => (c: Vec3): Vec3 => {
 };
 
 const LUMINANCE = vec3(0.2126, 0.7152, 0.0722);
+const WOODS = { reach: [150, 520], moon: 0.65 } as const; // metres from the middle of a village: as far as the real woods look like its own, and where nothing of it is left. Their plain crowns send back less of the moon than its cut out ones (choix de l'agent)
 /** The light of the village of ours in sight, see Light in build/styles.ts. `around`: where its middle is, x and z, and how much the land around takes after it, 0 to 1. */
-const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), wheat: uniform(new Vector4(1, 1, 1, 0)), around: uniform(new Vector3()) };
+const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), wheat: uniform(new Vector4(1, 1, 1, 0)), around: uniform(new Vector3()), reach: uniform(new Vector2(...WOODS.reach)) };
 /** Purkinje shift: at night, colours go before light does. */
 const faded = (c: Vec3): Vec3 => mix(c, vec3(dot(c, LUMINANCE)), U.night.mul(air.grey));
-const WOODS = { full: 150, none: 520, moon: 0.65 }; // metres from the middle of a village: as far as the real woods look like its own, and where nothing of it is left. Their plain crowns send back less of the moon than its cut out ones (choix de l'agent)
 const moonlit = (c: Vec3): Vec3 => faded(c).mul(mix(vec3(1), air.moon.plants.mul(WOODS.moon), U.night));
 /** Radial colour grading: what is green around a village goes from the colours of its picture, by day and by moonlight, to those of the land. `c`: with its season; `painted`: without, as its own plants, that keep their leaves. */
-const nearby = () => smoothstep(WOODS.none, WOODS.full, distance(positionWorld.xz, air.around.xy)).mul(air.around.z);
+const nearby = () => smoothstep(air.reach.y, air.reach.x, distance(positionWorld.xz, air.around.xy)).mul(air.around.z);
 const joined = (c: Vec3, painted: Vec3, own: Vec3): Vec3 => {
   const near = nearby().mul(leafy(painted));
   const dyed = own.mul(mix(vec3(dot(air.woods, LUMINANCE)), air.woods, leafy(own))); // bare earth is dimmed as much, and keeps its hue
@@ -290,8 +290,8 @@ export function createBuilt() {
   const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), rock = rockTexture(noise), clouds = cloudsOver(noise);
   /** Moonlight: `moon` lets the darkest channel outlive the toe of the tone mapping. */
   const outdoors = (c: Vec3, moon: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), moon, U.night));
-  const light = ({ earth, glow, moon, walls, grey, lamp, woods, wheat }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
-    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; if (woods) air.woods.value.set(...woods); air.wheat.value.set(...(wheat ?? [1, 1, 1]), wheat ? 1 : 0); air.around.value.set(x, z, woods ? share : 0);
+  const light = ({ earth, glow, moon, walls, grey, lamp, woods, wheat, reach = WOODS.reach }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
+    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; if (woods) air.woods.value.set(...woods); air.wheat.value.set(...(wheat ?? [1, 1, 1]), wheat ? 1 : 0); air.around.value.set(x, z, woods ? share : 0); air.reach.value.set(...reach);
     for (const what of ['pieces', 'plants', 'soil'] as const) air.moon[what].value.set(...moon[what]);
   };
   light();

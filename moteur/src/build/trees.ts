@@ -2,7 +2,7 @@
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SIDE, along, area, cellAt, clamp, hash, lengthOf, lerp, mulberry32, put, spans, boundsOf, type Cell, type Cover, type Ground, type Local, type Sheet } from './ground.ts';
-import { nearArrival } from './decor.ts';
+import { crowdAt, nearArrival } from './decor.ts';
 import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
 type Tree = Exclude<Shape, 'row' | 'shade'>;
@@ -175,11 +175,15 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
   }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length < FEW && cell.half < INSTANCE_CELL) { heaps.delete(key); gather(shape, cellAt(cell.x, cell.z, 2 * INSTANCE_CELL), list); }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length > ((nearArrival(ground.grid, cell) ? BESIDE : MANY)[shape] ?? MANY.others) && shape !== 'shrub') { heaps.delete(key); for (const tree of list) gather(shape, cellAt(tree.x, tree.z, cell.half), [tree]); }
-  return withShades([...heaps.values()].map(({ shape, cell, list }) => {
+  const groups = [...heaps.values()].flatMap(({ shape, cell, list }) => {
+    const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })), whole = shape === 'shrub' || list.length <= crowdAt(ground.grid, cell); // their looks are drawn before the cut, which then moves none
+    return [...Map.groupBy(grown, ({ x, z }) => { const { x: right, z: down } = cellAt(x, z, cell.half); return whole ? '' : `${right}|${down}`; }).values()].map(list => ({ shape, cell: whole ? cell : cellAt(list[0].x, list[0].z, cell.half), list }));
+  });
+  return withShades(groups.map(({ shape, cell, list }) => {
     const matrices = new Float32Array(list.length * 16), data = new Float32Array(list.length * 4);
     let tallest = 0;
-    list.forEach(({ x, z, height }, i) => {
-      const wide = height * slim(height) * lerp(0.88, 1.12, rnd()), turn = rnd() * 6.28, c = Math.cos(turn) * wide, s = Math.sin(turn) * wide, y = ground.height(x, z) - 0.1;
+    list.forEach(({ x, z, height, girth, turn }, i) => {
+      const wide = height * slim(height) * girth, c = Math.cos(turn) * wide, s = Math.sin(turn) * wide, y = ground.height(x, z) - 0.1;
       matrices.set([c, 0, -s, 0, 0, height, 0, 0, s, 0, c, 0, x, y, z, 1], i * 16);
       data.set([height, turn, -100, habitOf(shape, luckAt(x, z))], i * 4);
       cell.top = Math.max(cell.top, y + height); tallest = Math.max(tallest, height);

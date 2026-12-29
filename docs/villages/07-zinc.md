@@ -378,12 +378,14 @@ Trente crédits par pièce, d'après `SKILL.md`, sans compter l'image à génér
 | 16 | face droite de la tour sombre ; deux verts différents vus de la voie | une lampe contre le fût ; les vrais arbres et l'herbe prennent les couleurs du village jusqu'à 150 m, puis de moins en moins jusqu'à 520 m (`woods`) | non compté |
 | 17 | vrais arbres lie-de-vin la nuit, plaques de terre orange | teinte prise avant la saison, terre seulement assombrie ; la lisière du tour 13 est retirée | 417 123 et 129 ; vue tournée : 437 288 et 128 |
 | 18, après la fusion des autres villages | aucun nouveau : bâtiments, forêt et nuit inchangés ; le rocher prend la nouvelle matière de roche | images du suivi refaites | 417 043 et 129 ; vue tournée : 437 208 et 129 |
+| 19, vol libre | 471 366 triangles au pire autour du village, hors de la voie | vrais bois proches coupés en groupes de 60 arbres au plus, à moins de 260 m (`crowd`, `crowdWithin`) ; aucun arbre retiré ni déplacé | 398 404 et 136 ; vue tournée : 433 369 et 145 ; vol libre : 442 803 et 142 |
 
-Budget du dernier tour : `countLine` du km 50 au km 56, tous les 50 m, sur les cinq écrans : 417 043 triangles au plus (km 52,85), 129 appels au plus (km 54,45, hors du village), aucun lieu au-dessus. Vue tournée autour d'elle, du km 52,3 au km 53,6, tous les 25 m : 437 208 (km 52,825) et 129 au plus.
-La marge est de 12 800 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+Budget du dernier tour : `countLine` du km 50 au km 56, tous les 50 m, sur les cinq écrans : 398 404 triangles au plus (km 52,2), 136 appels au plus (km 52,55), aucun lieu au-dessus. Vue tournée autour d'elle, du km 52,3 au km 53,6, tous les 25 m : 433 369 (km 53,25) et 145 au plus (km 52,95).
+La marge la plus faible est de 7 200 triangles, en vol libre, et de 5 appels, vue tournée sur la voie : ce qui s'ajoute ici doit prendre la place d'autre chose.
 
-**Hors de la voie, le budget n'est pas tenu, et l'abeille n'y va pas** : une autre mesure y a trouvé 471 566 triangles. Le jeu n'ouvre que la ligne `lyon-valensole` (`moteur/src/pages/game.ts`) ; le vol libre reste dans le carré de 5 km de son `plateau.json` (`moteur/src/free/pilot.ts`), et `chartres-paris` n'a
-ni `plateau.json`, ni halte. Sur cette ligne, elle suit la voie (`poseAt`). Si un vol libre ou une halte s'ouvre un jour ici, il faudra compter à nouveau : ajouter Zinc à `nearArrival` (`build/decor.ts`) ne suffit pas, cette découpe avait fait monter les appels à 153 près d'ici.
+**En vol libre, le village tient dans le budget** (OshOEz, 2026-12-29 : « On va faire du vol libre dans tous les villages »). Grille de `outils/budget-villages.mjs`, limitée à ce village : tous les 10 m jusqu'à 470 m, à 3 et 8 m au-dessus de ce qui se dresse, tous les 5°, aux trois zooms, sur ordinateur :
+442 803 triangles au plus, à 406 m au sud-ouest, et 142 appels au plus, à 280 m à l'ouest ; aucune vue au-dessus. Avant, tous les 20 m : 471 366 et 122. À la pire vue, deux groupes de 61 et 78 vrais arbres étaient détaillés en entier dès que l'un d'eux était proche.
+`land.crowd` 60 les coupe en quatre, et `land.crowdWithin` 260 ne le fait qu'à moins de 260 m du village : sur les 600 m habituels, les appels montaient à 155. Aucun arbre n'est retiré ni déplacé. Au cadrage de la photo, 0,77 % des pixels changent de jour et 0,49 % de nuit (plus de 25 sur 255, pollen et vent compris) : aucune différence à l'œil.
 
 ### Photo, avant, après
 
@@ -415,4 +417,5 @@ Vu de la voie, bois du village puis vrais arbres proches : `#5b5e2b` et `#626323
 - **Moyen, le jour** : le sous-bois est lisse, sans touffes ni ombres ; les murs de l'orangerie sont un peu sombres et gris ; les troncs et les branches des grands chênes ne se voient guère.
 - **Moyen, vu de la voie** : les vrais arbres gardent leurs grosses facettes à côté des rameaux du village. Leur couleur ne s'en distingue plus, leur forme si ; aucune photo ne montre cet endroit.
 - **Faible** : des plaques de terre grise dans l'herbe des vrais bois, de jour ; un pan sombre et droit derrière le bois, vu de loin : la canopée lointaine du moteur ; le socle de la tour est trop clair la nuit.
+- **Moyen, en vol libre** : derrière le village et d'en haut, on voit mieux les grosses facettes des vrais arbres, le pan sombre et droit de la canopée lointaine, et des cœurs sombres sous le feuillage des chênes les plus proches. Rien n'est ouvert, troué ou flottant, hors les quatre pavillons, suspendus comme sur la photo.
 - **L'automne et l'hiver** : autour du village, les vrais arbres gardent leurs feuilles, comme ses chênes, jusqu'à 150 m, puis rejoignent la saison ; choix de l'agent, à revoir si les villages prennent un jour les saisons.
