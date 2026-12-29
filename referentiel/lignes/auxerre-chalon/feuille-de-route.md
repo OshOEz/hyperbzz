@@ -143,6 +143,8 @@ lui-même (son milieu est à plus de 300 m) et la source de la Cure (km 120, à 
 | 229,2 | **Cathédrale Saint-Vincent de Chalon** | 78 m | Contournée par le nord |
 | 229,4 | Pont Saint-Laurent, à Chalon | 50 m | L'arrivée sur la Saône |
 
+**Laissé de côté** : le château de Bazoches, à 2,8 km du km 65,3. L'aller-retour coûterait 5,6 km et quitterait la Cure, qui est l'idée de la route.
+
 ## Les villages d'abeilles
 
 Douze villages, tous choisis par l'agent. Les noms d'Auxerre et de Chalon sont ceux fixés pour tout le réseau.
@@ -156,14 +158,17 @@ Douze villages, tous choisis par l'agent. Les noms d'Auxerre et de Chalon sont c
 | 71,8 | Forteresse-de-Propolis | Chastellux-sur-Cure | `air` | `canopy`, `ledge` | Suspendu au-dessus des gorges de la Cure, 500 m après le château |
 | 96,3 | Saut-du-Dard | Gouloux | `canopy` | `ledge` | Dans la forêt, au bord de l'eau, 500 m avant le saut de Gouloux |
 | 111,7 | Morvan-sur-Miel | Moux-en-Morvan | `barge` | `stilts` | Sur la queue du lac des Settons |
-| 133,5 | Boulaie-au-Pollen | La Petite-Verrière | `canopy` | `clearing` | Les arbres au bord de la Celle, près du château de la Boulaye |
+| 133,6 | Boulaie-au-Pollen | La Petite-Verrière | `canopy` | `clearing` | Les arbres au bord de la Celle, près du château de la Boulaye |
 | 154,3 | Tympan-de-Cire | Autun | `roofs` | `clearing`, `canopy` | Les toits de la vieille ville, 400 m avant la cathédrale et son tympan |
-| 169,3 | Papeterie-de-Cire | Broye | `clearing` | `canopy` | Un pré dans un méandre, au bas du vallon où descend le ruisseau de la Papeterie |
-| 184,6 | Pilon-au-Pollen | Le Creusot | `roofs` | `clearing` | Les toits au pied du marteau-pilon |
+| 169,4 | Papeterie-aux-Butineuses | Broye | `clearing` | `canopy` | Un pré dans un méandre, au bas du vallon où descend le ruisseau de la Papeterie |
+| 184,7 | Pilon-au-Pollen | Le Creusot | `roofs` | `clearing` | Les toits au pied du marteau-pilon |
 | 207,1 | Coteau-des-Essaims | Châtel-Moron | `clearing` | | Un pré en haut de la côte chalonnaise, avant de basculer vers la Saône |
 | 229,5 | Nectar-sur-Saône | Chalon-sur-Saône | arrivée | | Le pont Saint-Laurent ; premier village de `chalon-lyon` |
 
 Les écarts entre deux villages : 18,8 ; 17,5 ; 16,9 ; 18,6 ; 24,5 ; 15,4 ; 21,8 ; 20,8 ; 15,1 ; 15,3 ; 22,4 ; 22,4 km.
+
+Trois villages sont hors de la commune citée, à moins des 3 km permis : Forteresse-de-Propolis est dans Saint-Germain-des-Champs, 90 m après la limite de Chastellux ;
+Pilon-au-Pollen est quelques mètres après l'entrée dans Torcy ; Coteau-des-Essaims est un peu moins de 800 m avant Châtel-Moron.
 
 Les sortes sont celles que propose `outils/villages.mjs --options`, sans aucun écart. Aucun mât (`mast`) : le réseau en a déjà dix, son plafond.
 
