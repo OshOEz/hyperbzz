@@ -9,7 +9,7 @@ L'idée : remonter la Seine de clocher en falaise, quitter l'eau à chaque boucl
 
 | Défaut | Ce qui est fait |
 |---|---|
-| Important : le départ, à 125 m au-dessus de Rouen | **Redessiné.** La ligne part au cap 32°, à 46,8 m d'altitude, 32 m au-dessus du parvis ; elle contourne la cathédrale par le nord et passe devant l'abbatiale Saint-Ouen, entre 28 et 32 m du sol jusqu'au km 0,8. L'ancien tracé est rejoint au km 1,64 ; après, rien ne bouge, sauf les kilomètres : + 0,3 |
+| Important : le départ, à 125 m au-dessus de Rouen | **Redessiné.** La ligne part au cap 32°, à 46,8 m d'altitude, 32 m au-dessus du parvis ; elle contourne la cathédrale par le nord et passe devant l'abbatiale Saint-Ouen, entre 27 et 32 m du sol jusqu'au km 0,8. L'ancien tracé est rejoint au km 1,64 ; après, rien ne bouge, sauf les kilomètres : + 0,3 |
 | Important : six toits traversés, dont l'Hôtel-Dieu à l'arrivée | **Plus aucun.** Mesuré mètre par mètre avec les toits que dessine le moteur, dont le faîte est maintenant plafonné à 5 m au-dessus du mur. Le tracé n'a pas bougé pour cela |
 | Mineurs 5, 6, 7 et 9 : la butte du Hutrel, l'île de Pampou, le pont de Bougival, le château de Gaillon | Corrigés ou dits dans la feuille de route |
 | Mineur 8 : les gares | Posées : voir « Les gares » |
@@ -17,7 +17,7 @@ L'idée : remonter la Seine de clocher en falaise, quitter l'eau à chaque boucl
 Restent, tous mineurs :
 
 - **Un passage haut après Rouen, du km 1,04 au km 1,66**, à plus de 60 m du sol et à 104 m au plus (km 1,4 à 1,5). La pente est limitée à 15 % et la côte
-  Sainte-Catherine monte à 150 m : l'abeille doit prendre sa hauteur dès le km 0,9. C'est la moitié de l'ancien passage, qui partait du nœud.
+  Sainte-Catherine se passe à 165 m d'altitude : l'abeille doit prendre sa hauteur dès le km 0,9. C'est la moitié de l'ancien passage, qui partait du nœud.
 - **Neuf autres passages à plus de 60 m du sol** : km 2,45 à 2,77 (88 m), 3,93 à 4,38 (116 m), 11,83 à 12,11 (90 m), 154,37 à 154,74 (92 m), et des pointes de moins de
   350 m à 60 à 66 m aux km 52,8, 105,5, 150,9, 170,6 à 170,9 et 174,2. Même cause, ou un monument à franchir.
 - **Au ras des bois** : sous la hauteur médiane du bois inscrite dans le carreau, de 2,7 m au km 24,1 (50 m de long), de 1,6 m au km 161,6 (15 m) et de 0,2 m au
@@ -58,7 +58,7 @@ montée en tout, pente de 15 % au plus. La hauteur médiane est de 21 m au-dessu
 
 - **Le départ refait** : ni pic, ni marche, ni plongée, ni vol dans les arbres. Il descend de 46,8 à 40,2 m au km 0,7, puis monte à 15 % jusqu'à la côte Sainte-Catherine.
 - **Aucun faux pic, aucune marche** dans le reste de la route. Les pointes étroites sont celles de vrais lieux sous la ligne : Château-Gaillard (km 52,8), une
-  colline (km 104,8), la collégiale de Poissy (km 140,3), l'Arc de Triomphe (km 168,8), Saint-Augustin (km 170,8), la tour Saint-Jacques (km 174).
+  colline (km 104,9), la collégiale de Poissy (km 140,3), l'Arc de Triomphe (km 168,8), Saint-Augustin (km 170,8), la tour Saint-Jacques (km 174).
 
 ## Les gares
 
