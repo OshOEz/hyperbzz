@@ -623,11 +623,11 @@ if (options.page === 'rangee') {
     if (sent.some(([url, , headers]) => (url + headers).includes(secret))) report('passeport: the key was sent in an address or a header');
     console.log(`passeport: ${sent.length} requests read, ${sent.filter(([, body]) => body.includes(secret)).length} with the key in its body`);
   } else if (options.parcours === 'album') {
-    const { store, line, clock } = game, SACK = '.trunk .item', press = (words, among = 'dialog[open] button') => page.evaluate(([words, among]) => [...document.querySelectorAll(among)].find((button) => button.textContent.includes(words)).click(), [words, among]);
+    const { store, journeys, clock } = game, SACK = '.trunk .item', press = (words, among = 'dialog[open] button') => page.evaluate(([words, among]) => [...document.querySelectorAll(among)].find((button) => button.textContent.includes(words)).click(), [words, among]);
     const openProfile = async () => { await click('#profile'); await page.waitForSelector('dialog.profile .families li', { timeout: 180_000 }); }, openSack = async () => { await click('#trunk'); await page.waitForSelector('dialog.trunk h3', { timeout: 180_000 }); };
     const down = (selector) => page.evaluate((selector) => document.querySelector(selector).scrollIntoView(), selector), wears = (sister, items) => page.evaluate(([sister, items]) => fetch(`/api/bees/${sister}/outfit`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) }).then(({ status }) => status), [sister, items]);
     /** On the last kilometres, then at the end of the line. */
-    const arrives = async (sister) => { const { id, flight } = await store.bee(1, sister); await store.save(id, { flight: { ...flight, phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }, samples: [], events: [] }); await goTo(clock.t + HOUR); };
+    const arrives = async (sister) => { const { id, town, flight } = await store.bee(1, sister), { line } = journeys.get(town); await store.save(id, { flight: { ...flight, phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }, samples: [], events: [] }); await goTo(clock.t + HOUR); };
     const sent = async (town, sister) => { const bee = await store.bee(1, sister); if (bee?.town !== town || bee.flight.phase !== 'resting') report(`album: nobody has left from ${town}`); };
     await settles('Miellette'); await openSack(); await picture('sac-vide', 'waiting', 'Rien dans le Sac', 1000); await closeSheet();
     await arrives(1); await page.waitForSelector('body[data-game=arrived]', { timeout: 240_000 });
