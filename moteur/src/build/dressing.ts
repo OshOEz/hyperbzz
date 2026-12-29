@@ -75,7 +75,7 @@ function clipped(heap: Heap, { height, rnd }: Place, line: P[], high: number): v
     patch(heap, foot.clone().setY(foot.y + high - 0.03), across, deep, high < 0.4 ? 3 : 6, clamp(high * 0.45, 0.16, 0.3), [new Color(dark).lerp(new Color(light), 0.45).getStyle(), light], rnd);
   });
 }
-const melonOf = (rnd: Rnd) => new Color('#b4b87e').lerp(new Color('#e6deb0'), rnd());
+const melonOf = (rnd: Rnd) => new Color('#8e9e58').lerp(new Color('#cfc98c'), rnd());
 const lavender = (rnd: Rnd) => new Color(rnd() < 0.33 ? '#d2bcd0' : '#fff0f4').multiplyScalar(lerp(0.85, 1, rnd()));
 
 /* ---------- light ---------- */
@@ -253,7 +253,7 @@ const KINDS: Record<string, Draw> = {
   /** The way of the bees through the air: small lights on a wire, from the first point of its line to the last one, each over the foot of the village by its third number, closer and smaller as they go. Their glass shows by day too. */
   lightway({ line = [], size = 0.12 }, heaps, { on }) {
     const [a, b] = line.map(([right, front]) => on(right, front)), n = 26, at = (k: number) => a.clone().lerp(b, 1 - (1 - k / n) ** 1.5);
-    for (let k = 0; k < n; k++) { rod(heaps.solid, at(k), at(k + 1), 0.012, 0.012, 3, IRON); const r = size * lerp(1, 0.35, k / n); if (k) { fruit(heaps.solid, at(k), r, new Color('#ffffff')); bulb(heaps, at(k), r, 0, 3); } }
+    for (let k = 0; k < n; k++) { rod(heaps.solid, at(k), at(k + 1), 0.012, 0.012, 3, IRON); const r = size * lerp(1, 0.35, k / n); if (k) { fruit(heaps.solid, at(k), r, new Color('#ffffff')); bulb(heaps, at(k), r * 0.7, 0, 3); } }
   },
   cairn({ spots = [] }, { solid }, { on, rnd, palette }) { for (const [right, front, size] of spots) for (let i = 0, up = -0.05; i < 6; i++) { const wide = size * lerp(0.62, 0.24, i / 5), tall = size * 0.19; block(solid, on(right, front, up), [wide, tall, wide * 0.85], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, rough: 0.3, foot: 0.7 }); up += tall * 0.88; } },
 

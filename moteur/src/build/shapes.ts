@@ -186,8 +186,8 @@ export function patch(heap: Heap, middle: Vector3, across: Vector3, up: Vector3,
 /** A melon plant, `h` metres high: large leaves that lie over one another, wider than high. */
 export function melonPlant(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
   const heart = at.clone().setY(at.y - h * 0.6), turn = rnd() * 7, round = from(heart, 0.6);
-  for (let i = 0; i < 7; i++) {
-    const a = turn + i * 2.4 + rnd() * 0.6, out = new Vector3(Math.cos(a), 0, Math.sin(a)), size = h * lerp(1.3, 1.9, rnd()), lift = lerp(0.45, 0.95, rnd());
+  for (let i = 0; i < 5; i++) {
+    const a = turn + i * 2.4 + rnd() * 0.6, out = new Vector3(Math.cos(a), 0, Math.sin(a)), size = h * lerp(1.5, 2.1, rnd()), lift = lerp(0.45, 0.95, rnd());
     card(heap, at.clone().addScaledVector(out, h * (i < 2 ? -0.35 : 0.15)), new Vector3(-out.z, 0, out.x).multiplyScalar(size), new Vector3(0, Math.sin(lift), 0).addScaledVector(out, Math.cos(lift)).multiplyScalar(size * 0.95), mixed(...colours, rnd()), rnd, { sprig: 'leaf', large: true, low: 0.4, high: 1, sway: [0, 0.12], round });
   }
 }
