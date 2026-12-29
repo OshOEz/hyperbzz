@@ -142,6 +142,9 @@ L'IGN ne donne pas de nom aux églises du Palais, de Saint-Priest, de Néoux, de
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les tapisseries d'Aubusson et de Felletin (l'IGN ne donne que le musée), la pierre de lave du château de
 Pontgibaud et de la cathédrale de Clermont, le phare de l'île de Vassivière, les fortifications de l'église de Royat.
 
+Deux monuments sont tout près sans être dans le tableau : les ruines de la chartreuse de Port-Sainte-Marie, à 213 m au km 177,4, dans le plus long passage sans lieu ; et la basilique
+Notre-Dame-du-Port, à 419 m de l'arrivée.
+
 ## Les villages d'abeilles
 
 Onze villages, tous choisis par l'agent. Les noms de Limoges et de Clermont-Ferrand sont ceux fixés pour tout le réseau. Un village est à côté du lieu qu'il cite, jamais
@@ -158,7 +161,7 @@ au-dessus. La commune est celle où la gare est posée.
 | 129,4 | Jumelles-de-Propolis | Crocq | `clearing` | | Dans les prés, 800 m avant les deux tours jumelles, qu'on découvre en repartant |
 | 144,4 | Farine-de-Pollen | Mérinchal | `canopy` | `clearing` | Dans les arbres du bord de la Saunade, 360 m avant le moulin de Lazereix |
 | 160,1 | Sioulet-des-Butineuses | Pontaumur | `roofs` | `clearing`, `canopy` | Sur les toits du bourg, au bord du Sioulet, 200 m après l'église |
-| 181,9 | Anneau-de-Miel | Montfermy | `clearing` | `canopy` | Dans le pré, au bord de la boucle de la Sioule, 500 m après l'église de Montfermy |
+| 181,9 | Anneau-des-Alvéoles | Montfermy | `clearing` | `canopy` | Dans le pré, au bord de la boucle de la Sioule, 500 m après l'église de Montfermy |
 | 201,3 | Lave-de-Miel | Saint-Ours | `air` | `canopy`, `ledge` | Suspendu au-dessus des volcans, 200 m après le cratère du puy de la Coquille ; le sol tombe de 129 m autour |
 | 218,3 | Cratère-au-Miel | Clermont-Ferrand | arrivée | | La place de la Victoire ; premier village de `clermont-saint-etienne` |
 

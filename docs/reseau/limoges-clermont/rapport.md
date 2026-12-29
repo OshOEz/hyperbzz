@@ -46,7 +46,7 @@ du sol est de 33 m, la plus petite de 5,5 m, sur les lacs.
   exception, **le viaduc de la Sioule au km 188,3** : la ligne monte de 115 m et en redescend.
 - **La montée aux volcans** (km 197 à 199) est à la pente maximale sur 1,8 km ; la descente du puy Pariou (km 207,5 à 208,8) aussi.
 - **Au-dessus des toits** : `toits.mjs` compte zéro toit traversé.
-- **Dans les arbres** : la ligne passe sous la cime sur 230 m en tout, en une douzaine d'endroits, surtout aux km 156,8, 157, 184,6, 185,1, 200,6. Le plus profond est au km 184,6 : 7,8 m sous la cime, sur 20 m.
+- **Dans les arbres** : la ligne passe sous la cime sur 230 m en tout, en une douzaine d'endroits, surtout aux km 156,8, 157, 184,6, 185,1, 199,1 et 200,6. Le plus profond est au km 184,6 : 7,8 m sous la cime, sur 20 m.
 
 7,5 % de la route est à plus de 60 m du sol, et 4,8 km à plus de 100 m :
 
@@ -107,7 +107,7 @@ Onze villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 | 129,4 | Jumelles-de-Propolis, à Crocq | `clearing` |
 | 144,4 | Farine-de-Pollen, à Mérinchal | `canopy` |
 | 160,1 | Sioulet-des-Butineuses, à Pontaumur | `roofs` |
-| 181,9 | Anneau-de-Miel, à Montfermy | `clearing` |
+| 181,9 | Anneau-des-Alvéoles, à Montfermy | `clearing` |
 | 201,3 | Lave-de-Miel, à Saint-Ours | `air` |
 | 218,3 | Cratère-au-Miel, à Clermont-Ferrand | arrivée |
 
@@ -115,7 +115,8 @@ Onze villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 Le dernier village est `air`, et `clermont-saint-etienne` commence par `roofs` : pas deux fois la même sorte de suite.
 
 `planchers.mjs` : aucun plancher dans un arbre ni dans un toit, et la vue au repos est toujours à plus de 0,5 m du premier obstacle. La plus juste est celle de Gioux, 0,6 m ; les dix autres
-sont à 1,1 m ou plus.
+sont à 1,1 m ou plus. Aucun village ne dépasse les 280 pièces que le moteur accepte, 275 au plus : après la relecture, celui de Vassivière a avancé de 20 m, au km 59,72, pour passer
+de 291 à 253.
 
 **Ce qui n'a pas tenu, ou se paie :**
 
@@ -123,7 +124,7 @@ sont à 1,1 m ou plus.
 - **`ledge` au-dessus du Sioulet et de la Sioule** (km 160,6 à 160,9, km 181,3 à 182,1) : l'outil l'accepte et le propose, mais `planchers.mjs` y trouve presque tous les planchers dans les arbres.
   De même à Aubusson, du km 109,3 au km 109,6 ; au km 109,7, ils sont dehors. À l'agent principal de dire si `--controle` doit refuser ce cas.
 - **Le puy de Louchadière** (km 199) n'a pas de village : le point de Saint-Ours, sa commune, est à plus de 3 km le long de la ligne. Le village des volcans est au puy de la Coquille.
-- **Farine-de-Pollen n'a que quatre maisons**, et Lave-de-Miel trois : les arbres du ruisseau sont peu nombreux, et un village en l'air en a toujours peu.
+- **Farine-de-Pollen n'a que quatre maisons**, dont une hors de tout feuillage, et Lave-de-Miel trois : les arbres du ruisseau sont peu nombreux, et un village en l'air en a toujours peu.
 - À Tapisserie-de-Pollen, la passerelle fait 34 m et le trajet 51 m : le village est loin sous la gare. À Sioulet-des-Butineuses, 44 m.
 - Les écarts sont de 25,0 km deux fois et de 15,0 km une fois : à la limite, sans marge. Ces gares ne peuvent pas glisser seules.
 
