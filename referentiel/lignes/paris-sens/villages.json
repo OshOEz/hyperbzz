@@ -1,0 +1,11 @@
+[
+  { "id": "paris", "s": 0, "name": "Lutèce-en-Nectar", "place": "Paris", "kind": "clearing" },
+  { "id": "draveil", "s": 24600, "name": "Carpes-au-Miel", "place": "Draveil", "kind": "barge" },
+  { "id": "seine-port", "s": 43560, "name": "Pavillon-de-Cire", "place": "Seine-Port", "kind": "air" },
+  { "id": "maincy", "s": 63120, "name": "Parterres-de-Pollen", "place": "Maincy", "kind": "ledge" },
+  { "id": "fontainebleau", "s": 84740, "name": "Cire-la-Forêt", "place": "Fontainebleau", "kind": "stilts" },
+  { "id": "moret", "s": 103000, "name": "Sucre-d’Orge-au-Miel", "place": "Moret-Loing-et-Orvanne", "kind": "roofs" },
+  { "id": "montereau", "s": 118080, "name": "Belvédère-au-Nectar", "place": "Montereau-Fault-Yonne", "kind": "canopy" },
+  { "id": "serbonnes", "s": 139880, "name": "Flottage-de-Cire", "place": "Serbonnes", "kind": "barge" },
+  { "id": "sens", "s": 156490.2, "name": "Pollen-sur-Yonne", "place": "Sens", "end": true }
+]
