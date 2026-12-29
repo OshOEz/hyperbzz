@@ -492,7 +492,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 - La fluidité sur un vrai téléphone : seuls les triangles et les appels sont comptés.
 - Le passage en vol en continu : le village n'a été vu que sur des images fixes.
 - La pluie, le brouillard, l'aube et le crépuscule ; seuls le soleil de 10 h à 14 h, la nuit et la neige au sol ont été regardés.
-- Le vol libre au-delà de 130 m n'est compté que sur une grille lâche.
+- Le vol libre n'est compté que sur une grille lâche, fine seulement autour des pires vues.
 - Ce que la photo cache reste supposé : l'arrière de l'auberge et la place de sa flèche, l'arrière de la butte, les champs de derrière.
 - Le vent sur le blé (n° 44).
 
@@ -505,10 +505,15 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 | 9 | vu de la voie, un disque de blé étranger au vrai champ | blé de raccord au code et à l'axe du vrai champ, vraie forêt gardée | non noté |
 | 10 et 11 | rangs coupés à la limite, budget de la vue tournée | rangs sans coupure, vrais bois à 70 %, faîtages de terre cuite | 350 263 et 118 ; vue tournée : 441 496 et 133 ; en vol libre : 457 087, trop |
 | 12 | budget dépassé en vol libre, blé doré collé au vrai champ derrière la terrasse | ce champ rendu au vrai blé, éboulis ôtés, un quart des choux en moins, blocs de mur de 1,45 m, vrais bois à 65 % | 350 229 et 118 ; vue tournée : 441 510 et 133 ; en vol libre : 449 421 et 135 au plus |
+| 13 à 15 | la nuit : blé du premier plan mauve, vrai blé orange ; forêt gris-bleu de jour ; 446 632 triangles en vol libre | vrai blé sous la lune et le gris du village, plantes et forêt reteintées, lampe de la tour réduite ; rangs en cellules fines ; après la fusion de la Durance, sol fin réglé à 8 cm (`land.flat`), sans quoi les marches du portail étaient enterrées | 304 540 et 121 ; vue tournée : 396 691 et 139 ; en vol libre : 435 814 et 139 au plus |
 
-Budget du dernier tour : `countLine` du km 21 au km 25, sur les cinq écrans : 350 229 triangles et 118 appels au plus dans l'axe du vol. Vue tournée autour d'elle, du km 21,5 au km 24,5, tous les 20 m : 441 510 triangles (km 22,96) et 133 appels (km 22,28) au plus, pour 450 000 et 150 permis.
-En vol libre autour du village, sur ordinateur, à 3 et 8 m au-dessus de ce qui s'y dresse : 449 421 triangles (dans la cour, cap 195°) et 135 appels au plus. Compté tous les 10 m et 5° jusqu'à 130 m du centre, tous les 30 m et 10° de là à 420 m.
-La marge n'est que de 600 triangles : ce qui s'ajoute ici doit prendre la place d'autre chose.
+Budget du dernier tour, pour 450 000 triangles et 150 appels permis :
+
+- **Dans l'axe du vol**, sur les cinq écrans, du km 21,5 au km 24,5, tous les 50 m : 304 540 triangles et 121 appels au plus.
+- **Vue tournée** autour d'elle, du km 21,9 au km 23,9, tous les 100 m : 396 691 triangles (km 23) et 139 appels (km 22,9) au plus.
+- **En vol libre**, sur ordinateur, à 3 et 8 m au-dessus de ce qui se dresse, jusqu'à 470 m : 435 814 triangles et 139 appels au plus, à 240 m au nord. Compté tous les 20 m et 15°, puis tous les 5 m et 5° autour des trois vues les plus lourdes et de celle qui a le plus d'appels. Une vue un peu plus lourde peut se cacher entre deux points de la grille.
+
+Marge : 14 000 triangles et 11 appels.
 
 Écart des coins, par bâtiment : auberge 4,2 px, belvédère 4,8, maison 6,0, tour 6,5, dépendance 9,5.
 
@@ -519,7 +524,7 @@ Pour revoir la comparaison, depuis la racine, après `npm run build` :
 
 - **`build/dressing.ts`** : `flags` (dallage), `ashlar` (mur de pierre de taille à couronnement, qui peut monter), `pier` (pilier à chapeau plat), `deck` (plancher), `lodge` (petit corps à toit d'ardoise), `spire` (flèche), `tilled` (terre bêchée), `cabbage` (choux) ; `undergrowth` prend une taille.
 - **`build/styles.ts`** : la palette peut porter `leaf`, `grass`, `verge` et `wheat`.
-- **`land.thin`** : la part des arbres que gardent les vrais bois du carreau.
+- **`land.thin`** : la part des arbres que gardent les vrais bois du carreau. **`land.flat`** : l'écart permis au sol fin, 30 cm sans lui ; 8 ici, pour les marches basses.
 - **`build/crops.ts`** : un rang ne s'arrête plus à la limite entre deux morceaux du même champ.
 
 - **`build/styles.ts`, `light`** : la lumière du village, le mécanisme des Pavillons de Zinc, plus `wheat`, la teinte du vrai blé autour ; la nuit, il prend la lune et le gris des plantes du village, sans quoi il reste orange.
