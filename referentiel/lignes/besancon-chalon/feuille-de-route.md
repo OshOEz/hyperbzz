@@ -101,7 +101,7 @@ aussi, sans qu'ils comptent, le confluent de la Loue et du Doubs (km 83,4) et ce
 | 121,1 | Étang de la Gruyère | 7 m | L'étang traversé |
 | 122,8 | Grand Étang de Pontoux | 54 m | Le dernier étang, pris dans sa longueur |
 | 124,3 | Église de Pontoux | 39 m | Le retour sur le Doubs |
-| 127,9 | Église de Sermesse | 173 m | Le village entre deux méandres |
+| 127,9 | Église de Saunières | 173 m | L'église de l'autre rive, en face de Sermesse |
 | 133,2 | Église de Verdun-sur-le-Doubs | 79 m | Le bourg, à la pointe des deux rivières |
 | 133,6 | Île du Château, à Verdun | 93 m | L'île au confluent du Doubs et de la Saône |
 | 141,7 | Monument Boucicaut | 292 m | À Verjux, près du pont |

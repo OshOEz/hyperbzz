@@ -48,12 +48,16 @@ Regardé sur `controle.jpg`, puis relu tous les 20 m sur le relief des carreaux.
 - **Les 25 derniers kilomètres sont plats** : du km 134 à Chalon, l'abeille suit la Saône à 178 m, 5,5 m au-dessus de l'eau, sauf deux courts passages par la rive. Elle vole à moins de 8 m du sol ou de l'eau sur 28 km en tout.
 - **Aucun toit traversé**, d'après les toits que dessine le moteur, mètre par mètre.
 
+- **Cinq passages à plus de 60 m du sol**, 2,6 km en tout, à cause de la pente limitée à 15 % : km 1,4 à 1,8 (76 m), 2,4 à 3,2 (118 m), 9,9 (68 m), 29,1 à 29,9 (122 m), 30,3 à 30,9 (102 m).
+- **Neuf virages de 30 degrés ou plus en 100 m** : 46 au km 16,7, 40 aux km 39,9 et 57,5.
+- **Laissés de côté** : le sanctuaire du mont Roland, à 4 km du km 71,1, pour un détour de 8 km quand il en reste 4,5 ; l'église Saint-Marcel, à 1,6 km du km 157.
+
 ## Ce qui est fabriqué
 
 | | |
 |---|---|
 | Ligne | 1 587 points ; 165 passages de commune, 159 reliefs, 126 bâtiments, 78 eaux |
-| Emplacements d'objets | 510 (247 berges, 22 toits, 241 arbres), au moins 101 demandés |
+| Emplacements d'objets | 500 (269 berges, 22 toits, 209 arbres), après le filtre des faux arbres, au moins 101 demandés |
 | Carreaux | 511, tous faits ; aucun n'est dans `dev` |
 | Carrés lointains | 93, tous faits ; trois étaient déjà dans `dev` |
 | Partagés avec des routes voisines, pas encore dans `dev` | 96 avec `dijon-chalon`, 14 avec `mulhouse-besancon`, 8 avec `chalon-lyon` ; les mêmes à l'octet près |

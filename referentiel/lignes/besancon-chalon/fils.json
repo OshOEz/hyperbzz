@@ -53,7 +53,7 @@
 {"name": "Étang de la Gruyère", "layer": "plan_d_eau", "key": "PLANDEAU0000002000761032"},
 {"name": "Grand Étang de Pontoux", "layer": "plan_d_eau", "key": "PLANDEAU0000002000761023"},
 {"name": "Église de Pontoux", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200118728"},
-{"name": "Église de Sermesse", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200118468"},
+{"name": "Église de Saunières", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002200118468"},
 {"name": "Église de Verdun-sur-le-Doubs", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000080386075"},
 {"name": "Île du Château, à Verdun", "layer": "detail_orographique", "key": "PAIOROGR0000000034922309"},
 {"name": "Monument Boucicaut", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000034925883"},
