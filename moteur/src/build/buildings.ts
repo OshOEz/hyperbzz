@@ -12,6 +12,7 @@ const STYLES: [RegExp, Style][] = [ // first match on the kind given by BD TOPO,
   [/./, { walls: WALLS, roof: TILES, pitch: 0.32, windows: true }],
 ];
 const UNKNOWN_HEIGHT = 3; // metres: the tile writes 0 when BD TOPO has no height
+const RIDGE = 5; // metres above the eave at most: on a wide building the slope lies down. The line is drawn to clear the walls, and used to fly through the roofs of the largest ones
 
 /** Unit vector along the narrowest strip that holds the ring: the way the ridge of the roof runs. */
 function longAxis(ring: P[]): P {
@@ -58,7 +59,7 @@ const SMALL = 40, LOW = 8; // square metres and metres: from afar a building tha
 export function shapeOf(ground: Ground, { kind, height, rings: [ring] }: { kind: string; height: number; rings: P[][] }) {
   const style = STYLES.find(([test]) => test.test(kind))![1], feet = ring.map(([x, z]) => ground.height(x, z)), low = Math.min(...feet) - 0.6, mean = feet.reduce((a, b) => a + b) / feet.length;
   const [ux, uz] = longAxis(ring), across = ([x, z]: P) => z * ux - x * uz, sides = ring.map(across), middle = (Math.min(...sides) + Math.max(...sides)) / 2, half = (Math.max(...sides) - Math.min(...sides)) / 2;
-  const side = (p: P) => across(p) - middle, { pitch } = style, eave = Math.max(mean + (height || UNKNOWN_HEIGHT), Math.max(...feet) + 2);
+  const side = (p: P) => across(p) - middle, pitch = Math.min(style.pitch, RIDGE / half), eave = Math.max(mean + (height || UNKNOWN_HEIGHT), Math.max(...feet) + 2);
   const along = ([x, z]: P) => (x - ring[0][0]) * ux + (z - ring[0][1]) * uz;
   return { style, low, mean, eave, pitch, half, side, along, roof: (p: P) => eave + pitch * Math.max(0, half - Math.abs(side(p))) };
 }

@@ -9,6 +9,7 @@
         --derniers 6    only the tiles of the last 6 km
         --refaire       build again the tiles already there: corrections made by hand are lost
         --controle      also draw bruts/carreaux.svg, over the aerial photo
+    python3 fabrique/make.py emplacements lyon-valensole       the tiles that are there -> emplacements.json: no download
     python3 fabrique/make.py plateau lyon-valensole            the missing ones of the 5 x 5 tiles around the end of the line,
                                                                then plateau.json and carreaux.json
     python3 fabrique/make.py relief lyon-valensole             the far tiles that are there -> relief.json, the contour lines
@@ -159,16 +160,32 @@ def make_ground(name, last, redo, control):
     for kind, n, asked in zip(("tiles", "far tiles"), built, (keys, far_keys)):
         print(f"{kind}: {n} built, {len(asked) - n} kept")
     tell_holes(there, line)
+    write_spots(folder, line, existing(tile.tiles_along(line, REACH), near))
+    if control:
+        (RAW / "carreaux.svg").write_text(tile.picture(read_tiles(keys, near, tile.check)[0]))
+        print(RAW / "carreaux.svg")
+
+
+def make_spots(name):
+    """The places of the objects again, from the line and its tiles: all of them must be there."""
+    folder, near = ROOT / "referentiel/lignes" / name, ROOT / "referentiel/carreaux"
+    if not (folder / "ligne.json").exists():
+        sys.exit(f"{name}: no ligne.json, nothing written")
+    line = json.loads((folder / "ligne.json").read_text())["points"]
+    keys = tile.tiles_along(line, REACH)
+    there = existing(keys, near)
+    if missing := [f"{x}_{y}" for x, y in keys if (x, y) not in there]:
+        sys.exit(f"{name}: nothing written, {len(missing)} of {len(keys)} tiles are not in referentiel/carreaux/: {', '.join(missing)}")
+    write_spots(folder, line, there)
+
+
+def write_spots(folder, line, keys):
     # read again, one by one: the whole line in memory twice, raw and decoded, was killed on a machine of 4 GB
-    close = existing(tile.tiles_along(line, REACH), near)
-    found = spots(line, {(x, y): tile.decode(json.loads((near / f"{x}_{y}.json").read_text())) for x, y in close})
+    found = spots(line, {(x, y): tile.decode(json.loads((ROOT / f"referentiel/carreaux/{x}_{y}.json").read_text())) for x, y in keys})
     (folder / "emplacements.json").write_text(rows(found) + "\n")
     kinds, stops = [p["kind"] for p in found], [0, *(p["s"] for p in found), line[-1]["s"]]
     gap, start = max((b - a, a) for a, b in zip(stops, stops[1:]))
     print(f"spots: {len(found)}, " + ", ".join(f"{kinds.count(k)} {k}" for k in sorted(set(kinds))) + f", largest gap {gap:.0f} m from {start:.0f} m")
-    if control:
-        (RAW / "carreaux.svg").write_text(tile.picture(read_tiles(keys, near, tile.check)[0]))
-        print(RAW / "carreaux.svg")
 
 
 def publish(folder, line):
@@ -329,7 +346,7 @@ def picture(trace, line, top, found):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["trace", "ligne", "carreaux", "plateau", "relief"])
+    parser.add_argument("what", choices=["trace", "ligne", "carreaux", "emplacements", "plateau", "relief"])
     parser.add_argument("name", help="folder under referentiel/lignes/")
     parser.add_argument("--controle", action="store_true", help="also draw a picture to look at in bruts/")
     parser.add_argument("--derniers", type=float, metavar="KM", help="carreaux: only the last kilometres")
@@ -339,6 +356,8 @@ if __name__ == "__main__":
         check_trace(asked.name)
     elif asked.what == "ligne":
         make_line(asked.name, asked.controle)
+    elif asked.what == "emplacements":
+        make_spots(asked.name)
     elif asked.what == "plateau":
         make_plateau(asked.name)
     elif asked.what == "relief":
