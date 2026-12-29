@@ -8,7 +8,7 @@ import { CALM } from '../../../commun/weather.ts';
 import { fields, floorOf, rowShapes, rows } from '../build/crops.ts';
 import { Ground, Sheet, bare, type Local } from '../build/ground.ts';
 import { canopy, treeInstances, treeShapes, type Stand } from '../build/trees.ts';
-import { STYLES } from '../build/styles.ts';
+import { LIGHT, STYLES } from '../build/styles.ts';
 import { U, createBuilt, createMaterials, setAir } from './materials.ts';
 import { seasonOf } from './season.ts';
 import { colourAt, type Point } from './shader.fake.ts';
@@ -44,9 +44,9 @@ test(`${look}: the real trees take the colours of a village that asks for it, al
   const { light } = createBuilt(), point: Point = { color: [0.05, 0.3, 0.05, 1], position: [0, 0, 0], instanceData: [1, 0, 0, 0.5] }, seen = () => colourAt(materials.tree, point), from = (away: number) => { light(STYLES.zinc.light, away, 0, 1); return seen(); };
   on(JULY); const own = seen(), [near, mid, gone] = [100, 335, 600].map(from);
   on(Date.UTC(2026, 10, 1)); const autumn = from(100);
-  on(JULY); light(); const back = seen(); // before any assertion: the other tests share these uniforms
+  on(JULY); U.night.value = 1; light(); const dark = seen(); light(LIGHT, 0, 0, 1); const plain = seen(); U.night.value = 0; light(); const back = seen(); // before any assertion: the other tests share these uniforms
   assert.ok(near[1] < 0.7 * own[1] && mid[1] > near[1] && mid[1] < own[1], `${[near, mid, own]}`);
-  for (const [a, b] of [[gone, own], [back, own], [autumn, near]]) assert.ok(far(a, b) < 1e-9, `${a}; ${b}`);
+  for (const [a, b] of [[gone, own], [back, own], [autumn, near], [plain, dark]]) assert.ok(far(a, b) < 1e-9, `${a}; ${b}`);
 });
 test(`${look}: the snow whitens what looks up, and not the walls`, () => {
   const point: Point = { color: [...floorOf('BTH'), 1] };
