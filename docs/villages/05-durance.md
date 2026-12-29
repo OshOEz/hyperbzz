@@ -491,6 +491,10 @@ recopie pas, elle est ajoutée ici depuis le relevé. Les étages et les bâtime
 | 9 et 10 | budget | terre et rochers cachés par la falaise retirés du dessin, sol fin moins découpé (`FINE.flat` 0,3 m), modèles allégés | 448 841 |
 | 11 et 12 | l'auberge de la halte n'avait plus d'arbres sous elle | rampe raccourcie, `line` resserrée, `sites.json` réécrit | 437 856 triangles (km 283,38) et 143 appels |
 | 13 | l'abeille frôlait l'avant-toit de l'auberge (0,43 m pour 0,45 m) | le palier est tout près de l'auberge : elle longe le mur plus loin avant de descendre (`roundInn`, dans `acts/act.ts`) | inchangé |
+| 14 | autour du village, hors de la voie, 484 vues à plus de 450 000 triangles (474 219 au pire) ; vu de derrière, un champ du sommet débordait sur la falaise | les vrais arbres proches sont coupés en groupes de 118 au plus (`land.crowd`) : moins de groupes entiers gardent leur forme détaillée, aucun arbre n'est retiré ni déplacé ; le contour du champ s'arrête au bord du plateau | ligne : 424 932 et 144 ; autour du village : 435 847 et 146 |
+
+**Le compte autour du village prépare le vol libre du lot 2.** OshOEz, le 2026-12-29 : « On va faire du vol libre dans tous les villages. » Aujourd'hui aucune abeille n'y va : `free/pilot.ts` la garde dans le carré du plateau de Valensole, à 24,5 km. Compté avec la grille de `outils/budget-villages.mjs` : 2 989 872 vues sur ordinateur, à 470 m au plus, tous les 10 m et 5°.
+Au cadrage de la photo, 0,31 % des pixels changent de jour et 0,07 % de nuit (plus de 25 sur 255, pollen compris) ; assise, 0,06 % au plus au repos. `crowd` plus petit allège encore, mais ajoute des appels : à 114, la ligne monte à 150.
 
 ### La halte
 
@@ -499,7 +503,7 @@ repos tourne de −130° à 170° au lieu d'un tour entier. On voit aussi le vil
 
 **Assise, le village est en face d'elle (OshOEz, 2026-12-29).** Il était dans la bonne direction, mais au-dessus de l'image. La vue au repos descend maintenant de 14° et tourne de 6° vers la droite : `faces` dans `sites.json`, calculé pour toutes les
 haltes modelées ([conception](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), section 3). On voit l'auberge, la tour du sommet, les maisons creusées et la falaise, de jour et de nuit. Le défilé et la Durance se voient en
-tournant la vue. **Ce qui reste** : la nacelle et son poteau passent devant une partie de l'auberge ; sur un téléphone droit, la maison la plus à gauche sort de l'image. Depuis sa chaise : 369 079 triangles et 128 appels au pire, 372 978 et 136 vue tournée.
+tournant la vue. **Ce qui reste** : la nacelle et son poteau passent devant une partie de l'auberge ; sur un téléphone droit, la maison la plus à gauche sort de l'image. Depuis sa chaise : 369 074 triangles et 128 appels au pire, 369 891 et 139 vue tournée.
 
 ### Ce qui reste, comparé à la photo
 

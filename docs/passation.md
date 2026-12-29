@@ -710,7 +710,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les lignes qui finissent à moins de 3 km le montrent aussi : `sisteron-valensole` et `toulon-valensole` finissent maintenant à près de 3 km.
 - **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 3 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
   l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. La halte qui a un village dans `decor.json` est « modelée » (section 7, étape 3) : ni
-  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Trois le sont : Lyon ([fiche](villages/01-confluence.md) : ses écarts et son budget), Bédarrides (L'Enclos du Mistral, plus bas) et Mirabeau (Les Balcons de la Durance, plus bas).
+  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Quatre le sont : Lyon ([fiche](villages/01-confluence.md) : ses écarts et son budget), Malataverne (La Cour du Nougat, [fiche](villages/03-montelimar.md)), Bédarrides (L'Enclos du Mistral, plus bas) et Mirabeau (Les Balcons de la Durance, plus bas).
 - **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Lyon et Les Balcons de la
   Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
   Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
@@ -731,7 +731,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 - **La ligne** : 316,2 km au lieu de 317,8 ; 1 037 carreaux et 178 carrés lointains ; `version` 2. Les chiffres plus anciens de ce document (318 km, 1 041 carreaux) décrivent le tracé 1.
 - **Valensole** est au bord ouest du plateau : le bourg a quitté le fond, la vallée et les montagnes y sont. Pas de falaise claire : OshOEz garde le vrai paysage.
-- **Les Balcons de la Durance** sont posés à Mirabeau (paragraphe suivant). Les quatre autres villages ont leur lieu sur la ligne, pas encore leur décor.
+- **Les Balcons de la Durance** sont posés à Mirabeau et **La Cour du Nougat** à Malataverne (paragraphes suivants). Les trois autres villages ont leur lieu sur la ligne, pas encore leur décor.
 - **Pas déployable** sans déplacer les abeilles en chemin : règles proposées dans [exploitation](exploitation.md), « Changer le tracé de la ligne ». Rien n'est écrit.
 - **À confirmer par OshOEz** : le grand mât passe de Mirabeau à Cavaillon.
 - **Le budget tient autour de Valensole** : 437 222 triangles au pire pour 450 000 (482 522 avant), et 149 appels de dessin pour 150, sur 2,99 millions de vues, puis tous les 4 m autour des pires. À moins de 600 m d'un village d'arrivée, les rangs et les bois
@@ -744,9 +744,19 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 **Construit sur `feat/villages-3d-durance` le 2026-12-29, pas poussé** ([fiche](villages/05-durance.md) : tours, écarts, halte). Première halte modelée, au vrai défilé de Mirabeau, devant la vraie Durance.
 
-- **Budget, vue tournée** : 437 856 triangles (km 283,38) et 143 appels au pire, du km 281,9 au km 284. Tout ajout remplace quelque chose.
+- **Budget, vue tournée** : 424 932 triangles (km 283,375) et 144 appels au pire. Tout ajout remplace quelque chose.
+- **Autour du village, pour le vol libre du lot 2** : 435 847 triangles et 146 appels au pire (474 219 avant). La clé `crowd` de `land` coupe en quatre les groupes serrés de vrais arbres à moins de 600 m : seuls les plus proches gardent leur forme détaillée. Aucun arbre ne bouge ; le prix est en appels.
 - **Tranché par OshOEz le 2026-12-29** : assise, l'abeille a son village en face, ici comme au Comtat. La vue au repos tourne et descend (`faces` dans `sites.json`, écrit par `outils/villages.mjs` pour toute halte modelée) ; la gare n'a pas bougé.
 - **Après tout changement de `line` ou de `levels`** : `node outils/villages.mjs lyon-valensole`, puis `node outils/auberges.mjs`. La sorte `cime` a besoin des arbres sous l'auberge.
+- **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
+
+### La Cour du Nougat, à Malataverne
+
+**Construit sur `feat/villages-3d-montelimar` le 2026-12-29, pas poussé** ([fiche](villages/03-montelimar.md) : tours, écarts, halte). Le vallon derrière le village est modelé : le vrai coteau bouchait la vue de la photo.
+
+- **Budget, vue tournée** : 403 138 triangles (km 148,30) et 145 appels au pire (km 148,14), du km 147 au km 149,4 ; en vol libre autour du village, 0 vue sur 2 989 872 au-dessus du budget, jamais plus de 435 000 triangles et 137 appels. Sans le village, ce lieu en est déjà à 148 : `line` va jusqu'à la voie pour retirer des bouts de vrais bois.
+- **Teinte des vrais arbres** : elle porte ici à 420 et 900 m (`light.reach`, facultatif), contre 150 et 520 m ailleurs.
+- **Après tout changement de `line` ou de `levels`** : comme à Mirabeau ; `line` doit rester convexe, sinon des champs réels y restent.
 - **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
 
 ### La page d'essai des animations
