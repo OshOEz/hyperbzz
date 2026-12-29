@@ -6,7 +6,7 @@ l'Indrois à Montrésor, le Nahon à Valençay, l'Yèvre à Mehun, jusqu'à la c
 208,4 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont Wilson à Tours, au cap 110°. `angers-tours` y arrive au cap 105° et `le-mans-tours` au cap 109° : les virages sont de 5° et de 1°.
-- **Arrivée** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 124°. `bourges-moulins` repart au cap 135° : le virage est de 11°. On arrive
+- **Arrivée** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 123°. `bourges-moulins` repart au cap 135° : le virage est de 12°. On arrive
   du nord-ouest par l'Yèvre, dans le sens où l'on repart : rien n'est ajouté pour tourner.
 
 Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 décembre 2026.
@@ -36,19 +36,19 @@ Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 dé
 | 137 | 140,4 | Chabris |
 | 140,4 | 182,5 | **Le Cher**, vers l'amont, doublé par le canal de Berry : Saint-Loup, Mennetou, Châtres, Thénioux, Vierzon |
 | 182,5 | 187,6 | Brinay et Foëcy : on passe du Cher à l'Yèvre, par-dessus l'autoroute A71 |
-| 187,6 | 206,4 | **L'Yèvre**, vers l'amont, avec le canal : Mehun, Marmagne, Berry-Bouy |
-| 206,4 | 208,4 | Bourges : le palais Jacques-Cœur, puis la cathédrale |
+| 187,6 | 207 | **L'Yèvre**, vers l'amont, avec le canal : Mehun, Marmagne, Berry-Bouy |
+| 207 | 208,4 | Bourges : le palais Jacques-Cœur, puis la cathédrale |
 
 Le contrôle compte comme suivis 76 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins (le minimum est de 60 %). Le ruisseau
 de Mesvres est trop court pour compter : il n'est pas déclaré. Aucun tronçon ne dépasse 2 km tout droit ; le plus long en fait 1850 m. Aucun virage ne dépasse 30°.
 
-Deux traversées de ville sont déclarées, 2,8 km en tout : Tours (km 0,7 à 2,7) et Bourges (km 207,5 à 208,4). Vierzon, longé par le Cher (km 173 à 179), n'en a pas besoin.
+Deux traversées de ville sont déclarées, 2,8 km en tout : Tours (km 0,7 à 2,7) et Bourges (km 207,5 à 208,3). Vierzon, longé par le Cher (km 173 à 179), n'en a pas besoin.
 
 ## Ce que le tracé évite
 
 - **Les clochers et les tours** : la cathédrale de Tours (à plus de 100 m), la tour Saint-Antoine de Loches, le donjon de Loches (vu du côté de la vallée), l'abbatiale de Beaulieu,
   les tours de Bourges (35 m de la plus proche : l'arrivée est à leur pied, le nœud est fixé). Le clocher de Chemillé est à 41 m, celui de Saint-Ours à 38 m.
-- **Le poste électrique de Marmagne**, d'où partent cinq grandes lignes. Du km 195,5 au km 197,2, on les coupe en travers, entre deux pylônes, à plus de 60 m de chacun. On ne peut
+- **Le poste électrique de Marmagne**, d'où partent cinq grandes lignes. Du km 195,5 au km 197,3, on les coupe en travers, entre deux pylônes, à plus de 60 m de chacun. On ne peut
   pas les éviter : elles barrent toute la vallée de l'Yèvre.
 - **Les voies ferrées de Saint-Pierre-des-Corps**, en restant sur la Loire, et **les zones industrielles** de Chabris, de Vierzon et de Bourges.
 - **Les autoroutes** : elles sont croisées, jamais suivies. A10 (km 2), A85 (km 44,5), A20 (km 173), A71 (km 186,5).
@@ -117,9 +117,9 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus.
 | 191,2 | Château Charles VII, à Mehun-sur-Yèvre | 171 m | La tour en ruine d'un château de conte, au bord de l'Yèvre |
 | 191,3 | Collégiale Notre-Dame de Mehun-sur-Yèvre | 103 m | La collégiale, à côté du château |
 | 198,8 | Église de Marmagne | 231 m | Le village au bord du canal de Berry |
-| 207,6 | Chapelle de l'Hôtel-Dieu de Bourges | 63 m | Les premières rues de Bourges |
+| 207,5 | Chapelle de l'Hôtel-Dieu de Bourges | 72 m | Les premières rues de Bourges |
 | 207,9 | Palais Jacques-Cœur | 33 m | Les tourelles et les toits du palais |
-| 208,4 | Cathédrale Saint-Étienne de Bourges | 69 m | Les cinq portails et les deux tours : l'arrivée est à leur pied |
+| 208,3 | Cathédrale Saint-Étienne de Bourges | 69 m | Les cinq portails et les deux tours : l'arrivée est à leur pied |
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les fresques de Brinay, le château disparu de Chanteloup, les pyramides de Saint-Ours, le passé de la Corroirie.
 
