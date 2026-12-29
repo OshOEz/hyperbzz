@@ -7,7 +7,7 @@
 | `village-valensole-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits, ombre des toits et des murs calculée par sommet, ailes du moulin séparées | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-confluence-*.glb`, 4 fichiers | Images fournies par OshOEz, faites avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-zinc-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge, de la maison, de l'orangerie et du pavillon refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, ombre des toits et des murs calculée par sommet | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-durance-*.glb`, 5 fichiers | Images fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 3 200 triangles au plus, mise en mètres, texture et relief recuits ; l'escalier n'est pas posé dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-comtat-*.glb`, 7 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles des quatre maisons, de la tour et du rempart refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-coteaux-*.glb`, 5 fichiers | Image de la tour fournie par OshOEz, faite avec une IA ; celles de l'auberge, des deux maisons et de l'escalier refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, porte du cabanon agrandie. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-montelimar-*.glb`, 4 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -60,10 +60,10 @@ node batiment.mjs pavillon.glb  village-zinc-pavillon.glb  --triangles 1200 --he
 Ceux des Balcons de la Durance, avec les mêmes réglages :
 
 ```
-node batiment.mjs auberge.glb  village-durance-auberge.glb  --triangles 8000 --height 5.2
-node batiment.mjs tour.glb     village-durance-tour.glb     --triangles 4000 --height 15.5
-node batiment.mjs maison.glb   village-durance-maison.glb   --triangles 2000 --height 2.8
-node batiment.mjs troglodyte.glb village-durance-troglodyte.glb --triangles 2000 --height 2.6
+node batiment.mjs auberge.glb  village-durance-auberge.glb  --triangles 3200 --height 5.2
+node batiment.mjs tour.glb     village-durance-tour.glb     --triangles 1400 --height 15.5
+node batiment.mjs maison.glb   village-durance-maison.glb   --triangles 1000 --height 2.8
+node batiment.mjs troglodyte.glb village-durance-troglodyte.glb --triangles 800 --height 2.6
 node batiment.mjs escalier.glb village-durance-escalier.glb --triangles 3000 --height 4
 ```
 
