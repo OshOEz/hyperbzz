@@ -29,7 +29,7 @@ export const STYLES: Record<string, Style> = {
     pieces: {
       auberge: { file: 'village-coteaux-auberge.glb', most: 8000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[-7, 1.5, -1.6, 3.4], [-6.2, 1.5, 1.6, 3.4], [-2.9, 0.6, 4.6, 1.8], [0.9, 0.6, 4.7, 1.3], [-0.15, 3.5, 4.1, 1.6], [-4.2, 3.4, 4.2, 1.1], [3.42, 1.7, 4.4, 1.9], [6.6, 1.7, -1.6, 2.8]] },
       tour: { file: 'village-coteaux-tour.glb', most: 4000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[0, 14.7, 0.5, 1.8], [0, 14.2, 2, 1.7], [0, 12.7, 2, 1.7], [-3, 0.8, -0.4, 3.2], [-2.4, 0.8, 2, 3.2], [1, 0.8, 3, 2.6]] },
-      'maison-longue': { file: 'village-coteaux-maison-longue.glb', most: 2000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[-1.9, 1.7, 2.6, 1.3], [0.3, 1.7, 2.6, 1.2]] },
+      'maison-longue': { file: 'village-coteaux-maison-longue.glb', most: 2000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[-1.9, 1.7, 2.4, 1.3], [0.3, 1.7, 2.45, 1.25]] },
       cabanon: { file: 'village-coteaux-cabanon.glb', most: 2000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[-1.15, 1.65, 2.8, 1.35], [1.15, 1.65, 2.8, 1.35], [-2.8, 1.4, 0.4, 1.7]] },
       escalier: { file: 'village-coteaux-escalier.glb', most: 3000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[-2.3, 0.7, 0.6, 1.2], [-1.1, 1.35, -0.6, 1.2], [0.1, 2.05, 0.6, 1.2], [1.3, 2.7, -0.6, 1.2], [2.4, 3.3, 0.6, 1.2]] },
     },
