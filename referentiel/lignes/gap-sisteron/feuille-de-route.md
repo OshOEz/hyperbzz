@@ -29,6 +29,26 @@ Le contrôle compte comme suivis 85 % de la route : la Durance 41 %, le Sasse 22
 confluents. Le plus long passage tout droit fait 1,5 km, au bord du Grand Vallon. Aucune traversée de ville n'est déclarée : Gap se quitte par son
 ruisseau, et la route s'arrête à l'entrée de Sisteron.
 
+## Les gares et les villages d'abeilles
+
+Trois villages, donc trois écarts, de 18,6 à 23,4 km. Trois sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms sont un choix de
+l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Col-des-Alvéoles | Gap | clairière | sur les toits, en l'air | Le nœud : au sol de la place Saint-Arnoux, à côté de la cathédrale |
+| 18,6 | Pommeraie-au-Miel | Curbans | barge | sur pilotis, en l'air | Au milieu du lac de Curbans, 1,5 km avant le pont ; les vergers de pommiers de cette vallée sont cités de mémoire |
+| 38,5 | Grand-Vallon-au-Pollen | La Motte-du-Caire | dans les arbres | clairière, sur pilotis, en l'air | Dans les arbres des deux rives du torrent du Grand Vallon, 1,8 km après l'église du bourg |
+| 61,9 | Cluse-du-Dard | Sisteron | le bout : on n'y dort pas | — | Le nœud : la cluse, sous la citadelle |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 67 % (2) | 33 % (1) | 0 % (0) | une fois | 3 |
+| Règle, 2 ou 3 villages | — | — | aucun, sauf si rien d'autre ne tient | une fois | toutes différentes |
+
+Tallard (km 14,2) n'a pas de village : il est à moins de 15 km du départ. Châteaufort (km 45,4) non plus : sa cluse n'offre que de l'eau, et le premier village de `sisteron-valensole` est déjà
+sur pilotis.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte. La route passe
