@@ -10,7 +10,7 @@ import { openBee } from '../bee/bee.fake.ts';
 import { openViews } from '../build/views.ts';
 import { buildTop } from '../build/index.ts';
 import { poseAt } from '../camera.ts';
-import { RUCHER, RUCHER_COST, createRucher, guestAt, piecesOfRucher, seesRucher, shownOf } from './rucher.ts';
+import { RUCHER, RUCHER_COST, createRucher, furOf, guestAt, piecesOfRucher, seesRucher, shownOf } from './rucher.ts';
 
 const paper = new MeshBasicNodeMaterial(), settle = () => new Promise(done => setTimeout(done, 300));
 const meshesOf = (root: Object3D) => { const all: Mesh[] = []; root.traverseVisible(o => { if (o instanceof Mesh) all.push(o); }); return all; };
@@ -41,6 +41,9 @@ test('five bees who wear the heaviest objects cost what the budget counts, and a
 test('one object for each bee: her hat before what she holds, and nothing that has no model or no place on her', () => {
   assert.deepEqual([shownOf(['acc-pot-miel', 'acc-bob']), shownOf(['zinc-roof-hat', 'acc-pot-miel']), shownOf(['acc-botte', 'acc-surf']), shownOf([])], ['acc-bob', 'acc-pot-miel', undefined, undefined]);
   for (const { id, model, anchor } of accessories) assert.equal(!!shownOf([id]), !!model && !['feet', 'underfoot', 'stinger'].includes(anchor), id);
+});
+test('each one has the lighter colour of her town, and honey without a town', () => {
+  assert.deepEqual([furOf({ fur: '#f9de5f', bands: '#561823' }), furOf({ fur: '#4b2c1c', bands: '#d5aa39' }), furOf()].map(colour => colour.getHexString()), ['f9de5f', 'd5aa39', 'f2a52b']);
 });
 test('they stand apart on the deck and move; one flies over their heads', () => {
   const places = (clock: number, flies: boolean) => Array.from({ length: GUESTS }, (_, i) => new Vector3().setFromMatrixPosition(guestAt(i, clock, flies && !i)));

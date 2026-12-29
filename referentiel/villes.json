@@ -3,7 +3,7 @@
 {"id":"marseille","name":"Marseille","tier":"main","lon":5.37,"lat":43.297,"region":"93","bee":"Mélissa","item":"petanque-balls","open":true,"coat":{"fur":"#faf0cc","bands":"#5680c6"}},
 {"id":"lyon","name":"Lyon","tier":"main","lon":4.835,"lat":45.768,"region":"84","bee":"Lucie","item":"lyon-candle","open":true,"coat":{"fur":"#f9de5f","bands":"#561823"}},
 {"id":"toulouse","name":"Toulouse","tier":"main","lon":1.444,"lat":43.605,"region":"76","bee":"Aurore","item":"space-pack","open":false,"coat":{"fur":"#d98b6a","bands":"#ebe6dc"}},
-{"id":"nice","name":"Nice","tier":"main","lon":7.271,"lat":43.696,"region":"93","bee":"Lisa","item":"sunscreen-nose","open":true,"coat":{"fur":"#d29c64","bands":"#946424","motif":"mask","mark":"#fdf3e2"}},
+{"id":"nice","name":"Nice","tier":"main","lon":7.271,"lat":43.696,"region":"93","bee":"Lisa","item":"sunscreen-nose","open":true,"coat":{"fur":"#f0ab76","bands":"#b04c2a","motif":"mask","mark":"#fff4e2"}},
 {"id":"nantes","name":"Nantes","tier":"main","lon":-1.554,"lat":47.218,"region":"52","bee":"Élodie","item":"acc-lunettes-aviateur","open":false,"coat":{"fur":"#7aa699","bands":"#5a2c1c"}},
 {"id":"montpellier","name":"Montpellier","tier":"main","lon":3.897,"lat":43.599,"region":"76","bee":"Pauline","item":"school-bag","open":true,"coat":{"fur":"#fafafa","bands":"#46644f"}},
 {"id":"strasbourg","name":"Strasbourg","tier":"main","lon":7.752,"lat":48.573,"region":"44","bee":"Noémie","item":"string-lights","open":false,"coat":{"fur":"#d2534a","bands":"#1f4433","motif":"socks","mark":"#faf8e3"}},

@@ -48,6 +48,8 @@ const TALL = 1.35; // of a bee of the villages: these ones are as tall as the tr
 const WORN: Record<string, [x: number, y: number, z: number]> = { head: [0, 0.98, 0.02], back: [0, 0.52, -0.2], torso: [0, 0.46, -0.02], neck: [0, 0.6, 0], face: [0, 0.76, 0.22], handR: [-0.17, 0.4, 0.16], handL: [0.17, 0.4, 0.16] };
 /** One of the bees there: what she wears, and the coat of her town. */
 export type Guest = { outfit: string[]; coat?: Coat };
+/** Her fur there: the lighter of her two colours, or her dark eyes would be lost in it (choix de l'agent). */
+export const furOf = ({ fur, bands }: Pick<Coat, 'fur' | 'bands'> = { fur: HONEY, bands: INK }): Color => { const [a, b] = [new Color(fur), new Color(bands)]; return a.g > b.g ? a : b; };
 export const shownOf = (outfit: string[]): string | undefined => Object.keys(WORN).map(name => outfit.find(id => anchorOf(id) === name)).find(Boolean);
 
 /** Her place at an instant. She breathes, and looks to one side, waits, and looks to the other. `flies`: she goes round instead. */
@@ -68,7 +70,7 @@ export function createRucher(paper: Material, prepare: (root: Object3D) => Promi
   // Vertex displacement: the wings of the one who flies go up and down, by how far each corner is from her back.
   const wing = step(0.9, attribute<'vec4'>('limb', 'vec4').w).mul(positionGeometry.x.abs().sub(0.1)), beats = select(instanceIndex.equal(0), flaps, float(0));
   cloth.positionNode = positionLocal.add(vec3(0, sin(U.clock.mul(47)).mul(wing).mul(beats).mul(0.9), 0));
-  // Each one has the fur of her town: what the model paints in honey, the one warm colour it has. Her bands and her wings stay.
+  // Each one has the colour of her town where the model has honey, the one warm colour it has. Her bands and her wings stay.
   const furs = Array.from({ length: GUESTS }, () => new Color(HONEY)), drawn = attribute<'vec3'>('color', 'vec3');
   cloth.colorNode = mix(drawn, uniformArray<'color'>(furs, 'color').element(instanceIndex), step(0.3, drawn.r.sub(drawn.b)));
   boxes.castShadow = boxes.receiveShadow = bees.castShadow = bees.receiveShadow = true; bees.frustumCulled = false; // her loop
@@ -99,7 +101,7 @@ export function createRucher(paper: Material, prepare: (root: Object3D) => Promi
       group.position.set(RUCHER.x - origin.x, RUCHER.z, origin.y - RUCHER.y);
       if (here !== guests) {
         drop(); here = guests; bees.count = guests.length; bees.visible = guests.length > 0;
-        guests.forEach(({ outfit, coat }, i) => { furs[i].set(coat?.fur ?? HONEY); const id = shownOf(outfit); if (id) void dress(i, id, guests); });
+        guests.forEach(({ outfit, coat }, i) => { furs[i].copy(furOf(coat)); const id = shownOf(outfit); if (id) void dress(i, id, guests); });
       }
       const flies = !calm && guests.length > 1;
       flaps.value = Number(flies);
