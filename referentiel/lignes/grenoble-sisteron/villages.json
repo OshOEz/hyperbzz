@@ -1,0 +1,11 @@
+[
+  { "id": "grenoble", "s": 0, "name": "Trois-Massifs-de-Miel", "place": "Grenoble", "kind": "stilts" },
+  { "id": "vizille", "s": 20420, "name": "Allées-de-Cire", "place": "Vizille", "kind": "roofs" },
+  { "id": "ponsonnas", "s": 45400, "name": "Vertige-de-Miel", "place": "Ponsonnas", "kind": "mast" },
+  { "id": "sautet", "s": 60600, "name": "Retenue-de-Nectar", "place": "Ambel", "kind": "barge" },
+  { "id": "etroits", "s": 76500, "name": "Étroits-de-Propolis", "place": "Dévoluy", "kind": "air" },
+  { "id": "montmaur", "s": 97420, "name": "Pré-au-Pollen", "place": "Montmaur", "kind": "clearing" },
+  { "id": "serres", "s": 120770, "name": "Roche-en-Alvéoles", "place": "Serres", "kind": "ledge" },
+  { "id": "meouge", "s": 144560, "name": "Châteauneuf-l’Essaim", "place": "Val Buëch-Méouge", "kind": "canopy" },
+  { "id": "sisteron", "s": 164079.6, "name": "Cluse-du-Dard", "place": "Sisteron", "end": true }
+]
