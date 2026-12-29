@@ -115,3 +115,31 @@ Les lignes électriques sont franchies, jamais longées : dix fois en 63 kV, six
 grand poste de Creney.
 
 Les 326 carrés du relief qui touchent un plan d'eau de plus de 3 ha, les cinq grands lacs compris, se lisent sans trou.
+
+## Les villages d'abeilles
+
+Huit villages, tous choisis par l'agent, et le bout. Les noms de Reims et de Troyes sont ceux fixés pour tout le réseau. Les huit sortes sont celles que propose l'outil.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Bulles-de-Nectar | Reims | `clearing` | `roofs` | Au sol, sur le parvis, au pied de la cathédrale |
+| 21,7 | Cuvée-de-Nectar | Trépail | `mast` | `roofs`, `air` | 62 m sous la ligne, dans le village de vignerons, là où la forêt de Verzy tombe sur les vignes |
+| 46,7 | Jard-aux-Pollens | Châlons-en-Champagne | `canopy` | `clearing`, `air` | Dans les grands arbres, 100 m après la cathédrale. Le Jard est le grand jardin de la ville |
+| 68,1 | Marne-en-Miel | Ablancourt | `barge` | `stilts`, `canopy`, `air` | Sur l'étang du Bois Nolin, l'une des gravières que la Marne a remplies |
+| 86,1 | Peupliers-de-Propolis | Norrois | `stilts` | `clearing`, `canopy`, `air` | Au-dessus de la Marne, dans le pays des peupleraies ; les abeilles font la propolis avec leurs bourgeons. Le château est à 500 m |
+| 102,9 | Torchis-de-Miel | Châtillon-sur-Broué | `roofs` | `clearing`, `canopy`, `air` | Sur les toits du village à pans de bois, derrière la digue du lac du Der |
+| 127,8 | Castel-aux-Essaims | Brienne-le-Château | `air` | `clearing`, `canopy` | Suspendu 30 m au-dessus du flanc de la butte, 200 m avant le château |
+| 149,7 | Anse-au-Nectar | Géraudot | `canopy` | `clearing`, `air` | Dans les arbres de la rive, entre les anses du lac d'Orient et l'église |
+| 169,2 | Vitrail-de-Cire | Troyes | arrivée | | La place Saint-Pierre ; premier village de `troyes-auxerre` |
+
+Les écarts entre deux villages : 21,7 ; 25 ; 21,4 ; 18 ; 16,7 ; 24,9 ; 21,9 ; 19,5 km.
+
+| | Obtenu | Pour 8 villages et plus |
+|---|---|---|
+| En bas (`clearing`, `mast`, `barge`, `stilts`) | quatre, 50 % | 35 à 50 % |
+| Entre deux (`canopy` deux fois, `roofs`) | trois, 38 % | 35 à 55 % |
+| En l'air | un, 13 % | 5 à 15 % |
+| Une même sorte | deux fois au plus, 25 % | 30 % au plus |
+| Sortes différentes | 7 | cinq au moins |
+
+Aucune route n'arrive à Reims. Après Troyes, `troyes-auxerre` commence par une clairière et cette route finit dans les arbres : aucune sorte ne se suit.
