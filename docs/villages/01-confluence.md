@@ -327,6 +327,7 @@ Au cadrage de la photo, `--place 1.3,29.5,9.2,2.5,15.3`, le 2026-12-29.
 
 Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 420 160 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 2 989 872 vues (grille de `outils/budget-villages.mjs`) : jamais plus de 435 000 triangles ni de 135 appels, seuils sous lesquels l'outil ne donne pas le chiffre exact. Mesuré avec les grands chênes, après la fusion de Montélimar.
 Le genre `grove` donnait le même rang d'arbres, mais avec un appel de plus, 150 en tout : les chênes (`oak`) vont dans un maillage qui existe déjà.
+**Assise, depuis la règle commune du 2026-12-29** ([conception](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), section 3) : la vue descend de 10° et ne tourne pas. La tour se voit en entier, la cour, la maison de droite et le Rhône restent dans l'image. Depuis sa chaise : 392 254 triangles et 136 appels au pire, 408 013 et 145 vue tournée.
 **Il reste un seul appel de dessin** : un modèle ou une teinte de plus doit prendre la place d'un autre.
 
 Sol fin : `land.flat` reste à 0,3 m. Le village n'a pas de marches, et cette tolérance n'ajoute pas plus de 12 cm de sol au pied d'une maison.

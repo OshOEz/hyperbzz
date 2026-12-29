@@ -1,5 +1,6 @@
 // Lightens one building for the game: node batiment.mjs <raw.glb> <out.glb> --triangles 4000 --height 3.6 [--turn 90] [--size 1024] [--mirror]
 // `--cut 2.1 --above 7 --keep front` keeps what is in front of that depth and above that height, in metres, and puts the origin on the axle cut there: the sails of a mill. `--keep back`: the rest.
+// `--cut=-3 --keep left` keeps what is to the left of that width, `--keep right` the rest, and centres it: the tower at the end of a wall, then the wall.
 // `--mirror` swaps left and right, once turned: for a picture that shows the other side.
 // The result is in metres, stands on y = 0, is centred on x and z, and its front looks towards +Z.
 // Keeps the normal map (texture baking), unlike alleger.mjs, and touches no other file. Each vertex says how much of the sky it sees, `_AO`: see ombre.mjs.
@@ -13,7 +14,7 @@ import { occlusion } from './ombre.mjs';
 
 const { values, positionals: [input, output] } = parseArgs({ allowPositionals: true, options: { mirror: { type: 'boolean' }, ...Object.fromEntries(['triangles', 'height', 'turn', 'size', 'cut', 'above', 'keep'].map((name) => [name, { type: 'string' }])) } });
 const triangles = Number(values.triangles), height = Number(values.height), degrees = Number(values.turn ?? 0), SIZE = Number(values.size ?? 1024), cut = Number(values.cut), above = Number(values.above ?? 0), { keep } = values;
-if (!output || !(triangles > 0 && height > 0 && SIZE > 0) || !Number.isFinite(degrees) || (keep && !(['front', 'back'].includes(keep) && Number.isFinite(cut + above)))) throw new Error('arguments : voir le début du fichier');
+if (!output || !(triangles > 0 && height > 0 && SIZE > 0) || !Number.isFinite(degrees) || (keep && !(['front', 'back', 'left', 'right'].includes(keep) && Number.isFinite(cut + above)))) throw new Error('arguments : voir le début du fichier');
 
 /** Applies the node's own transform, then turns, scales and centres the vertices themselves: the engine reads positions as metres. */
 function place(prim, root) {
@@ -47,6 +48,17 @@ function split(prim) {
   if (keep === 'front') position.setArray(new Float32Array(Array.from({ length: position.getCount() }, (_, i) => position.getElement(i, []).map((v, j) => v - (hub[j] ?? cut))).flat()));
 }
 
+/** Keeps one side of the plane x = cut, and puts its middle on the origin. The triangles across it stay on both sides. */
+function part(prim) {
+  const position = prim.getAttribute('POSITION'), indices = prim.getIndices().getArray(), at = (i) => position.getElement(i, []), kept = [];
+  for (let t = 0; t < indices.length; t += 3) { const ids = [...indices.subarray(t, t + 3)]; if (ids.some((i) => (at(i)[0] < cut) === (keep === 'left'))) kept.push(...ids); }
+  const all = kept.map(at), [x, z] = [0, 2].map((j) => { const [low, high] = all.reduce(([a, b], p) => [Math.min(a, p[j]), Math.max(b, p[j])], [Infinity, -Infinity]); return (low + high) / 2; });
+  if (!kept.length || kept.length === indices.length) throw new Error('rien à couper à cette largeur');
+  console.log(`milieu gardé en x ${x.toFixed(2)}, z ${z.toFixed(2)}`);
+  prim.getIndices().setArray(new Uint32Array(kept));
+  position.setArray(new Float32Array(Array.from({ length: position.getCount() }, (_, i) => { const [a, y, b] = at(i); return [a - x, y, b - z]; }).flat()));
+}
+
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE);
 const doc = await io.read(input), root = doc.getRoot();
 const prims = root.listMeshes().flatMap((mesh) => mesh.listPrimitives());
@@ -55,7 +67,7 @@ const [prim] = prims, material = prim.getMaterial(), color = material.getBaseCol
 const xmp = (await sharp(color.getImage()).metadata()).xmp?.toString('utf8');
 
 place(prim, root);
-if (keep) split(prim);
+if (keep) (['left', 'right'].includes(keep) ? part : split)(prim);
 
 const before = prim.getIndices().getCount() / 3;
 if (before > triangles) {

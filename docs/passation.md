@@ -710,7 +710,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   dessin dans `scene/decor.ts` et `scene/foliage.ts`. Les lignes qui finissent à moins de 3 km le montrent aussi : `sisteron-valensole` et `toulon-valensole` finissent maintenant à près de 3 km.
 - **Plusieurs villages par ligne** ([conception](superpowers/specs/2026-12-28-villages-3d-haltes-design.md), étapes 1 et 3 faites) : `decor.json` est une liste ; `halt` désigne la halte, sans lui c'est le village de
   l'arrivée. `scale` agrandit une pièce et tout ce qui s'y accroche par `on`. Un village est libéré à plus de 3 km. La halte qui a un village dans `decor.json` est « modelée » (section 7, étape 3) : ni
-  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Deux le sont : Lyon ([fiche](villages/01-confluence.md) : ses écarts et son budget) et Mirabeau (Les Balcons de la Durance, plus bas).
+  maisons-ruches, ni emblème, ni chalet, et l'habitante est au sol. Quatre le sont : Lyon ([fiche](villages/01-confluence.md) : ses écarts et son budget), Malataverne (La Cour du Nougat, [fiche](villages/03-montelimar.md)), Bédarrides (L'Enclos du Mistral, plus bas) et Mirabeau (Les Balcons de la Durance, plus bas).
 - **Le terrain à plusieurs hauteurs** (étape 1 de la même conception, faite) : `levels`, `water` et `woods` dans `land`, `up` compté depuis `z`. Lyon et Les Balcons de la
   Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
   Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
@@ -719,6 +719,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
 - **Le budget tient au nouveau lieu, avec 12 778 triangles et 1 appel de dessin de marge** (« La ligne passe par les vrais lieux des photos », plus bas). Tout ajout remplace quelque chose. Mesure : `outils/budget-villages.mjs`.
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
+- **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), sur `feat/villages-3d-comtat`, le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
+  téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
 - **Cinq villages préparés, étapes 1 à 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md), [Vosges](villages/14-vosges.md), [Occitanie](villages/18-occitanie.md). Vingt-huit bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
   Aucun modèle ne manque. Prochaine action pour chacun : le plan, par un Architecte neuf. À trancher : où l'abeille se pose dans le Doubs, dont la tour n'a pas de replat en saillie.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
@@ -744,8 +746,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 
 - **Budget, vue tournée** : 424 932 triangles (km 283,375) et 144 appels au pire. Tout ajout remplace quelque chose.
 - **Autour du village, pour le vol libre du lot 2** : 435 847 triangles et 146 appels au pire (474 219 avant). La clé `crowd` de `land` coupe en quatre les groupes serrés de vrais arbres à moins de 600 m : seuls les plus proches gardent leur forme détaillée. Aucun arbre ne bouge ; le prix est en appels.
+- **Tranché par OshOEz le 2026-12-29** : assise, l'abeille a son village en face, ici comme au Comtat. La vue au repos tourne et descend (`faces` dans `sites.json`, écrit par `outils/villages.mjs` pour toute halte modelée) ; la gare n'a pas bougé.
 - **Les Pavillons de Zinc tiennent aussi en vol libre** : 442 803 triangles et 142 appels au pire (471 366 avant), avec `crowd` 60. La clé `crowdWithin` borne cette coupe à 260 m du village au lieu de 600 : sans elle, les appels montaient à 155.
-- **À trancher par OshOEz** : assise à l'auberge, l'abeille regarde le défilé et a le village au-dessus d'elle. Le voir en face demanderait de déplacer la gare ou de choisir une autre sorte de halte.
 - **Après tout changement de `line` ou de `levels`** : `node outils/villages.mjs lyon-valensole`, puis `node outils/auberges.mjs`. La sorte `cime` a besoin des arbres sous l'auberge.
 - **Pas vérifié** : un vrai téléphone ; une comparaison par un agent neuf.
 

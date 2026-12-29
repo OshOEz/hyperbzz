@@ -417,6 +417,8 @@ Triangles et appels : au pire, vue tournée, du km 147 au km 149,4 (`outils/budg
 
 L'auberge de la halte, calculée par `outils/villages.mjs` sur le terrain modelé, passe de [−17,4 ; −18,62 ; 4,4] à [−9,4 ; −18,3 ; −6,6] (à droite, en haut, devant). La vue au repos fait un tour entier, au lieu de −120° à 80°. La gare et le tracé n'ont pas bougé.
 
+**Assise, le village est en face d'elle (OshOEz, 2026-12-29).** Il était sur sa gauche, hors de l'image. La vue au repos tourne de 42° et descend de 4° : `faces` dans `sites.json` ([conception](../superpowers/specs/2026-12-28-villages-3d-haltes-design.md), section 3). Sur ordinateur, on voit la tour, le mur et le four ; sur un téléphone droit, le four, la lavande et les cyprès, la tour reste à gauche de l'image. Vu de jour seulement. Depuis sa chaise : 347 422 triangles et 130 appels au pire, 391 168 et 143 vue tournée.
+
 ### Ce qui reste, comparé à la photo
 
 - **La plaine** : champs d'un seul ton, vides entre les bosquets ; la photo a des dizaines de bosquets. Au-delà, les collines réelles restent vert d'eau et un bois vu en bloc vert sombre : la teinte ne les atteint pas.

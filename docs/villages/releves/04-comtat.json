@@ -1,6 +1,6 @@
 {
  "picture": "../../../explorations/e6-atelier/bruts/villages/04-comtat/ambiance/04-comtat-jour.png",
- "horizon": 20,
+ "horizon": 20, "shrink": 1.055,
  "buildings": [
   {"name":"auberge","model":"village-comtat-auberge","marks":{"foot-front-right":[924,448]},"points":[{"at":[-6.34,4.63,5.47],"px":[658,318]},{"at":[6.23,4.63,5.65],"px":[921,343]},{"at":[6.37,4.62,-5.51],"px":[1018,318]},{"at":[4.72,0,5.4],"px":[880,437]},{"at":[-1,0,5.4],"px":[761,425],"check":true},{"at":[5.09,5.05,4.3],"px":[905,313],"check":true}]},
   {"name":"tour-de-la-porte","model":"village-comtat-tour","marks":{"foot-front-left":[1117,638],"foot-front-right":[1200,621]},"points":[{"at":[-1.68,9.23,1.66],"px":[1117,309]},{"at":[1.68,9.22,1.66],"px":[1213,303]},{"at":[-1.68,9.23,-1.68],"px":[1050,300]},{"at":[-0.65,0,1.4],"px":[1139,632]},{"at":[0.63,0,1.4],"px":[1167,628],"check":true},{"at":[-0.75,9.7,0.81],"px":[1128,288],"check":true}]},
@@ -11,13 +11,13 @@
   {"name":"haute-verte","model":"village-comtat-maison-haute","points":[{"at":[-4.71,4.55,2.78],"px":[250,314]},{"at":[5.13,4.62,2.91],"px":[295,322]},{"at":[5.13,4.48,-2.82],"px":[364,316]},{"at":[5.05,6.1,0],"px":[325,302]},{"at":[-4.62,6.15,-0.11],"px":[287,293],"check":true}]},
   {"name":"haute-tour","model":"village-comtat-maison-haute","points":[{"at":[-4.71,4.55,2.78],"px":[615,304]},{"at":[5.13,4.62,2.91],"px":[682,297]},{"at":[-4.65,4.48,-2.81],"px":[577,291]},{"at":[-4.62,6.15,-0.11],"px":[590,282]},{"at":[5.05,6.1,0],"px":[656,277],"check":true}]},
   {"name":"haute-fond","model":"village-comtat-maison-haute","points":[{"at":[-4.71,4.55,2.78],"px":[627,262]},{"at":[5.13,4.62,2.91],"px":[675,269]},{"at":[5.05,6.1,0],"px":[700,251]},{"at":[-4.62,6.15,-0.11],"px":[657,245]},{"at":[5.13,4.48,-2.82],"px":[752,284],"check":true}]},
-  {"name":"basse-gauche","model":"village-comtat-maison-basse","points":[{"at":[-4.06,2.24,2.21],"px":[181,389]},{"at":[4.1,2.34,2.21],"px":[284,378]},{"at":[-4.08,2.32,-2.26],"px":[132,374]},{"at":[1.71,0,2],"px":[246,420]},{"at":[-4.1,3.5,0],"px":[157,361]},{"at":[4.1,3.5,0],"px":[253,349],"check":true}]},
-  {"name":"basse-devant","model":"village-comtat-maison-basse","points":[{"at":[-4.08,2.32,-2.26],"px":[543,487]},{"at":[-4.1,3.5,0],"px":[603,473]},{"at":[4.1,2.34,2.21],"px":[722,480]},{"at":[4.1,3.5,0],"px":[671,447]}]},
+  {"name":"basse-gauche","model":"village-comtat-maison-pignon","points":[{"at":[-3.1,2.23,2.15],"px":[181,389]},{"at":[3.1,2.25,2.15],"px":[284,378]},{"at":[-3.1,2.21,-2.15],"px":[132,374]},{"at":[0.05,0,1.7],"px":[246,420]},{"at":[-3.03,3.26,0],"px":[157,361]},{"at":[3.05,3.21,0],"px":[253,349],"check":true}]},
+  {"name":"basse-devant","model":"village-comtat-maison-pignon","points":[{"at":[-3.1,2.21,-2.15],"px":[543,487]},{"at":[-3.03,3.26,0],"px":[603,473]},{"at":[3.1,2.25,2.15],"px":[722,480]},{"at":[3.05,3.21,0],"px":[671,447]}]},
   {"name":"haute-centre","model":"village-comtat-maison-haute","points":[{"at":[-4.71,4.55,2.78],"px":[780,283]},{"at":[-4.62,6.15,-0.11],"px":[822,262]},{"at":[5.05,6.1,0],"px":[871,270]},{"at":[5.13,4.48,-2.82],"px":[899,284]}]},
-  {"name":"basse-est","model":"village-comtat-maison-basse","points":[{"at":[4.1,2.34,2.21],"px":[1002,309]},{"at":[4.1,3.5,0],"px":[1024,290]},{"at":[4.12,2.34,-2.18],"px":[1043,301]},{"at":[-4.1,3.5,0],"px":[985,284]}]},
-  {"name":"basse-porte","model":"village-comtat-maison-basse","points":[{"at":[-4.08,2.32,-2.26],"px":[967,439]},{"at":[-4.1,3.5,0],"px":[1022,418]},{"at":[-4.06,2.24,2.21],"px":[1066,456]},{"at":[-3.88,0,-2.04],"px":[972,478]}]},
-  {"name":"basse-droite","model":"village-comtat-maison-basse","points":[{"at":[4.1,2.34,2.21],"px":[1259,437]},{"at":[4.12,2.34,-2.18],"px":[1333,421]},{"at":[4.1,3.5,0],"px":[1297,407]},{"at":[-4.1,3.5,0],"px":[1223,393]}]},
-  {"name":"basse-droite-fond","model":"village-comtat-maison-basse","points":[{"at":[4.1,2.34,2.21],"px":[1258,380]},{"at":[4.12,2.34,-2.18],"px":[1315,375]},{"at":[4.1,3.5,0],"px":[1290,359]}]}
+  {"name":"basse-est","model":"village-comtat-maison-pignon","points":[{"at":[3.1,2.25,2.15],"px":[1002,309]},{"at":[3.05,3.21,0],"px":[1024,290]},{"at":[3.1,2.24,-2.15],"px":[1043,301]},{"at":[-3.03,3.26,0],"px":[985,284]}]},
+  {"name":"basse-porte","model":"village-comtat-maison-pignon","points":[{"at":[-3.1,2.21,-2.15],"px":[967,439]},{"at":[-3.03,3.26,0],"px":[1022,418]},{"at":[-3.1,2.23,2.15],"px":[1066,456]},{"at":[-2.96,0,-1.9],"px":[972,478]}]},
+  {"name":"basse-droite","model":"village-comtat-maison-pignon","points":[{"at":[3.1,2.25,2.15],"px":[1259,437]},{"at":[3.1,2.24,-2.15],"px":[1333,421]},{"at":[3.05,3.21,0],"px":[1297,407]},{"at":[-3.03,3.26,0],"px":[1223,393]}]},
+  {"name":"basse-droite-fond","model":"village-comtat-maison-pignon","points":[{"at":[3.1,2.25,2.15],"px":[1258,380]},{"at":[3.1,2.24,-2.15],"px":[1315,375]},{"at":[3.05,3.21,0],"px":[1290,359]}]}
  ],
  "ground": [
   {"kind":"rampart","note":"6 enceinte, face de devant, vue : de T1 (gauche) à la porte, par T2 T3 T4 T5 T6 ; axe des tours","size":4.97,"line":[[69.1,427],[83.8,462.2],[164.1,511.7],[360.2,590.5],[605,636.6],[970.4,629.3],[1084.8,630.2]]},
