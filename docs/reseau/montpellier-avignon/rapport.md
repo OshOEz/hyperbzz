@@ -71,7 +71,7 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur les carreaux. Le vol va
 | Carreau le plus lourd | `845_6318`, à Avignon : 287 Ko |
 
 - **LiDAR HD** partout, sauf dans une partie de sept carreaux sur le Rhône, du km 113,2 au km 116,4, comblée par le MNS corrélé. Aucun arbre inconnu.
-- **Aucun carreau corrigé à la main.**
+- **Une altitude corrigée à la main**, d'un demi-mètre, au bord nord de `825_6316`, pour que deux carreaux se joignent : voir `sources.md`.
 - **Le plus grand écart sans emplacement d'objet est de 3 120 m, à partir du km 78,6** : la garrigue avant le pont Saint-Nicolas. Le village du km 81,4 le coupe.
 - Les durées de fabrication n'ont pas été relevées : elle s'est faite en plusieurs essais.
 
@@ -183,6 +183,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 - `referentiel/SOURCES.md` : le paragraphe `montpellier-avignon/`, depuis `referentiel/lignes/montpellier-avignon/sources.md` ; les totaux de `carreaux/` (+ 445) et de `lointain/`
   (+ 33), moins ce que `narbonne-montpellier` aura déjà apporté ; et la ligne « `montpellier-avignon/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées
   depuis les carreaux par `outils/villages.mjs` ».
+- `referentiel/SOURCES.md` encore : la ligne de `825_6316` au tableau des corrections.
 - `referentiel/reseau.json` : Montpellier → Nîmes, à passer à l'état fait, 68,2 km tracés pour 48 inscrits ; Nîmes → Avignon, de même, 64,9 km jusqu'au palais pour 39,7 inscrits, ou
   80,7 km jusqu'au raccord.
 - `docs/passation.md` : l'état de la route, le dépassement de Nîmes, les arches du pont du Gard et du pont d'Avignon.

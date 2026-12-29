@@ -40,4 +40,9 @@ repris de `lyon-valensole`, la fabrique n'a pas pu refaire cette recherche : leu
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main.
+Une seule, à la main, le 2026-12-29 : pour un point partagé par deux carreaux, le service de l'IGN donne une altitude différente d'une requête à l'autre. Le carreau du
+sud prend celle de son voisin, pour que les bords se joignent. Le point est à Remoulins, à 50 m de la ligne, au km 101,6.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `825_6316` | bord nord, 110 m à l'est du coin | 23,9 m | 24,4 m |
