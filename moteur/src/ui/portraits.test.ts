@@ -4,7 +4,7 @@ import en from '../../../traductions/en.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { Brief, Player, Scene, State } from '../../../commun/api.ts';
 import { fakePage, type FakeNode } from './dom.fake.ts';
-import { createPass, createPortraits, inStrip, nameOf, otherWaiting, whereOf } from './portraits.ts';
+import { createPass, createPortraits, guestsOf, inStrip, nameOf, otherWaiting, whereOf } from './portraits.ts';
 
 const bee = (sister: number, facts: Partial<Brief> = {}): Brief => ({ sister, town: 'marseille', nth: 1, phase: 'flying', km: 0, halt: null, landsAt: null, energy: 100, outfit: [], arrivedAt: null, talk: false, canLeave: false, ...facts });
 const player = (bees: Brief[], seats: number, scenes: Scene[] = []): Player => ({ now: 0, pace: 1, pseudo: 'Miellette', level: seats, km: 0, nextAt: 100, hours: 0, villages: 0, seats, bees, cards: [], items: [], scenes, badges: [], canMove: false });
@@ -17,6 +17,13 @@ test('in the strip: those on their way, the one on show, and one who has arrived
   const scene: Scene = { id: 1, t: 0, kind: 'wheel', sister: 3, stage: 1, gift: null }, there = { phase: 'arrived' } as const, bees = [bee(1, there), bee(2), bee(3, there), bee(4, { ...there, talk: true })];
   assert.deepEqual([inStrip(player(bees, 2, [scene]), 2), inStrip(player(bees, 2), 2), inStrip(player([bee(1, there), bee(2, there)], 2), 2)].map(all => all.map(({ sister }) => sister)), [[2, 3, 4], [2, 4], [2]]);
   assert.deepEqual([otherWaiting(player([bee(1, { canLeave: true }), bee(2)], 2), 1), otherWaiting(player([bee(1), bee(2, { talk: true })], 2), 1)?.sister], [undefined, 2]);
+});
+test('at the little hive: five at most of those who have arrived, never the one on show, and not always the same ones', () => {
+  const there = (sister: number) => bee(sister, { phase: 'arrived', outfit: [`${sister}`] }), all = player([...[1, 2, 3, 4, 5, 6, 7].map(there), bee(8)], 5);
+  assert.deepEqual([guestsOf(player([there(1), bee(2)], 2), 1), guestsOf(player([there(1), bee(2)], 2), 2)], [[], [['1']]]);
+  const seen = Array.from({ length: 40 }, () => guestsOf(all, 7).map(([item]) => item));
+  assert.ok(seen.every(names => new Set(names).size === 5 && !names.includes('7') && !names.includes('8')));
+  assert.equal(new Set(seen.flat()).size, 6);
 });
 test('one button for each bee, which says why she waits, and the seats left; a touch passes to her', () => {
   const { page } = fakePage(), passed: number[] = [], { bar, show } = createPortraits(fr, sister => { passed.push(sister); }), node = bar as unknown as FakeNode;

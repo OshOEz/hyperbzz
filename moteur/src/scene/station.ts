@@ -101,8 +101,8 @@ const handsOf = (t: number): Box[] => { const { hour, minute } = handsAt(t); ret
 // One texture atlas for all that is written: the sign above, the face of the clock under it.
 type Cut = [x: number, y: number, width: number, height: number]; // pixels, from the top left
 const SHEET = { width: 512, height: 1024 }, ON_SIGN: Cut = [0, 0, 512, 256], ON_PLATE: Cut = [0, 256, 340, 128], ON_BACK: Cut = [0, 384, 340, 128], ON_DIAL: Cut = [384, 256, 128, 128];
-/** The boards of the villages: scene/village.ts hangs them. */
-export const ON_BOARD: Record<Words, Cut> = { nofly: [384, 384, 128, 128], step: [0, 512, 256, 170], floor0: [256, 512, 256, 170], floor1: [0, 682, 256, 170], floor2: [256, 682, 256, 170], floor3: [0, 852, 256, 170] };
+/** The boards of the villages, which scene/village.ts hangs, and that of scene/rucher.ts. */
+export const ON_BOARD: Record<Words, Cut> = { nofly: [384, 384, 128, 128], step: [0, 512, 256, 170], floor0: [256, 512, 256, 170], floor1: [0, 682, 256, 170], floor2: [256, 682, 256, 170], floor3: [0, 852, 256, 170], rucher: [256, 852, 256, 170] };
 export function cutOut(geometry: BufferGeometry, [x, y, w, h]: Cut): BufferGeometry {
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / SHEET.width, 1 - (y + (1 - uv.getY(i)) * h) / SHEET.height);

@@ -1,6 +1,7 @@
 // The strip of portraits: one button for each bee of the player, what she waits for, and the seats still free (conception of the collection, section 5.6). Also her drawing and her card, for the other screens. The shapes are original drawings, made by code.
 import type { Brief, Player } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
+import { GUESTS } from '../../../commun/plateau.ts';
 import type { Town } from '../../../commun/towns.ts';
 import towns from '../../../referentiel/villes.json' with { type: 'json' };
 import type { Net } from '../net.ts';
@@ -33,6 +34,10 @@ export const otherWaiting = ({ bees }: Player, shown: number | null): Brief | un
 /** Those on their way, and the one on show. One who has arrived stays as long as she has something to tell. */
 export const inStrip = ({ bees, scenes }: Player, shown: number | null): Brief[] =>
   bees.filter(({ sister, phase, talk }) => phase !== 'arrived' || sister === shown || talk || scenes.some(scene => scene.sister === sister));
+
+/** The outfits of the bees at the little hive of Valensole: drawn among all those who have arrived, without the one on show. */
+export const guestsOf = ({ bees }: Player, shown: number | null, random = Math.random): string[][] =>
+  bees.filter(({ sister, phase }) => phase === 'arrived' && sister !== shown).map(({ outfit }) => ({ outfit, at: random() })).sort((a, b) => a.at - b.at).slice(0, GUESTS).map(({ outfit }) => outfit);
 
 /** `pass`: shows the bee of this rank. */
 export function createPortraits(texts: Texts, pass: (sister: number) => void): { bar: HTMLElement; show(player: Player | null, shown: number | null): void } {

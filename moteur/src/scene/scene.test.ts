@@ -25,7 +25,7 @@ import { leanLimits, wantedTiles } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien' };
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien', rucher: 'Le petit Rucher' };
 before(async () => {
   const image = { addEventListener(name: string, done: () => void) { if (name === 'load') queueMicrotask(done); }, removeEventListener() {} };
   Object.assign(globalThis, {

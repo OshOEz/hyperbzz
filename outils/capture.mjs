@@ -1383,6 +1383,21 @@ if (options.page === 'rangee') {
     await rowFits('plateau, the four buttons');
     const focus = await page.evaluate(() => document.activeElement.id);
     if (focus !== 'plateau') report(`after the flight the focus is on ${focus || 'nothing'}, not on plateau`);
+    // The little hive: she is alone there with her deck, then five of the nine others who have arrived are there too, on a phone and on a desktop.
+    await click('#vision'); await picture('rucher-seule', 'arrived', '', 4000); await click('#vision');
+    const { flight: over } = await store.bee(1), wear = ['acc-bob', 'acc-canotier', 'acc-casquette', 'acc-couronne-miel', 'acc-lunettes-aviateur', 'acc-sac-a-dos', 'acc-pot-miel', 'acc-bonnet-pompon', 'acc-echarpe'];
+    for (const item of wear) await store.addBee(1, { town: 'lyon', outfit: [item] }, line.version, { ...over, t: over.t - 24 * HOUR });
+    /** Shows the first one again: the page opens on the last that arrived. Then her landscape, and the way out over the plateau. */
+    const hive = async (name) => {
+      await page.reload(); await page.waitForSelector('body[data-game=arrived]', { timeout: 180_000 }); await ready(page);
+      await click('#vision'); await picture(`${name}-cinq`, 'arrived', '', 4000); await click('#vision');
+      await click('#plateau'); await said(page, 'Pose le pouce'); await picture(`${name}-cinq-depart`, 'arrived', 'Rentrer', 500);
+      await page.keyboard.down('ArrowDown'); await page.waitForTimeout(2500); await page.keyboard.up('ArrowDown'); await picture(`${name}-cinq-de-pres`, 'arrived', 'Rentrer'); await page.keyboard.press('Escape');
+    };
+    await hive('rucher');
+    const cookies = await page.context().cookies(), phone = page;
+    page = await open('bureau'); await page.context().addCookies(cookies); await hive('bureau-rucher'); await checkShaders(page, 'plateau, bureau'); await page.context().close();
+    page = phone; await page.waitForTimeout(1000);
     clock.t += 9 * HOUR; await read(); // the night, and she comes out all the same
     await click('#plateau');
     await picture('nuit', 'arrived', 'Rentrer', 6000);

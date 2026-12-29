@@ -34,7 +34,7 @@ import { createNews } from '../ui/notice.ts';
 import { writePassport } from '../ui/passport.ts';
 import type { Outline } from '../ui/place.ts';
 import { createProfile } from '../ui/profile.ts';
-import { createPass, createPortraits, nameOf, otherWaiting } from '../ui/portraits.ts';
+import { createPass, createPortraits, guestsOf, nameOf, otherWaiting } from '../ui/portraits.ts';
 import { createReplay, type Show } from '../ui/replay.ts';
 import { createScenes } from '../ui/scenes.ts';
 import { answered, createRead, writeSheet } from '../ui/sheet.ts';
@@ -110,6 +110,13 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   const passing = createPass(net, fail), portraits = createPortraits(texts, sister => passTo(sister));
   /** Her journey is asked for at once: it comes while the picture fades. */
   const passTo = (sister: number) => { const bee = net.player?.bees.find(bee => bee.sister === sister); if (bee) journeys.known(bee.town); passing.pass(sister); };
+  let visit = '', there: string[][] = [];
+  /** Who is at the little hive: drawn once for each visit, as she gets there or goes out over the plateau. */
+  const guests = (phase: string): string[][] => {
+    const now = `${net.sister}/${phase}/${free.on}`;
+    if (net.player && now !== visit) { visit = now; there = guestsOf(net.player, net.sister); }
+    return there;
+  };
   /** On the plateau, at any hour: the flight deck waits behind. */
   const fly = () => { page.close(); journal.close(); map.close(); if (buttons.view !== 'tunnel') buttons.toggle(); free.enter(); };
   const goOut = () => send(async () => { const wrong = await net.out(); if (net.state?.plateau?.outAt) fly(); return wrong; });
@@ -225,7 +232,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         }
         const { flight, weather, speed, forecast, outfit } = state, halt = state.halt?.name ?? null, offer = offerOf(state), air = airAt(net.state!, net.receivedAt, localNow);
         const flown = state.plateau && free.next(seconds, { t: state.now, weather: state.plateau.weather, air });
-        if (flown) return Object.assign(flown, { outfit });
+        if (flown) return Object.assign(flown, { outfit, guests: guests(flight.phase) });
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
         deck.show(reading, { weather, halt, windUnknown: flight.phase === 'arrived' && !state.skyKnown }, localNow); // on her way, the calm that stands in is the air she flies in
         if (screen === 'waiting') bulletin.show(state);
@@ -241,7 +248,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         else if (action && (buttons.view !== 'tunnel' || map.on)) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer, others(state.now));
         scenes.next(!born && !past && !act && !passing.step && !document.querySelector('dialog[open]')); // once she has landed under the player's eyes
         if (!past) kept = { ...drawn, cut: false, outfit };
-        return Object.assign(drawn, { outfit, dressing: trunk.on, strip: !portraits.bar.hidden }); // in a replay too: what she wears is not kept (choix de l'agent)
+        return Object.assign(drawn, { outfit, guests: guests(flight.phase), dressing: trunk.on, strip: !portraits.bar.hidden }); // in a replay too: what she wears is not kept (choix de l'agent)
       },
     },
   };
