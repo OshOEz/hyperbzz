@@ -123,13 +123,15 @@ Le nom de la commune change 43 fois sur cinq kilomètres, à partir du km 111,9 
 Douze villages d'abeilles et l'arrivée à Chalon, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans
 `referentiel/lignes/auxerre-chalon/feuille-de-route.md`. `node outils/villages.mjs auxerre-chalon --controle` : « 12 villages, every check holds », sans aucune note.
 
-- **Répartition** : six villages en bas (50 %), cinq entre deux (42 %), un en l'air (8 %) ; sept sortes, `canopy` trois fois au plus. Tout est dans la fourchette. Avec cette ligne, le
-  réseau de cet arbre est à 47 %, 40 % et 13 %.
-- **Écarts** : de 15 à 24,8 km. Le plus court, d'Autun à Broye, fait 15,02 km.
-- **`planchers.mjs`** : les douze lignes disent « free », et la vue la plus basse est à 0,7 m, à Vézelay.
-- **Un seul écart à la proposition de l'outil**, à Gouloux : `canopy` au lieu de `ledge`.
-- **Ce qui n'a pas tenu** : aucun village en pente (`ledge`). À Chastellux, à Gouloux et à Châtel-Moron, les pentes sont boisées, et `planchers.mjs` y met l'auberge et les maisons
-  dans les arbres, alors que `--options` les propose. Pas de gare au milieu du lac des Settons : l'abeille y est à 5,5 m de l'eau, trop bas pour un village. Il est donc sur la queue du lac.
+- **Répartition** : six villages en bas (50 %), cinq entre deux (42 %), un en l'air (8 %) ; sept sortes, `clearing` trois fois au plus. Tout est dans la fourchette. Avec cette ligne,
+  le réseau de cet arbre est à 47 %, 40 % et 13 %, lui aussi dans la fourchette. Les sortes sont celles que l'outil propose, sans écart.
+- **Écarts** : de 15,1 à 24,5 km.
+- **`planchers.mjs`** : les douze lignes disent « free », et la vue la plus basse est à 1 m, à Saint-Moré. Aucun village ne dépasse les 280 boîtes que le moteur accepte ; Le Creusot est
+  juste au plafond, à 280.
+- **Ce qui n'a pas tenu** :
+  - un mât au sud de Vézelay : ce serait le onzième du réseau, pour dix permis. Le village est dans la pente nord, parmi les vignes, avant la basilique ;
+  - des villages en pente (`ledge`) à Chastellux, à Gouloux et à Châtel-Moron : les pentes y sont boisées, et `planchers.mjs` met l'auberge et les maisons dans les arbres ;
+  - une gare au milieu du lac des Settons : l'abeille y est à 5,5 m de l'eau, trop bas pour un village. Il est donc sur la queue du lac.
 - **Vues de dessus** : les douze regardées. Rien de mal posé. À Châtel-Moron, une haie basse passe à quelques mètres devant les maisons, et la ligne à 400 kV est 380 m derrière la gare.
 - **Pour les routes voisines** : le premier village est `barge`, après `air` (`sens-auxerre`) et `mast` (`troyes-auxerre`) ; le dernier est `clearing`, avant `stilts` (`chalon-lyon`).
 - **Sorte neuve proposée** : aucune.

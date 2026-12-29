@@ -152,28 +152,27 @@ Douze villages, tous choisis par l'agent. Les noms d'Auxerre et de Chalon sont c
 | 0 | Horloge-de-Cire | Auxerre | `barge` | `stilts` | Des bateaux sur l'Yonne, au pont Paul-Bert, la vieille ville derrière |
 | 18,8 | Cure-de-Miel | Deux Rivières | `stilts` | `clearing`, `canopy`, `ledge` | Sur l'Yonne, à Cravant, 500 m avant le confluent où l'on prend la Cure |
 | 36,2 | Grotte-aux-Alvéoles | Saint-Moré | `clearing` | | Le pré au creux de la seconde boucle, face aux falaises des grottes d'Arcy |
-| 54,3 | Colline-aux-Essaims | Vézelay | `mast` | `canopy`, `ledge` | Le grand mât de la route : la pente sud de la colline, 63 m sous la gare, la basilique au-dessus |
-| 71,5 | Forteresse-de-Propolis | Chastellux-sur-Cure | `air` | `clearing`, `canopy` | Suspendu au-dessus des gorges de la Cure, 200 m après le château |
+| 53,2 | Colline-aux-Essaims | Vézelay | `ledge` | `clearing` | Dans la pente nord de la colline, parmi les vignes, près de la chapelle de la Cordelle ; la basilique est 500 m plus loin, tout en haut |
+| 71,8 | Forteresse-de-Propolis | Chastellux-sur-Cure | `air` | `canopy`, `ledge` | Suspendu au-dessus des gorges de la Cure, 500 m après le château |
 | 96,3 | Saut-du-Dard | Gouloux | `canopy` | `ledge` | Dans la forêt, au bord de l'eau, 500 m avant le saut de Gouloux |
 | 111,7 | Morvan-sur-Miel | Moux-en-Morvan | `barge` | `stilts` | Sur la queue du lac des Settons |
 | 133,5 | Boulaie-au-Pollen | La Petite-Verrière | `canopy` | `clearing` | Les arbres au bord de la Celle, près du château de la Boulaye |
 | 154,3 | Tympan-de-Cire | Autun | `roofs` | `clearing`, `canopy` | Les toits de la vieille ville, 400 m avant la cathédrale et son tympan |
-| 169,3 | Papeterie-de-Cire | Broye | `canopy` | `clearing` | Les arbres d'un méandre, dans le vallon où finit le ruisseau de la Papeterie |
+| 169,3 | Papeterie-de-Cire | Broye | `clearing` | `canopy` | Un pré dans un méandre, au bas du vallon où descend le ruisseau de la Papeterie |
 | 184,6 | Pilon-au-Pollen | Le Creusot | `roofs` | `clearing` | Les toits au pied du marteau-pilon |
 | 207,1 | Coteau-des-Essaims | Châtel-Moron | `clearing` | | Un pré en haut de la côte chalonnaise, avant de basculer vers la Saône |
 | 229,5 | Nectar-sur-Saône | Chalon-sur-Saône | arrivée | | Le pont Saint-Laurent ; premier village de `chalon-lyon` |
 
-Les écarts entre deux villages : 18,8 ; 17,5 ; 18,1 ; 17,1 ; 24,8 ; 15,4 ; 21,8 ; 20,8 ; 15 ; 15,3 ; 22,4 ; 22,4 km.
+Les écarts entre deux villages : 18,8 ; 17,5 ; 16,9 ; 18,6 ; 24,5 ; 15,4 ; 21,8 ; 20,8 ; 15,1 ; 15,3 ; 22,4 ; 22,4 km.
 
-Les sortes sont celles que propose `outils/villages.mjs --options`, sauf une. **À Gouloux, `canopy` au lieu de `ledge`** : la pente y est couverte de bois, et
-cinq places essayées sur le versant mettaient l'auberge et les maisons dans les arbres. En haut des arbres, tout est libre.
+Les sortes sont celles que propose `outils/villages.mjs --options`, sans aucun écart. Aucun mât (`mast`) : le réseau en a déjà dix, son plafond.
 
 | | Obtenu | Règle, 8 villages et plus |
 |---|---|---|
-| En bas (`barge`, `stilts`, `clearing`, `mast`) | 6 villages, 50 % | 35 à 50 % |
-| Entre deux (`canopy`, `roofs`) | 5 villages, 42 % | 35 à 55 % |
+| En bas (`barge`, `stilts`, `clearing`) | 6 villages, 50 % | 35 à 50 % |
+| Entre deux (`ledge`, `canopy`, `roofs`) | 5 villages, 42 % | 35 à 55 % |
 | En l'air | 1 village, 8 % | 5 à 15 % |
-| Une même sorte | trois fois au plus (`canopy`), 25 % | 30 % au plus |
+| Une même sorte | trois fois au plus (`clearing`), 25 % | 30 % au plus |
 | Sortes différentes | 7 | cinq au moins |
 
 ## Ce que le tracé évite
