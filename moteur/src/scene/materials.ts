@@ -4,7 +4,7 @@ import {
   RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node, type Texture,
 } from 'three/webgpu';
 import {
-  Fn, attribute, bool, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
+  Fn, attribute, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
   positionLocal, positionView, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
@@ -151,10 +151,10 @@ const gust = (p: Vec2) => sin(dot(p, U.waves.xy).sub(U.beat.x).add(sin(dot(p, U.
 /** Lavender is what is violet: how many times more blue than green, in linear colours. It stays so under the snow and all year long (rules, section 7.4). */
 export const VIOLET = 1.3;
 const isViolet = (c: Vec3) => step(c.g.mul(VIOLET), c.b);
-/** Snow accumulation mask: what faces up whitens, the flattest first. The shape says what faces up, not the grain laid over it. */
-const snowed = (c: Vec3): Vec3 => {
+/** Snow accumulation mask: what faces up whitens, the flattest first. The shape says what faces up, not the grain laid over it, but for a crown of Texture: `up`. */
+const snowed = (c: Vec3, up: Node<'float'> = normalWorldGeometry.y): Vec3 => {
   const edge = mix(float(0.87), float(0.45), U.snow), violet = isViolet(c);
-  return mix(c, color('#e9eef8'), smoothstep(edge, edge.add(0.12), normalWorldGeometry.y).mul(U.snow).mul(violet.oneMinus()));
+  return mix(c, color('#e9eef8'), smoothstep(edge, edge.add(0.12), up).mul(U.snow).mul(violet.oneMinus()));
 };
 /** 1 for a green thing: leaves, meadows. */
 const leafy = (c: Vec3) => smoothstep(1, 1.25, c.g.div(max(c.r, c.b).add(1e-4)));
@@ -244,8 +244,8 @@ export function createMaterials(textured = false): Materials {
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
   tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
   const crown = grown(paint, varying(planted.w));
-  tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1))));
-  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; tree.maskNode = real.treeMask; tree.maskShadowNode = bool(true); }
+  tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1)), real?.treeUp));
+  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; }
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');

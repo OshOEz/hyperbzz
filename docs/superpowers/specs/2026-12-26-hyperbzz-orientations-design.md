@@ -529,7 +529,9 @@ Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première ve
 | Procedural textures, tiling texture à canaux regroupés (channel packing) | Herbe, terre, feuilles et fleurs : quatre gris dans une seule texture, calculée à l'ouverture |
 | Detail texturing à deux échelles, macro variation | Le grain du sol se répète tous les 2,5 et 10 m, et des taches de 50 et 500 m cassent la répétition |
 | Emboss bump mapping | Le relief du grain : la même texture relue un peu plus loin, du côté du soleil |
-| Normal transfer | Les rangs et les couronnes sont éclairés comme des volumes ronds, sans changer de forme |
+| Normal transfer | Les rangs sont éclairés comme des volumes ronds, sans changer de forme |
+| Spherical normals (2026-12-29, essai) | Chaque boule de feuilles d'un vrai arbre est éclairée, et enneigée, comme une sphère : ses facettes ne se voient plus. Aucun triangle de plus |
+| Procedural normal mapping sur les couronnes (2026-12-29, essai) | Des touffes d'environ 1 m et leur ombre, tirées du bruit qui sert déjà aux nuages et à l'eau |
 | Normal mapping procédural | Le galbe des tuiles canal |
 | Ambient occlusion peinte (baked) | Le pied des rangs et la terre entre eux s'assombrissent |
 | Percentage-closer filtering (PCF) plus large | Le bord des ombres est plus doux |
