@@ -1,7 +1,7 @@
 // What dresses a village of ours, from close by: stones, planks and plants, in triangles that carry their own normals. A leaf is not modelled: a card shows a whole sprig, cut out of one picture (alpha-tested
 // foliage cards, scene/foliage.ts), and takes the normal of the round plant that holds it (normal transfer).
 import { Color, Euler, IcosahedronGeometry, Matrix4, Quaternion, Vector3 } from 'three';
-import { lerp, put, type Sheet, type Triple } from './ground.ts';
+import { clamp, lerp, put, type Sheet, type Triple } from './ground.ts';
 
 /** Triangles on their way. uv: in the picture of the sprigs. flow: the normal, then the light of the lamps. The alpha of a colour: how much the wind moves it. */
 export type Heap = ReturnType<Sheet['at']>;
@@ -45,6 +45,30 @@ export function rod(heap: Heap, a: Vector3, b: Vector3, ra: number, rb: number, 
   const around = Array.from({ length: sides + 1 }, (_, i) => { const t = i / sides * 2 * Math.PI; return side.clone().multiplyScalar(Math.cos(t)).addScaledVector(other, Math.sin(t)); });
   for (let i = 0; i < sides; i++) for (const [k, end] of [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]) corner(heap, (end ? b : a).clone().addScaledVector(around[k], end ? rb : ra), around[k], FULL, FULL, paint, shade, sway[end]);
 }
+const BOULDERS = [0, 1, 2].map(detail => new IcosahedronGeometry(1, detail)); // 20, 80 and 180 triangles
+/** A boulder for the heap of the ground, whose material makes it rock (`soil` in scene/materials.ts): a rounded block cut by a few planes, that goes straight down into the ground, `size` its half sides. What it has under its foot is left out. */
+export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number, rnd: Rnd): void {
+  const p = BOULDERS[size.y < 0.4 ? 0 : size.y < 1.1 ? 1 : 2].getAttribute('position'), square = (v: number) => Math.sign(v) * Math.abs(v) ** 0.7, nameOf = (v: Vector3) => v.toArray().map(k => k.toFixed(2)).join();
+  const cuts = Array.from({ length: 9 }, () => ({ way: new Vector3(rnd() - 0.5, (rnd() - 0.4) * 0.8, rnd() - 0.5).normalize(), at: lerp(0.62, 0.95, rnd()) })), points = new Map<string, { at: Vector3; normal: Vector3 }>();
+  const corners = Array.from({ length: p.count }, (_, i) => {
+    const n = new Vector3().fromBufferAttribute(p, i), name = nameOf(n), known = points.get(name);
+    if (known) return known;
+    const at = new Vector3(square(n.x), square(n.y), square(n.z)), point = { at, normal: new Vector3() };
+    for (const cut of cuts) at.addScaledVector(cut.way, -0.9 * Math.max(0, at.dot(cut.way) - cut.at));
+    if (n.y < 0) { const out = Math.max(0.3, Math.hypot(at.x, at.z)); at.set(at.x / out, at.y * 1.7, at.z / out); }
+    at.multiplyScalar(lerp(0.96, 1.04, rnd())).multiply(size).applyAxisAngle(UP, yaw);
+    points.set(name, point); return point;
+  });
+  const faces = Array.from({ length: p.count / 3 }, (_, f) => corners.slice(3 * f, 3 * f + 3));
+  for (const [a, b, c] of faces) { const flat = b.at.clone().sub(a.at).cross(c.at.clone().sub(a.at)); for (const { normal } of [a, b, c]) normal.add(flat); }
+  for (const { normal } of points.values()) normal.normalize();
+  for (const face of faces) if (face.some(({ at }) => at.y > -0.8 * size.y)) for (const { at, normal: round } of face) {
+    const normal = face[1].at.clone().sub(face[0].at).cross(face[2].at.clone().sub(face[0].at)).normalize().add(round).normalize();
+    put(heap, middle.x + at.x, middle.y + at.y, middle.z + at.z, WHITE);
+    heap.uv.push(-1, lerp(0.45, 1, clamp((at.y / size.y + 0.8) / 1.1, 0, 1))); heap.flow.push(normal.x, normal.y, normal.z, 0);
+  }
+}
+const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
 /** What fills a plant behind its leaves. */
 function core(heap: Heap, middle: Vector3, size: Vector3, colour: Color, sway: number): void {
   const p = CORE.getAttribute('position');
@@ -93,6 +117,17 @@ export function tree(heap: Heap, at: Vector3, h: number, { colours, sprig, bark,
       rod(heap, elbow, tip, h * 0.016, h * 0.007, 3, bark, { shade: 0.75, sway: [0.15, 0.35] });
       leafage(heap, tip, new Vector3(0.17, 0.13, 0.17).multiplyScalar(h), cards, h * (0.13 + 1.08 / cards), colours, rnd, sprig, 0.35, round);
     }
+  }
+}
+/** An oak that stands alone: a full crown, wider than high, of lobes that hide its limbs. */
+export function oak(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const heart = at.clone().add(new Vector3((rnd() - 0.5) * 0.08 * h, h * 0.6, (rnd() - 0.5) * 0.08 * h)), round = from(heart, 0.3), turn = rnd() * 7, wide = h * lerp(0.4, 0.48, rnd());
+  rod(heap, at.clone().setY(at.y - 0.15), at.clone().lerp(heart, 0.62), h * 0.05, h * 0.036, 6, '#4f4130', { shade: 0.85 });
+  core(heap, heart, new Vector3(wide * 0.8, h * 0.27, wide * 0.8), new Color(colours[0]), 0.1);
+  leafage(heap, heart, new Vector3(wide, h * 0.36, wide), 26, h * 0.27, colours, rnd, 'leaf', 0.2, round);
+  for (let k = 0; k < 6; k++) { // no two lobes alike
+    const a = turn + k * 1.05 + rnd() * 0.5, r = h * lerp(0.15, 0.22, rnd()), lobe = heart.clone().add(new Vector3(Math.cos(a) * wide * 0.85, h * lerp(-0.18, 0.2, rnd()), Math.sin(a) * wide * 0.85));
+    leafage(heap, lobe, new Vector3(r, r * 0.8, r), 8, h * 0.19, colours, rnd, 'leaf', 0.25, round);
   }
 }
 /** A narrow flame of leaves. */

@@ -33,18 +33,19 @@ type Built = ReturnType<typeof createBuilt>;
 /** What dresses a village, from its triangles to the graphics card: see `dress`. */
 function geometryOf({ position, color, uv, flow }: Pick<MeshData, 'position' | 'color' | 'uv' | 'flow'>): BufferGeometry {
   const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(position, 3)).setAttribute('color', new BufferAttribute(color, 4, true));
-  if (uv) geometry.setAttribute('uv', new BufferAttribute(uv, 2)); // none on the fine ground, as on a tile
+  if (uv) geometry.setAttribute('uv', new BufferAttribute(uv, 2));
   if (!flow?.length) return geometry; // bare earth
   const all = new InterleavedBuffer(flow, 4);
   return geometry.setAttribute('normal', new InterleavedBufferAttribute(all, 3, 0)).setAttribute('light', new InterleavedBufferAttribute(all, 1, 3)).setAttribute('corner', new InterleavedBufferAttribute(all, 2, 0));
 }
-const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built: Built, land: Material) => Mesh> = {
+/** `ground`: the material of the fine ground of a village, and of its boulders. */
+const DRESSED: Record<keyof Dressed['meshes'], (geometry: BufferGeometry, built: Built, ground: Material) => Mesh> = {
   earth: (geometry, { earth }) => Object.assign(new Mesh(geometry, earth), { receiveShadow: true, renderOrder: -1 }), // under all else that is blended: the pollen, the rain
   solid: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { castShadow: true, receiveShadow: true }),
   low: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   fine: (geometry, { dressed }) => Object.assign(new Mesh(geometry, dressed), { receiveShadow: true }),
   glow: (geometry, { glow }) => new Mesh(geometry, glow),
-  soil: (geometry, _, land) => Object.assign(new Mesh(geometry, land), { receiveShadow: true }),
+  soil: (geometry, _, ground) => Object.assign(new Mesh(geometry, ground), { receiveShadow: true }),
 };
 
 export type Hamlet = ReturnType<typeof createDecor>;
@@ -89,7 +90,8 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
       if (sail) casters.push({ mesh: sails.at(-1)!.mesh, ...casts });
     }
     turnSails();
-    for (const name of Object.keys(dressed) as (keyof typeof dressed)[]) group.add(Object.assign(DRESSED[name](keep(geometryOf(dressed[name]!)), built, land), { name }));
+    const ground = dressed.soil ? keep(built.soil(land, style.palette.rock)) : land;
+    for (const name of Object.keys(dressed) as (keyof typeof dressed)[]) group.add(Object.assign(DRESSED[name](keep(geometryOf(dressed[name]!)), built, ground), { name }));
     if (dressed.solid) casters.push({ mesh: group.getObjectByName('solid') as Mesh, data: ball(dressed.solid.sphere), near: NEAR.shade });
     await prepare(group);
     if (closed) return;
@@ -134,8 +136,8 @@ export function decorSwatch(built: Built, land: Material): { group: Group; dispo
   const picture = (srgb: boolean): Texture => Object.assign(new DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1), { ...(srgb && { colorSpace: SRGBColorSpace }), wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
   const map = picture(true), normalMap = picture(false), corners = Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0);
   const model = new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setAttribute('normal', new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 32767, 0, 0, 0, 32767, 0, 0, 0, 32767, 0, 0), 4), 3, 0, true)).setAttribute('_ao', new BufferAttribute(new Float32Array(3), 1)).setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
-  const piece = new InstancedMesh(model, built.model({ map, normalMap }, []), 1), dressing = Object.entries(DRESSED).map(([name, look]) => look(geometryOf({ position: corners, color: new Uint8Array(12), uv: name === 'soil' ? undefined : new Float32Array(6), flow: /earth|soil/.test(name) ? undefined : new Float32Array(12) }), built, land));
+  const ground = built.soil(land), piece = new InstancedMesh(model, built.model({ map, normalMap }, []), 1), dressing = Object.entries(DRESSED).map(([name, look]) => look(geometryOf({ position: corners, color: new Uint8Array(12), uv: new Float32Array(6), flow: name === 'earth' ? undefined : new Float32Array(12) }), built, ground));
   piece.setMatrixAt(0, new Matrix4());
   piece.castShadow = piece.receiveShadow = true;
-  return { group: new Group().add(piece, ...dressing), dispose() { piece.dispose(); for (const thing of [map, normalMap, model, piece.material as Material, ...dressing.map(({ geometry }) => geometry)]) thing.dispose(); } };
+  return { group: new Group().add(piece, ...dressing), dispose() { piece.dispose(); for (const thing of [map, normalMap, model, ground, piece.material as Material, ...dressing.map(({ geometry }) => geometry)]) thing.dispose(); } };
 }
