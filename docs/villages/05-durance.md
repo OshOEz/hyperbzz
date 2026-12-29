@@ -1,10 +1,10 @@
 # Les Balcons de la Durance (05-durance) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-28, étape 4 (le plan) le 2026-12-29 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. **Posé dans le jeu le 2026-12-29, en douze tours** ; ce que le jeu dessine est dans `decor.json`. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : halte de `lyon-valensole`, **défilé de Mirabeau** (915 100 ; 6 291 340), km 282,9, regard 30° ; choix de l'agent, voir [lieux.md](lieux.md). La section « Le lieu » compare les haltes à leur ancienne place
 - **Bâtiments** (pièce, modèle, crédits) : Auberge du Balcon et maison bâtie, refaites d'après la photo ; Tour de l'Éperon, Maison sous Roche, Escalier de Falaise, d'après les pièces ; `village-durance-{auberge,maison,tour,troglodyte,escalier}.glb`, vus sur leurs quatre côtés. 204 crédits dépensés
-- **Dernière comparaison** : aucune
+- **Dernière comparaison** : 2026-12-29, à l'œil, `--place=-3.2,42.7,16,-4.3,7.2 --ciel soleil@16 --ciel nuit`, par qui l'a construit
 
 ## Les pièces
 
@@ -27,11 +27,11 @@ retrouvée par calcul, et un pan de mur entre les fenêtres 4 et 5 recouvert ave
 
 | Modèle | Largeur × hauteur × profondeur | Triangles (limite) | Poids | Porte |
 |---|---|---|---|---|
-| `village-durance-auberge.glb` | 17,09 × 5,20 × 4,78 m | 8 000 (8 000) | 700 Ko | baies de 1,65 m |
-| `village-durance-maison.glb` | 6,38 × 2,80 × 3,01 m | 2 000 (2 000) | 552 Ko | 1,74 m |
-| `village-durance-troglodyte.glb` | 3,40 × 2,60 × 4,34 m | 1 998 (2 000) | 469 Ko | 1,80 m |
-| `village-durance-tour.glb` | 5,68 × 15,50 × 7,14 m, plateforme comprise | 4 000 (4 000) | 539 Ko | 1,62 m, en haut |
-| `village-durance-escalier.glb` | 2,65 × 4,00 × 5,87 m | 3 000 (3 000) | 488 Ko | aucune ; marches de 0,24 m environ, passage de 1,45 m |
+| `village-durance-auberge.glb` | 17,09 × 5,20 × 4,78 m | 3 200 (3 200) | 565 Ko | baies de 1,65 m |
+| `village-durance-maison.glb` | 6,38 × 2,80 × 3,01 m | 1 000 (1 000) | 514 Ko | 1,74 m |
+| `village-durance-troglodyte.glb` | 3,40 × 2,60 × 4,34 m | 800 (800) | 392 Ko | 1,80 m |
+| `village-durance-tour.glb` | 5,68 × 15,50 × 7,14 m, plateforme comprise | 1 400 (1 400) | 396 Ko | 1,62 m, en haut |
+| `village-durance-escalier.glb` | 2,65 × 4,00 × 5,87 m | 3 000 (3 000) | 488 Ko | pas posé : les volées sont en `litStairs` ; marches de 0,24 m environ, passage de 1,45 m |
 
 Toutes les façades regardent +Z. Aucun trou vu. Ce que Meshy a inventé, et ce qu'il faut en faire :
 
@@ -226,69 +226,69 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge longue et basse, cinq baies profondes, adossée à la falaise | centre | jour | absent | fort | réutiliser | modèle `auberge`, refait d'après la photo : cinq baies, 17 m | non | à faire |
-| 2 | Tour en fruit à plateforme en surplomb, seule sur le ciel | sommet, à droite du centre | jour | absent | fort | réutiliser | pièce 02, environ 12 à 15 m, sur une dalle de pierre au point le plus haut | non | à faire |
-| 3 | Deux portes au pied de la tour, une ouverture de plus en haut | tour | jour | absent | moyen | réutiliser | genre `door`, 0,9 × 1,75 m, sans ses marches, sur deux faces ; `pane` étroit en haut à gauche | non | à faire |
-| 4 | Trois maisons bâties, longues, porte cintrée, volets verts, toit de lauzes et de tuiles | droite en haut, droite en bas, gauche en bas | jour | absent | fort | réutiliser | modèle `maison`, refait d'après la photo, trois fois, le dos contre la pente | non | à faire |
-| 5 | Lucarne à gauche de la porte, fenêtre à volet vert sur le côté droit, pan de tuiles | les trois maisons du n° 4 | jour | absent | moyen | réutiliser | déjà dans le modèle `maison` | non | à faire |
-| 6 | Maison creusée dans la falaise, porte et petite fenêtre | en haut à gauche, sous les deux cyprès | jour | absent | moyen | réutiliser | modèle `troglodyte`, une fois, enfoncé jusqu'à la façade | non | à faire |
-| 7 | Grappe creusée sur deux étages : arche, portes, volet vert, œil rond ; trois ouvertures dessous | bord gauche, au-dessus de la vallée | jour | absent | fort | réutiliser | modèle `troglodyte`, trois fois, décalés et enfoncés ; les ouvertures en plus avec `door` (n° 3) | oui | à faire |
-| 8 | Petite annexe à porte cintrée et toit de tuiles | contre le bout gauche de l'auberge | jour | absent | faible | code | genre `annex` : un bloc de pierre de 1,2 × 2 m, une arche, un `awning` | non | à faire |
-| 9 | Escalier en six volées et lacets, du bas de l'oliveraie à la tour | du bas au centre jusqu'au sommet | jour | absent | fort | réutiliser | pièce 04 pour les volées où l'on passe entre deux roches ; les autres avec un genre `stairs` (code) : marches de 0,22 × 0,4 m, 1,75 m de large, 15 à 20 par volée, muret bas d'un côté | oui | à faire |
-| 10 | Paliers dallés entre les volées et devant chaque porte | le long du n° 9 | jour | absent | moyen | réutiliser | genre `yard` clair, 2 à 4 m, un par changement de sens | non | à faire |
-| 11 | Versant rocheux en gradins, du fleuve au sommet | toute la moitié droite | jour | partiel : le vrai versant, en pente lisse | fort | code | relief modelé : quatre à cinq plateaux de 6 à 12 m de profondeur, séparés par des parois de 4 à 8 m ; le terrain du carreau est déformé dans la zone du village, avec raccord progressif au bord | oui | à faire |
-| 12 | Falaise de gros blocs calcaires ronds, fissurés, clairs, taches ocre | entre tous les étages, et toute la droite en haut | jour | absent | fort | code | genre `rock` prévu pour Lyon (n° 33) : blocs de 2 à 6 m imbriqués, dessus gris, creux ocre, posés contre les parois du n° 11 | oui | à faire |
-| 13 | Longues assises de roche taillée, horizontales | derrière et au-dessus du toit de l'auberge | jour | absent | moyen | code | `rock` allongés et plats, 3 à 5 × 1 m, bout à bout | non | à faire |
-| 14 | Éperon rocheux qui descend en crête vers la vallée | bord gauche, sous la grappe | jour | absent | moyen | code | file de `rock` pointus de 1 à 3 m, en descendant | non | à faire |
-| 15 | Fleuve large et bleu, en courbe, éclats de soleil | gauche, du bas au milieu | jour | partiel : la vraie Durance est à 170 m, plus proche, et seulement 3 à 7 m plus bas que la place | fort | réutiliser | l'eau du moteur (matériau `water`), élargie à 60 à 80 m et menée en courbe jusqu'au lointain ; le village monté sur la pente donne la plongée | non | à faire |
-| 16 | Plage claire et rives boisées, petite île ou pointe | bords du fleuve | jour | partiel | moyen | réutiliser | bande `yard` de sable de 2 à 4 m au bord de l'eau ; arbres du moteur en rideau continu | non | à faire |
+| 1 | Auberge longue et basse, cinq baies profondes, adossée à la falaise | centre | jour | absent | fort | réutiliser | modèle `auberge`, refait d'après la photo : cinq baies, 17 m | non | fait |
+| 2 | Tour en fruit à plateforme en surplomb, seule sur le ciel | sommet, à droite du centre | jour | absent | fort | réutiliser | pièce 02, environ 12 à 15 m, sur une dalle de pierre au point le plus haut | non | fait |
+| 3 | Deux portes au pied de la tour, une ouverture de plus en haut | tour | jour | absent | moyen | réutiliser | genre `door`, 0,9 × 1,75 m, sans ses marches, sur deux faces ; `pane` étroit en haut à gauche | non | fait ; ouverture du haut à gauche visible la nuit seulement |
+| 4 | Trois maisons bâties, longues, porte cintrée, volets verts, toit de lauzes et de tuiles | droite en haut, droite en bas, gauche en bas | jour | absent | fort | réutiliser | modèle `maison`, refait d'après la photo, trois fois, le dos contre la pente | non | fait |
+| 5 | Lucarne à gauche de la porte, fenêtre à volet vert sur le côté droit, pan de tuiles | les trois maisons du n° 4 | jour | absent | moyen | réutiliser | déjà dans le modèle `maison` | non | fait |
+| 6 | Maison creusée dans la falaise, porte et petite fenêtre | en haut à gauche, sous les deux cyprès | jour | absent | moyen | réutiliser | modèle `troglodyte`, une fois, enfoncé jusqu'à la façade | non | fait |
+| 7 | Grappe creusée sur deux étages : arche, portes, volet vert, œil rond ; trois ouvertures dessous | bord gauche, au-dessus de la vallée | jour | absent | fort | réutiliser | modèle `troglodyte`, trois fois, décalés et enfoncés ; les ouvertures en plus avec `door` (n° 3) | oui | fait |
+| 8 | Petite annexe à porte cintrée et toit de tuiles | contre le bout gauche de l'auberge | jour | absent | faible | code | genre `annex` : un bloc de pierre de 1,2 × 2 m, une arche, un `awning` | non | fait |
+| 9 | Escalier en six volées et lacets, du bas de l'oliveraie à la tour | du bas au centre jusqu'au sommet | jour | absent | fort | réutiliser | pièce 04 pour les volées où l'on passe entre deux roches ; les autres avec un genre `stairs` (code) : marches de 0,22 × 0,4 m, 1,75 m de large, 15 à 20 par volée, muret bas d'un côté | oui | fait |
+| 10 | Paliers dallés entre les volées et devant chaque porte | le long du n° 9 | jour | absent | moyen | réutiliser | genre `yard` clair, 2 à 4 m, un par changement de sens | non | fait |
+| 11 | Versant rocheux en gradins, du fleuve au sommet | toute la moitié droite | jour | partiel : le vrai versant, en pente lisse | fort | code | relief modelé : quatre à cinq plateaux de 6 à 12 m de profondeur, séparés par des parois de 4 à 8 m ; le terrain du carreau est déformé dans la zone du village, avec raccord progressif au bord | oui | fait |
+| 12 | Falaise de gros blocs calcaires ronds, fissurés, clairs, taches ocre | entre tous les étages, et toute la droite en haut | jour | absent | fort | code | genre `rock` prévu pour Lyon (n° 33) : blocs de 2 à 6 m imbriqués, dessus gris, creux ocre, posés contre les parois du n° 11 | oui | fait |
+| 13 | Longues assises de roche taillée, horizontales | derrière et au-dessus du toit de l'auberge | jour | absent | moyen | code | `rock` allongés et plats, 3 à 5 × 1 m, bout à bout | non | partiel : blocs, pas de longues assises |
+| 14 | Éperon rocheux qui descend en crête vers la vallée | bord gauche, sous la grappe | jour | absent | moyen | code | file de `rock` pointus de 1 à 3 m, en descendant | non | partiel |
+| 15 | Fleuve large et bleu, en courbe, éclats de soleil | gauche, du bas au milieu | jour | partiel : la vraie Durance est à 170 m, plus proche, et seulement 3 à 7 m plus bas que la place | fort | réutiliser | l'eau du moteur (matériau `water`), élargie à 60 à 80 m et menée en courbe jusqu'au lointain ; le village monté sur la pente donne la plongée | non | partiel : la vraie Durance, moins large et plus grise |
+| 16 | Plage claire et rives boisées, petite île ou pointe | bords du fleuve | jour | partiel | moyen | réutiliser | bande `yard` de sable de 2 à 4 m au bord de l'eau ; arbres du moteur en rideau continu | non | partiel : les vraies rives |
 
 ### Les terrasses et les plantes
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 17 | Oliveraie en trois terrasses étagées | avant, au centre | jour | absent | fort | code | trois plateaux du n° 11, de 12 à 18 m de long et 5 à 7 m de profondeur, décalés d'environ 1 m de haut, sol de terre sèche et d'herbe rase | non | à faire |
-| 18 | Murets de pierre sèche à chaperon plat, qui tiennent ces terrasses, angles droits | bords du n° 17 | jour | absent | fort | réutiliser | genre `wall`, 0,8 à 1,2 m, une file de pierres plates dessus | non | à faire |
-| 19 | Hauts murs de soutènement sous l'auberge et les deux maisons de droite | centre et droite | jour | absent | fort | réutiliser | `wall` de 1,5 à 2,5 m, en suivant le bord du plateau ; celui de la maison du haut est arrondi au bout | non | à faire |
-| 20 | Oliviers gris-vert, tronc noueux : une quinzaine dans les terrasses, une vingtaine ailleurs | partout | jour | absent | fort | réutiliser | genre `olive`, 2 à 4 m, 35 environ ; en rangs lâches dans le n° 17, isolés ailleurs | non | à faire |
-| 21 | Deux oliviers sur le toit de la maison basse de droite | droite | jour | absent | faible | réutiliser | `olive` plantés sur le plateau, juste derrière le toit | non | à faire |
-| 22 | Cyprès : deux en haut à gauche, un contre la maison du haut, un au centre gauche, deux en bas à droite, deux vers la grappe | dispersés | jour | absent | fort | réutiliser | genre `cypress`, huit, de 3 à 7 m | non | à faire |
-| 23 | Pins et chênes verts en ligne sur la crête, plus gros à droite | sommet, de la tour au bord droit | jour | partiel : les vrais arbres du versant | moyen | réutiliser | arbres du moteur, 2 à 5 m, une douzaine, en groupes inégaux | non | à faire |
-| 24 | Arbustes vert-jaune, dont un petit arbre rond doré | pied de la falaise, au centre ; bord droit | jour | absent | moyen | réutiliser | genre `bush`, 0,8 à 2 m, une teinte dorée à ajouter ; le rond avec la forme `olive`, même teinte | non | à faire |
-| 25 | Garrigue : touffes de lavande et de thym, mauves et grises, au bord des marches et sur les replats | partout, surtout à droite | jour | absent | moyen | réutiliser | genre `bed` par petits lits de 1 à 2 m, `bush` gris entre eux | non | à faire |
-| 26 | Grande touffe d'herbe rose et blanche | droite, au pied de la maison basse | jour | absent | faible | réutiliser | une touffe `wheatField` teintée, 0,8 m | non | à faire |
-| 27 | Broussailles du premier plan, mêlées d'oliviers bas | tout le bord avant | jour | absent | moyen | réutiliser | `bush` et `olive` de 1 à 2 m, en groupes irréguliers | non | à faire |
-| 28 | Terrasse de terre battue devant l'auberge, qui file à gauche jusqu'à la grappe | centre | jour | absent | fort | réutiliser | genre `yard`, 18 à 22 m de long, 2,5 à 3 m de large, élargi à gauche | non | à faire |
-| 29 | Sentiers de terre devant les maisons, jusqu'aux escaliers | droite et gauche | jour | absent | moyen | réutiliser | genre `path`, 1 à 1,5 m | non | à faire |
-| 30 | Pierres tombées, éclats | pied des falaises et des murets | jour | absent | faible | réutiliser | genre `rubble` | non | à faire |
-| 31 | Plaine cultivée : champs verts et blonds, haies | gauche, au-delà du fleuve | jour | partiel : la vraie vallée | moyen | réutiliser | champs et haies du carreau ; compléter avec `wheatField` et les haies d'arbres là où il en manque | non | à faire |
-| 32 | Hameaux à toits rouges | gauche, dans la plaine | jour | partiel : le vrai bâti | faible | réutiliser | les maisons du moteur ; en grouper huit à dix de l'autre côté de l'eau si aucune ne se voit | non | à faire |
-| 33 | Colline à barre rocheuse claire, de l'autre côté du fleuve | gauche | jour | partiel : le vrai relief en face, à comparer | moyen | code | si le vrai relief ne suffit pas : une colline boisée de 60 à 100 m, une bande de `rock` clairs sous sa crête | non | à faire |
-| 34 | Trois ou quatre rangs de montagnes bleues | horizon | jour | partiel : le lointain du moteur | moyen | réutiliser | le lointain et le voile du ciel, en place ; vérifier depuis la vue du plan | non | à faire |
-| 35 | Ciel bleu franc, petits nuages fins | haut | jour | présent selon l'heure et le temps réels | faible | réutiliser | le ciel du moteur | non | à faire |
+| 17 | Oliveraie en trois terrasses étagées | avant, au centre | jour | absent | fort | code | trois plateaux du n° 11, de 12 à 18 m de long et 5 à 7 m de profondeur, décalés d'environ 1 m de haut, sol de terre sèche et d'herbe rase | non | fait |
+| 18 | Murets de pierre sèche à chaperon plat, qui tiennent ces terrasses, angles droits | bords du n° 17 | jour | absent | fort | réutiliser | genre `wall`, 0,8 à 1,2 m, une file de pierres plates dessus | non | partiel : murets interrompus |
+| 19 | Hauts murs de soutènement sous l'auberge et les deux maisons de droite | centre et droite | jour | absent | fort | réutiliser | `wall` de 1,5 à 2,5 m, en suivant le bord du plateau ; celui de la maison du haut est arrondi au bout | non | fait |
+| 20 | Oliviers gris-vert, tronc noueux : une quinzaine dans les terrasses, une vingtaine ailleurs | partout | jour | absent | fort | réutiliser | genre `olive`, 2 à 4 m, 35 environ ; en rangs lâches dans le n° 17, isolés ailleurs | non | fait |
+| 21 | Deux oliviers sur le toit de la maison basse de droite | droite | jour | absent | faible | réutiliser | `olive` plantés sur le plateau, juste derrière le toit | non | fait |
+| 22 | Cyprès : deux en haut à gauche, un contre la maison du haut, un au centre gauche, deux en bas à droite, deux vers la grappe | dispersés | jour | absent | fort | réutiliser | genre `cypress`, huit, de 3 à 7 m | non | fait |
+| 23 | Pins et chênes verts en ligne sur la crête, plus gros à droite | sommet, de la tour au bord droit | jour | partiel : les vrais arbres du versant | moyen | réutiliser | arbres du moteur, 2 à 5 m, une douzaine, en groupes inégaux | non | fait |
+| 24 | Arbustes vert-jaune, dont un petit arbre rond doré | pied de la falaise, au centre ; bord droit | jour | absent | moyen | réutiliser | genre `bush`, 0,8 à 2 m, une teinte dorée à ajouter ; le rond avec la forme `olive`, même teinte | non | fait |
+| 25 | Garrigue : touffes de lavande et de thym, mauves et grises, au bord des marches et sur les replats | partout, surtout à droite | jour | absent | moyen | réutiliser | genre `bed` par petits lits de 1 à 2 m, `bush` gris entre eux | non | partiel : lavande et arbustes, peu de mauve |
+| 26 | Grande touffe d'herbe rose et blanche | droite, au pied de la maison basse | jour | absent | faible | réutiliser | une touffe `wheatField` teintée, 0,8 m | non | fait |
+| 27 | Broussailles du premier plan, mêlées d'oliviers bas | tout le bord avant | jour | absent | moyen | réutiliser | `bush` et `olive` de 1 à 2 m, en groupes irréguliers | non | fait |
+| 28 | Terrasse de terre battue devant l'auberge, qui file à gauche jusqu'à la grappe | centre | jour | absent | fort | réutiliser | genre `yard`, 18 à 22 m de long, 2,5 à 3 m de large, élargi à gauche | non | fait |
+| 29 | Sentiers de terre devant les maisons, jusqu'aux escaliers | droite et gauche | jour | absent | moyen | réutiliser | genre `path`, 1 à 1,5 m | non | fait |
+| 30 | Pierres tombées, éclats | pied des falaises et des murets | jour | absent | faible | réutiliser | genre `rubble` | non | pas posé |
+| 31 | Plaine cultivée : champs verts et blonds, haies | gauche, au-delà du fleuve | jour | partiel : la vraie vallée | moyen | réutiliser | champs et haies du carreau ; compléter avec `wheatField` et les haies d'arbres là où il en manque | non | fait : la vraie vallée |
+| 32 | Hameaux à toits rouges | gauche, dans la plaine | jour | partiel : le vrai bâti | faible | réutiliser | les maisons du moteur ; en grouper huit à dix de l'autre côté de l'eau si aucune ne se voit | non | fait : le vrai bâti |
+| 33 | Colline à barre rocheuse claire, de l'autre côté du fleuve | gauche | jour | partiel : le vrai relief en face, à comparer | moyen | code | si le vrai relief ne suffit pas : une colline boisée de 60 à 100 m, une bande de `rock` clairs sous sa crête | non | partiel : le vrai relief, sans barre claire |
+| 34 | Trois ou quatre rangs de montagnes bleues | horizon | jour | partiel : le lointain du moteur | moyen | réutiliser | le lointain et le voile du ciel, en place ; vérifier depuis la vue du plan | non | fait : le vrai lointain |
+| 35 | Ciel bleu franc, petits nuages fins | haut | jour | présent selon l'heure et le temps réels | faible | réutiliser | le ciel du moteur | non | fait |
 | 36 | Branches d'olivier floues en très gros plan, olives vertes | coins avant gauche et droit | jour et nuit | absent | faible | écarté | effet de l'appareil photo, collé à l'objectif ; les oliviers bas du n° 27 en tiennent lieu | non | écarté |
-| 37 | Petites formes claires peu lisibles : près de la tour, au bord du fleuve | sommet ; gauche | jour | absent | faible | réutiliser | genre `menhir`, 0,8 m, près de la tour ; une barque de 3 m en `block` sur l'eau | non | à faire |
+| 37 | Petites formes claires peu lisibles : près de la tour, au bord du fleuve | sommet ; gauche | jour | absent | faible | réutiliser | genre `menhir`, 0,8 m, près de la tour ; une barque de 3 m en `block` sur l'eau | non | pas posé |
 
 ### De nuit
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 38 | Cinq baies de l'auberge ouvertes et dorées, tables à l'intérieur | auberge | nuit | absent | fort | code | les portes de la pièce sont pleines : `lit` au fond de chaque baie (z 1,2), deux ou trois tables en `block` devant, une lampe pour deux baies | oui | à faire |
-| 39 | Fenêtres de l'étage et petites lucarnes allumées ; celle du côté droit reste sombre | auberge | nuit | absent | fort | réutiliser | genre `pane` | non | à faire |
-| 40 | Lumière des baies sur la terrasse | devant l'auberge | nuit | absent | fort | réutiliser | genre `spill`, une nappe de 1,5 à 2 m par baie | non | à faire |
-| 41 | Escalier éclairé marche par marche, du bas au sommet : la ligne la plus forte de l'image | les six volées | nuit | absent | fort | code | lumière cuite sur les marches du genre `stairs` (n° 9), une `lamp` toutes les trois ou quatre marches ; `bulbs` dans les trois niches de la pièce 04 | non | à faire |
-| 42 | Ouvertures de la tour allumées en haut et au pied, dessous de la plateforme doré | tour | nuit | absent | fort | réutiliser | deux lampes au pied, une dans la porte du haut (y 14, z −0,3), une sous la plateforme (y 12, z 2,5) ; `lit` dans les ouvertures | non | à faire |
-| 43 | Mur et dalle sous la tour, largement éclairés | sommet | nuit | absent | moyen | réutiliser | trois `lamp` contre le muret, `spill` | non | à faire |
-| 44 | Fenêtres de face et de côté allumées, porte éclairée d'en haut | les trois maisons | nuit | absent | fort | réutiliser | `pane` sur le volet, une ampoule `bulbs` dans l'arc de la porte, une lampe | non | à faire |
-| 45 | Ouvertures des maisons creusées, dorées | grappe de gauche et maison du haut | nuit | absent | moyen | réutiliser | `lit` et `pane`, une lampe par étage ; une porte et le volet vert restent sombres | non | à faire |
-| 46 | Appliques et ampoules nues sur la roche, une dizaine, allumées aussi de jour | falaise au-dessus et à droite de l'auberge | jour et nuit | absent | moyen | réutiliser | `bulbs` à 1,5 ou 2 m du sol, contre les `rock` | non | à faire |
-| 47 | Lampes basses au pied des oliviers et le long des murets | oliveraie | nuit | absent | fort | réutiliser | genre `lamp`, une vingtaine | non | à faire |
-| 48 | Lampes au pied des murs de soutènement, des arbres et des buissons de droite | droite et gauche | nuit | absent | moyen | réutiliser | `lamp`, une dizaine, plus rares vers les bords | non | à faire |
-| 49 | Niches de l'escalier qui s'allument de proche en proche jusqu'à la plateforme (fiche PDF) | tout l'escalier | nuit | absent | moyen | plus tard | version simple maintenant : allumées ensemble. Ensuite, le décalage par lanterne prévu pour Lyon (n° 49) | non | à faire |
-| 50 | Lumières des hameaux et de la ville au loin | vallée | nuit | partiel : les vraies fenêtres | faible | réutiliser | matériau `building`, en place | non | à faire |
-| 51 | Reflet de la lune sur le fleuve | gauche | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | l'eau du n° 15, avec le reflet de nuit du moteur | non | à faire |
+| 38 | Cinq baies de l'auberge ouvertes et dorées, tables à l'intérieur | auberge | nuit | absent | fort | code | les portes de la pièce sont pleines : `lit` au fond de chaque baie (z 1,2), deux ou trois tables en `block` devant, une lampe pour deux baies | oui | partiel : baies allumées, sans tables |
+| 39 | Fenêtres de l'étage et petites lucarnes allumées ; celle du côté droit reste sombre | auberge | nuit | absent | fort | réutiliser | genre `pane` | non | fait |
+| 40 | Lumière des baies sur la terrasse | devant l'auberge | nuit | absent | fort | réutiliser | genre `spill`, une nappe de 1,5 à 2 m par baie | non | fait |
+| 41 | Escalier éclairé marche par marche, du bas au sommet : la ligne la plus forte de l'image | les six volées | nuit | absent | fort | code | lumière cuite sur les marches du genre `stairs` (n° 9), une `lamp` toutes les trois ou quatre marches ; `bulbs` dans les trois niches de la pièce 04 | non | fait |
+| 42 | Ouvertures de la tour allumées en haut et au pied, dessous de la plateforme doré | tour | nuit | absent | fort | réutiliser | deux lampes au pied, une dans la porte du haut (y 14, z −0,3), une sous la plateforme (y 12, z 2,5) ; `lit` dans les ouvertures | non | fait |
+| 43 | Mur et dalle sous la tour, largement éclairés | sommet | nuit | absent | moyen | réutiliser | trois `lamp` contre le muret, `spill` | non | partiel |
+| 44 | Fenêtres de face et de côté allumées, porte éclairée d'en haut | les trois maisons | nuit | absent | fort | réutiliser | `pane` sur le volet, une ampoule `bulbs` dans l'arc de la porte, une lampe | non | fait |
+| 45 | Ouvertures des maisons creusées, dorées | grappe de gauche et maison du haut | nuit | absent | moyen | réutiliser | `lit` et `pane`, une lampe par étage ; une porte et le volet vert restent sombres | non | fait |
+| 46 | Appliques et ampoules nues sur la roche, une dizaine, allumées aussi de jour | falaise au-dessus et à droite de l'auberge | jour et nuit | absent | moyen | réutiliser | `bulbs` à 1,5 ou 2 m du sol, contre les `rock` | non | fait |
+| 47 | Lampes basses au pied des oliviers et le long des murets | oliveraie | nuit | absent | fort | réutiliser | genre `lamp`, une vingtaine | non | partiel : lueurs faibles |
+| 48 | Lampes au pied des murs de soutènement, des arbres et des buissons de droite | droite et gauche | nuit | absent | moyen | réutiliser | `lamp`, une dizaine, plus rares vers les bords | non | partiel |
+| 49 | Niches de l'escalier qui s'allument de proche en proche jusqu'à la plateforme (fiche PDF) | tout l'escalier | nuit | absent | moyen | plus tard | version simple maintenant : allumées ensemble. Ensuite, le décalage par lanterne prévu pour Lyon (n° 49) | non | plus tard |
+| 50 | Lumières des hameaux et de la ville au loin | vallée | nuit | partiel : les vraies fenêtres | faible | réutiliser | matériau `building`, en place | non | fait |
+| 51 | Reflet de la lune sur le fleuve | gauche | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | l'eau du n° 15, avec le reflet de nuit du moteur | non | partiel : peu visible |
 | 52 | Pleine lune et ciel bleu nuit | en haut à gauche | nuit | absent : ciel violet | moyen | écarté | OshOEz, le 2026-12-28 : le ciel de nuit du jeu reste tel quel, commun à toute la ligne | non | écarté |
-| 53 | Feuillage qui bouge au vent (fiche PDF) | oliviers | jour et nuit | présent pour les arbres du jeu | faible | réutiliser | vérifier que le genre `olive` suit le même vent | non | à faire |
+| 53 | Feuillage qui bouge au vent (fiche PDF) | oliviers | jour et nuit | présent pour les arbres du jeu | faible | réutiliser | vérifier que le genre `olive` suit le même vent | non | le balancement est codé, pas regardé en mouvement |
 
 ## Le bloc à coller
 
@@ -298,70 +298,12 @@ OshOEz, le 2026-12-28 : quand la photo et le vrai terrain se contredisent, la ph
 - Chaque étage passe **sous** ses bâtiments et sous l'étage suivant ; seul son bord visible suit la photo.
 - Ordre des 33 étages : 1 versant ; 2 vallée ; 3 lit du fleuve ; 4 plateau du sommet ; 5 pied ; 6 terrasse basse ; 7 jardin bas ; 8 terrasse du milieu ; 9 palier 1 ; 10 et 11 terrasse haute, droite et gauche ; 12 maison basse de gauche ; 13 éperon ; 14 replat bas de la grappe ; 15 maison basse de droite ; 16 replat haut de la grappe ; 17 replat des deux oliviers n° 21 ; 18 terrasse de l'auberge ; 19 pan incliné, à gauche de l'auberge ; 20 pied de la falaise de droite ; 21 maison haute ; 22 et 23 replats à 14 et 15,2 ; 24 banc ; 25 crête, le haut de la barre rocheuse ; 26 dalle de la tour ; 27, 28, 30 à 33 volées 1 à 6 ; 29 roche au bord de la volée 2.
 
-```json
-{
-"land": {
-  "line": [[-275,60],[40,62],[66,20],[66,-50],[-90,-480],[-170,-480],[-235,-300]],
-  "crops": [],
-  "levels": [
-    {"way":[[-30.8,39.4,-32],[13.6,-17.3,21.5],[24.6,-31.5,23]],"size":110,"fade":35},
-    {"up":-41,"fade":44,"line":[[-60,60],[-58,4],[-60,-26],[-48,-41],[-30,-56],[-26,-75],[-34,-200],[-60,-420],[-100,-800],[-150,-1090],[-340,-1220],[-255,-790],[-215,-620],[-208,-457],[-216,-400],[-228,-353],[-236,-293],[-262,-200],[-310,60]]},
-    {"up":-46,"fade":4,"line":[[-175,50],[-150,-30],[-125,-100],[-113,-146],[-105,-179],[-96,-230],[-93,-331],[-136,-802],[-205,-1082],[-272,-1183],[-213,-781],[-170,-620],[-167,-457],[-175,-398],[-187,-353],[-195,-293],[-211,-259],[-222,-200],[-245,-100],[-270,50]]},
-    {"up":22.5,"fade":5,"line":[[2,-23],[10,-20.5],[16,-16],[22,-11],[30,-8],[46,-14],[40,-38],[18,-48],[4,-42]]},
-    {"up":-1,"fade":0.6,"line":[[-15,9],[-9,12],[-2,14],[2,15.5],[2.6,11],[0,5],[-10,1],[-15,4]]},
-    {"up":0,"fade":0.4,"line":[[-14.5,5.2],[-12.3,6.5],[-10,7.4],[-7.9,8.5],[-5.3,9.7],[-4,10],[-2.2,7.8],[-0.5,6],[0,3],[-11,-2],[-13.6,0.5],[-14.2,3.5]]},
-    {"up":0.8,"fade":0.6,"line":[[2.8,9.8],[2.1,12.9],[5.4,13],[10.7,14],[14.5,14],[15,8],[8,6],[4,8]]},
-    {"up":1.2,"fade":0.4,"line":[[-13.6,1.5],[-10.8,2.9],[-8.5,4.2],[-5.5,5.7],[-2.8,6.9],[-0.4,7.5],[0.5,6.7],[2,3],[-8,-4],[-12.1,0.2]]},
-    {"up":1.6,"fade":0.4,"line":[[-0.3,8.8],[0.7,9.6],[2.2,9.6],[3.2,7.6],[2.7,5.4],[1.4,6.6],[0.4,7.7]]},
-    {"up":2.6,"fade":0.4,"line":[[-4.6,2.3],[-2.8,3.8],[-1.1,5.1],[0.5,6.9],[1.4,7.6],[3.3,6.7],[4.6,5.2],[3.5,2],[-2,-2],[-5,1]]},
-    {"up":3.3,"fade":0.4,"line":[[-9.2,4.1],[-8.7,2.5],[-7.3,3.1],[-5.9,4.8],[-4.4,3.9],[-3.7,2.7],[-4,-1],[-9.5,-1.5]]},
-    {"up":4.2,"fade":0.4,"line":[[-14.7,4.4],[-13.1,2.2],[-11.1,0.7],[-9.8,-0.3],[-7.6,0.4],[-5.8,1.4],[-2.2,3.2],[-0.9,2.2],[-3,-3],[-9,-7.5],[-12.7,-5.5],[-14.4,-0.1]]},
-    {"way":[[-15.4,-6,4.2],[-15,-1,4.6],[-15.2,3,4],[-15.6,6.6,2.6],[-17,9.5,-1]],"size":2,"fade":1.5},
-    {"up":4.2,"fade":0.4,"line":[[-17.4,-8.6],[-16.6,-6.6],[-13,-5.8],[-9,-7],[-11,-12],[-16,-13],[-17.6,-11]]},
-    {"up":6,"fade":0.4,"line":[[6.5,7.2],[7.2,8.4],[9.2,9.5],[10.4,11.2],[11.6,12.3],[12.7,12.8],[14.2,12.5],[16.4,11.2],[16.8,9],[15.2,8.6],[11.4,4],[8.4,4.6]]},
-    {"up":6.4,"fade":0.3,"line":[[-15.9,-10.2],[-15.2,-9.7],[-12.6,-9],[-11.6,-8.6],[-10.4,-7.8],[-9.2,-8.4],[-9.6,-12],[-15.6,-13]]},
-    {"up":8.3,"fade":0.4,"line":[[11.7,4.6],[15.2,9],[18,8],[16,3],[12,1]]},
-    {"up":8.8,"fade":0.3,"line":[[-15.6,-12.6],[-14.3,-12],[-11.2,-10.6],[-10.2,-9.8],[-9.6,-7.6],[-8.9,-6.1],[-6.6,-4],[-3.9,-1.4],[-2.4,0.4],[0.8,3],[3.3,4.6],[5.2,5.8],[6.9,4.9],[7.4,4],[10.2,0.9],[-3.4,-10.6],[-9,-14],[-15,-15.5]]},
-    {"way":[[-4.4,-18.4,16],[-7.3,-17,14.6],[-9.4,-16,12.8],[-10.9,-15,10.6],[-11.6,-13.8,8.9]],"size":3,"fade":2},
-    {"up":9,"fade":1.5,"line":[[18,7.5],[24,5],[30,2],[34,-4],[26,-6],[20,2]]},
-    {"up":12.4,"fade":0.4,"line":[[12.7,-2.5],[13.1,0.5],[13.3,2.8],[14.7,4.7],[17.7,5.4],[21.5,3.6],[23.7,0.4],[24.4,-2],[20,-5],[15,-5.5]]},
-    {"up":14,"fade":0.6,"line":[[-4.6,-13],[2.2,-9],[6,-6.2],[9.6,-2.8],[12.3,-2.4],[13,-8],[9.3,-12],[2,-16.5],[-5,-17.5]]},
-    {"up":15.2,"fade":0.6,"line":[[16.6,-6.6],[18.6,-4.4],[20.9,-0.6],[22.6,-1],[26.3,-1.8],[30,-4],[24,-8],[18,-10]]},
-    {"up":16.1,"fade":0.4,"line":[[-5.3,-16.3],[-2.7,-16],[0.5,-13.2],[2.2,-14.6],[6.3,-13.5],[9.3,-10.9],[12.2,-8.2],[13.8,-7.4],[15.4,-9.4],[16,-13],[10,-19],[-5,-21]]},
-    {"way":[[-0.6,-21,19.4],[2,-21.4,20.2],[4.6,-20.8,21.2],[8,-20.2,22.1],[11,-19.6,22.2],[13.4,-17.4,21.5],[15.6,-15,21.6],[18.2,-13.4,21.6],[20.6,-11.4,21.4],[23.2,-10,21.7],[26.8,-8,21.8],[32,-6,21]],"size":5,"fade":0.6},
-    {"up":23.6,"fade":1,"line":[[7.5,-28],[16,-28.4],[20,-33],[17,-40],[7,-40]]},
-    {"way":[[-3.2,9.9,-1],[0.2,8.9,1.6]],"size":1.6,"fade":0.4},
-    {"way":[[1.9,8.3,1.5],[7.2,7,5.4]],"size":2,"fade":0.4},
-    {"way":[[2.3,9.9,1.4],[6.8,8.8,5.2]],"size":1,"fade":1},
-    {"way":[[8.2,6.4,6],[6.2,5.2,8.8]],"size":1.8,"fade":0.4},
-    {"way":[[7.5,4.1,8.8],[13.8,-2.2,12.4]],"size":1.6,"fade":0.4},
-    {"way":[[15.4,-4,12.4],[13,-7.8,16.1]],"size":1.8,"fade":0.4},
-    {"way":[[12.9,-9.1,16.1],[12.4,-11.5,17.9],[11.8,-14.5,19.7],[11.6,-18,21.5],[12.2,-28.2,23.6]],"size":1.8,"fade":0.4}
-  ],
-  "water": [
-    {"up":-44,"line":[[-175,50],[-150,-30],[-125,-100],[-113,-146],[-105,-179],[-96,-230],[-93,-331],[-136,-802],[-205,-1082],[-272,-1183],[-213,-781],[-170,-620],[-167,-457],[-175,-398],[-187,-353],[-195,-293],[-211,-259],[-222,-200],[-245,-100],[-270,50]]}
-  ],
-  "woods": [
-    {"line":[[-122,-100],[-110,-146],[-102,-179],[-93,-230],[-90,-331],[-82,-331],[-84,-230],[-92,-176],[-100,-142],[-112,-98]],"height":11,"trees":60},
-    {"line":[[-213,-259],[-198,-292],[-190,-353],[-178,-398],[-170,-457],[-180,-457],[-189,-398],[-201,-353],[-210,-293],[-224,-259]],"height":11,"trees":50},
-    {"line":[[-62,-90],[-40,-90],[-40,-260],[-76,-300],[-78,-200]],"height":8,"trees":50},
-    {"line":[[-56,50],[-27,30],[-25,-6],[-32,-30],[-56,-38]],"height":5,"trees":70},
-    {"line":[[34,24],[62,20],[62,-8],[36,-6]],"height":4,"trees":30}
-  ]
-},
-"pieces": [
-    {"name":"auberge","at":[1.2,-2.5],"turn":-38,"up":8.8,"scale":[0.92,0.95,0.97]},
-    {"name":"tour","at":[12.5,-31.3],"turn":28,"up":23.6,"scale":[0.6,0.56,0.6]},
-    {"name":"maison","at":[18.1,-0.4],"turn":-63,"up":12.4,"scale":[0.82,0.93,0.88]},
-    {"name":"maison","at":[11.8,8.2],"turn":-51,"up":6,"scale":[0.8,0.93,0.92]},
-    {"name":"maison","at":[-8.1,-2.5],"turn":-42,"up":4.2,"scale":[0.8,0.93,0.8]},
-    {"name":"troglodyte","at":[0.6,-16.9],"turn":-41,"up":16.1},
-    {"name":"troglodyte","at":[-11.8,-12.1],"turn":-24,"up":6.4,"scale":[0.93,0.88,0.88]},
-    {"name":"troglodyte","at":[-13.4,-9.9],"turn":-15,"up":4.2,"scale":[0.75,0.88,0.8]},
-    {"name":"escalier","at":[4.6,7.6],"turn":-76,"up":1.6,"scale":[0.72,1.1,0.95]}
-]
-}
-```
+**Posé le 2026-12-29** : le bloc qui fait foi est l'entrée `"halt": "mirabeau"` de `referentiel/lignes/lyon-valensole/decor.json`. Celui du plan est dans l'historique de ce fichier. Ce que la pose a changé (choix de l'agent) :
+
+- la fausse vallée, le lit, l'eau et les bois modelés sont retirés : la vraie Durance, le vrai défilé et le vrai lointain sont à leur place sur la photo ;
+- la rampe du versant s'arrête au pied des terrasses, sur 28 m de large ; plus loin, le vrai versant ;
+- `line` s'arrête à 30 m devant le village : plus loin, elle vidait le bois où l'auberge de la halte est accrochée, et `cime` n'était plus permis ;
+- les volées sont en `litStairs` ; le modèle `escalier` n'est pas posé.
 
 **Ce qui change par rapport au plan**
 
@@ -532,13 +474,34 @@ recopie pas, elle est ajoutée ici depuis le relevé. Les étages et les bâtime
 ## Ce qui n'est pas vérifié
 
 - Le nom de l'eau à 170 m de Mirabeau : les carreaux ne disent que « eau ». La Durance est nommée aux km 276,5 et 283,5.
-- Le lieu définitif, son `z` et son cap : l'essai dans le moteur s'est fait à un lieu provisoire, de jour, sans habillage complet.
-- Le budget du village entier, la nuit et le téléphone.
+- Un vrai téléphone : fluidité et mémoire.
+- L'écart des bâtiments avec la photo en pixels : comparés à l'œil.
+- Une comparaison par un agent qui ne l'a pas construit.
 - Dans « Les éléments », les nombres et les tailles sont lus à l'œil ; ceux du plan et du relief les remplacent.
-- Les hauteurs du plan : voir la colonne « Sûr ? » du relief. Rien n'a été comparé au vrai versant de Mirabeau.
+- Les hauteurs du plan : voir la colonne « Sûr ? » du relief.
 
 ## Les tours
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| Aucun : inventaire et bâtiments du 2026-12-28, auberge et maison refaites le même jour | | | |
+| 1 | Vallée modelée devant la vraie : le fleuve caché | bloc du plan posé, puis la fausse vallée retirée | 487 795 au pire, vue tournée |
+| 2 et 3 | ni rochers ni plantes à leur place ; oliviers trop hauts et verts | rochers, oliviers, buissons et cyprès posés par lancer de rayon depuis leurs pixels de la photo ; genres `silverOlive`, `goldenTree`, `goldenBush` | 506 216 |
+| 4 et 5 | pierre rose, murs lisses, roche nue entre les étages | teintes, joints des murs, garrigue, annexe, portes de la tour, herbe sèche du sommet | 482 250 |
+| 6 à 8 | la nuit : baies éteintes, façades noires, tour non éclairée | `pane` dans les baies et les fenêtres, lampes des modèles, lampes des terrasses, rive reboisée | — |
+| 9 et 10 | budget | terre et rochers cachés par la falaise retirés du dessin, sol fin moins découpé (`FINE.flat` 0,3 m), modèles allégés | 448 841 |
+| 11 et 12 | l'auberge de la halte n'avait plus d'arbres sous elle | rampe raccourcie, `line` resserrée, `sites.json` réécrit | 437 856 triangles (km 283,38) et 143 appels |
+| 13 | l'abeille frôlait l'avant-toit de l'auberge (0,43 m pour 0,45 m) | le palier est tout près de l'auberge : elle longe le mur plus loin avant de descendre (`roundInn`, dans `acts/act.ts`) | inchangé |
+
+### La halte
+
+La gare, au km 282,901, et le tracé n'ont pas bougé. L'auberge de la halte, calculée par `outils/villages.mjs` sur le terrain modelé, est passée de [−20,4 ; −50,45 ; −12,6] à [−3,4 ; −44,63 ; 4,4] (à droite, en haut, devant), et la vue au
+repos tourne de −130° à 170° au lieu d'un tour entier. **Conséquence** : assise, l'abeille voit le défilé et la Durance ; le village est au-dessus et derrière la passerelle. On le voit en entier pendant la sortie du tube, jusqu'à 8 s environ.
+
+### Ce qui reste, comparé à la photo
+
+- **Le fleuve** : la vraie Durance est grise, sans éclats de soleil, avec de fins traits d'écume entre deux polygones d'eau. Sa forme et sa place sont bonnes.
+- **La roche** : plus lisse et d'un seul ton ; la photo a des creux ocre et des dessus gris.
+- **Les terrasses de l'oliveraie** : murets interrompus, sol en partie clair ; sur la photo, trois lignes de mur continues.
+- **Les plantes** : couronnes en boules serrées ; les arbres du moteur, à gauche et sur la crête, gardent leurs grosses facettes vertes.
+- **La volée du sommet** : droite et visible ; la photo la cache dans une fente.
+- **La nuit** : façades plus blanches et roche plus violette ; lampes de l'oliveraie faibles ; pas de tables dans les baies ; ciel commun à la ligne.
