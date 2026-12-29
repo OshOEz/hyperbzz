@@ -70,7 +70,7 @@ montée en tout, pente de 15 % au plus. La hauteur médiane est de 21 m au-dessu
 | Sorte | `clearing` | `canopy` | `stilts` | `air` | `barge` | `clearing` | `stilts` | `roofs` | `canopy` | `roofs` | bout |
 
 - **Répartition** : 50 % en bas (35 à 50), 40 % entre deux (35 à 55), 10 % en l'air (5 à 15), six sortes, aucune plus de deux fois. Dans la fourchette, sans phrase
-  d'écart. Les écarts vont de 15 à 23,2 km. Cinq sortes s'écartent de la proposition de l'outil, et la feuille de route dit pourquoi. Aucune sorte neuve n'est demandée.
+  d'écart. Les écarts vont de 15 à 23,2 km. Quatre sortes s'écartent de la proposition de l'outil, et la feuille de route dit pourquoi. Aucune sorte neuve n'est demandée.
 - **Trois gares ont été glissées**, parce que le contrôle ne voit pas tout. À Andé, l'auberge était dans la cime d'un arbre que les données posent sur l'eau : `villages.test.mjs`
   l'a refusée, la vue de dessus ne la montrait pas ; la gare est 60 m plus loin. À Mantes, la première place mettait l'auberge sur une route. À Pont-de-l'Arche, la vue au repos
   rasait un arbre. Après la seconde relecture, deux villages ont encore changé : à

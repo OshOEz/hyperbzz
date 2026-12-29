@@ -163,7 +163,7 @@ La répartition, en face de la fourchette pour huit villages et plus :
 | Une même sorte | 2 au plus, soit 20 % | 30 % au plus |
 | Sortes différentes | 6 | cinq au moins |
 
-Cinq sortes ne sont pas celles que l'outil propose le 2026-12-29 : `stilts` et `barge` sont échangées à Andé, Vernon et Mantes, parce que `dev` a reçu d'autres villages depuis ; à Poissy, la
+Quatre sortes ne sont pas celles que l'outil propose le 2026-12-29 : `stilts` et `barge` sont échangées à Andé, Vernon et Mantes, parce que `dev` a reçu d'autres villages depuis ; à Poissy, la
 corniche proposée mettait l'auberge et six maisons dans des arbres, et Rueil change avec elle pour ne pas répéter la même sorte. Aucun emblème : la liste des emblèmes libres est vide.
 
 ## Un lieu laissé de côté
