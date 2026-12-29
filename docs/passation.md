@@ -1376,14 +1376,16 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 **Pour la collection : OshOEz joue.** Dans un clone à jour de `feat/collection`, `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ;
 les 26 qui n'ont pas encore de trajet empruntent celui de Lyon. Il dit si c'est amusant, et les réglages changent dans `commun/dosage.ts` seulement. Ensuite :
 
-1. la couche 5, le contenu : les textes des 36 abeilles, les objets (deux objets fétiches sur 36 ont un modèle), les allures. Meshy est à rebrancher ;
+1. la couche 5, le contenu : **les textes sont écrits** (métier, phrase, recommandation et portrait de chaque abeille ; 20 raisons, 8 transitions et 30 bêtises aux auberges), à relire par OshOEz. Restent les objets
+   (deux objets fétiches sur 36 ont un modèle) et les allures. Meshy est à rebrancher ;
 2. la couche 6, les villes : une ville s'ouvre par une ligne dans `referentiel/trajets.json` et `open` dans `villes.json`, dès que toutes ses routes ont leurs villages dans `dev`,
    puis `node outils/auberges.mjs`. `from` est le mètre du village du raccord, s'il est à moins de 100 m : sinon sa halte se perd. Mulhouse n'attend plus que
    Valdieu (`mulhouse-besancon`), à déplacer par la cartographie : 324 boîtes, 320 au plus. Son trajet sera `mulhouse-besancon` jusqu'à 173003.3, puis celui de Besançon ; il manquera les noms
    des départements 68 et 90. Toulon, Grenoble et Annecy n'attendent plus que des
    villages, sur `toulon-valensole` et `sisteron-valensole`. Aix-en-Provence est sur la route de Marseille : la faire partir en cours de ligne demande un peu de code ;
    À reprendre en même temps : `holdsTo` (`scene/village.fake.ts`) ne regarde que les seize villages de Lyon → Valensole. Lancé une fois sur les autres lignes ouvertes, il signale deux villages, sans
-   rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°.
+   rien qui arrête la page : à Mauzun et à Olliergues l'abeille frôle ou traverse une planche ou une corde pendant une longue sortie, et à Olliergues une maison entre dans la vue tournée à 160°. À Limoges, première auberge du trajet, un panneau cache le haut de la vue sur un téléphone.
+   Le dessin des villages est à l'agent qui en a la charge : la collection les branche, elle ne les dessine pas ;
    Le plafond d'un village est passé de 280 à 320 boîtes (choix de l'agent) : cinq villages des nouvelles lignes le dépassaient, et la page s'arrêtait en y arrivant ;
 3. la couche 7, le lancement, sur son oui : essais du passeport, de la caméra et du partage sur un vrai iPhone et un vrai Android, copie de la production s'il y a des joueurs, marques des prénoms.
 
