@@ -45,6 +45,29 @@ Le vol va de 34 à 158 m d'altitude, le plus haut au km 92,8, en forêt de Fonta
 
 LiDAR HD : absent de Moret à Sens, comblé par le MNS corrélé dans 175 carreaux. Le détail est dans `referentiel/lignes/paris-sens/sources.md`.
 
+## Les gares
+
+Huit villages pour 156,5 km, tous les 15,1 à 24,6 km ; le tableau est dans la feuille de route. `node outils/villages.mjs paris-sens --controle` : « 8 villages, every check holds ».
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 50 % (4) | 38 % (3) | 13 % (1) | deux fois, 25 % | 7 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
+
+- **Les sortes** sont toutes celles que l'outil propose.
+- **Les voisins** : trois routes arrivent à Paris, `chartres-paris` par des pilotis, `rouen-paris` par des toits, `amiens-paris` par une corniche ; le premier village d'ici est une clairière. Le dernier est une
+  barge ; le premier de `sens-auxerre` est sur les toits.
+- **Signalé, non refusé** : à Paris, la ligne tourne de 5,5° à la gare, pour 5 voulus. C'est le nœud, il ne bouge pas.
+- **Ce qui n'a pas tenu** : une gare au point de vue de Surville même (km 117,5), à moins de 15 km de Moret (km 103,02).
+- **Moret avancé de 20 m après la relecture** : la passerelle fait 20 m au lieu de 34.
+- **Vues de dessus, toutes regardées** : à Moret, la passerelle fait 34 m, au-dessus de l'eau et de la berge ; à Montereau, les maisons sont serrées entre des toits et des arbres, et la maison 5 est à l'écart ; à Seine-Port,
+  trois maisons, la règle en l'air, à 35 m du sol ; la vue au repos passe 10,5 m au-dessus des cimes.
+- **Les arbres** : un outil d'atelier, hors du dépôt, qui compare chaque plancher aux cimes et aux toits tels que le moteur les dessine, ne trouve aucun plancher dedans. L'outil du dépôt, seul, ne le voit pas pour une clairière ou une corniche.
+- **Pas vérifié** : les villages n'ont été vus que de dessus, pas dans le jeu. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Aucune sorte neuve** proposée, aucun emblème.
+- **La ligne pour `SOURCES.md`** : « `paris-sens/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
+- **Pour `reseau.json`** : Paris → Sens, état et kilomètres inchangés, 156,5 km.
+
 ## Le budget du moteur
 
 Mesuré le 2026-12-28 par `budget-ligne.mjs` sur toute la ligne, au pas de 100 m, avec le moteur de `dev` du jour : 1 565 lieux, sur cinq tailles d'écran, puis 382 lieux
