@@ -77,8 +77,8 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
     if (typeof lines === 'string') sorry(body, lines); else writeLogbook(texts, lang, body, lines, show, openStage);
   });
   const deck = createDeck(texts, lang, road), trunk = createTrunk(texts, lang, net);
-  const credits = createCredits(texts), openProfile = createProfile(texts, lang, net, towns as Town[], credits);
-  const buttons = createButtons(texts, credits, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, openProfile), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
+  const credits = createCredits(texts), profile = createProfile(texts, lang, net, towns as Town[], credits);
+  const buttons = createButtons(texts, credits, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, profile.open), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, lang, net, towns as Town[], () => readData<Outline>('france.json'), code => fail(code)), talk = createTalk(texts, lang, net), scenes = createScenes(texts, lang, net);
   const bulletin = createBulletin(texts, lang, () => sheet.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret]) => {
     if (!secret || !net.player) { sorry(body, 'offline'); return; }
@@ -107,7 +107,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   };
   let kept: Moment | null = null; // the last picture of the present: without it, the page would show the start of the line meanwhile
   const fade = Object.assign(document.createElement('div'), { id: 'fade' });
-  const passing = createPass(net, fail), portraits = createPortraits(texts, sister => passTo(sister));
+  const passing = createPass(net, fail), portraits = createPortraits(texts, sister => passTo(sister), profile.openAlbum);
   /** Her journey is asked for at once: it comes while the picture fades. */
   const passTo = (sister: number) => { const bee = net.player?.bees.find(bee => bee.sister === sister); if (bee) journeys.known(bee.town); passing.pass(sister); };
   let visit = '', there: string[][] = [];

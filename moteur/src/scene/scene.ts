@@ -156,7 +156,7 @@ function specks(): BuiltTile {
 const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
 const UNDER_PAPER = { share: 0.166, more: 109 }; // of the height of the screen, and pixels: half of what the bulletin of the inn takes more than the band, and a little more where the line climbs over a village. Her face and her cup stand in what is left between the two, even where a phone shows 664 px (choix de l'agent)
 const DRESSING = 0.27; // the same, over the open trunk
-const UNDER_STRIP = { inn: 20, end: 72 }; // pixels down on an upright screen, where the portraits take the top of the picture (`strip`): her cup stays above the bulletin (choix de l'agent)
+const UNDER_STRIP = { share: 0.46, less: 195, end: 72 }; // the same lift where the portraits take the top of the screen (`strip`): style.css keeps a third of its height for the picture, whatever the bulletin takes. `end`: pixels down, where there is none (choix de l'agent)
 const FREE_LIFT = 0.09; // the same, in the free flight: the thumb is at the bottom of the screen (E9)
 const HIVE_LIFT = 0.16; // the same on a wide screen, once she has arrived: the bees of the little hive stand clear of the button of the moment (choix de l'agent)
 const MIRROR = { turn: 1.7, tilt: -0.15 }; // radians from the usual stand: the view shows her face and her side (choix de l'agent)
@@ -312,7 +312,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
     if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
     if (free) follow(camera, pose, dt, FREELY, buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
-    const raised = lift + ((free ? FREE_LIFT : hive && !upright ? HIVE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? (paper && atInn(moment) ? UNDER_PAPER.share + UNDER_PAPER.more / innerHeight : LIFT) - (paper && !free && moment.strip ? UNDER_STRIP[atInn(moment) ? 'inn' : 'end'] / innerHeight : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
+    const raised = lift + ((free ? FREE_LIFT : hive && !upright ? HIVE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? !paper ? LIFT : atInn(moment) ? (moment.strip ? UNDER_STRIP.share - UNDER_STRIP.less / innerHeight : UNDER_PAPER.share + UNDER_PAPER.more / innerHeight) : LIFT - (moment.strip ? UNDER_STRIP.end / innerHeight : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
     U.eye.value.copy(camera.position);

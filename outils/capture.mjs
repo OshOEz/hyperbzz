@@ -1246,7 +1246,7 @@ if (options.page === 'rangee') {
     /** On the last kilometres, then at the end of the line. */
     const arrives = async (sister) => { await put(sister, { phase: 'flying', s: line.length - 3000, t: clock.t, stage: 3, wokenAt: clock.t - HOUR, destination: line.length }); await goTo(clock.t + HOUR); };
     const sends = (town) => page.evaluate(async (town) => (await fetch('/api/bees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ town }) })).status, town).then((status) => { if (status !== 201) report(`${town}: ${status}`); });
-    const strip = () => page.evaluate(() => [...document.querySelectorAll('#portraits button')].map((button) => `${button.ariaLabel}${button.ariaCurrent === 'true' ? ' *' : ''}`)), holds = async (name, wanted) => { let seen; for (let i = 0; i < 40 && String(seen) !== String(wanted); i++) { await page.waitForTimeout(500); seen = await strip(); } console.log(`${name}: ${seen.join(' / ')}`); if (String(seen) !== String(wanted)) report(`${name}: the strip shows ${seen}`); };
+    const strip = () => page.evaluate(() => [...document.querySelectorAll('#portraits button:not(.seat)')].map((button) => `${button.ariaLabel}${button.ariaCurrent === 'true' ? ' *' : ''}`)), holds = async (name, wanted) => { let seen; for (let i = 0; i < 40 && String(seen) !== String(wanted); i++) { await page.waitForTimeout(500); seen = await strip(); } console.log(`${name}: ${seen.join(' / ')}`); if (String(seen) !== String(wanted)) report(`${name}: the strip shows ${seen}`); };
     const talks = async (name, answer) => {
       await page.waitForTimeout(1000); await click('#moment button');
       await picture(`${name}-dialogue`, 'waiting', 'J’y vais', 500);
@@ -1255,8 +1255,10 @@ if (options.page === 'rangee') {
     };
     await settles('Miellette');
     await rests(1, 185_900, 5);
-    await picture('niveau', 'waiting', 'NIVEAU SUPÉRIEUR[^]*Voyageuse[^]*Quelqu’un ici te l’apporte', 500); await next();
+    await picture('niveau', 'waiting', 'NIVEAU SUPÉRIEUR[^]*Voyageuse[^]*Quelqu’un ici te l’apporte', 500);
+    await click('dialog.scene .plain'); await page.waitForSelector('.passport img:not([hidden])'); await picture('niveau-passeport', 'waiting', 'Mon passeport', 500); await page.evaluate(() => [...document.querySelectorAll('dialog[open]')].find((sheet) => sheet.querySelector('.passport')).close()); await next();
     await picture('auberge', 'waiting', 'Parler', 500);
+    await click('#portraits .seat'); await picture('place-libre', 'waiting', 'Ramenées', 500); await closeSheet();
     await talks('auberge', 1);
     await sends('paris'); await goTo(clock.t); await page.waitForTimeout(1000);
     await holds('two bees', ['Lucie, peut partir *', 'Flo, peut partir']);
@@ -1265,7 +1267,7 @@ if (options.page === 'rangee') {
     await picture('en-vol', 'deck', 'Flo[^]*Une lueur');
     await click('#vision'); await picture('paysage', 'deck', 'Lucie', 3000); await click('#vision');
     await goTo(clock.t + 40 * 60_000); await picture('voir', 'deck', 'Voir Flo');
-    await click('#moment button'); await page.waitForSelector('body[data-game=waiting]:not([data-pass])', { timeout: 60_000 }); await ready(page); await picture('flo', 'waiting', 'L’Envol'); await holds('Flo', ['Lucie, en vol', 'Flo, peut partir *']);
+    await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('body[data-game=waiting]:not([data-pass])', { timeout: 60_000 }); await ready(page); await picture('flo', 'waiting', 'L’Envol'); await holds('Flo', ['Lucie, en vol', 'Flo, peut partir *']);
     await passTo(0, 'Lucie');
     await arrives(1);
     await picture('arrivee', 'arrived', 'Lucie est arrivée[^]*Dans le Sac à dos', 500); await next();
@@ -1284,6 +1286,9 @@ if (options.page === 'rangee') {
     await goTo(clock.t); await page.waitForTimeout(1000);
     await picture('cinq', 'waiting', 'Aurore', 500);
     await passTo(1, 'Mélissa'); await picture('cinq-auberge', 'waiting', 'Parler');
+    const kept = await page.evaluate(() => (document.querySelector('.bulletin').getBoundingClientRect().top - document.querySelector('.band').getBoundingClientRect().bottom) / innerHeight);
+    console.log(`five bees: the picture keeps ${Math.round(kept * 100)} % of the height`);
+    if (kept < 1 / 3) report('five bees at the inn: the picture keeps less than a third of the screen');
     const over = await page.evaluate(() => { const bar = document.querySelector('#portraits'); return bar.scrollWidth - bar.clientWidth; });
     if (over > 0) report(`five bees: the strip is ${over} px too wide on a phone of 360`);
     await click('#vision'); await picture('cinq-paysage', 'waiting', 'Aurore', 3000);

@@ -26,13 +26,15 @@ test('at the little hive: five at most of those who have arrived, never the one 
   assert.equal(new Set(seen.flat()).size, 6);
 });
 test('one button for each bee, which says why she waits, and the seats left; a touch passes to her', () => {
-  const { page } = fakePage(), passed: number[] = [], { bar, show } = createPortraits(fr, sister => { passed.push(sister); }), node = bar as unknown as FakeNode;
+  let albums = 0;
+  const { page } = fakePage(), passed: number[] = [], { bar, show } = createPortraits(fr, sister => { passed.push(sister); }, () => { albums++; }), node = bar as unknown as FakeNode;
   const buttons = () => node.all('button').map(({ ariaLabel, className, attributes }) => [ariaLabel, className, attributes['aria-current']]);
   show(null, null); assert.equal(node.hidden, true);
   show(player([bee(1, { canLeave: true })], 1), 1); assert.equal(node.hidden, true); // nowhere to go
   show(player([bee(1), bee(2, { town: 'paris', phase: 'resting', talk: true, canLeave: true })], 3), 1);
-  assert.deepEqual([node.hidden, buttons(), node.all('span').length], [false, [['Mélissa, en vol', '', 'true'], ['Flo, on l’appelle', 'waits', 'false']], 1]);
-  const [, flo] = node.all('button');
+  assert.deepEqual([node.hidden, buttons()], [false, [['Mélissa, en vol', '', 'true'], ['Flo, on l’appelle', 'waits', 'false'], ['libre : ouvrir l’album', 'seat', undefined]]]);
+  const [, flo, seat] = node.all('button');
+  seat.click(); assert.deepEqual([albums, passed], [1, []]); // a free seat: the next bee is chosen in the album
   flo.focus(); flo.click();
   show(player([bee(1), bee(2, { town: 'paris', phase: 'resting', canLeave: true })], 3), 2);
   assert.deepEqual([passed, buttons()[1], page.activeElement === flo, node.all('button')[1] === flo], [[2], ['Flo, peut partir', 'waits', 'true'], true, true]);

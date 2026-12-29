@@ -39,8 +39,8 @@ export const inStrip = ({ bees, scenes }: Player, shown: number | null): Brief[]
 export const guestsOf = ({ bees }: Player, shown: number | null, random = Math.random): string[][] =>
   bees.filter(({ sister, phase }) => phase === 'arrived' && sister !== shown).map(({ outfit }) => ({ outfit, at: random() })).sort((a, b) => a.at - b.at).slice(0, GUESTS).map(({ outfit }) => outfit);
 
-/** `pass`: shows the bee of this rank. */
-export function createPortraits(texts: Texts, pass: (sister: number) => void): { bar: HTMLElement; show(player: Player | null, shown: number | null): void } {
+/** `pass`: shows the bee of this rank. `openAlbum`: what a free seat does, the next bee is chosen there. */
+export function createPortraits(texts: Texts, pass: (sister: number) => void, openAlbum: () => void): { bar: HTMLElement; show(player: Player | null, shown: number | null): void } {
   const bar = document.createElement('div'), buttons = new Map<number, HTMLButtonElement>(), say = (key: string) => t(texts, `bees.${key}`);
   let drawn = '';
   bar.id = 'portraits'; bar.hidden = true;
@@ -57,8 +57,9 @@ export function createPortraits(texts: Texts, pass: (sister: number) => void): {
     return button;
   }
   function seat(): HTMLElement {
-    const free = document.createElement('span');
-    free.className = 'seat'; adder(free)('small', say('seat'));
+    const free = document.createElement('button');
+    free.className = 'seat'; free.ariaLabel = say('seatAlbum'); adder(free)('small', say('seat'));
+    free.onclick = openAlbum;
     return free;
   }
   return {
