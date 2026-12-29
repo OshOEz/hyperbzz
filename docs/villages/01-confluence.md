@@ -302,4 +302,34 @@ Tirées du plan (relevé du 2026-12-28), en mètres : [droite, devant], les axes
 - **Appentis rose** gardé au fond gauche, à côté de la haute maison : la photo y montre un petit toit de plus.
 - **Portes** de 1,2 à 1,4 m : les maisons sont à l'échelle de la photo.
 
-@@FIN@@
+## Ce qui n'est pas vérifié
+
+- La fluidité et la mémoire sur un vrai téléphone.
+- La neige, la pluie et l'aube sur ce village : seuls le jour, 17 h et la nuit ont été vus.
+- L'arrière du village, que la photo ne montre pas.
+- L'arrivée de l'abeille n'a été filmée que de jour, sur ordinateur, en version longue (`capture-animations.mjs --village lyon`, vue tournée de 60° de chaque côté) : le village est derrière elle, dégagé, sans erreur de console, 363 532 triangles et 105 appels au plus. De nuit et sur téléphone : non vue. Tournée de 60° à droite, la vue montre de grands immeubles tout près.
+
+## Les tours
+
+Au cadrage de la photo, `--place 1.3,29.5,9.2,2.5,15.3`, le 2026-12-29.
+
+| Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
+|---|---|---|---|
+| 1 | tout | promontoire, rive, rochers, cour, lanternes, bâtiments de la première série | non compté |
+| 2 | maisons hautes et étroites, passage et arches épais | maisons larges et basses, passage sous la maison ocre, haute maison à deux toits, deux arches ; tuiles ramenées à la photo | non compté |
+| 3 | deux immeubles géants à gauche, arche gauche cachée, prairie en boules | immeubles retirés et arbres remis, rochers plus petits, `ledge`, `paving` et `meadow`, chênes et oliviers | non compté |
+| 4, puis la nuit | paille orange, dalles perdues sur un lit brun, façades trop éclairées la nuit | paille pâle, lit clair, rose moins vif, deux lampes par maison au lieu de quatre | 395 058 et 140 ; vue tournée : 418 511 et 153, trop |
+| 5, puis la vue depuis sa chaise | cour sans dalles, sol nu devant la terrasse, 153 appels | dalles relevées dans la cour, prairie devant la terrasse, une teinte et un modèle de moins | vue tournée : 426 354 et 149 |
+
+Budget du dernier tour, au km 0, le lieu le plus lourd de la halte. Vue tournée autour d'elle, tous les 10 à 20 m, du km 0 au km 0,3 : 426 354 triangles et 149 appels au plus, pour 450 000 et 150. En vol libre autour du village, 3 millions de vues : 434 360 et 132 au plus.
+**Il reste un seul appel de dessin** : un modèle ou une teinte de plus doit prendre la place d'un autre.
+
+### Ce qui reste, comparé à la photo
+
+Du plus visible au moins visible :
+
+- **Le fond** : la ville et un pont là où la photo a un fleuve en Y et des collines boisées. Décidé par OshOEz. Les arbres du jeu, vert clair et à grosses facettes, jurent avec ceux du village ; ils sont communs à toutes les lignes.
+- **Le premier plan** : ni trèfles flous, ni herbes hautes ; les buissons sont en boules et le sol se voit entre eux.
+- **Les rochers** : lisses et beiges, sans lichen ni fentes ; bruns la nuit, bleutés sur la photo.
+- **Les maisons** : la même maison dix fois. L'enduit rose est marbré, plus que sur la photo ; pas de volets ; la porte de la façade est plus petite.
+- **La nuit** : les murs de l'auberge et de la haute maison sont plus clairs, le ciel est violet (commun, conservé), l'eau n'a pas de reflets de lampes.
