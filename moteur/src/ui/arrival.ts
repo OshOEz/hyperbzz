@@ -1,10 +1,10 @@
-// The arrival, as simple as it can be: when, how far, how long, under the postmark of Valensole, and the weather that waits for her outside.
+// The end of the line, as simple as it can be: since when, how far, how long, and the weather that waits for her outside. Her card is stamped by the scene that tells her arrival (ui/scenes.ts).
 import type { State } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import type { Line } from '../../../commun/line.ts';
-import { days } from '../../../commun/sun.ts';
+import { dayOf, days } from '../../../commun/sun.ts';
 import type { Weather } from '../../../commun/weather.ts';
-import { clock, skyOf, type Language } from './format.ts';
+import { calendarDay, clock, skyOf, type Language } from './format.ts';
 
 /** The postmark of a day. `id`: of its arc, one for each postmark in the page. `text`: along the arc, from traductions/. */
 export function postmark(id: string, text: string, t: number, lang: Language): string {
@@ -19,24 +19,28 @@ export const outside = (texts: Texts, weather: Weather | null): string => (weath
   ? t(texts, 'arrival.out', { degrees: Math.round(weather.temperature) || 0, sky: t(texts, `sky.${skyOf(weather.code)}`), speed: Math.round(weather.windSpeed) })
   : t(texts, 'arrival.unknown'));
 
-/** `sendSister`: a sister may leave before this one has come out (choix de l'agent). `waits`: she has not come out. */
-export function createArrival(texts: Texts, lang: Language, line: Line, sendSister: () => void): { panel: HTMLElement; show(state: State, waits: boolean): void } {
+/** Since when she is there: the hour, and the day too once it is over. */
+export function since(texts: Texts, lang: Language, t0: number, now: number): string {
+  const time = clock(t0, lang).replaceAll(' ', '\u00a0');
+  return dayOf(t0) === dayOf(now) ? t(texts, 'arrival.title', { time }) : t(texts, 'arrival.titleDay', { time, day: calendarDay(t0, lang).replaceAll(' ', '\u00a0') });
+}
+
+/** `sendSister`: a sister may leave before this one has come out (choix de l'agent). `waits`: she has not come out. `road`: read at each use, another bee flies another one. */
+export function createArrival(texts: Texts, lang: Language, road: { line: Line }, sendSister: () => void): { panel: HTMLElement; show(state: State, waits: boolean): void } {
   const panel = document.createElement('section');
   panel.className = 'sheet panel arrival';
-  panel.innerHTML = '<div></div><h2></h2><p class="stub"></p><p class="outside"></p><button class="plain"></button>';
+  panel.innerHTML = '<h2></h2><p class="stub"></p><p class="outside"></p><button class="plain"></button>';
   const write = (selector: string, text: string) => { const node = panel.querySelector(selector)!; if (node.textContent !== text) node.textContent = text; };
   const sister = panel.querySelector('button')!;
   Object.assign(sister, { textContent: t(texts, 'moment.sister') }).onclick = sendSister;
-  let stamped = NaN;
   return {
     panel,
-    show({ flight, tookOffAt, weather, skyKnown }, waits) {
+    show({ now, flight, tookOffAt, weather, skyKnown }, waits) {
       if (sister.hidden === waits) sister.hidden = !waits;
-      const time = clock(flight.t, lang), count = days(tookOffAt ?? flight.t, flight.t);
-      write('h2', t(texts, 'arrival.title', { time: time.replaceAll(' ', '\u00a0') }));
-      write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.round(line.length / 1000), days: count }));
+      const count = days(tookOffAt ?? flight.t, flight.t);
+      write('h2', since(texts, lang, flight.t, now));
+      write('.stub', t(texts, count > 1 ? 'arrival.days' : 'arrival.day', { km: Math.floor(road.line.length / 1000), days: count }));
       write('.outside', waits ? outside(texts, skyKnown ? weather : null) : '');
-      if (stamped !== flight.t) { stamped = flight.t; panel.querySelector('div')!.innerHTML = postmark('postmark-arc', t(texts, 'arrival.place').toUpperCase(), flight.t, lang); }
     },
   };
 }
