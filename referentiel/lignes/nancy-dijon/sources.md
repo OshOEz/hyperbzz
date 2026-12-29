@@ -39,4 +39,11 @@ inchangés : les 8 carreaux sont ceux de `dijon-chalon`, autour de l'arrivée.
 
 ## Corrections
 
-Aucune altitude n'a été corrigée à la main. La fabrique n'a annoncé aucun trou du relief.
+Une altitude est corrigée à la main, le 2026-12-29 : l'IGN en a rendu deux pour un même point, au bord commun de deux carreaux. Le carreau de la route prend la valeur de son voisin
+du nord, `879_6720`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `879_6719` | bord nord, 340 m à l'est du coin | 244,6 m | 244,5 m |
+
+La fabrique n'a annoncé aucun trou du relief.

@@ -82,7 +82,7 @@ hauteur médiane au-dessus du sol est de 25 m, la plus petite de 5,6 m.
 | Durées | Non notées en entier. La fabrication a tourné dans la nuit du 28 au 29 ; l'IGN a refusé des demandes (429) plusieurs fois |
 
 - **LiDAR HD** partout, sauf au-dessus de deux lacs, comblé par le MNS corrélé dans une partie de trois carreaux. Le détail est dans `sources.md`.
-- **Aucune altitude corrigée à la main.**
+- **Une altitude corrigée à la main**, de 10 cm, au bord nord du carreau `879_6719` : l'IGN en a rendu deux pour le même point.
 
 ## Le budget du moteur
 
@@ -183,7 +183,8 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 
 - `referentiel/SOURCES.md` : le paragraphe `nancy-dijon/`, depuis `referentiel/lignes/nancy-dijon/sources.md` ; les totaux de `carreaux/` et `lointain/` (+ 847 et + 61, moins ce que
   les routes voisines auront apporté d'ici là) ; et la ligne « `nancy-dijon/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux
-  par `outils/villages.mjs` ». Aucune ligne au tableau des corrections.
+  par `outils/villages.mjs` ». Une ligne au tableau des corrections du relief : `879_6719`, bord nord, 340 m à l'est
+  du coin, 244,6 m avant, 244,5 m après.
 - `referentiel/reseau.json` : Nancy → Dijon, à passer à l'état fait ; 276,0 km tracés pour 183,2 inscrits.
 - `docs/passation.md` : l'état de la route.
 - Les traductions : les noms des lieux et des villages, si le jeu les affiche.
