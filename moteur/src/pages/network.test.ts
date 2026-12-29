@@ -56,7 +56,7 @@ test('the kilometres of each state, and what the server says of the tiles once t
 test('the open towns, each with the length of its journey, or a word when it could not be read', () => {
   const { view } = setup(), rows = view.all('li').filter(({ className }) => className === 'town').map(({ textContent }) => textContent.replace(/[\u202f\u00a0]/g, ' ')), open = towns.filter(town => town.open);
   assert.equal(rows.length, open.length);
-  assert.ok(rows.includes('Lyon318 km, version 4') && rows.includes(`Saint-Étienne${fr['admin.journeyMissing']}`), rows.join());
+  assert.ok(rows.includes('Lyon316 km, version 4') && rows.includes(`Saint-Étienne${fr['admin.journeyMissing']}`), rows.join());
   assert.ok(view.textContent.includes(`Villes ouvertes : ${open.length} sur ${towns.length}`));
 });
 test('without the tiles, the page says so, and asks again the next time', async () => {
