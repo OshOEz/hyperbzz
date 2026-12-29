@@ -5,8 +5,9 @@ passe les sources de la forêt de Bercé, on descend le Loir, on remonte l'Escot
 
 120,8 km, soit 1,57 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
-- **Départ** : le pont Yssoir au Mans, au cap 163°. La route qui arrive au Mans finit donc au mieux entre 133° et 193°.
-- **Arrivée** : le pont Wilson à Tours, au cap 111°. `tours-bourges` repart au cap 110° : le virage est de **1°**. On longe la Loire par le milieu, on se
+- **Départ** : le pont Yssoir au Mans, au cap 160°, mesuré sur les cent premiers mètres. La route qui arrive au Mans finit donc au mieux entre 130° et 190° ; `caen-le-mans` arrive au
+  cap 150°, le virage est de 10°.
+- **Arrivée** : le pont Wilson à Tours, au cap 109°. `tours-bourges` repart au cap 110° : le virage est de **1°**. Depuis Saint-Cosme, on remonte la Loire par le milieu, on se
   rapproche de la rive nord à l'île Simon, et on redescend vers le pont.
 
 ## Les tronçons
@@ -20,7 +21,7 @@ passe les sources de la forêt de Bercé, on descend le Loir, on remonte l'Escot
 | 18,6 | 28,1 | **Le Rhonne**, vers l'amont : Mulsanne, Teloché, Outillé |
 | 28,1 | 36,2 | De clairière en clairière vers Marigné-Laillé, le Ronceray, la lisière de la forêt de Bercé |
 | 36,2 | 42,5 | **Le Dinan**, vers l'aval, depuis la fontaine de la Coudre : l'eau fait une trouée dans la forêt, puis un vallon |
-| 42,5 | 50,1 | Les sources de l'Hermitière, sous les chênes de Bercé, puis le vallon qui en descend jusqu'à Saint-Pierre-du-Lorouër |
+| 42,5 | 50,1 | Les sources de l'Hermitière, sous les chênes de Bercé, puis leur ruisseau jusqu'au km 46,4, et de bois en clairière jusqu'à Saint-Pierre-du-Lorouër |
 | 50,1 | 57,9 | **La Veuve**, vers l'aval, jusqu'à Lhomme |
 | 57,9 | 62 | Lhomme, le plan d'eau de la Rougeraie et la Chartre-sur-le-Loir, par une large boucle qui met dans le sens du Loir |
 | 62 | 74,6 | **Le Loir**, vers l'aval : le lac des Varennes, traversé dans sa longueur, puis l'éperon de Sainte-Cécile et les coteaux de Vouvray-sur-Loir |
@@ -29,19 +30,25 @@ passe les sources de la forêt de Bercé, on descend le Loir, on remonte l'Escot
 | 86,7 | 94 | **L'Escotais**, vers l'amont : la Roche-Racan, la Pierre Levée, le dolmen de Marcilly |
 | 94 | 98,6 | Neuillé-Pont-Pierre et le plateau. On passe de l'eau du Loir à celle de la Loire |
 | 98,6 | 112 | **La Petite Choisille**, vers l'aval, de moulin en moulin : Semblançay, Charentilly, la Membrolle |
-| 112 | 117,2 | **La Choisille**, vers l'aval, jusqu'à la Loire |
-| 117,2 | 120,8 | **La Loire**, vers l'amont : Saint-Cosme, Saint-Cyr, l'île Simon, le pont Wilson |
+| 112 | 117,1 | **La Choisille**, vers l'aval, par les prés de Garot et de Charcenay, jusqu'à son dernier coude |
+| 117,1 | 117,5 | Le bas de Saint-Cyr, coupé droit vers le fleuve pour laisser la voie rapide de côté |
+| 117,5 | 120,8 | **La Loire**, vers l'amont : Saint-Cosme, Saint-Cyr, l'île Simon, le pont Wilson |
 
-Le contrôle compte comme suivis 65 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins ; le minimum est de 60 %. Aucun
+Le contrôle compte comme suivis 64 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins ; le minimum est de 60 %. Aucun
 tronçon ne va tout droit plus de 1,8 km. Une traversée de ville est déclarée, Le Mans, 2,5 km (km 0,1 à 2,6). L'arrivée à Tours n'en a pas besoin : elle suit la Loire.
 
-**Évités** : la zone industrielle et l'aérodrome du sud du Mans ; la rocade du Mans, coupée une seule fois au km 8,8 ; l'autoroute A28, coupée au km 26 et au km 78,6 ;
+**Évités** : la zone industrielle et l'aérodrome du sud du Mans ; la rocade du Mans, coupée une seule fois au km 8,8 ; l'autoroute A28, coupée au km 26,1 et au km 78,8 ;
 les tours de plus de 40 m de la rive sud à Tours, passées par le milieu du fleuve ; l'antenne de 49 m du circuit et le pylône de 53 m de Teloché ; les clochers de
 Saint-Benoît, de la Chartre et de la Membrolle, passés à plus de 60 m.
 
-**À regarder à la fabrication** : la voie rapide de Tours (M37) reste à côté de la Choisille du km 113 au km 117,5, et la ligne la suit par-dessus la Loire sur
-300 m environ. Les seuls bois sans eau sont le bois de Changé (km 7 à 8,5), les pins avant Mulsanne (km 15,5 à 18), le bois avant Marigné-Laillé (km 29 à 30,5) et
-Bercé (km 35 à 36,5 et km 44 à 45,5) : le vol doit y rester au-dessus des cimes.
+**À regarder à la fabrication** : la voie rapide de Tours (M37) descend la même vallée que la Choisille. La ligne la coupe une seule fois, au km 114,2, puis reste à
+l'est, à plus de 125 m. Elle ne passe à moins de 200 m que du km 112,8 au km 113,5, autour du croisement, et du km 115,8 au km 116,5 ; elle ne suit plus son pont sur la Loire. À
+Saint-Cosme, elle coupe la levée du sud, qui porte une route à deux chaussées, puis la recoupe pour revenir sur le fleuve. Au km 70,7, le sol sous la ligne monte de 50 à 91 m en 300 m, sur l'éperon de
+Sainte-Cécile, sinon les arbres cachent la chapelle.
+
+Les bois traversés sur plus de 700 m, d'après la végétation de l'IGN : le bois de Changé (km 7,1 à 10,4, coupé par la rocade), les pins avant Mulsanne (km 16,4
+à 18,6), le bois avant Marigné-Laillé (km 27,8 à 30,8), Bercé (km 35 à 37,6 et 44 à 45,3), le bois d'après (km 47,2 à 48,5), les vallons d'Hodebert et de la Clarté-Dieu (km 83,8 à 85) et
+cinq passages le long des Choisilles (km 100,8, 104,1, 106, 110,3 et 112,9, un kilomètre au plus chacun). Le vol doit y rester au-dessus des cimes.
 
 ## Les lieux remarquables
 
@@ -49,60 +56,61 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
-| 0,1 | Cathédrale Saint-Julien du Mans | 253 m | La cathédrale au-dessus de la vieille ville, à gauche ; la muraille romaine et ses tours sont sous la ligne |
-| 0,2 | Palais des comtes du Maine | 135 m | Le palais, derrière la muraille |
-| 0,6 | Pont Gambetta | 99 m | Le grand pont sur la Sarthe |
-| 1,3 | Parc de l'Île aux Planches | 27 m | L'île et son parc, au milieu de la ville |
-| 2,6 | Pont du Miroir | 19 m | Le premier pont sur l'Huisne |
-| 4,1 | Pont Jean-Jaurès | 6 m | Le pont de Pontlieue |
-| 5,9 | Passerelle de l'Île aux Sports | 4 m | La passerelle, avant le grand plan d'eau |
-| 6,7 | Abbaye de l'Épau | 165 m | L'abbaye dans ses prés, à la lisière du bois |
-| 12 | Musée des 24 Heures du Mans | 264 m | Le musée, à l'entrée du circuit, dont on survole la piste |
+| 0,1 | Cathédrale Saint-Julien du Mans | 256 m | La cathédrale au-dessus de la vieille ville, à gauche ; la muraille romaine et ses tours sont sous la ligne |
+| 0,2 | Palais des comtes du Maine | 137 m | Le palais, derrière la muraille |
+| 0,6 | Pont Gambetta | 101 m | Le grand pont sur la Sarthe |
+| 1,3 | Parc de l'Île aux Planches | 23 m | L'île et son parc, au milieu de la ville |
+| 2,6 | Pont du Miroir | 17 m | Le premier pont sur l'Huisne |
+| 4,1 | Pont Jean-Jaurès | 2 m | Le pont de Pontlieue |
+| 5,9 | Passerelle de l'Île aux Sports | 3 m | La passerelle, avant le grand plan d'eau |
+| 6,7 | Abbaye de l'Épau | 168 m | L'abbaye dans ses prés, à la lisière du bois |
+| 12 | Musée des 24 Heures du Mans | 265 m | Le musée, à l'entrée du circuit, dont on survole la piste |
 | 14,1 | Château des Hunaudières | 148 m | Le château qui porte le nom de la longue ligne droite |
 | 22,8 | Église de Teloché | 211 m | Le village au bord du Rhonne |
 | 23,8 | Château du Rancher | 227 m | Le château, sur l'autre rive |
 | 27,1 | Château de Segrais | 166 m | Le château dans son parc, avant les bois |
-| 34,1 | Château du Ronceray | 295 m | Le château au pied de la forêt de Bercé |
-| 38 | Moulin de la Ferrière | 70 m | Le premier moulin du Dinan, à la sortie de la forêt |
+| 34,1 | Château du Ronceray | 297 m | Le château au pied de la forêt de Bercé |
+| 38 | Moulin de la Ferrière | 71 m | Le premier moulin du Dinan, à la sortie de la forêt |
 | 42,1 | Moulin de Crouaslin | 18 m | Le moulin et son étang, dans le vallon |
 | 45,1 | Sources de l'Hermitière | 27 m | Les sources, au fond d'un vallon de la forêt de Bercé |
 | 50,3 | Église de Saint-Pierre-du-Lorouër | 251 m | Le village au bord de la Veuve |
-| 57,1 | Moulin Rochard | 22 m | Le moulin sur la Veuve |
+| 57,1 | Moulin Rochard | 21 m | Le moulin sur la Veuve |
 | 58,4 | Église Saint-Martin de Lhomme | 100 m | Le village des vignes, avec le musée de la Vigne à côté |
-| 60,7 | Plan d'eau de la Rougeraie | 104 m | Le plan d'eau, avant le Loir |
-| 61,9 | Église Saint-Vincent de la Chartre | 69 m | La petite ville serrée entre le Loir et le coteau |
+| 60,7 | Plan d'eau de la Rougeraie | 103 m | Le plan d'eau, avant le Loir |
+| 61,9 | Église Saint-Vincent de la Chartre | 67 m | La petite ville serrée entre le Loir et le coteau |
 | 61,9 | Motte féodale de la Chartre-sur-le-Loir | 90 m | La butte de l'ancien château, au-dessus des toits |
 | 69,6 | Lac des Varennes, à Marçon | 21 m | Le lac, traversé dans sa longueur |
-| 70,7 | Chapelle Sainte-Cécile, à Flée | 191 m | La chapelle sur son éperon, au-dessus du Loir |
-| 76,8 | Château de Courcillon | 198 m | Le château, sur sa hauteur |
-| 79,9 | Manoir de Vaudésir | 182 m | Le manoir au bord de l'Escotais |
-| 82,3 | Église de Saint-Christophe-sur-le-Nais | 168 m | Le village à flanc de coteau |
-| 84 | Château d'Hodebert | 11 m | Le château et son parc |
-| 84,7 | Abbaye de la Clarté-Dieu | 186 m | L'ancienne abbaye cistercienne, seule dans son vallon |
-| 88,7 | Château de la Roche-Racan | 28 m | Le château au-dessus de l'Escotais |
-| 90,6 | Menhir de la Pierre Levée | 262 m | La pierre, près d'un étang |
-| 91,1 | Dolmen de Marcilly | 251 m | Le dolmen, sur l'autre versant |
-| 92 | Moulin de Perran | 96 m | Le moulin sur l'Escotais |
-| 101,1 | Château du Grand Launay | 171 m | Le château, dans une boucle de la Petite Choisille |
-| 102,5 | Église Saint-Martin de Semblançay | 239 m | Le bourg |
-| 102,7 | Château de la Source | 68 m | Le château et son parc, avec la chapelle Jacques de Beaune |
-| 107,2 | Église Saint-Laurent de Charentilly | 170 m | Le village au bord de l'eau |
-| 109 | Moulin Robert | 15 m | Le moulin, sous la ligne |
-| 112 | Église Notre-Dame-des-Eaux de la Membrolle | 76 m | L'église, à la rencontre des deux Choisilles |
-| 113,1 | Moulin de Mondoux | 52 m | Le moulin sur la Choisille |
-| 115,2 | Moulin de Garot | 80 m | Le moulin, dans les prés |
-| 117 | Moulin des Roches | 19 m | Le dernier moulin avant la Loire |
-| 117,9 | Prieuré de Saint-Cosme | 66 m | Le prieuré et ses jardins, où Ronsard finit sa vie |
+| 70,7 | Chapelle Sainte-Cécile, à Flée | 87 m | La chapelle sur son éperon, au-dessus du Loir |
+| 76,9 | Château de Courcillon | 197 m | Le château, sur sa hauteur |
+| 80 | Manoir de Vaudésir | 184 m | Le manoir au bord de l'Escotais |
+| 82,4 | Église de Saint-Christophe-sur-le-Nais | 168 m | Le village à flanc de coteau |
+| 84,1 | Château d'Hodebert | 11 m | Le château et son parc |
+| 84,8 | Abbaye de la Clarté-Dieu | 185 m | L'ancienne abbaye cistercienne, seule dans son vallon |
+| 88,8 | Château de la Roche-Racan | 25 m | Le château au-dessus de l'Escotais |
+| 90,7 | Menhir de la Pierre Levée | 262 m | La pierre, près d'un étang |
+| 91,2 | Dolmen de Marcilly | 251 m | Le dolmen, sur l'autre versant |
+| 92,1 | Moulin de Perran | 98 m | Le moulin sur l'Escotais |
+| 101,2 | Château du Grand Launay | 174 m | Le château, dans une boucle de la Petite Choisille |
+| 102,6 | Église Saint-Martin de Semblançay | 240 m | Le bourg |
+| 102,8 | Château de la Source | 64 m | Le château et son parc, avec la chapelle Jacques de Beaune |
+| 107,3 | Église Saint-Laurent de Charentilly | 170 m | Le village au bord de l'eau |
+| 109,1 | Moulin Robert | 13 m | Le moulin, sous la ligne |
+| 112,1 | Église Notre-Dame-des-Eaux de la Membrolle | 76 m | L'église, à la rencontre des deux Choisilles |
+| 113,2 | Moulin de Mondoux | 52 m | Le moulin sur la Choisille |
+| 115,3 | Moulin de Garot | 134 m | Le moulin, dans les prés |
+| 115,9 | Moulin de Charcenay | 90 m | Le moulin au bord de la Choisille, à droite |
+| 116,9 | Château Palluau | 224 m | Le château sur le coteau de Saint-Cyr, à gauche, avant la Loire ; les arbres en cachent une partie |
+| 118 | Prieuré de Saint-Cosme | 154 m | Le prieuré et ses jardins, où Ronsard finit sa vie |
 | 119,4 | Église de Saint-Cyr-sur-Loire | 165 m | L'église sur le coteau du nord |
-| 120 | Pont Napoléon | 224 m | Le pont à l'ouest de la ville, qu'on franchit par le nord |
-| 120,3 | Île Simon | 147 m | L'île et son parc, à droite |
-| 120,8 | Pont Wilson | 13 m | Le pont de pierre, et tout Tours derrière lui |
+| 120 | Pont Napoléon | 225 m | Le pont à l'ouest de la ville, qu'on franchit par le nord |
+| 120,2 | Île Simon | 140 m | L'île et son parc, à droite |
+| 120,8 | Pont Wilson | 11 m | Le pont de pierre, et tout Tours derrière lui |
 
 **Laissés de côté** :
 
 - **Le Lude** et son château : à plus de 20 km à l'ouest de la route. Il aurait fallu quitter Bercé ou l'Escotais, et dépasser 1,6 fois le vol d'oiseau.
 - **Le château du Grand-Lucé** : à 7 km au nord des sources de l'Hermitière. Y aller obligeait à choisir entre lui et Bercé.
-- **Château-du-Loir** : à 4 km à l'ouest de la ligne. Le détour ajoute environ 6 km et la route n'en a que 2,5 de reste.
+- **Château-du-Loir** : à 4 km à l'ouest de la ligne. Le détour ajoute environ 6 km et la route n'en a que 2,6 de reste.
 - **Vouvray** : en amont de Tours. On arriverait par l'est, à l'envers de la route suivante.
 - **Langeais et Luynes** : en aval, sur la Loire ; ils reviennent à la route d'Angers à Tours.
 - **La vieille ville de Tours**, la cathédrale et la basilique Saint-Martin : sur la rive sud, après le nœud ou à l'écart de la Loire.
