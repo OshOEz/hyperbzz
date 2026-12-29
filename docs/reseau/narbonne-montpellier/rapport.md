@@ -65,6 +65,7 @@ Regardé sur `controle.jpg`, puis relu sur les chiffres. Le vol va de 5 à 169 m
 | Carreau le plus lourd | `717_6249`, à Béziers : 275 Ko |
 
 - **LiDAR HD partout, sauf sur un bout de l'étang de Thau** : cinq carreaux y sont comblés par le MNS corrélé, km 90,8 à 90,9 et 91,1 à 92,1. Aucun arbre inconnu, aucun trou du relief.
+- **Une altitude corrigée à la main** : au bord nord du carreau `697_6239`, 10,7 m devient 10,8 m, celle du carreau voisin. Sans cela, `check.mjs` refusait la jointure.
 - **Trois longs passages sans emplacement d'objet**, tous sur l'eau : 6,2 km à partir du km 86,9, sur l'étang de Thau, soit quinze minutes de vol à 25 km/h ; 4,4 km à partir du km 109,6, sur
   l'étang de Vic et les salins ; 2,3 km à partir du km 105,2, sur l'étang d'Ingril.
 
@@ -122,6 +123,7 @@ bien dans Montpellier, où la ligne est entrée au km 128,4 et dont elle ne sort
 
 - **Le remède proposé**, une ligne dans `outils/villages.mjs`, que cette route n'a pas le droit de modifier : accepter aussi une gare qui est dans la commune, c'est-à-dire quand la dernière entrée de
   commune de `lieux.json` avant elle porte ce nom. Chaque passage de commune y a déjà son `s` de départ.
+  Essayé sur une copie de l'outil, hors du dépôt : « 7 villages, every check holds ».
 - Le seuil de 3 km n'a pas été changé et `lieux.json` n'a pas été retouché : le contrôle reste rouge pour cette seule raison.
 
 **À reporter dans `referentiel/SOURCES.md`**, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
@@ -131,7 +133,7 @@ bien dans Montpellier, où la ligne est entrée au km 128,4 et dont elle ne sort
 - Tout le tracé, et d'abord le passage par le canal d'Atterrissement et l'ancien étang de Capestang, puis la traversée de l'étang de Thau.
 - L'arrivée à Montpellier par l'ouest, le long de l'aqueduc : la route suivante continue presque tout droit.
 - La place et le nom des villages, sauf ceux des deux nœuds.
-- Ni un arbre, ni un bâtiment, ni un carreau corrigé à la main pour cacher les défauts ci-dessus.
+- Ni un arbre, ni un bâtiment corrigé à la main pour cacher les défauts ci-dessus.
 
 Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 

@@ -32,4 +32,9 @@ La route est dans l'Aude (11) jusqu'au km 17,8 au plus tard, puis dans l'Héraul
 
 ## Corrections
 
-Aucune : aucun carreau n'a été retouché à la main.
+Une, à la main, le 2026-12-29 : pour un point partagé par deux carreaux, à 270 m du km 12,1, le service de l'IGN a donné deux altitudes. Le carreau du sud prend celle de son voisin du
+nord, pour que les bords se joignent.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `697_6239` | bord nord, 560 m à l'est du coin | 10,7 m | 10,8 m |
