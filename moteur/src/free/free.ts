@@ -5,7 +5,7 @@ import type { Plateau } from '../../../commun/plateau.ts';
 import { keepAwake } from '../awake.ts';
 import type { FreeMoment, GameScene } from '../scene/scene.ts';
 import { createFreePanel } from '../ui/free.ts';
-import type { Around } from './around.ts';
+import { ceilingOf, type Around } from './around.ts';
 import { createControls, goalAlong, type Controls } from './controls.ts';
 import { RISES, rising } from './glide.ts';
 import { CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
@@ -15,6 +15,7 @@ import { FREE, SCHEMES, scheme, type Scheme } from './settings.ts';
 export type Ground = Pick<GameScene, 'openPlateau' | 'heightAt' | 'aim'>;
 const RETRY = 5; // seconds before tiles that failed are asked for again
 const STILL = 1.2; // m/s: slower than that she hovers (E9)
+const TELLS = 4; // seconds that the page says why she went back, the first time of a flight
 const LONGEST = 0.1; // seconds of flight in one picture, however late it comes: a page that slept goes on where it was (E9)
 
 /** Where she comes out, on the pilot's axes. `heading` is counted from true north, as everywhere on the map. `ahead`: metres to skip straight on, for the captures. */
@@ -56,13 +57,13 @@ export type Free = ReturnType<typeof createFree>;
  * `home`: false for the trial page, whose panel has no way out. `ahead`: see `startOf`. `calm`: the player asked for less motion, so she is off, and back, at once.
  */
 export function createFree(texts: Texts, here: Around | null = null, { ahead = 0, home = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
-  let mode: 'rests' | 'rises' | 'flies' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, awake: (() => void) | null = null;
+  let mode: 'rests' | 'rises' | 'flies' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
   let scene: Ground | null = null, tops: 'none' | 'asked' | 'failed' | 'ready' = 'none', failedFor = 0;
   const flown = Object.fromEntries(SCHEMES.map(one => [one, { seconds: 0, touches: 0 }])) as Record<Scheme, { seconds: number; touches: number }>;
   const below: Below = { floor: (x, z) => scene!.heightAt(here!.x + x, here!.y - z), w: 0, d: 0, speed: FREE.speed };
   /** A place of the map on the pilot's axes. */
   const onAxes = ({ x, y, z }: Spot): Spot => ({ x: x - here!.x, y: z, z: here!.y - y });
-  const settle = () => { if (!here) return; s = startOf(here, ahead); Object.assign(below, { w: here.w, d: here.d }); };
+  const settle = () => { if (!here) return; s = startOf(here, ahead); Object.assign(below, { w: here.w, d: here.d, margin: here.margin }); };
   const fresh = () => createControls(scheme, (px, py) => {
     if (tops !== 'ready') return null; // nothing to aim at yet
     const { from, way } = scene!.aim(px, py);
@@ -86,7 +87,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
   /** Off she goes, from where she rests. */
   const enter = () => {
     if (!here || mode !== 'rests') return;
-    mode = here.off && !calm ? 'rises' : 'flies'; since = 0;
+    mode = here.off && !calm ? 'rises' : 'flies'; since = met = 0;
     if (!here.perch || calm) cut = true; // from a ledge the view goes on from where it was
     if (here.off && calm) Object.assign(s!, onAxes(here.off));
     awake = keepAwake();
@@ -120,6 +121,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     asked.openPlateau(there).then(() => {
       if (scene !== asked || here !== there) return;
       tops = 'ready';
+      below.ceiling = ceilingOf(there, (x, y) => asked.heightAt(x, y)); // set here alone: coming home must not lower it
       if (mode === 'flies') s = { ...s!, y: Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR) };
     }, error => { if (scene === asked && here === there) { console.warn(error); tops = 'failed'; failedFor = 0; } });
   }
@@ -129,7 +131,9 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     since += dt;
     if (mode === 'flies') {
       const pressed = [...keys].map(key => ARROWS[key]);
+      const { bump } = s!;
       s = pilot(s!, pressed.length ? { turn: pressed.reduce((sum, k) => sum + k.turn, 0), climb: pressed.reduce((sum, k) => sum + k.climb, 0) } : controls.order(s!), dt, below);
+      if (s.bump < bump) met++;
       const count = flown[scheme()];
       if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
       return;
@@ -163,8 +167,8 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
         cut = false;
         return moment;
       }
-      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back ? 'free.edge' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null);
-      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(cut && { cut }) };
+      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : here.margin && met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null);
+      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(s.bump < 1 && { bump: s.bump }), ...(cut && { cut }) };
       cut = false;
       return moment;
     },

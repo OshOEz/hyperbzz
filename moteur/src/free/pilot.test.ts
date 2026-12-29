@@ -243,3 +243,18 @@ test('ground not known ahead: what is known still counts', () => {
     assert.ok(finite(s) && s.y > 597, `floor ${bad}: ${JSON.stringify(s)}`);
   }
 });
+
+test('near the edge of a village she meets it, once, goes back a breath and turns round; 30 m from it, as over the plateau, she never does', () => {
+  const met = (margin?: number) => {
+    let s = createPilot(1400, 110, 0, Math.PI / 2), most = 0, bumps = 0, least = 0;
+    for (let i = 0; i < 60 * 60; i++) { const { bump } = s; s = pilot(s, { turn: 0, climb: 0 }, 1 / 60, { floor: () => 100, w: 3000, d: 3000, speed: 9, margin }); most = Math.max(most, s.x); least = Math.min(least, s.pace); if (s.bump < bump) bumps++; if (s.x < 1300) break; }
+    return { most, bumps, least, x: s.x };
+  };
+  const village = met(6), plateau = met();
+  assert.deepEqual([village.most, village.bumps], [1495, 1]); assert.ok(village.least < -1.5 && village.x < 1300, JSON.stringify(village));
+  assert.equal(plateau.bumps, 0); assert.ok(plateau.most < 1476 && plateau.least >= 0, JSON.stringify(plateau));
+});
+test('the ceiling is that of the place, 70 m where it says nothing', () => {
+  const top = (ceiling?: number) => { let s = createPilot(0, 110, 0, 0); for (let i = 0; i < 60 * 30; i++) s = pilot(s, { turn: 0.5, climb: 1 }, 1 / 60, { floor: () => 100, w: 5000, d: 5000, speed: 9, ceiling }); return s.y; };
+  assert.deepEqual([top(), top(110)], [170, 210]);
+});

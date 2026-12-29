@@ -11,9 +11,10 @@ import { NEAR } from '../moteur/src/build/decor.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
 import { OUTFIT, STATION, VIEWS, ZOOMS, costOf, flown, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
-import { aroundHalt, aroundPerch } from '../moteur/src/free/around.ts';
+import { aroundHalt, aroundPerch, ceilingOf } from '../moteur/src/free/around.ts';
 import { perchOf } from '../moteur/src/scene/perch.ts';
 import { LIFT } from '../moteur/src/camera.ts';
+import { CEILING } from '../moteur/src/free/pilot.ts';
 import { haltOf } from '../moteur/src/scene/station.ts';
 
 const STEP = 10, TURN = 5, UP = [3, 8], SCREEN = [1280, 800];
@@ -51,7 +52,7 @@ export async function countVillages(id) {
 /** What shows in every view of a free flight around a halt, whichever way she looks (choix de l'agent): her outfit, the ring and the column of the place to come back to, the station and its village. */
 const BEACON = { triangles: 200, calls: 2 }, sum = (...all) => ({ triangles: all.reduce((n, { triangles }) => n + triangles, 0), calls: all.reduce((n, { calls }) => n + calls, 0) });
 const LITTLE = { triangles: 60_000, calls: 12 }; // with less than that left at a place, every 50 m around it is counted too: as much can hide between two places of the grid
-const SCREENS = [[390, 651], [1280, 800]], HEIGHTS = [8, 70]; // metres above what stands there: near it, and at the ceiling
+const SCREENS = [[390, 651], [1280, 800]], NEARBY = 8; // metres above what stands there: near it, then at 70 m and at the ceiling of the place
 function placeOf(id, village) {
   const read = (file, none) => { try { return JSON.parse(readFileSync(new URL(`../referentiel/lignes/${id}/${file}`, import.meta.url), 'utf8')); } catch (error) { if (none && error.code === 'ENOENT') return none; throw error; } };
   const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
@@ -64,9 +65,10 @@ function countZone({ id, village, hand, hands }) {
   const { around, perch, extras } = placeOf(id, village), { available, tileOf: read, raiseVillages, heaviest } = openViews(id), { x, y, w, d } = around, west = x - w / 2, south = y - d / 2, keys = [], views = [];
   for (let i = 0; i < w / 1000; i++) for (let j = 0; j < d / 1000; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));
   const top = raiseVillages(joinTops(west, south, w, d, keys.filter((key) => available.has(key)).map((key) => buildTop(read(key)))));
+  const heights = [...new Set([NEARBY, CEILING, ceilingOf(around, (ax, ay) => top.height(ax, ay))])];
   const look = (px, py) => {
     let little = false;
-    for (const up of HEIGHTS) for (let heading = 0; heading < 360; heading += 15) {
+    for (const up of heights) for (let heading = 0; heading < 360; heading += 15) {
       const pose = { x: px, y: py, z: top.height(px, py) + up, heading, pitch: 0, bank: 0 };
       for (const size of SCREENS) {
         const { triangles, calls } = heaviest(pose, size, ZOOMS.map((by) => flown(pose, size, top, by)), { extras });

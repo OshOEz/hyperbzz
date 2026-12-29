@@ -1,4 +1,4 @@
-// The free flight around a village: posed, then off. On a flat land with one tower, and the real perch of a village.
+// The free flight around a village: posed, off, then at the edge. On a flat land with one tower, and the real perch of a village.
 import assert from 'node:assert/strict';
 import test, { beforeEach } from 'node:test';
 import type { Vector3 } from 'three';
@@ -56,6 +56,24 @@ test('a finger sends her off before the heights too, whatever the way of flying,
     await ready(); fly(3); const before = fly(IMAGE)[0]!.pose.heading;
     choose('stick'); finger('pointerdown', 200, 600); finger('pointermove', 300, 600); assert.notEqual(fly(1).at(-1)!.pose.heading, before, way); // no finger left stuck
   }
+});
+test('at the edge the page says where the map ends, once in a flight, and never on her ledge', async () => {
+  const small: Around = { ...village, x: start.x, y: start.y - 140, w: 400, d: 400 }, { page, key, fly, ready } = open(small), told = () => page.body.textContent.includes(fr['free.map']); // the north edge is 60 m before her
+  await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+  let times = 0, before = false, bumps = 0;
+  for (let i = 0; i < 60 * 100; i++) { const [now] = fly(IMAGE), says = told(); if (now!.bump === 0) bumps++; if (says && !before) times++; before = says; }
+  assert.ok(bumps > 1 && times === 1, `${bumps} times at the edge, said ${times}`);
+});
+test('a place without a margin of its own, as the plateau, never says where the map ends, even if she meets the edge', async () => {
+  const bare: Around = { ...village, margin: undefined, x: start.x, y: start.y - 193, w: 400, d: 400 }, { page, key, fly, ready } = open(bare); // the north edge is 7 m before her: no room to turn
+  await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+  let bumps = 0, told = false;
+  for (let i = 0; i < 60 * 15; i++) { const [now] = fly(IMAGE); if (now!.bump === 0) bumps++; told ||= page.body.textContent.includes(fr['free.map']); }
+  assert.ok(bumps > 0 && !told, `${bumps} times at the edge, told: ${told}`);
+});
+test('over a station she may climb above it, on the next flight too', async () => {
+  const high: Around = { ...village, axis: { x: start.x + 100, y: start.y, z: TOP + 110 } }, { key, fly, ready } = open(high); await ready();
+  for (const flight of [1, 2]) { key('ArrowUp'); const top = fly(30).at(-1)!.pose.z; assert.ok(top > TOP + 110, `${flight}: ${top}`); key('ArrowUp', 'keyup'); key('Escape'); fly(IMAGE); }
 });
 test('Escape brings her home at once, with a cut; another place ends the flight', async () => {
   const { page, free, key, fly, ready } = open(); await ready(); key('ArrowUp'); fly(4); key('Escape');

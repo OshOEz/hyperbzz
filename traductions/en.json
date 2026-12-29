@@ -345,6 +345,7 @@
   "free.perched": "Touch the picture, or press an arrow key: she takes off.",
   "free.failed": "The plateau did not come. Trying again in a moment…",
   "free.edge": "The edge of the plateau: she turns back.",
+  "free.map": "The map ends here.",
   "free.keys": "On a keyboard: the arrows.",
   "free.keysHome": "On a keyboard: the arrows, and Escape to go back.",
   "free.measures": "Frames and drawing",

@@ -345,6 +345,7 @@
   "free.perched": "Pose le doigt sur l’image, ou touche une flèche du clavier : elle s’envole.",
   "free.failed": "Le plateau n’est pas venu. Nouvel essai dans un instant…",
   "free.edge": "Le bord du plateau : elle fait demi-tour.",
+  "free.map": "Ici s’arrête la carte.",
   "free.keys": "Au clavier : les flèches.",
   "free.keysHome": "Au clavier : les flèches, et Échap pour rentrer.",
   "free.measures": "Images et dessin",
