@@ -57,6 +57,7 @@ Deux boucles serrées de la Sioule sont coupées autour de Montfermy (km 179,5 �
 - L'antenne du puy de Dôme est à 1,9 km.
 - **Le viaduc de la Sioule, lui, est survolé** (km 188,3) : le LiDAR HD y voit un tablier à 150 m au-dessus de la rivière. La ligne monte vers lui et en redescend sur environ
   800 m de chaque côté, à la pente ordinaire du vol. Le viaduc barre toute la vallée : l'éviter, c'est quitter la Sioule et Pontgibaud.
+  **Le jeu dessine mal ce viaduc** : coupé en deux par un bord de carreau, son tablier plonge au fond de la vallée et en remonte. On monte donc à 157 m du sol sans en voir la raison.
 
 ## Les lieux remarquables
 
@@ -122,7 +123,7 @@ L'IGN ne donne pas de nom aux églises du Palais, de Saint-Priest, de Néoux, de
 | 161,2 | Gorges du Sioulet | 6 m | La vallée se resserre |
 | 167,1 | Église Saint-Bonnet de Miremont | 160 m | Le village perché sur son éperon |
 | 181,4 | Église Saint-Léger de Montfermy | 61 m | L'église dans la boucle de la Sioule |
-| 188,3 | Viaduc de la Sioule | 119 m | Le viaduc de l'autoroute : la ligne monte et passe par-dessus son tablier |
+| 188,3 | Viaduc de la Sioule | 119 m | Le viaduc de l'autoroute, que le jeu dessine encore mal : la ligne monte et passe par-dessus son vrai tablier |
 | 191,2 | Château Dauphin, à Pontgibaud | 190 m | Le château de lave et ses tours |
 | 194,6 | Église de Saint-Ours | 67 m | Le village, face au premier volcan |
 | 206,2 | Col des Goules | 21 m | Le col, entre le puy des Goules et le puy Pariou |
