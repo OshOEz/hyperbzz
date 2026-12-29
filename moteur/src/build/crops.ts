@@ -64,7 +64,9 @@ export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
         for (let i = Math.floor((from + run) / SEGMENT); i * SEGMENT - run < to; i++) {
           const u0 = Math.max(from, i * SEGMENT - run), u1 = Math.min(to, (i + 1) * SEGMENT - run), long = u1 - u0;
           if (long < 0.3) continue;
-          const [x, z] = at((u0 + u1) / 2), [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), size = look.height * lerp(0.85, 1.15, luck);
+          const [x, z] = at((u0 + u1) / 2);
+          if (x < 0 || x >= SIDE || z > 0 || z <= -SIDE) continue; // a field of a village of ours may go on over the next tile, that draws its own part
+          const [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), size = look.height * lerp(0.85, 1.15, luck);
           ex.set(x1 - x0, ground.height(x1, z1) - ground.height(x0, z0), z1 - z0).normalize();
           ez.crossVectors(ex, up).normalize(); ey.crossVectors(ez, ex);
           const cell = cellAt(x, z, ROW_CELL), key = `${cell.x}|${cell.z}`;
