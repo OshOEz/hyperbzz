@@ -35,7 +35,7 @@ passe les sources de la forêt de Bercé, on descend le Loir, on remonte l'Escot
 Le contrôle compte comme suivis 65 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins ; le minimum est de 60 %. Aucun
 tronçon ne va tout droit plus de 1,8 km. Une traversée de ville est déclarée, Le Mans, 2,5 km (km 0,1 à 2,6). L'arrivée à Tours n'en a pas besoin : elle suit la Loire.
 
-**Évités** : la zone industrielle et l'aérodrome du sud du Mans ; la rocade du Mans, coupée une seule fois au km 8,7 ; l'autoroute A28, coupée au km 26 et au km 78,4 ;
+**Évités** : la zone industrielle et l'aérodrome du sud du Mans ; la rocade du Mans, coupée une seule fois au km 8,8 ; l'autoroute A28, coupée au km 26 et au km 78,6 ;
 les tours de plus de 40 m de la rive sud à Tours, passées par le milieu du fleuve ; l'antenne de 49 m du circuit et le pylône de 53 m de Teloché ; les clochers de
 Saint-Benoît, de la Chartre et de la Membrolle, passés à plus de 60 m.
 
