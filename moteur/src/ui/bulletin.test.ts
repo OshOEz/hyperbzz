@@ -33,12 +33,12 @@ const state = {
   flight: { phase: 'resting', s: 185_900, t: now - 2 * HOUR, stage: 2, energy: 44 },
 } as State;
 test('what the inn says: where she is, her gauge as it climbs, how far it goes', () => {
-  assert.deepEqual(innWords(fr, state), { where: 'À l’auberge : ⌂Arc-en-Cire.', gauge: 'Nectar 64\u00a0¤. Plein dans 3\u00a0h\u00a036.', coffee: '', reach: 'À portée : 3 haltes, jusqu’à ⌂Rive-Bourdonnante.' });
+  assert.deepEqual(innWords(fr, state), { where: 'À l’auberge\u00a0: ⌂Arc-en-Cire.', gauge: 'Nectar 64\u00a0¤. Plein dans 3\u00a0h\u00a036.', coffee: '', reach: 'À portée\u00a0: 3 haltes, jusqu’à ⌂Rive-Bourdonnante.' });
   assert.equal(innWords(fr, { ...state, halt: null }).where, 'Auberge de fortune, au bord de la ligne.');
 });
 test('the coffee promises what it really gives, and nothing to a full gauge', () => {
   const coffee = (energy: number, coffee = true) => innWords(fr, { ...state, coffee, flight: { ...state.flight, t: now, energy } }).coffee;
-  assert.deepEqual([64, 90, 94.5, 95].map(energy => coffee(energy)), ['Café du matin offert : +10\u00a0¤.', 'Café du matin offert : +10\u00a0¤.', 'Café du matin offert : +5\u00a0¤.', 'Café du matin offert : +5\u00a0¤.']);
+  assert.deepEqual([64, 90, 94.5, 95].map(energy => coffee(energy)), ['Café du matin offert\u00a0: +10\u00a0¤.', 'Café du matin offert\u00a0: +10\u00a0¤.', 'Café du matin offert\u00a0: +5\u00a0¤.', 'Café du matin offert\u00a0: +5\u00a0¤.']);
   assert.deepEqual([coffee(99.5), coffee(100), coffee(64, false)], ['', '', '']); // less than a point is no gift
 });
 test('the gauge never promises a point she has not, nor an hour too soon', () => {
@@ -58,19 +58,20 @@ test('no line ends inside a duration, and the only break in « Aucune halte » i
 });
 test('one halt in reach, none, or none that is known', () => {
   const reach = (stops: Stop[], later = 0) => innWords(fr, { ...state, now: now + later, stops }).reach, far = [stop('Entre-deux-Nectars', { inReach: false, readyAt: now + 72 * MINUTE }), stop('Pollen-les-Melons', { inReach: false, readyAt: now + 5 * HOUR })];
-  assert.equal(reach([stop('Entre-deux-Nectars'), far[1]]), 'À portée : une halte, ⌂Entre-deux-Nectars.');
+  assert.equal(reach([stop('Entre-deux-Nectars'), far[1]]), 'À portée\u00a0: une halte, ⌂Entre-deux-Nectars.');
   assert.equal(reach(far), 'Aucune halte à portée. ⌂Entre-\u2060deux-\u2060Nectars\u00a0dans\u00a01\u00a0h\u00a012\u00a0de\u00a0repos.');
   assert.equal(reach(far, 72 * MINUTE - 1), 'Aucune halte à portée. ⌂Entre-\u2060deux-\u2060Nectars\u00a0dans\u00a01\u00a0min\u00a0de\u00a0repos.');
-  assert.equal(reach(far, 72 * MINUTE), 'À portée : une halte, ⌂Entre-deux-Nectars.'); // the answer of the server has grown older on this phone
+  assert.equal(reach(far, 72 * MINUTE), 'À portée\u00a0: une halte, ⌂Entre-deux-Nectars.'); // the answer of the server has grown older on this phone
   assert.equal(reach([]), ''); // landed without the server
 });
-test('the comb of the inn holds what its sentence says', () => {
+test('her name as on her portrait, the comb that holds what its sentence says, then how far it goes, before the wind', () => {
   const { page } = fakePage(), create = page.createElement;
-  page.createElement = tag => { const node = create(tag); if (tag === 'section') node.append(...['h2', 'button', 'p', 'p', 'p', 'h3', 'svg', 'p'].map(create)); return node; }; // the fake page does not read `innerHTML`
+  page.createElement = tag => { const node = create(tag); if (tag === 'section') node.append(...['h2', 'button', 'p', 'p', 'p', 'p', 'h3', 'svg'].map(create)); return node; }; // the fake page does not read `innerHTML`
   try {
     const { panel, show } = createBulletin(fr, 'fr', () => {}), node = panel as unknown as FakeNode;
-    show({ ...state, pseudo: 'Miellette', sister: 1, wind48: hours(6), sunrise: from, sunset: from + 14 * HOUR } as unknown as State);
+    show({ ...state, pseudo: 'Miellette', sister: 7, wind48: hours(6), sunrise: from, sunset: from + 14 * HOUR } as unknown as State, 'Mélissa');
     const meter = node.all('div').find(({ className }) => className === 'meter')!;
     assert.deepEqual([meter.attributes['aria-valuenow'], meter.all('svg')[0].innerHTML.split('class="honey"').length - 1], ['64', 7]);
+    assert.deepEqual([node.all('button')[0].textContent, (node.children[(node.children as unknown[]).indexOf(meter) + 1] as FakeNode).textContent], ['Mélissa, ruchée de Miellette', innWords(fr, state).reach.replace('⌂', '')]);
   } finally { page.createElement = create; }
 });

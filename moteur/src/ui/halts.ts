@@ -21,8 +21,9 @@ export function stopWords(texts: Texts, stop: Stop, now: number, energy: number)
   return (stop.readyAt === null ? say('never', way) : say('missing', { ...way, points: priceOf(stop.cost - energy), wait: atLeast(stop.readyAt - now) })) + visited;
 }
 
-/** What to say once the page has asked for a departure to `village`, as a code: null when she flies there. `wrong`: what the server said. */
-export function departed(wrong: string | null, state: State | null, village: string): string | null {
+/** What to say once the page has asked for a departure of bee `sister` to `village`, as a code: null when she flies there. `wrong`: what the server said. `state`: of the bee on show, who may be another one by now. */
+export function departed(wrong: string | null, state: State | null, village: string, sister: number | null): string | null {
+  if (state?.sister !== sister) return wrong;
   if (state?.flight.phase !== 'flying') return wrong ?? 'not-left';
   return wrong ?? (state.halt && state.halt.id !== village ? 'elsewhere' : null);
 }

@@ -12,11 +12,13 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 
 Les deux bouts sont les nœuds `toulon` et `valensole` de `noeuds.json`, recopiés tels quels.
 
+La fin, depuis le km 123,9, a été redessinée le 2026-12-29 (choix de l'agent), pour rejoindre le nouveau bout de `lyon-valensole`. Aucun carreau n'a été fabriqué pour elle.
+
 ## Éditions et dates
 
-- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 390 carreaux.
-- **RGE ALTI**, par département : 83, le 2024-02-02, dans 317 carreaux ; 04, le 2024-02-02, dans 99. Vingt-six carreaux sont à cheval sur les deux.
-- **MNH LiDAR HD**, par dalle, dans 389 carreaux : du 2025-03-11 au 2025-04-02, et le 2026-03-27 dans 25 carreaux, entre les km 31 et 77. Le 390e,
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 399 carreaux.
+- **RGE ALTI**, par département : 83, le 2024-02-02, dans 317 carreaux ; 04, le 2024-02-02, dans 108. Vingt-six carreaux sont à cheval sur les deux.
+- **MNH LiDAR HD**, par dalle, dans 398 carreaux : du 2025-03-11 au 2025-04-02, et le 2026-03-27 dans 25 carreaux, entre les km 31 et 77. Le dernier,
   `937_6228`, est presque tout entier dans la rade et n'en cite aucun.
 - **Relief lointain**, RGE ALTI. En plus du 83 et du 04 : 13, le 2022-12-16 ; 05, 26 et 84, le 2024-01-15 ; 06, le 2024-02-02.
 
@@ -39,7 +41,7 @@ règle de la mer, ont été refaits avec elle : ces quatre-là, `936_6229`, `939
 
 ## Carreaux
 
-390 carreaux, dont 378 nouveaux, et 84 carrés lointains, dont 35 nouveaux. Les autres sont ceux de `lyon-valensole`, autour de Valensole, inchangés.
+399 carreaux, dont 378 fabriqués pour cette route, et 84 carrés lointains, dont 35 nouveaux. Les autres sont ceux de `lyon-valensole`, autour de Valensole, inchangés.
 
 ## Corrections
 

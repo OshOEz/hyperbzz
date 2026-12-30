@@ -82,49 +82,49 @@ test('a cell is asked once every three hours, even by two at once, even after a 
   let t = T0;
   const store = await openStore(await freshDatabase()), now = () => t, { source, calls } = counting(now), cache = await weatherCache({ store, source, now });
   assert.equal(cache.at('45.8,4.8', T0), null);
-  await Promise.all([cache.load(['45.8,4.8']), cache.load(['45.8,4.8', '45.7,4.8'])]);
+  await Promise.all([cache.load(['45.8,4.8'], true), cache.load(['45.8,4.8', '45.7,4.8'], true)]);
   assert.deepEqual(calls, ['45.8,4.8', '45.7,4.8']);
   t += 179 * MINUTE;
-  await cache.load(['45.8,4.8']);
+  await cache.load(['45.8,4.8'], true);
   const reopened = await weatherCache({ store, source, now });
-  await reopened.load(['45.8,4.8']);
+  await reopened.load(['45.8,4.8'], true);
   assert.equal(calls.length, 2);
   assert.equal(reopened.at('45.8,4.8', t)?.windSpeed.toFixed(6), '1.000000');
   t += MINUTE;
-  await reopened.load(['45.8,4.8']);
+  await reopened.load(['45.8,4.8'], true);
   assert.equal(calls.length, 3);
   assert.equal(reopened.at('45.8,4.8', t)?.windSpeed.toFixed(6), '3.000000');
 });
 test('outside its hours a cell says nothing', async () => {
   const now = () => T0, cache = await weatherCache({ store: await openStore(await freshDatabase()), source: counting(now).source, now });
-  await cache.load(['45.8,4.8']);
+  await cache.load(['45.8,4.8'], true);
   assert.ok(cache.at('45.8,4.8', TOP - 10 * DAY) && cache.at('45.8,4.8', TOP + 48 * HOUR - 1));
   assert.deepEqual([cache.at('45.8,4.8', TOP - 10 * DAY - 1), cache.at('45.8,4.8', TOP + 48 * HOUR)], [null, null]);
 });
 test('the hours before an instant: ten days at most, the one that runs included, and nothing of the forecast', async () => {
   const now = () => T0, cache = await weatherCache({ store: await openStore(await freshDatabase()), source: counting(now).source, now }), before = (t: number) => cache.before('45.8,4.8', t).length;
-  await cache.load(['45.8,4.8']);
+  await cache.load(['45.8,4.8'], true);
   assert.deepEqual([before(TOP), before(TOP + 1), before(TOP + 10 * HOUR), before(TOP - 230 * HOUR), before(TOP - 11 * DAY)], [240, 240, 240, 10, 0]);
   assert.deepEqual([cache.before('45.8,4.8', TOP + 1).at(-1), cache.before('45.7,4.8', TOP)], [cache.at('45.8,4.8', TOP), []]);
 });
 test('many cells: five calls at a time', async () => {
   const now = () => T0, { source, calls, most } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now });
   const cells = Array.from({ length: 41 }, (_, i) => `45.0,${i}`);
-  await Promise.all([cache.load(cells), cache.load(cells.slice(20))]);
+  await Promise.all([cache.load(cells, true), cache.load(cells.slice(20), true)]);
   assert.deepEqual([calls.length, most()], [41, 5]);
 });
 test('service down: it is left alone for five minutes, and the last forecast stays', async () => {
   let t = T0;
   const now = () => t, { source, calls, down } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now });
   const cells = Array.from({ length: 12 }, (_, i) => `45.0,${i}`);
-  await cache.load(cells);
+  await cache.load(cells, true);
   t += 3 * HOUR; down.add('all'); calls.length = 0; log.mock.resetCalls();
-  await cache.load(cells); await cache.load(cells);
+  await cache.load(cells, true); await cache.load(cells, true);
   assert.equal(calls.length, 5); // the first five failed: the seven others were not tried
   assert.ok(cells.every(cell => cache.at(cell, t)));
   assert.equal(log.mock.callCount(), 1); // the same fault, five cells
   t += 5 * MINUTE; down.clear();
-  await cache.load(cells);
+  await cache.load(cells, true);
   assert.equal(calls.length, 17);
 });
 test('the log says why the network failed, never the address called', async () => {
@@ -133,7 +133,7 @@ test('the log says why the network failed, never the address called', async () =
   process.env.OPEN_METEO_URL = `http://127.0.0.1:${(gone.address() as AddressInfo).port}/v1/forecast`; process.env.OPEN_METEO_KEY = 'a-key';
   gone.close(); await once(gone, 'close');
   log.mock.resetCalls();
-  await (await weatherCache({ store: await openStore(await freshDatabase()), source: openMeteo, now: () => T0 })).load(['45.8,4.8']);
+  await (await weatherCache({ store: await openStore(await freshDatabase()), source: openMeteo, now: () => T0 })).load(['45.8,4.8'], true);
   process.env.OPEN_METEO_URL = before; delete process.env.OPEN_METEO_KEY;
   assert.deepEqual(log.mock.calls.map(call => call.arguments), [['weather 45.8,4.8: fetch failed (ECONNREFUSED)']]);
 });
@@ -141,7 +141,46 @@ test('one bad cell does not hold the others back', async () => {
   const now = () => T0, { source, calls, down } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now });
   const cells = Array.from({ length: 12 }, (_, i) => `45.0,${i}`);
   down.add('45.0,0');
-  await cache.load(cells); await cache.load(cells);
+  await cache.load(cells, true); await cache.load(cells, true);
   assert.equal(calls.length, 12);
   assert.deepEqual(cells.filter(cell => !cache.at(cell, T0)), ['45.0,0']);
+});
+test('a crowd of cells never passes the limits of the service, in any minute nor in any hour, and what is held back comes later', async () => {
+  let t = T0;
+  const now = () => t, times: number[] = [], { source } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source: cell => { times.push(t); return source(cell); }, now });
+  const cells = Array.from({ length: 700 }, (_, i) => `45.0,${i}`), most = (within: number) => Math.max(...times.map(from => times.filter(at => at >= from && at < from + within).length));
+  log.mock.resetCalls();
+  await cache.load(cells, true); // comes back at once: nobody waits for the brake
+  assert.deepEqual([times.length, log.mock.callCount(), cache.at(cells[699], t)], [500, 1, null]);
+  t += MINUTE; await cache.load(cells, true);
+  assert.equal(cells.filter(cell => !cache.at(cell, t)).length, 0);
+  for (let i = 0; i < 90; i++) { t += MINUTE; await cache.load(Array.from({ length: 200 }, (_, n) => `46.${i},${n}`), true); } // more than an hour may hold
+  assert.ok(most(MINUTE) <= 600 && most(HOUR) <= 5000 && times.length > 5000, `${most(MINUTE)}, ${most(HOUR)}, ${times.length}`);
+});
+test('once the calls of the day are spent nobody asks before midnight, UTC, and the last forecast stays', async () => {
+  const midnight = Math.floor(T0 / DAY) * DAY, store = await openStore(await freshDatabase()); store.saveWeather = async () => {}; // thousands of times, and never read back
+  let t = midnight;
+  const now = () => t, { source, calls } = counting(now), cache = await weatherCache({ store, source, now }), crowd = (row: number) => Array.from({ length: 500 }, (_, i) => `${row}.0,${i}`);
+  for (let i = 0; i < 24; i++) { t = midnight + i * 10 * MINUTE; await cache.load(crowd(i), true); } // 12 000 cells in four hours
+  assert.equal(calls.length, 9000);
+  t = midnight + DAY - 1; await cache.load(crowd(0), true);
+  assert.equal(calls.length, 9000);
+  assert.ok(cache.at('0.0,0', t));
+  t++; await cache.load(crowd(0), true);
+  assert.equal(calls.length, 9500);
+});
+test('the bees in flight go first, and the others leave them room', async () => {
+  const now = () => T0, { source, calls } = counting(now), cache = await weatherCache({ store: await openStore(await freshDatabase()), source, now }), cells = (row: number, length: number) => Array.from({ length }, (_, i) => `${row}.0,${i}`);
+  const resting = cache.load(cells(45, 400), false), flying = cache.load(cells(46, 20), true); // asked second
+  await Promise.all([resting, flying]);
+  assert.ok(calls.slice(5, 25).every(cell => cell.startsWith('46')), calls.slice(0, 30).join(' '));
+  assert.equal(calls.length, 250);
+  await cache.load(cells(47, 400), true);
+  assert.equal(calls.length, 500);
+});
+test('after a restart, the calls of the last minute still count', async () => {
+  const now = () => T0, store = await openStore(await freshDatabase()), { source, calls } = counting(now), cells = (row: number) => Array.from({ length: 300 }, (_, i) => `${row}.0,${i}`);
+  await (await weatherCache({ store, source, now })).load(cells(45), true);
+  await (await weatherCache({ store, source, now })).load(cells(46), true);
+  assert.equal(calls.length, 500);
 });

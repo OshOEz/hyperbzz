@@ -55,11 +55,11 @@ export const ROOFS: Look = {
     ];
   },
   own({ inn, ride, homes, emblem }) {
-    const { top, foot } = ride!, [near] = homes, [x, y, ahead] = foot, floors = [...homes, emblem], z = Math.min(near.at[2] + 1.35, Math.max(near.at[2] - 1.35, ahead + 1.9)), all = [...squares(floors)];
+    const { top, foot } = ride!, [near] = homes, [x, y, ahead] = foot, floors = [...homes, emblem], z = near && Math.min(near.at[2] + 1.35, Math.max(near.at[2] - 1.35, ahead + 1.9)), all = [...squares(floors)];
     return [
       ...gangway(top), ...crane(top, BEAM), ...landing(foot, inn),
       ...[0, 1, 2].map((i): Box => [x + (i - 1) * 0.86, y - 0.13, -ahead, 0.82, 0.1, 2.5, WOOD[i]]), ...[-1.1, 1.1].map((dz): Box => [x, y - 0.5, -ahead + dz, 2.3, 0.64, 0.26, DARK]),
-      ...washing(true, [near.at[0] + 1.45, near.at[1]], [x + 1.2, y, 0.32], z), [x + 1.2, y - 0.25, -(ahead + z + 0.1) / 2, 0.14, 0.14, z + 0.1 - ahead, DARK] as Box, // the first line is right before her chair, whatever stands behind; its second mast is on a beam of the landing
+      ...(near ? [...washing(true, [near.at[0] + 1.45, near.at[1]], [x + 1.2, y, 0.32], z), [x + 1.2, y - 0.25, -(ahead + z + 0.1) / 2, 0.14, 0.14, z + 0.1 - ahead, DARK] as Box] : []), // the first line is right before her chair, whatever stands behind; its second mast is on a beam of the landing
       ...all.slice(0, homes.length < 5 ? 2 : 0).flatMap(({ a, b, sideways }) => {
         const axis = sideways ? 0 : 2, way = Math.sign(b[axis] - a[axis]) * 1.15; return [...washing(sideways, [a[axis] + way, a[1]], [b[axis] - way, b[1]], (a[2 - axis] + b[2 - axis]) / 2)];
       }),

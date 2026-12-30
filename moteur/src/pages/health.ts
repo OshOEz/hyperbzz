@@ -7,7 +7,7 @@ import type { Words } from './words.ts';
 const OLD = 4 * HOUR; // a weather read before that, while a bee flies: the server reads it again every three hours, for the bees in flight only
 export type Sign = { name: string; value: string; note: string; alert: boolean };
 /** The cards of health. One in alert says why in its note. */
-export function signsOf({ say, when, ago, lasted, weight }: Words, { now, server: { build, startedAt, size, weather: { readAt, failingSince }, wrongKeys, lineVersion }, counts: { flying } }: Pick<AdminReport, 'now' | 'server' | 'counts'>): Sign[] {
+export function signsOf({ say, when, ago, lasted, weight }: Words, { now, server: { build, startedAt, size, weather: { readAt, failingSince }, wrongKeys }, counts: { flying } }: Pick<AdminReport, 'now' | 'server' | 'counts'>): Sign[] {
   const sign = (name: string, value: string, note: string, alert = false): Sign => ({ name: say(name), value, note, alert }), read = readAt === null ? say('weatherNever') : ago(now - readAt), late = flying > 0 && (readAt === null || now - readAt > OLD);
   return [
     build ? sign('build', build.split('-').at(-1)!.slice(0, 7), say('buildSince', { at: when(startedAt) })) : sign('build', say('unknownBuild'), say('noBuild'), true),
@@ -15,7 +15,6 @@ export function signsOf({ say, when, ago, lasted, weight }: Words, { now, server
     sign('size', weight(size), say('sizeNote')),
     sign('weather', read, failingSince !== null ? say('weatherFails', { at: when(failingSince) }) : readAt === null ? say('weatherNeverNote') : late ? say('weatherOld') : say('weatherNote'), late),
     sign('wrongKeys', String(wrongKeys), say(wrongKeys ? 'keysNote' : 'keysNone'), wrongKeys > 0),
-    sign('lineVersion', String(lineVersion), say('lineNote')),
   ];
 }
 

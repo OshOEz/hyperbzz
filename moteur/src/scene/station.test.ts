@@ -22,7 +22,7 @@ test('a place is counted from the line: ahead along it, right and up from there'
   }
 });
 test('no station is in a building: at least 5.5 m of air under the line, wherever the platform and the inn go', () => {
-  assert.deepEqual(villages.slice(0, -1).map(({ id, s }) => ({ id, air: airUnder(s) })).filter(({ air }) => air < 5.5), []);
+  assert.deepEqual(villages.slice(0, -1).map(({ id, s }) => ({ id, air: airUnder(line, s) })).filter(({ air }) => air < 5.5), []);
 });
 
 /** A page whose canvases note the words they are given. The letters of its fonts come when `arrive` is called. */
@@ -32,9 +32,9 @@ beforeEach(() => {
   const letters = new Promise<void>(done => { arrive = done; }), ink = new Proxy({ fillText: (text: string, x: number, y: number) => { painted.push(text); spots.push([text, x, y]); }, measureText: (text: string) => ({ width: text.length * 20 }) } as Record<string, unknown>, { get: (known, key: string) => known[key] ?? (() => {}) });
   Object.defineProperty(globalThis, 'document', { value: { createElement: () => ({ getContext: () => ink }), fonts: { load: (font: string) => font.startsWith('italic') && lost ? Promise.reject(new Error('no network')) : letters } }, configurable: true });
 });
-const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
+const SIGNS = { station: 'Gare', platform: 'Quai A', pull: 'Tirez', push: 'Poussez', nofly: 'Défense de voler', step: 'Attention à la marche', floor0: 'Le village', floor1: 'Rien', floor2: 'Rien non plus', floor3: 'Toujours rien', rucher: 'Le petit Rucher' }, DAY = Date.UTC(2026, 5, 21, 7, 30);
 /** The words of the sign, without those of the plate on the door and of the boards of the villages. */
-const boards = [SIGNS.nofly, SIGNS.step, SIGNS.floor0, SIGNS.floor1, SIGNS.floor2, SIGNS.floor3].flatMap(words => words.toUpperCase().split(' ')), read = () => { const words = painted.filter(text => text !== 'TIREZ' && text !== 'POUSSEZ' && !boards.includes(text)); painted = []; return words; };
+const boards = [SIGNS.nofly, SIGNS.step, SIGNS.floor0, SIGNS.floor1, SIGNS.floor2, SIGNS.floor3, SIGNS.rucher].flatMap(words => words.toUpperCase().split(' ')), read = () => { const words = painted.filter(text => text !== 'TIREZ' && text !== 'POUSSEZ' && !boards.includes(text)); painted = []; return words; };
 
 test('the clock tells the hour of France, summer and winter', () => {
   const summer = handsAt(DAY), winter = handsAt(Date.UTC(2026, 11, 21, 7, 30)), evening = handsAt(Date.UTC(2026, 5, 21, 19, 30)), midnight = handsAt(Date.UTC(2026, 5, 20, 22, 0));

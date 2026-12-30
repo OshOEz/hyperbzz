@@ -153,7 +153,7 @@ commune est celle où la gare est posée.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
-| 0 | Grilles-d’Alvéoles | Nancy | `clearing` | `roofs` | Sur la place Stanislas même, le grand sol nu entre les façades |
+| 0 | Grilles-d’Alvéoles | Nancy | `roofs` | `clearing` | Sur les toits qui bordent la place Stanislas ; la passerelle passe au-dessus de la place |
 | 25 | Deux-Eaux-de-Miel | Flavigny-sur-Moselle | `stilts` | `clearing`, `canopy` | Sur la Moselle, 270 m après le pont-canal : une eau passe par-dessus l'autre |
 | 48,8 | Fer-à-Cheval-au-Miel | Saxon-Sion | `air` | `mast` | Suspendu au-dessus de la plaine, 320 m après la basilique de Sion, au départ de la crête en fer à cheval ; le sol tombe de 52 m autour |
 | 73,3 | Vraine-au-Miel | Balléville | `canopy` | `clearing` | Dans les arbres des deux rives de la Vraine, 2,1 km avant le pont de la Pêche et à 435 m de l'autoroute A31, que la ligne croise ensuite |
@@ -171,19 +171,20 @@ commune est celle où la gare est posée.
 Les écarts entre deux villages : 25 ; 23,9 ; 24,5 ; 24,7 ; 19,3 ; 15,6 ; 16,7 ; 15 ; 23 ; 18,8 ; 21,9 ; 23 ; 24,7 km. Douze villages auraient suffi ; le treizième permet de donner un village
 à Domrémy, à Bourmont et au Point Triple.
 
-**Un seul écart à la proposition de l'outil**, à Bourmont : il propose `ledge`, mais `planchers.mjs` trouve alors les planchers dans les arbres de la pente. `roofs` y tient, et va
-mieux au nom d'un bourg perché.
+**Deux écarts à la proposition de l'outil**, un de plus que l'usage. À Bourmont, il propose `ledge`, mais `planchers.mjs` trouve alors les planchers dans les arbres de la pente. `roofs` y tient, et va
+mieux au nom d'un bourg perché. À Nancy, il propose `clearing`, mais il pose alors une maison à cheval sur l'allée qui longe les façades de la place : l'IGN n'en donne pas la largeur, donc l'outil la croit libre, et
+le jeu la dessine large de 4 m. La première gare ne se déplace pas : le village passe sur les toits.
 
 | | Obtenu | Règle pour 8 villages et plus |
 |---|---|---|
-| En bas (`clearing` trois fois, `stilts` deux fois, `barge`) | 6, soit 46 % | 35 à 50 % |
-| Entre deux (`canopy` trois fois, `roofs` deux fois, `ledge`) | 6, soit 46 % | 35 à 55 % |
+| En bas (`clearing` deux fois, `stilts` deux fois, `barge`) | 5, soit 38 % | 35 à 50 % |
+| Entre deux (`canopy` trois fois, `roofs` trois fois, `ledge`) | 7, soit 54 % | 35 à 55 % |
 | En l'air | 1, soit 8 % | 5 à 15 % |
 | Une même sorte | 3, soit 23 % | 30 % au plus |
 | Sortes différentes | 7 | cinq au moins |
 
-Le dernier village est `canopy`, et le premier de `dijon-chalon` est `clearing` : jamais deux fois la même sorte de suite. La route qui arrivera de Metz à Nancy n'a pas encore ses
-villages : son dernier ne devra pas être `clearing`.
+Le dernier village est `canopy`, et le premier de `dijon-chalon` est `clearing` : jamais deux fois la même sorte de suite. La route qui arrive de Metz à Nancy ne doit
+pas finir par un village `roofs`.
 
 **Pas de grand mât.** Il tenait à Sion, et l'outil l'y accepte ; mais le réseau en permet dix et il les a déjà.
 
