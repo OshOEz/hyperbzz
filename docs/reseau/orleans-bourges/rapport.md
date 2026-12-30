@@ -125,7 +125,7 @@ Huit villages d'abeilles et l'arrivée à Bourges, dans `villages.json` ; leurs 
 | 0 | Vinaigre-au-Miel, à Orléans | `barge` | 7 | 228 | **4 m** : le pont Royal, nœud imposé |
 | 16,4 | Levée-des-Butineuses, à Sandillon | `clearing` | 7 | 187 | 300 m |
 | 31,4 | Mariniers-de-Propolis, à Châteauneuf-sur-Loire | `roofs` | 7 | 255 | 2,6 km |
-| 49,6 | Charpente-de-Cire, à Sully-sur-Loire | `stilts` | 7 | 278 | aucune dans les carreaux |
+| 49,5 | Charpente-de-Cire, à Sully-sur-Loire | `stilts` | 7 | 274 | aucune dans les carreaux |
 | 73,8 | Abeille-en-Sologne, à Cerdon | `canopy` | 7 | 262 | aucune dans les carreaux |
 | 92,8 | Chardon-au-Nectar, à Aubigny-sur-Nère | `roofs` | 7 | 262 | aucune dans les carreaux |
 | 113,3 | Angillon-sur-Nectar, à La Chapelle-d'Angillon | `barge` | 7 | 232 | 487 m |
@@ -135,9 +135,11 @@ Huit villages d'abeilles et l'arrivée à Bourges, dans `villages.json` ; leurs 
 - **Répartition** : quatre villages en bas (50 %), trois entre deux (38 %), un en l'air (13 %) ; six sortes différentes, aucune plus de deux fois (25 %). Tout est dans la fourchette, sans phrase d'écart. En bas, c'est la limite haute.
   Avec cette ligne, le réseau de cet arbre est à 47 %, 40 % et 13 %.
 - **Toutes les sortes sont celles que l'outil propose.** Aucun `mast`, aucun emblème.
-- **Écarts** : 16,4 ; 15,0 ; 18,3 ; 24,2 ; 19,0 ; 20,5 ; 15,9 ; 22,2 km. Celui de Sandillon à Châteauneuf ne tient qu'à 20 m près : 15 020 m.
+- **Écarts** : 16,4 ; 15,0 ; 18,1 ; 24,3 ; 19,0 ; 20,5 ; 15,9 ; 22,2 km. Celui de Sandillon à Châteauneuf ne tient qu'à 20 m près : 15 020 m.
 - **Les planchers** (`planchers.mjs`, un outil d'atelier) : « free » partout, moins de 280 pièces partout.
 - **Les huit vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Châteauneuf, la passerelle fait 18 m et mène de la plateforme aux toits. À Châteauneuf, à Sully, à Cerdon et à Aubigny, des maisons sont sous le tube.
+- **Vus dans le jeu** le 2026-12-30, les huit et l'arrivée : à la descente, à l'arrêt et du dehors. À Sully, une passerelle pour piétons, au-dessus des douves, traversait l'auberge et le pied de la tour, et se voyait derrière l'abeille assise ; aucun
+  contrôle ne connaît les ponts. Le village a reculé de 160 m, du mètre 49 640 au mètre 49 480, sur la Loire : plus rien ne le traverse. À Orléans, la tour est à 2 m du quai, sans passerelle dessinée, et le pont Royal passe à droite : le nœud ne bouge pas.
 - **La vue ne fait pas le tour** à Châteauneuf, à Cerdon et à Aubigny : un obstacle la borne.
 - **Ce qui n'a pas tenu** : une pente raide (`ledge`) à Châteauneuf, essayée en huit points, met à chaque fois des planchers dans les arbres ; le village est donc sur les toits. Le village en l'air n'a que trois maisons, comme toujours. Pas de gare à
   Saint-Benoît, à la source du Loiret ni à la Verrerie : chacune aurait pris la place d'un voisin.
@@ -184,7 +186,6 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
 - Le dernier kilomètre, avec le palais Jacques-Cœur et l'arrivée au pied de la cathédrale : la page de mesure ne part pas plus loin que le km 150,3.
 - Le château de Sully, à 77 m de la ligne : sur nos deux images, le panneau de mesure couvre le côté où il est.
-- Les villages n'ont pas été vus dans le jeu, à l'arrêt : seulement de dessus, et par `planchers.mjs`.
 - La hauteur des câbles, absente de la donnée.
 - Le décalage du km 149,13 est un calcul sur les carreaux d'aujourd'hui ; il n'a pas été essayé.
 - Aucun fait n'a été vérifié sur le web ; ceux dits de mémoire sont listés dans la feuille de route.
