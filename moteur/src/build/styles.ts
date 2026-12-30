@@ -148,7 +148,7 @@ export const STYLES: Record<string, Style> = {
     },
   },
   occitanie: {
-    palette: { earth: '#e6bd8a', track: '#d2a06c', stone: ['#c09468', '#f0d6ac'], tile: '#a5663c', shutter: '#3f5a5c', door: '#5d4632', planks: '#6e543c', brick: '#d39f7c', rock: ['#8f6e4c', '#f0d2a4'], foot: '#86694a', leaf: ['#4a5024', '#a9a656'], grass: '#a5813c', verge: '#a5813f', sheer: 3 },
+    palette: { earth: '#e6bd8a', track: '#cba47e', stone: ['#c09468', '#f0d6ac'], tile: '#a5663c', shutter: '#3f5a5c', door: '#5d4632', planks: '#6e543c', brick: '#d39f7c', rock: ['#8f6e4c', '#f0d2a4'], foot: '#6f5a42', leaf: ['#4a5024', '#a9a656'], grass: '#a5813c', verge: '#a5813f', sheer: 0.4 },
     light: { earth: 1, glow: [0.17, 0.17, 0.26], moon: { pieces: [1.8, 3.2, 6.6], plants: [1.6, 2.6, 4.4], soil: [2.9, 3, 4.6] }, rock: [0.6, 0.62, 0.72], walls: 0.6, grey: 0.6, lamp: '#ff9f3a', woods: [0.95, 0.75, 0.5], water: [0.2, 0.5, 0.9, 0.5], shoal: [0.14, 0.15, 0.12], reach: [400, 1000] },
     pieces: {
       auberge: { file: 'village-occitanie-auberge.glb', most: 8000, rubble: 0, tint: [1.1, 1.3, 1.35, 0.05], lamps: [[-8, 2.5, 3.1, 2.4], [-4.8, 2.5, 3.1, 2.4], [-1.6, 2.5, 3.1, 2.4], [1.6, 2.5, 3.1, 2.4], [4.8, 2.5, 3.1, 2.4], [8, 2.5, 3.1, 2.4], [9.2, 2.5, 3.1, 1.8]] },
