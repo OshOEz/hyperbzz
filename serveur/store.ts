@@ -50,6 +50,8 @@ export const VERSIONS = [[
   'CREATE INDEX scene_hive ON scene (hive, id) WHERE NOT seen',
   'CREATE TABLE talk (bee integer NOT NULL REFERENCES bee, stage integer NOT NULL, gift jsonb, spoken boolean NOT NULL, PRIMARY KEY (bee, stage))',
   'CREATE TABLE tally (bee integer NOT NULL REFERENCES bee, stage integer NOT NULL, hours double precision NOT NULL, night double precision NOT NULL, rain double precision NOT NULL, tailwind double precision NOT NULL, village text, PRIMARY KEY (bee, stage))',
+], [ // the lines are drawn again, and a bee on her way has no place on the new ones: every hive goes (OshOEz, 2026-12-30). The weather stays
+  'TRUNCATE hive CASCADE',
 ]];
 
 /** `pseudo`: the one of the hive. `sister`: her rank in it, from 1. `rewarded`: her arrival has given what it had to. */
