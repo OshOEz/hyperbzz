@@ -41,6 +41,9 @@ La fabrique n'a annoncé aucun mètre de la ligne sans hauteur connue.
 ## Ce que ces sources ont de douteux
 
 - **Neuf bâtiments** à moins de 300 m de la ligne, sur 24 413, sont donnés par la BD TOPO plus de 8 m plus haut que ce que le LiDAR HD y voit. Six sont petits, moins de 65 m² : aux km 0, 0,8, 39,3 (13,5 m contre 3,7), 115,3, 131 et
-  173,7. Trois sont grands, tous à Angers : 791 m² au km 172,1 (14 m contre 11,2 au plus), 1 155 m² au km 173,6 (21,5 m contre 9,9 au plus) et 130 m² au km 173,3 (10 m, sol nu au LiDAR). Peut-être construits
-  après le vol du LiDAR ; non vérifié, non corrigé.
+  173,7. Trois sont grands, tous à Angers : 791 m² au km 172,1 (14 m contre 11,2 au plus), 1 155 m² au km 173,6 (21,5 m contre 9,9 au plus) et 130 m² au km 173,3 (10 m, sol nu au LiDAR).
+- **Trois en sont corrigés** le 2026-12-30, ceux des km 39,3, 172,1 et 173,6, avec l'immeuble qui touche le dernier : tableau dans `referentiel/SOURCES.md`. Les six autres restent. Aux km 115,3, 131 et 173,3, le LiDAR voit le sol sur une
+  part ou sur la totalité du contour ; la BD TOPO dit ceux des km 131 et 173,3 construits en 1800 et en 1982, donc plutôt démolis que trop récents. Aux km 0, 0,8 et 173,7, ils font moins de 20 m², trop peu pour une mesure sûre.
+- **Quatre autres bâtiments**, trop hauts de 5 à 9 m, sont corrigés le même jour : aux km 0,2 (13 m, ramenés à 4 : une cour couverte entre des immeubles), 38,7 (une maison et son annexe, 11,5 et 13 m, ramenés à 6,5 et 5,5) et 114,7
+  (une salle de sport de 1 300 m² sous la ligne, 12 m, ramenés à 4,5). Deux restent, sans mesure sûre : au km 38,7, 12 m, le LiDAR ne voit que 2 m presque partout, sur un talus ; au km 115,6, 12,5 m, une annexe de 16 m² contre une haie.
 - **Une carrière à ciel ouvert** à Chenillé-Changé (km 133,2), à 500 m de la ligne : le RGE ALTI y descend à 12,6 m sous le niveau de la mer. La photo aérienne montre la fosse : ce n'est pas un trou des données.
