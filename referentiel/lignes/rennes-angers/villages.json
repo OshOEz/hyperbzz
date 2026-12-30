@@ -1,0 +1,11 @@
+[
+  { "id": "rennes", "s": 0, "name": "Pans-de-Bois-au-Pollen", "place": "Rennes", "kind": "clearing" },
+  { "id": "chateaubourg", "s": 23440, "name": "Méandre-des-Butineuses", "place": "Châteaubourg", "kind": "stilts" },
+  { "id": "vitre", "s": 38960, "name": "Marches-de-Propolis", "place": "Vitré", "kind": "roofs" },
+  { "id": "la-guerche", "s": 63900, "name": "Basilique-au-Nectar", "place": "La Guerche-de-Bretagne", "kind": "clearing" },
+  { "id": "craon", "s": 88800, "name": "Haie-Vive-aux-Essaims", "place": "Craon", "kind": "canopy" },
+  { "id": "chateau-gontier", "s": 113780, "name": "Chaland-au-Miel", "place": "Château-Gontier-sur-Mayenne", "kind": "barge" },
+  { "id": "chenille", "s": 132900, "name": "Panorama-au-Nectar", "place": "Chenillé-Champteussé", "kind": "air" },
+  { "id": "plessis-bourre", "s": 156780, "name": "Grandes-Douves-de-Cire", "place": "Écuillé", "kind": "canopy" },
+  { "id": "angers", "s": 174065.1, "name": "Ardoise-au-Miel", "place": "Angers", "end": true }
+]
