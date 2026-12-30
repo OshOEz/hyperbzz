@@ -593,9 +593,9 @@ function field(item: Item, heaps: Heaps, place: Place, soil: string, gap: number
 
 /** All that dresses a village, at most one mesh of each sort: `flow` holds the normal and the light of the lamps, and in `glow` how far a corner is from the middle of its bulb. `soil`: its own ground, when its land has levels, and its boulders. `pieces`: its buildings, in the order of decor.json. */
 export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes: Partial<Record<'earth' | 'solid' | 'wood' | 'low' | 'fine' | 'glow' | 'soil', MeshData>>; crowns: Heaps['crowns'] } {
-  const { palette, pieces: cards } = STYLES[decor.style];
+  const { palette, pieces: cards, few } = STYLES[decor.style];
   const sheets = { earth: new Sheet('sheet', SIDE), solid: new Sheet('sheet', SIDE), wood: new Sheet('sheet', SIDE), low: new Sheet('sheet', SIDE), fine: new Sheet('sheet', SIDE), glow: new Sheet('sheet', SIDE), soil: new Sheet('ground', SIDE) }, [x0, z0] = localAt(decor, ground, [0, 0]);
-  const heaps: Heaps = { ...sheets, solid: sheets.solid.at(x0, z0), wood: sheets.wood.at(x0, z0), low: sheets.low.at(x0, z0), fine: sheets.fine.at(x0, z0), soil: sheets.soil.at(x0, z0), lamps: [], crowns: [] };
+  const heaps: Heaps = { ...sheets, solid: sheets.solid.at(x0, z0), wood: sheets.wood.at(x0, z0), low: sheets.low.at(x0, z0), fine: (few ? sheets.low : sheets.fine).at(x0, z0), soil: sheets.soil.at(x0, z0), lamps: [], crowns: [] };
   const items = decor.dressing.map(item => {
     const { kind, at: [right, front] = [0, 0], turn = 0, on } = item, piece = on === undefined ? null : pieces[on], flat = FLAT.test(kind), grow = piece?.scale ?? 1, sides = piece?.sides ?? [1, 1, 1], a = turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     if (!Object.hasOwn(KINDS, kind)) throw new Error(`no shape for « ${kind} »`);
@@ -612,7 +612,7 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
   });
   soil(ground, sheets.soil, palette.verge);
   const laid = (x: number, z: number) => bare.reduce((most, { up, under }) => (up > most && under([x, z]) ? up : most), 0);
-  const drawn = [heaps.solid, heaps.low, sheets.glow.at(x0, z0), heaps.fine, heaps.wood, heaps.soil];
+  const drawn = [...new Set([heaps.solid, heaps.low, sheets.glow.at(x0, z0), heaps.fine, heaps.wood, heaps.soil])]; // once each: `few` makes one of two
   items.forEach(({ item, piece, to, yaw, grow, times }, n) => {
     // What says how high it is leaves the ground: only the earth laid there still raises it, not a terrace.
     const { up = 0, line = [] } = item, says = item.up !== undefined || line.some(spot => spot.length > 2), way = line.map(spot => [...to(spot), spot[2] ?? up]);
@@ -641,7 +641,7 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
     for (const heap of sheets.soil.heaps.values()) { const { position: p, uv } = heap; keep(heap, corner => uv[2 * corner] >= 0 || p[3 * corner + 1] > ground.height(p[3 * corner], p[3 * corner + 2]) - 0.05); } // what a boulder has inside the cliff
   }
   for (const { name, x, y, z, yaw, scale, sides: [wide, high, deep] } of pieces) { const c = Math.cos(yaw), s = Math.sin(yaw); for (const [a, up, b, reach] of cards[name].lamps) heaps.lamps.push([x + a * wide * c + b * deep * s, y + up * high, z + b * deep * c - a * wide * s, reach * scale * 1.6]); }
-  for (const heap of [heaps.solid, heaps.wood, heaps.low, heaps.fine, heaps.soil]) bake(heap, heaps.lamps);
+  for (const heap of new Set([heaps.solid, heaps.wood, heaps.low, heaps.fine, heaps.soil])) bake(heap, heaps.lamps);
   return { meshes: Object.fromEntries(Object.entries(sheets).filter(([, sheet]) => sheet.triangles).map(([name, sheet]) => [name, sheet.meshes()[0]])), crowns: heaps.crowns };
 }
 /** Leaves out the triangles without a single corner to be seen. */

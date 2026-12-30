@@ -21,7 +21,7 @@ import { dress } from './dressing.ts';
 import type { Ground, Sphere, Triple } from './ground.ts';
 import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
 import { groundOf } from './land.ts';
-import { STYLES } from './styles.ts';
+import { STYLES, sharing } from './styles.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
@@ -78,8 +78,8 @@ export function modelOf(file: string): Bounds & { triangles: number } {
 /** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
 function hamletOf(decor: Decor, ground: Ground) {
   const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean; name?: keyof typeof NEAR }[] = [];
-  for (const name of new Set(pieces.map(piece => piece.name))) {
-    const mine = pieces.filter(piece => piece.name === name), { file, spins } = cards[name], data = around(mine);
+  for (const names of sharing(pieces, STYLES[decor.style])) {
+    const mine = pieces.filter(piece => names.includes(piece.name)), { file, spins } = cards[names[0]], data = around(mine);
     for (const model of spins ? [file, spins.file] : [file]) meshes.push({ data, count: modelOf(model).triangles * mine.length, casts: true });
   }
   const { meshes: dressed, crowns } = dress(decor, ground, pieces);

@@ -61,6 +61,8 @@ node batiment.mjs maison-passage.glb village-confluence-maison-passage.glb --tri
 node batiment.mjs maison-croupe.glb  village-confluence-maison-croupe.glb  --triangles 3000 --height 7.5
 node batiment.mjs arche.glb          village-confluence-arche.glb          --triangles 2000 --height 3
 node batiment.mjs traboule.glb       village-confluence-traboule.glb       --triangles 3000 --height 3.2
+
+node reduire.mjs village-confluence-maison-basse.glb village-confluence-maison-basse.glb --triangles 1500
 ```
 
 Ceux des Pavillons de Zinc, avec les mêmes réglages :
