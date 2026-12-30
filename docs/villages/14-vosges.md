@@ -128,7 +128,7 @@ Axes : [droite ; devant] en mètres depuis le centre, `up` au-dessus de la cour.
 
 ## Le relief
 
-**La crête est abaissée, choix de l'agent** : la vraie colline montait 3° trop haut et sortait par le haut de l'image, à droite. Quinze côtes (`way`, les premiers `levels`) la rabotent entre 260 et 980 m, juste sous la ligne de vue de la crête de la photo : de 12 m à gauche à 38 m au sommet, et 64 m au bord droit de l'image. Devant et derrière, le vrai relief reste, et les monts de gauche ne bougent pas. Vu de très loin, le relief simplifié garde la vraie hauteur. Pour revenir au vrai sommet : retirer ces quinze côtes.
+**La crête est abaissée, choix de l'agent** : la vraie colline montait 3° trop haut et sortait par le haut de l'image, à droite. Quinze côtes (`way`, les premiers `levels`) la rabotent entre 260 et 980 m, juste sous la ligne de vue de la crête de la photo : de 12 m à gauche à 38 m au sommet, et 64 m au bord droit de l'image. Devant et derrière, le vrai relief reste, et les monts de gauche ne bougent pas. Vu de très loin, le relief simplifié garde la vraie hauteur. **Effet sur la halte** : `node outils/villages.mjs strasbourg-mulhouse`, à relancer dès que le relief change, y replace les maisons suspendues, d'un mètre au plus, et en garde six au lieu de sept ; le sol n'y bouge pas (mesuré), la cause n'est pas cherchée, et `--controle` dit que tout tient. Pour revenir au vrai sommet : retirer ces quinze côtes, puis relancer cette commande.
 
 Hauteurs au-dessus de `z` = 241 m. Le vrai sol suit déjà la pente : 1 m sous l'auberge, 5 au centre, 9 au fond de la place.
 
