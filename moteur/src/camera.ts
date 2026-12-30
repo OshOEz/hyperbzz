@@ -54,7 +54,7 @@ const LOWEST = -0.25, HIGHEST = 1.5, SLIDE = { turn: 0.0065, tilt: 0.005 };
 /** The view that the player turns around her with a drag. It stays as he left it until it is centred, or until something new has to be seen. `calm`: he asked for less motion, so it comes back at once. */
 export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
   let held: Aim | undefined, back: number | undefined, shown: string | undefined;
-  const centre = (cut = calm): void => { if (held && cut) delete camera.userData.aim; if (back && cut) delete camera.userData.back; held = back = undefined; };
+  const centre = (cut = calm, softly = false): void => { if (softly) camera.userData.pace = 0; if (held && cut) delete camera.userData.aim; if (back && cut) delete camera.userData.back; held = back = undefined; };
   return {
     /** Undefined as long as he has not moved the view, for `follow`. */
     get aim(): Aim | undefined { return held; },
@@ -73,6 +73,7 @@ export function createOrbit(camera: PerspectiveCamera, calm: boolean) {
       const now: number = camera.userData.back ?? BACK, next = Math.min(most, Math.max(nearest(camera), floor, now * by));
       if (next !== now) back = camera.userData.back = next; // or there would be a way back from nothing
     },
+    /** `softly`: he pressed nothing, so the view starts slowly. */
     centre,
     /** At each picture, what the view has to show now, if anything: his view gives way when it changes, once, and he may turn it again. */
     shows(what?: string): void { if (what && what !== shown) centre(); shown = what; },
@@ -88,7 +89,7 @@ export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, { side
   wanted.setFromEuler(euler.set(pose.pitch * 0.35, yawOf(pose), pose.bank * 0.3, 'YXZ'));
   const view: Quaternion = (camera.userData.view ??= wanted.clone());
   if (dt) view.slerp(wanted, 1 - Math.exp(-dt * rate)); else view.copy(wanted);
-  const at: Aim = (camera.userData.aim ??= { ...aim }), k = dt ? 1 - Math.exp(-dt * 2) : 1;
+  const at: Aim = (camera.userData.aim ??= { ...aim }), pace: number = camera.userData.pace = Math.min(2, (camera.userData.pace ?? 2) + dt), k = dt ? 1 - Math.exp(-dt * pace) : 1; // from a pace of 0 it starts as gently as it ends
   at.turn += (aim.turn - at.turn) * k; at.tilt += (aim.tilt - at.tilt) * k;
   const far: number = camera.userData.back = (camera.userData.back ??= back) + (back - camera.userData.back) * k;
   const around = side + at.turn, above = tilt + at.tilt, bee = target.set(pose.x - origin.x, pose.z, origin.y - pose.y);

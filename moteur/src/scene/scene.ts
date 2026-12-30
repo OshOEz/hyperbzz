@@ -90,8 +90,8 @@ export interface GameScene {
   zoom(by: number): void;
   /** True once the player has turned or zoomed the view, until `recentre` or the free flight. */
   readonly turned: boolean;
-  /** Eases the view back to its usual place. */
-  recentre(): void;
+  /** Eases the view back to its usual place. `softly`: with a slow start. */
+  recentre(softly?: boolean): void;
   /** Where what waits by the road is on the page, in pixels, and how wide. Null when it is not on the screen. */
   readonly waitingAt: { x: number; y: number; size: number } | null;
   /** Of the last picture. */
@@ -432,7 +432,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? low : undefined, turns); },
     zoom(by) { if (outside && !acting) orbit.zoom(by, floor, standing?.site && floor ? WITHIN : undefined); },
     get turned() { return outside ? orbit.moved : !!orbit.aim; },
-    recentre: () => orbit.centre(),
+    recentre: softly => orbit.centre(undefined, softly),
     get waitingAt() { return find.at(camera); },
     async openPlateau({ x, y, w, d }) {
       const west = x - w / 2, south = y - d / 2, keys = [...available].filter(key => { const [i, j] = key.split('_').map(v => Number(v) * 1000); return i >= west && i < west + w && j >= south && j < south + d; });
