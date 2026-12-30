@@ -1,0 +1,53 @@
+{
+ "picture": "../../../explorations/e6-atelier/bruts/villages/11-craie/ambiance/11-craie-jour.png",
+ "horizon": 48,
+ "horizon_sure": true,
+ "middle": [620, 470],
+ "buildings": [
+  {"name":"auberge","model":"village-craie-auberge","up":0,"marks":{"foot-front-left":[463,383],"foot-front-right":[703,408],"foot-back-right":[764,374],"roof-front-left":[453,287],"roof-front-right":[702,308],"roof-back-right":[773,278]},"points":[{"at":[-4.38,8.8,0],"px":[511,170],"check":true},{"at":[0.4,0.1,2.6],"px":[590,398],"check":true}]},
+  {"name":"tour","model":"village-craie-tour","up":0,"marks":{"foot-front-left":[1226,316],"foot-front-right":[1302,340],"foot-back-right":[1357,328],"top-front-left":[1253,51],"top-front-right":[1311,53],"top-back-right":[1349,51]},"note":"les trois angles du pied sont ceux des contreforts"},
+  {"name":"pressoir","model":"village-craie-pressoir","up":0,"marks":{"foot-front-left":[806,360],"foot-front-right":[1036,410],"foot-back-right":[1123,376],"roof-front-left":[803,298],"roof-front-right":[1052,357],"roof-back-right":[1133,334]},"points":[{"at":[-5.95,4.99,0],"px":[848,235],"check":true},{"at":[5.96,4.99,0],"px":[1095,280],"check":true}]},
+  {"name":"maison","model":"village-craie-maison","up":0,"marks":{"foot-front-left":[1003,488],"foot-front-right":[1149,542],"foot-back-right":[1225,503],"roof-front-left":[1000,445],"roof-front-right":[1154,500],"roof-back-right":[1233,468]},"points":[{"at":[3.25,6.2,0],"px":[1177,386],"check":true}]},
+  {"name":"chaumiere-bas","model":"village-craie-chaumiere","up":0,"marks":{"foot-front-left":[62,376],"foot-front-right":[187,334],"roof-front-left":[57,334],"roof-front-right":[192,297]},"points":[{"at":[1.0,0.1,2.5],"px":[140,353],"check":true},{"at":[0.55,6,0],"px":[80,227],"check":true}]},
+  {"name":"chaumiere-milieu","model":"village-craie-chaumiere","up":0,"marks":{"foot-front-left":[216,309],"foot-front-right":[351,284],"roof-front-left":[216,290],"roof-front-right":[356,258]},"points":[{"at":[1.0,0.1,2.5],"px":[301,303],"check":true},{"at":[-4.45,6,0],"px":[189,208],"check":true},{"at":[0.55,6,0],"px":[264,197],"check":true}]},
+  {"name":"chaumiere-haut","model":"village-craie-chaumiere","up":0,"marks":{"foot-front-left":[367,277],"foot-front-right":[478,247],"roof-front-left":[368,242],"roof-front-right":[490,216]},"points":[{"at":[1.0,0.1,2.5],"px":[430,257],"check":true},{"at":[-4.45,6,0],"px":[344,176],"check":true}]}
+ ],
+ "ground": [
+  {"kind":"fence","note":"9 clôture du verger, moitié gauche, du nord au portail","up":0,"line":[[104,450],[114,492],[133,512],[150,530],[166,540],[182,554],[208,568],[237,584],[273,582],[335,600],[369,609],[411,618],[457,622]],"tall":[237,584,550]},
+  {"kind":"fence","note":"9 clôture du verger, moitié droite, du portail au nord-est","up":0,"line":[[564,667],[611,660],[660,665],[712,672],[762,672],[807,666],[852,654],[892,641],[928,626],[958,610],[981,585],[985,565],[968,542]],"tall":[807,666,634]},
+  {"kind":"fence","note":"9 clôture du verger, côté auberge","up":0,"line":[[633,442],[655,446],[688,454],[760,462],[817,470]],"tall":[688,454,431]},
+  {"kind":"wall","note":"10 muret du verger, à gauche du portail","up":0,"line":[[285,602],[330,622],[375,632],[457,648]],"tall":[330,622,590]},
+  {"kind":"wall","note":"10 muret du verger, à droite du portail","up":0,"line":[[590,668],[640,684],[700,690],[790,690],[860,668],[930,650],[970,625],[988,590]],"tall":[790,690,666]},
+  {"kind":"pillar","note":"11 portail à deux battants, ses quatre poteaux","up":0,"spots":[[457,648,602],[501,656,608],[564,668,621],[611,660,629]]},
+  {"kind":"shrub","note":"12 onze pommiers, pied et sommet","up":0,"spots":[[157,437,378],[240,541,430],[347,452,360],[417,580,430],[480,470,375],[575,490,400],[634,592,440],[760,482,390],[735,640,482],[875,612,488],[890,500,402]]},
+  {"kind":"path","note":"13 chemin de terre qui fait le tour du verger, milieu","up":0,"line":[[455,300],[330,340],[200,382],[110,415],[45,455],[55,500],[110,560],[200,625],[330,672],[480,690],[700,718],[850,700],[960,660],[1040,600],[1010,540],[950,470],[900,430]]},
+  {"kind":"path","note":"13 chemin de la tour, du carrefour au pied","up":0,"line":[[700,760],[900,700],[1080,650],[1230,585],[1330,510],[1350,440],[1370,380],[1290,345],[1200,310]]},
+  {"kind":"court","note":"14 cour de terre entre l’auberge, le pressoir et la maison","up":0,"line":[[703,408],[806,362],[1036,412],[1003,440],[1003,490],[950,470],[830,440]]},
+  {"kind":"wall","note":"15 muret et clôture derrière la maison, jusqu’à la falaise","up":0,"line":[[1128,362],[1200,385],[1255,408],[1290,440],[1300,490],[1265,530]],"tall":[1290,440,410]},
+  {"kind":"fence","note":"15 clôture devant la maison","up":0,"line":[[1135,608],[1155,592],[1177,583],[1198,567],[1221,560]],"tall":[1135,608,572]},
+  {"kind":"wall","note":"15 muret de la chaumière du bas","up":0,"line":[[0,418],[22,412],[64,400]],"tall":[22,412,390]},
+  {"kind":"rock","note":"16 bord de la falaise, du premier plan au nord","up":0,"line":[[950,785],[1040,770],[1180,790],[1330,650],[1420,560],[1505,475],[1440,420],[1480,350],[1420,310],[1360,295]]},
+  {"kind":"water","note":"17 pied de la falaise, au ras de la mer","up":-30,"line":[[1450,864],[1460,770],[1500,690]]},
+  {"kind":"lamp","note":"18 lanternes posées, vues la nuit","up":0,"spots":[[63,420,405],[105,538,524],[221,620,606],[236,572,558],[514,648,632],[571,630,614],[968,660,642],[1168,628,612],[1297,565,548],[1348,456,442],[1385,395,382],[290,332,322]]}
+ ],
+ "colours": [
+  {"name":"chaume de l’auberge","zone":[[520,215],[720,225],[690,290],[480,275]]},
+  {"name":"chaume du pressoir","zone":[[860,255],[1060,290],[1040,335],[830,290]]},
+  {"name":"chaume de la maison","zone":[[1050,400],[1150,430],[1130,475],[1020,440]]},
+  {"name":"chaume des chaumières","zone":[[215,235],[320,215],[330,250],[225,275]]},
+  {"name":"torchis, ombre","zone":[[540,345],[558,346],[556,375],[540,373]]},
+  {"name":"torchis, soleil","zone":[[728,300],[740,296],[740,310],[728,314]]},
+  {"name":"bois des colombages","zone":[[462,326],[700,344],[700,349],[462,331]]},
+  {"name":"moellons des chaumières","zone":[[70,345],[78,343],[78,366],[70,368]]},
+  {"name":"tour, ombre et soleil","zone":[[1240,240],[1300,240],[1300,310],[1235,300]]},
+  {"name":"tour, plein soleil","zone":[[1303,120],[1330,120],[1330,170],[1303,170]]},
+  {"name":"bois de la plateforme","zone":[[1256,60],[1308,62],[1308,82],[1256,78]]},
+  {"name":"craie de la falaise, ombre","zone":[[1400,600],[1450,560],[1450,760],[1400,780]]},
+  {"name":"craie de la falaise, soleil","zone":[[1462,500],[1495,490],[1495,640],[1462,660]]},
+  {"name":"falaises du lointain","zone":[[470,95],[610,92],[612,130],[470,125]]},
+  {"name":"terre du chemin","zone":[[560,692],[700,712],[700,735],[560,705]]},
+  {"name":"herbe du premier plan","zone":[[180,690],[420,720],[420,800],[180,800]]},
+  {"name":"prairie du fond","zone":[[60,140],[260,130],[260,190],[60,200]]},
+  {"name":"mer","zone":[[900,90],[1200,90],[1200,200],[950,170]]}
+ ]
+}

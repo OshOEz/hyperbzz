@@ -7,7 +7,7 @@ export type Step = keyof typeof CELLS;
 /** `part`: from 0 to 1, for what comes in many files. */
 export type Arrived = (step: Step, part?: number) => void;
 const STEPS = Object.keys(CELLS) as Step[], TOTAL = STEPS.reduce((sum, step) => sum + CELLS[step], 0);
-const PATIENCE = 20_000; // milliseconds without anything new, before the page offers to open again (choix de l'agent)
+const PATIENCE = 20_000; // milliseconds without anything new, before the page says to load it again (choix de l'agent)
 const TURN = 1800, FADE = 400; // milliseconds: a word, and what loading.css takes to leave, at most (choix de l'agent)
 
 /** Every word once in a random order, then again in another one, and never the same twice in a row. */
@@ -44,7 +44,7 @@ export function createLoading(texts: Texts, box: HTMLElement, calm = matchMedia(
     share = write(still, 'small', '');
   } else turn();
   const timer = calm ? undefined : setInterval(turn, TURN);
-  /** Something came: a file that hangs never fails, so only its silence tells. The way out shows, and the loading goes on. */
+  /** Something came: a file that hangs never fails, so only its silence tells. The sentence shows, and the loading goes on. */
   const heard = () => { delete box.dataset.late; clearTimeout(silence); silence = setTimeout(() => { box.dataset.late = ''; }, PATIENCE); };
   heard();
   const stop = () => { over = true; clearInterval(timer); clearTimeout(silence); delete box.dataset.late; };

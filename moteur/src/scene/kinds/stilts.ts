@@ -36,9 +36,9 @@ export const STILTS: Look = {
   hive: undefined,
   under: ({ at: [x, up, ahead], air }: Floor, [left, right, front, back]) => [left, right].flatMap(dx => [front, back].flatMap(dz => pile(x + dx, up, dz - ahead, air).slice(0, dz === back ? 2 : 1))), // a band on those that the inn sees
   own(site) {
-    const { inn, ride, homes } = site, { foot: [x, up, ahead] } = ride!, air = homes[0].air, board = 1.2 - ahead + 1.6;
+    const { inn, ride, homes } = site, { foot: [x, up, ahead] } = ride!, { air } = homes[0] ?? inn, board = 1.2 - ahead + 1.6;
     return [
-      ...tower(ride!, 7.5, air + DEEP), ...landing(ride!.foot, inn), ...bridges(site), ...boat(x + 3.2, up - air, -ahead - 0.9),
+      ...tower(ride!, 7.5, air + DEEP), ...landing(ride!.foot, inn), ...(homes.length ? bridges(site) : []), ...boat(x + 3.2, up - air, -ahead - 0.9),
       // The diving board, off the way to the inn: half of it over the river.
       [x + 1.2, up + 0.02, board, 2.6, 0.07, 0.62, WOOD[0], 0.05], [x + 2.42, up + 0.085, board, 0.16, 0.09, 0.64, HONEY, 0.05], ...[-0.22, 0.22].map(dz => pile(x + 0.9, up - 0.02, board + dz, air)[0]),
     ];

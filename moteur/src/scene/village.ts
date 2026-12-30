@@ -1,4 +1,4 @@
-// The village under a station: its homes, its emblem, and all that its kind adds, see scene/kinds/. An original drawing in planks, with the woods, the honey and the violet of the terrace and of the station.
+// The village under a station: its homes, its emblem, and all that its kind adds, see scene/kinds/. At a modelled halt, see station.ts, only what carries her down and holds her inn. An original drawing in planks, with the woods, the honey and the violet of the terrace and of the station.
 import { Color, Group, Mesh, MeshLambertNodeMaterial, PlaneGeometry, type InstancedMesh, type Material } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Floor, Place, Site } from '../../../commun/kinds.ts';
@@ -23,10 +23,10 @@ export const CORNERS = { inn: [-1.8, 1.5, -3.15, 1.35], home: [-1.5, 1.5, -1.5, 
 const seedOf = (name: string): number => [...name].reduce((sum, letter) => Math.imul(sum, 31) + letter.codePointAt(0)! | 0, 7);
 
 /** Every box of a village, in the axes of the station: x right, y up, z behind. `still` never moves; `loose` moves with a gag; `carrier` and `pot` have their floor at the origin. The halt has a site. */
-export function piecesOf({ site, name, kind, emblem }: Halt): { site: Site; look: Look; still: Box[]; loose: Box[]; carrier: Box[]; pot: Box[]; ropes: Box[]; boards: Board[] } {
-  const look = LOOKS[kind!], chance = mulberry32(seedOf(name ?? '')), shown: Site = { ...site!, homes: site!.homes.slice(0, look.homes) }, rides = !!shown.ride, boards = look.boards?.(shown) ?? [];
+export function piecesOf({ site, name, kind, emblem, modelled }: Halt): { site: Site; look: Look; still: Box[]; loose: Box[]; carrier: Box[]; pot: Box[]; ropes: Box[]; boards: Board[] } {
+  const look = LOOKS[kind!], chance = mulberry32(seedOf(name ?? '')), shown: Site = { ...site!, homes: modelled ? [] : site!.homes.slice(0, look.homes) }, rides = !!shown.ride, boards = look.boards?.(shown) ?? [];
   const still = [...look.under(shown.inn, CORNERS.inn), ...shown.homes.flatMap(floor => [...home(floor, chance), ...look.under(floor, CORNERS.home)]), ...look.own(shown, chance)];
-  if (look.hive !== false || (emblem && DRAWINGS[emblem])) {
+  if (!modelled && (look.hive !== false || (emblem && DRAWINGS[emblem]))) {
     const { at: [x, up, ahead] } = shown.emblem;
     still.push(...[0, 1, 2, 3].map((i): Box => [x, up - 0.04, -ahead - 0.975 + i * 0.65, 2.6, 0.08, 0.625, WOOD[i % 3]]), ...look.under(shown.emblem, CORNERS.emblem), ...emblemOf(emblem).map(([bx, by, bz, ...rest]): Box => [x + bx, up + by, bz - ahead, ...rest]));
   }
@@ -75,7 +75,7 @@ export function createVillage(paper: Material) {
     show(line: Line, halt: Halt | null, lift: number, prop = 0): void {
       group.visible = !!halt?.site;
       if (!halt?.site) return;
-      if (halt.s !== built?.s || halt.site !== built.site || halt.name !== built.name || halt.kind !== built.kind) build(line, halt);
+      if (halt.s !== built?.s || halt.site !== built.site || halt.name !== built.name || halt.kind !== built.kind || halt.modelled !== built.modelled) build(line, halt);
       const axis = placeAt(line, halt.s, AXIS);
       group.position.set(axis.x - origin.x, axis.z, origin.y - axis.y); group.rotation.set(0, yawOf(axis), 0);
       stir(drawn!, lift, prop);

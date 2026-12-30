@@ -1,0 +1,53 @@
+{
+ "picture": "../../../explorations/e6-atelier/bruts/villages/13-bocage/ambiance/13-bocage-jour.png",
+ "horizon": 80,
+ "horizon_sure": true,
+ "middle": [820, 480],
+ "buildings": [
+  {"name":"auberge","model":"village-bocage-auberge","up":0,"marks":{"foot-front-left":[466,463],"foot-front-right":[608,437],"foot-back-left":[237,393],"roof-front-left":[465,316],"roof-front-right":[614,288],"roof-back-left":[234,270]},"points":[{"at":[-0.45,10,-6.2],"px":[310,155],"check":true}]},
+  {"name":"tour","model":"village-bocage-tour","up":0,"marks":{"foot-front-left":[908,417],"foot-front-right":[998,396],"foot-back-left":[797,391],"roof-back-left":[797,128]},"points":[{"at":[-3.1,11.7,2.4],"px":[906,138]},{"at":[3.1,11.7,2.4],"px":[1002,124]},{"at":[0,15,-0.64],"px":[902,49],"check":true},{"at":[-0.7,10.3,3.6],"px":[964,170],"check":true},{"at":[2.8,10.3,3.6],"px":[1024,161],"check":true}]},
+  {"name":"maison","model":"village-bocage-maison","up":0,"marks":{"foot-front-left":[181,748],"foot-front-right":[409,690],"roof-front-left":[180,636],"roof-front-right":[411,582],"roof-back-left":[74,600]},"points":[{"at":[-3.47,7.2,0],"px":[130,475],"check":true}]},
+  {"name":"maison-longue","model":"village-bocage-maison-longue","up":0,"marks":{"foot-front-left":[1110,541],"foot-front-right":[1277,599],"roof-front-left":[1108,476],"roof-front-right":[1277,523],"roof-back-right":[1383,498]},"points":[{"at":[-3.85,6.2,0],"px":[1176,381],"check":true},{"at":[1.7,6.2,0],"px":[1281,397],"check":true}]},
+  {"name":"maison-angle","model":"village-bocage-maison-angle","up":0,"marks":{"foot-front-left":[1331,458],"roof-front-left":[1330,407]},"points":[{"at":[4.35,3.1,3.3],"px":[1464,423]},{"at":[-0.6,6.8,0.5],"px":[1424,327]}],"note":"le pied droit est caché par les buissons"},
+  {"name":"pont","model":"village-bocage-pont","up":-2.6,"marks":{},"points":[{"at":[-3.2,0,1.58],"px":[720,657]},{"at":[-2.1,0,1.58],"px":[748,649]},{"at":[2.0,0,1.58],"px":[843,626]},{"at":[3.1,0,1.58],"px":[870,619]},{"at":[-7.05,3.4,1.58],"px":[622,595]},{"at":[-7.05,3.4,-1.55],"px":[576,559]},{"at":[7.05,3.3,1.58],"px":[960,520]},{"at":[0,4,1.58],"px":[790,533],"check":true}],"note":"posé dans l’eau ; son tablier rejoint la route, 2,6 m plus haut"}
+ ],
+ "ground": [
+  {"kind":"path","note":"7 route de l’auberge, de l’ouest au carrefour, milieu","up":0,"line":[[0,352],[120,388],[250,424],[380,462],[500,494],[640,512],[830,482]]},
+  {"kind":"path","note":"7 route de l’ouest, qui rejoint celle de l’auberge","up":0,"line":[[410,600],[500,565],[590,530],[680,515]]},
+  {"kind":"path","note":"7 route du nord, entre l’auberge et la tour","up":0,"line":[[618,352],[680,385],[740,420],[800,455],[850,480]]},
+  {"kind":"path","note":"7 route de l’est, vers la maison d’angle et la rivière","up":0,"line":[[850,480],[950,480],[1050,465],[1130,445],[1200,425],[1300,385],[1350,350]]},
+  {"kind":"path","note":"7 route du sud, devant la maison longue","up":0,"line":[[900,490],[1000,515],[1100,560],[1200,600],[1300,635],[1420,680],[1536,730]]},
+  {"kind":"yard","note":"8 cour pavée devant les arches","up":0,"line":[[475,470],[608,437],[650,430],[668,455],[655,490],[640,503],[520,492]]},
+  {"kind":"water","note":"9 rive gauche de la rivière, après le pont","up":-2.6,"line":[[660,650],[720,700],[800,760],[880,810],[960,864]]},
+  {"kind":"water","note":"9 rive droite de la rivière, après le pont","up":-2.6,"line":[[915,610],[925,665],[1000,720],[1100,790],[1190,860]]},
+  {"kind":"water","note":"9 la rivière avant le pont, au loin","up":-2.6,"line":[[1185,395],[1260,365],[1330,330],[1430,295],[1536,265]]},
+  {"kind":"hedge","note":"10 haie taillée de la route de l’auberge","up":0,"line":[[0,385],[100,415],[200,448],[330,490],[450,525],[535,540]],"tall":[330,490,458]},
+  {"kind":"hedge","note":"10 haie entre la cour et la route du nord","up":0,"line":[[612,395],[660,425],[700,445],[745,455]],"tall":[660,425,388]},
+  {"kind":"hedge","note":"10 haie au pied de la tour","up":0,"line":[[700,385],[770,415],[820,435],[885,452],[925,440]],"tall":[885,452,418]},
+  {"kind":"hedge","note":"10 haie de la berge, le long de la route du sud","up":0,"line":[[1000,572],[1060,600],[1130,640],[1200,665]],"tall":[1060,600,560]},
+  {"kind":"hedge","note":"10 haie de la maison longue, vers la barrière","up":0,"line":[[1285,600],[1340,618],[1425,650]],"tall":[1340,618,585]},
+  {"kind":"hedge","note":"10 haie du jardin de la maison de devant","up":0,"line":[[0,790],[60,835],[130,850],[270,800]],"tall":[60,835,790]},
+  {"kind":"wall","note":"11 muret de la tour, à droite","up":0,"line":[[928,440],[1000,425],[1040,410],[1040,385]],"tall":[1000,425,402]},
+  {"kind":"wall","note":"11 muret du jardin de l’auberge","up":0,"line":[[203,412],[270,430],[345,448],[420,472]],"tall":[270,430,410]},
+  {"kind":"wall","note":"11 mur du jardin de la maison de devant","up":0,"line":[[140,862],[270,828],[400,808],[560,770],[545,722],[470,690]],"tall":[560,770,722]},
+  {"kind":"lamp","note":"14 lampes basses, vues la nuit","up":0,"spots":[[157,388,376],[575,532,518],[718,365,355],[800,476,462],[938,462,450],[1010,430,418],[1284,608,590],[1441,665,648]]}
+ ],
+ "colours": [
+  {"name":"ardoises de l’auberge","zone":[[340,200],[500,215],[460,290],[280,262]]},
+  {"name":"ardoises de la maison de devant","zone":[[150,520],[330,495],[370,570],[330,580],[200,610]]},
+  {"name":"ardoises du toit de la tour","zone":[[860,95],[898,80],[898,130],[830,125]]},
+  {"name":"murs d’ardoise de la tour, gauche","zone":[[815,230],[885,235],[885,270],[815,265]]},
+  {"name":"murs d’ardoise de la tour, droite","zone":[[920,250],[980,245],[980,310],[920,315]]},
+  {"name":"pierre de l’auberge, façade","zone":[[475,330],[505,325],[505,358],[475,364]]},
+  {"name":"pierre de l’auberge, côté","zone":[[330,300],[370,308],[370,370],[330,360]]},
+  {"name":"pierre de la maison de devant, soleil","zone":[[320,640],[340,635],[340,680],[320,685]]},
+  {"name":"pierre du pont","zone":[[720,590],[750,580],[738,600],[728,612]]},
+  {"name":"volets de la maison longue","zone":[[1165,515],[1172,517],[1172,555],[1165,552]]},
+  {"name":"route","zone":[[1100,545],[1200,580],[1190,592],[1090,558]]},
+  {"name":"pavés de la cour","zone":[[540,465],[640,450],[640,480],[540,482]]},
+  {"name":"haie taillée","zone":[[150,425],[330,480],[330,490],[150,435]]},
+  {"name":"herbe du premier plan","zone":[[600,740],[720,770],[720,840],[600,840]]},
+  {"name":"prairies du fond","zone":[[1040,195],[1300,210],[1300,240],[1040,235]]},
+  {"name":"eau de la rivière","zone":[[800,680],[900,700],[950,780],[860,740]]}
+ ]
+}

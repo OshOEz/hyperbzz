@@ -89,7 +89,7 @@
   {"from":"Mâcon","to":"Lyon","km":84.7,"state":"reviewed"}]},
  {"number":3,"name":"La Garonne et le Languedoc","legs":[
   {"from":"Bordeaux","to":"Agen","km":124.1,"state":"todo"},
-  {"from":"Agen","to":"Toulouse","km":98.6,"state":"todo"},
+  {"from":"Agen","to":"Toulouse","km":148.1,"state":"reviewed"},
   {"from":"Toulouse","to":"Carcassonne","km":131.2,"state":"reviewed"},
   {"from":"Carcassonne","to":"Narbonne","km":81.9,"state":"reviewed"},
   {"from":"Narbonne","to":"Béziers","km":40.8,"state":"reviewed"},
@@ -104,7 +104,7 @@
   {"from":"Moulins","to":"Roanne","km":86.1,"state":"todo"},
   {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
  {"number":5,"name":"Le Rhin et le Doubs","legs":[
-  {"from":"Strasbourg","to":"Mulhouse","km":101.4,"state":"todo"},
+  {"from":"Strasbourg","to":"Mulhouse","km":154.8,"state":"reviewed"},
   {"from":"Mulhouse","to":"Besançon","km":173.0,"state":"reviewed"},
   {"from":"Besançon","to":"Chalon-sur-Saône","km":158.6,"state":"reviewed"}]},
  {"number":6,"name":"La route de Marseille","legs":[
@@ -121,7 +121,7 @@
   {"from":"Lille","to":"Amiens","km":153.7,"state":"reviewed"},
   {"from":"Amiens","to":"Paris","km":177.3,"state":"reviewed"}]},
  {"number":10,"name":"La Seine","legs":[
-  {"from":"Le Havre","to":"Rouen","km":75.5,"state":"todo"},
+  {"from":"Le Havre","to":"Rouen","km":114.5,"state":"reviewed"},
   {"from":"Rouen","to":"Paris","km":174.5,"state":"reviewed"}]},
  {"number":11,"name":"La côte d’Albâtre","legs":[
   {"from":"Dieppe","to":"Rouen","km":56.0,"state":"todo"}]},
@@ -133,7 +133,7 @@
   {"from":"Reims","to":"Troyes","km":169.2,"state":"reviewed"},
   {"from":"Troyes","to":"Auxerre","km":107.2,"state":"reviewed"}]},
  {"number":14,"name":"La Lorraine","legs":[
-  {"from":"Metz","to":"Nancy","km":49.8,"state":"todo"},
+  {"from":"Metz","to":"Nancy","km":74.3,"state":"reviewed"},
   {"from":"Nancy","to":"Dijon","km":276.0,"state":"reviewed"},
   {"from":"Dijon","to":"Chalon-sur-Saône","km":98.0,"state":"reviewed"}]},
  {"number":15,"name":"La Bretagne","legs":[
