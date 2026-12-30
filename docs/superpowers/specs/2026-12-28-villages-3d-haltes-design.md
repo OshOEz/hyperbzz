@@ -132,6 +132,11 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `ledge` | `line` et `size` : une file de longs rochers bas, qui se touchent | selon la longueur |
 | `paving` | avec `size` : des dalles le long de `line`, sur un lit de la couleur `track` ; sans `size` : dans le contour | selon la surface |
 | `meadow` | un contour, `size` la hauteur : paille, feuilles grises, petits buissons, quelques fleurs pâles | selon la surface |
+| `crag` | `line` : la crête d'une falaise, chaque point avec la hauteur de son sommet ; `size` : la largeur d'un pilier. Des piliers de calcaire côte à côte, dans le maillage du sol fin, de l'herbe ou un fourré sur certains | 80 par pilier |
+| `vines` | `line` : un contour ; `size` : l'écart entre les rangs ; `rows` : leur sens. Une vigne vue de loin, sans tronc ni ombre portée ; de près, `vineyard` | 4 par tronçon |
+| `dyke` | comme `wall`, en blocs de 0,95 m : un long muret que l'on ne voit que de loin | 10 par bloc |
+| `copse` | `spots` : des fourrés de toute hauteur, sans ombre portée | 42 |
+| `roses` | `spots` : un buisson bas et ses fleurs roses | 90 environ |
 
 La palette d'une fiche de style accepte `grass` : la teinte du sol fin sous le village, fondue vers la vraie herbe entre 30 et 44 m (**vertex colour blending**).
 

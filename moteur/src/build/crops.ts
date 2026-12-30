@@ -21,6 +21,7 @@ const CROPS: Crop[] = [
   { codes: ['LAV', 'PRF'], floor: '#6d4bc0', contrast: 1, rows: { colour: '#a274fb', width: 1.75, height: 1.15 } },
   { codes: ['BTH', 'BDH', 'AVH', 'ORH', 'TTH', 'SGH', 'EPE'], floor: '#f6d067', contrast: 0.12, rows: { colour: '#fddc70', width: 2.35, height: 0.95 } },
   { codes: ['PME', 'ARP', 'AAR'], floor: '#8fa67a', contrast: 0.7, rows: { colour: '#a3bd86', width: 1.6, height: 0.7 } },
+  { codes: ['VIG'], floor: '#a1965a', contrast: 0.5 }, // under the vines of a village of ours, that its dressing draws: those of the IGN say VRC, and stay green
   { codes: ['TRN'], floor: '#e3b62f', contrast: 0.3 },
   { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },
   { codes: ['OLI', 'VRG', 'PVT', 'PFR', 'TRU', 'PEV'], floor: '#c2b06c', contrast: 0.25 },

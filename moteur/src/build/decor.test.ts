@@ -34,16 +34,18 @@ for (const decor of DECORS) {
   /** To the right and to the front of the middle, for who corrects decor.json. */
   const seen = ([x, z]: P) => { const a = decor.heading * Math.PI / 180, e = x - middle[0], n = middle[1] - z; return [n * Math.sin(a) - e * Math.cos(a), e * Math.sin(a) + n * Math.cos(a)].map(v => v.toFixed(1)).join('; '); };
 
-  test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile and in nobody's field, tree or house`, () => {
+  test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile unless it says its height, and in nobody's field, tree or house`, () => {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
     const near = dress({ ...decor, dressing: decor.dressing.filter(({ kind }) => !kind.endsWith('Buoy')) }, ground, pieces).meshes; // the buoys float far out
     for (const [name, { position: p, uv }] of Object.entries(near)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
-      assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
       for (const { rings } of [...local.buildings, ...rows]) if (spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b)) wrong.push(`in a building or a field, at ${seen([x, z])}`);
     }
+    const low = decor.dressing.filter(({ up, line = [] }) => up === undefined && line.every(spot => spot.length < 3)); // what stands on the ground of this tile, which knows no height beyond its edge: only what says its own may be there
+    for (const [name, { position: p, uv }] of Object.entries(dress({ ...decor, dressing: low }, ground, pieces).meshes)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) assert.ok(p[i] > 0 && p[i] < SIDE && p[i + 2] < 0 && p[i + 2] > -SIDE, `out of its tile, at ${seen([p[i], p[i + 2]])}`);
+    for (const { foot } of pieces) for (const [x, z] of foot) assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
     for (const { shape, matrices } of instances) if (shape !== 'shade' && shape !== 'row') for (let i = 0; i < matrices.length; i += 16) {
       const plant = [matrices[i + 12], matrices[i + 14]];
       for (const p of squares.values()) if (away(plant, p) < 1) wrong.push(`on a ${shape}, at ${seen(p)}`);
@@ -53,7 +55,7 @@ for (const decor of DECORS) {
 
   if (ground.grid.finer) test(`${decor.style}: nothing is drawn of the bare earth and of the boulders where the cliff hides them`, () => {
     const corners = (name: 'earth' | 'soil', seen: (at: number, uv: Float32Array, p: Float32Array) => boolean) => { const { uv, position: p } = meshes[name]!; return Array.from({ length: p.length / 9 }, (_, t) => [0, 1, 2].some(k => seen(3 * t + k, uv!, p))); };
-    const earth = corners('earth', (at, uv) => uv[2 * at] > 0.06), soil = corners('soil', (at, uv, p) => uv[2 * at] >= 0 || p[3 * at + 1] > ground.height(p[3 * at], p[3 * at + 2]) - 0.06);
+    const earth = corners('earth', (at, uv) => uv[2 * at] > 0.06), soil = corners('soil', (at, uv, p) => uv[2 * at] >= 0 || p[3 * at] < 0 || p[3 * at + 2] > 0 || p[3 * at + 1] > ground.height(p[3 * at], p[3 * at + 2]) - 0.06);
     assert.ok(earth.length > 100 && soil.length > 1000); assert.ok(earth.every(Boolean)); assert.ok(soil.every(Boolean));
   });
 
@@ -134,12 +136,33 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
   assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
 });
 
+test('the pillars of a cliff rise to the height their line says, and rows of vines climb with the ground without leaving their field', () => {
+  const decor = DECORS.find(({ style }) => style === 'doubs')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), z = decor.land!.z;
+  const drawn = (item: Item) => dress({ ...decor, dressing: [item] }, ground, []).meshes, own = ({ position: p, uv }: { position: ArrayLike<number>; uv?: ArrayLike<number> }, rock = false) => Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => !rock || uv![2 * i] < 0).map(i => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2]));
+  const tops = own(drawn({ kind: 'bluff', size: 2, line: [[30, 40, 10], [42, 40, 10]] }).soil!, true).map(({ y }) => y - z); // over the valley, 10 m above the yard
+  assert.ok(Math.max(...tops) > 8.5 && Math.max(...tops) < 11.5, `${Math.max(...tops)} m`);
+  const field: Spot[] = [[26, 22], [41, 22], [41, -20], [30, -20]], rows = own(drawn({ kind: 'vines', size: 3, rows: 2, line: field }).wood!), ring = field.map(spot => localAt(decor, ground, spot));
+  assert.ok(rows.length > 300);
+  for (const { x, y, z: v } of rows) { assert.ok(y > ground.height(x, v) - 1.2 && y < ground.height(x, v) + 3.2, `${y - ground.height(x, v)} m over the ground`); assert.ok(spans([ring], [1, 0], v).some(([a, b]) => x > a - 2 && x < b + 2) || ring.some(([a, b]) => Math.hypot(a - x, b - v) < 3), 'out of its field'); }
+});
+
+test('the bar of limestone keeps under the height its line says and hangs below it, a battlement stands as high as its size, and a clump costs under 15 triangles', () => {
+  const decor = DECORS.find(({ style }) => style === 'doubs')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), z = decor.land!.z;
+  const drawn = (item: Item) => dress({ ...decor, dressing: [item] }, ground, []).meshes, heights = (p: ArrayLike<number>, keep = (_: number) => true) => Array.from({ length: p.length / 3 }, (_, i) => i).filter(keep).map(i => p[3 * i + 1] - z);
+  const { position, uv } = drawn({ kind: 'scarp', size: 20, line: [[30, 40, 30], [70, 40, 30]] }).soil!, bar = heights(position, i => uv![2 * i] < 0); // over the valley, 30 m above the yard
+  assert.ok(Math.max(...bar) > 27 && Math.max(...bar) <= 30.5 && Math.min(...bar) < 14, `${Math.min(...bar)} to ${Math.max(...bar)} m`);
+  const wall = heights(drawn({ kind: 'battlement', size: 1.2, line: [[0, 0, 30], [8, 0, 30]] }).solid!.position);
+  assert.ok(Math.max(...wall) > 31 && Math.max(...wall) < 31.5, `${Math.max(...wall)} m`);
+  assert.ok(drawn({ kind: 'clump', spots: [[0, 0, 12]] }).wood!.position.length / 9 < 15);
+});
+
 // `place`: the one of the page of the villages, as docs/villages/ says it. `of`: which piece each building of the sheet is; without it, the first of each model, which is the nearest.
 for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of, most } of [
   { title: 'Le Seuil des Blés', style: 'tuffeau', sheet: '08-tuffeau', place: [2, 45.8, 12, 2.5, 11.8], most: [8, 24] },
   { title: 'L’Écluse du Beffroi', style: 'beffroi', sheet: '10-beffroi', place: [0.3, 45.4, 11.4, 0.4, 12.2], most: [8, 24] },
   { title: 'Les Terrasses du Parfum', style: 'calanque', sheet: '19-calanque', place: [2.1, 47, 17.4, 2.6, 17.9, 41.8], of: { auberge: 0, tour: 1, distillerie: 2, atelier: 3, 'maison-carree': 4, 'maison-longue': 5 }, most: [22, 60] },
   { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { auberge: 0, tour: 1, hangar: 2, 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
+  { title: 'La Boucle des Tuiles', style: 'doubs', sheet: '09-doubs', place: [3.6, 57.8, 15.8, 3.6, 16.9, 41.8], of: { auberge: 0, tour: 1, pont: 2, 'maison-devant': 4, 'hameau-milieu': 5, 'hameau-droite': 6, 'hameau-bas': 7 }, most: [20, 48] }, // its right house is behind a tree, and its bridge stands higher than measured, over a higher brook
 ] as { title: string; style: string; sheet: string; place: number[]; of?: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
   const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points?: Mark[] }[] };

@@ -263,7 +263,7 @@ export function createMaterials(textured = false): Materials {
   // Over a pale bed, clear water is the colour of its village: brighter along the lines where the ripples gather the light, a net drawn from the contours of their noise (caustics), and darker over the rocks of the bed.
   const net = smoothstep(0.035, 0, n.x.sub(0.5).abs()).add(smoothstep(0.05, 0, texture(noise, positionWorld.xz.add(n.yz.mul(3)).div(4.3)).r.sub(0.5).abs())).mul(0.24).add(0.84), rocky = smoothstep(0.42, 0.62, texture(noise, positionWorld.xz.div(21)).r).mul(0.5).oneMinus(), clear = smoothstep(0.97, 0.35, deep).mul(nearby()).mul(air.shoal.w);
   const own = tint.mul(mix(vec3(1), air.water.xyz.mul(deep.oneMinus().mul(1.6).add(1)), nearby())), shoal = air.shoal.xyz.mul(net).mul(rocky).mul(mix(vec3(1), vec3(0.25, 0.5, 1.2), U.night));
-  water.colorNode = cloudShadow(mix(mix(own, shoal, clear), color('#f4fffb'), real ? foam.mul(0.35) : foam).mul(U.light))
+  water.colorNode = cloudShadow(mix(mix(own, shoal, clear), color('#f4fffb'), (real ? foam.mul(0.35) : foam).mul(mix(float(1), smoothstep(0, 0.35, air.water.w), nearby()))).mul(U.light))
     .add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel))
     .add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 180).mul(2.2)));
 
@@ -341,12 +341,12 @@ export function createBuilt() {
      * The finer ground of a village: that of the tiles, `land`, and rock. uv.x: how far the rock is, in metres, over which a noise blends them (macro variation), below 0 for a boulder; uv.y: how much of the sky it sees (baked ambient
      * occlusion). The rock is that of `rockTexture` from three sides (triplanar mapping), at two scales, in level beds that follow the altitude (stratification), lit by the slopes of that picture over smooth normals. `tide`: the colour of the rock that the water wets, and its altitude: a dark band just over it, ragged by the noise (tidal band).
      */
-    soil(land: Material, [hollow, face]: Rock = LIMESTONE, tide?: { foot: string; level: number }): MeshLambertNodeMaterial {
-      const material = new MeshLambertNodeMaterial({ flatShading: true }), p = positionLocal, smooth = normalize(attribute<'vec3'>('normal', 'vec3')), facet = normalWorldGeometry, dark = uniform(new Color(hollow)), light = uniform(new Color(face));
-      const sharp = smooth.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [p.xy, p.zy, p.xz].map(way => [texture(rock, way.div(12)), texture(rock, way.div(3.1).add(0.37))]);
+    soil(land: Material, [hollow, face, upright = 1]: Rock = LIMESTONE, tide?: { foot: string; level: number }): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ flatShading: true }), p = positionLocal, taller = uniform(upright), q = p.mul(vec3(taller, taller.reciprocal(), taller)), smooth = normalize(attribute<'vec3'>('normal', 'vec3')), facet = normalWorldGeometry, dark = uniform(new Color(hollow)), light = uniform(new Color(face));
+      const sharp = smooth.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [q.xy, q.zy, q.xz].map(way => [texture(rock, way.div(12)), texture(rock, way.div(3.1).add(0.37))]);
       const mixed = (k: 0 | 1) => zy[k].mul(by.x).add(xz[k].mul(by.y)).add(xy[k].mul(by.z)), [large, small] = [mixed(0), mixed(1)];
       const soft = texture(noise, p.xz.div(26)).r, wander = texture(noise, p.xz.div(7)).r.mul(0.6).add(texture(noise, p.xz.div(1.9)).r.mul(0.4)), patina = texture(noise, vec2(p.x.add(p.z).div(31), p.y.div(17))).r;
-      const bed = fract(p.y.div(1.9).add(soft.mul(2.4)).add(small.r.mul(0.18))), ledge = smoothstep(0, 0.16, bed).mul(smoothstep(1, 0.93, bed)).oneMinus().mul(by.y.oneMinus()).mul(smoothstep(0.4, 0.6, patina)); // the joint between two beds, open here and closed there
+      const bed = fract(q.y.div(1.9).add(soft.mul(2.4)).add(small.r.mul(0.18))), ledge = smoothstep(0, 0.16, bed).mul(smoothstep(1, 0.93, bed)).oneMinus().mul(by.y.oneMinus()).mul(smoothstep(0.4, 0.6, patina)); // the joint between two beds, open here and closed there
       const tone = smoothstep(0.2, 0.62, large.r.mul(0.6).add(small.r.mul(0.4)).add(patina.sub(0.5).mul(0.3))), cracks = large.a.mul(small.a.mul(0.3).add(0.7)).mul(ledge.mul(0.55).oneMinus());
       const wet = uniform(new Color(tide?.foot ?? hollow)), washed = smoothstep(1.3, 0.1, p.y.sub(uniform(tide?.level ?? -1e6)).sub(patina.mul(1.7)).add(0.65)); // water level: the foot is nearly bare of light
       const stone = mix(mix(dark, light, tone), wet.mul(tone.mul(0.9).add(0.45)), washed).mul(mix(vec3(1), vec3(0.66, 0.68, 0.7), smoothstep(0.42, 0.7, patina))).mul(cracks.mul(0.85).add(0.15)).mul(uv().y).toVar(), shown = smoothstep(-0.12, 0.12, wander.sub(0.2).sub(uv().x.mul(0.62)));
@@ -384,11 +384,11 @@ export function createBuilt() {
       return material;
     })(),
     /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye, three times as bright. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres.
-     * `light`: over 0, a glint: how high a lamp hangs over the water of its foot. It lies where the eye sees that lamp mirrored, stretched towards the eye and broken by the ripples (light streaks on water). */
+     * `light`: over 0, a glint: how high a lamp hangs over the water of its foot. It lies where the eye sees that lamp mirrored, stretched towards the eye and broken by the ripples (light streaks on water). From under that water, it has no width. */
     glow: (() => {
       const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, side: DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), off = attribute<'vec2'>('corner', 'vec2'), near = max(float(1).sub(dot(uv(), uv())), 0);
       const high = attribute<'float'>('light', 'float'), glint = step(1e-4, high), eye = cameraPosition.sub(modelPosition), over = max(eye.y.sub(positionLocal.y), 0.5), way = eye.xz.sub(positionLocal.xz), far = max(way.length(), 0.01), along = way.div(far), share = high.div(high.add(over)), left = far.mul(share.oneMinus());
-      const stretch = min(left.mul(left.add(over)).div(over).mul(0.1), left.mul(0.06).add(6)).mul(off.y), wide = off.x.mul(left.mul(0.02).add(1)), lying = positionLocal.add(vec3(way.x, 0, way.y).mul(share)).add(vec3(along.x, 0, along.y).mul(stretch)).add(vec3(along.y.negate(), 0, along.x).mul(wide));
+      const stretch = min(left.mul(left.add(over)).div(over).mul(0.1), left.mul(0.06).add(6)).mul(off.y), wide = off.x.mul(left.mul(0.02).add(1)).mul(step(positionLocal.y, eye.y)), lying = positionLocal.add(vec3(way.x, 0, way.y).mul(share)).add(vec3(along.x, 0, along.y).mul(stretch)).add(vec3(along.y.negate(), 0, along.x).mul(wide));
       material.positionNode = mix(positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz), lying, glint);
       const at = varying(lying.xz), ripples = smoothstep(0.38, 0.62, texture(noise, vec2(dot(at, varying(along)).div(4).add(sin(U.beat.z).mul(0.012)), dot(at, varying(vec2(along.y.negate(), along.x))).div(14))).r);
       material.colorNode = mix(float(1), ripples, varying(glint)).mul(vertexColor().rgb.mul(near.mul(near)).mul(step(1e-4, off.length()).mul(2).add(1)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep)); // the fog dims it, and adds nothing

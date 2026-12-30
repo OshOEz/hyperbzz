@@ -76,7 +76,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
 | 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
 | 19 Calanque | lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928), retenu par l'Architecte | `nice-valensole` 135,2 | 267 m | 203° | moyenne à forte | Aiguines +1,78 km ; Roumoules +1,86 km | **posé** le 2026-12-30 ; le versant blanc, le cap, les terrasses : presque tout est du remblai |
-| 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
+| 09 Doubs | bord de falaise face à Hyèvre (960 122 ; 6 701 444), posé | `mulhouse-besancon` 127,3 | 101 m | 125° | **forte** | `baume-les-dames` −7,1 km | posé le 2026-12-30 ; le bras d'eau, les rochers, les vignes et la falaise d'en face sont modelés |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, île Sainte-Lucie (703 345 ; 6 216 870), retenu par l'Architecte | `perpignan-narbonne` 64,9 | 187 m | 285° | **forte** | Port-la-Nouvelle +2,1 km | **posé** le 2026-12-30 ; le terre-plein du hameau, pris sur l'étang ; la garrigue et sa crête, devant la vraie colline |
 | 15 Estuaire | baie de Txingudi, à Hendaye (312 961 ; 6 263 479) | Bayonne–Pau, à prolonger | | | forte, mesuré sans carreau | | le quai et le bassin, les pins devant Hendaye, le lointain côté Espagne |
@@ -208,8 +208,10 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (718 645 ; 6 792 915)**, km 151,1, voie à 200 m, façade 150°, regard 330°. Coteau de craie de 35 m, l'Yonne à droite, à 70 à 180 m, 28 m plus bas ; bois de +37 m à gauche ; aucun bâtiment à moins de 359 m. Mais la rivière en vue ne fait que 10 m par endroits (une île la cache), et le fond est plat.
 - **B. Saint-Mammès (685 975 ; 6 810 255)**, km 105,4, voie à 121 m, façade 255°, regard 75°. La Seine en méandre, large de 110 m, 30 m plus bas : le meilleur plan d'eau ; mais une maison à 37 m, un village au pied, et hors de la région.
-- **C. Éperon de Laissey (942 650 ; 6 693 820)**, 15 km environ au nord-est de Besançon, regard vers 235° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Mulhouse–Besançon, à construire). Le Doubs à 264 m, 42 m plus bas, devant puis à droite ; paroi jusqu'à
-  460 m environ sur l'autre rive ; aucun bâtiment à moins de 387 m. **C'est le lieu à viser** (choix de l'agent), plutôt que de poser ce village sur `paris-sens` ; il manque la butte de roche, le petit bras d'eau et les vignes. Comparé à Mailly-le-Château et à Besançon dans la fiche [09-doubs](09-doubs.md).
+- **C. Bord de falaise face à Hyèvre (960 122 ; 6 701 444)**, `mulhouse-besancon` km 127,3, voie à 101 m, façade 125°, regard 305°, mesuré sur les carreaux le 2026-12-30. Plateau plat au bord d'une falaise de 22 m, le Doubs 39 m plus bas, à droite, qui file au fond derrière la tour ; première
+  maison du champ à 440 m. **C'est le lieu retenu** (choix de l'agent) : la halte `baume-les-dames` passe du km 134,56 au km 127,44. Le petit bras d'eau, les rochers en piliers, les vignes en terrasses et la grande falaise claire d'en face n'existent pas là : ils sont modelés.
+- **D. Éperon de Laissey (942 650 ; 6 693 820)**, regard 235° : **écarté**. Sur les vrais carreaux, la rivière ne se voit pas, cachée par la pente et le bois.
+- La comparaison complète, avec cinq autres boucles du Doubs, est dans la fiche [09-doubs](09-doubs.md).
 
 ## 07 Zinc
 

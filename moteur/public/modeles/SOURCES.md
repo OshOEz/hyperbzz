@@ -16,7 +16,7 @@
 | `village-tuffeau-*.glb`, 5 fichiers | Images de l'auberge et de la tour fournies par OshOEz, faites avec une IA ; celles de la maison, de la dépendance et du rocher refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 4 000 triangles au plus, mise en mètres, ardoises recolorées, texture et relief recuits, ombre cuite par sommet, pointe de la tour retirée, moitié gauche du rocher abaissée sous la rampe | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-calanque-*.glb`, 6 fichiers | Images de la tour et de l'atelier fournies par OshOEz, faites avec une IA, la seconde reprise à la main ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, jour du parapet de la terrasse bouché. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles jaunes recolorées, texture et relief recuits, jour du parapet de la terrasse bouché | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-vosges-*.glb`, 6 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; le replat de la tour est ajouté sur l'image ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-occitanie-*.glb`, 5 fichiers | Images de la tour, de la maison et de la porte fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison longue refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, 2 600 pour la maison longue, mise en mètres, tuiles recolorées, texture et relief recuits. | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-estuaire-*.glb`, 5 fichiers | Images de l'auberge, de la tour et de la maison basse fournies par OshOEz, faites avec une IA ; celle des deux autres maisons refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles et volets recolorés, lanterne de la tour rétrécie, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -237,6 +237,28 @@ node batiment.mjs maison.glb  village-doubs-maison.glb  --triangles 3000 --heigh
 node batiment.mjs pont.glb    village-doubs-pont.glb    --triangles 3000 --height 5
 node batiment.mjs maison-haute.glb   village-doubs-maison-haute.glb --triangles 3000 --height 8.5
 node batiment.mjs terrasse-pleine.glb village-doubs-terrasse.glb    --triangles 3000 --height 5
+```
+
+Puis, après la pose, sur ces fichiers mêmes : les tuiles jaunes, que le soleil du jeu tournait au saumon, sont ramenées à l'or de la photo ; `terrasse` est descendue de 12 mm, pour que son point le plus bas soit à 0.
+
+```
+node tuiles.mjs --glazed village-doubs-auberge.glb      village-doubs-auberge.glb      185,138,34,0,1
+node tuiles.mjs --glazed village-doubs-tour.glb         village-doubs-tour.glb         185,138,34,0,1
+node tuiles.mjs --glazed village-doubs-maison.glb       village-doubs-maison.glb       172,122,30,0,1
+node tuiles.mjs --glazed village-doubs-maison-haute.glb village-doubs-maison-haute.glb 180,132,34,0,1
+```
+
+Enfin, au passage de l'œil neuf : des triangles en moins, puis des tuiles redessinées une à une, petites et au mètre, à la place de celles de Meshy.
+
+```
+node reduire.mjs  village-doubs-auberge.glb      auberge.glb      --triangles 6800
+node reduire.mjs  village-doubs-tour.glb         tour.glb         --triangles 4400
+node reduire.mjs  village-doubs-maison.glb       maison.glb       --triangles 2200
+node reduire.mjs  village-doubs-maison-haute.glb maison-haute.glb --triangles 1800
+node retuiler.mjs auberge.glb      village-doubs-auberge.glb      0.4,0.32
+node retuiler.mjs tour.glb         village-doubs-tour.glb         0.4,0.32
+node retuiler.mjs maison.glb       village-doubs-maison.glb       0.36,0.28
+node retuiler.mjs maison-haute.glb village-doubs-maison-haute.glb 0.42,0.32
 ```
 
 `terrasse-pleine.glb` est le brut `terrasse.glb` dont un jour du parapet a été bouché ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
