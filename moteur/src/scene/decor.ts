@@ -1,6 +1,6 @@
 // A village of ours, in models: asked for from afar, shown once all of it is compiled, freed once far behind. Where things stand: build/decor.ts. What dresses it: build/dressing.ts. How each style looks: build/styles.ts.
 import {
-  Box3, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh,
+  Box3, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedBufferAttribute, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh,
   RepeatWrapping, SRGBColorSpace, Vector3, type Frustum, type Material, type MeshStandardMaterial, type Object3D, type Texture,
 } from 'three/webgpu';
 import { tileOf, type Decor } from '../../../commun/decor.ts';
@@ -9,7 +9,7 @@ import { loader } from '../bee/gear.ts';
 import { NEAR, REACH, around, awayFrom, ball, raiseTops, type Bounds } from '../build/decor.ts';
 import { smoothstep, type MeshData } from '../build/ground.ts';
 import { shadowInView, type Shadows } from '../build/index.ts';
-import { STYLES, type Model } from '../build/styles.ts';
+import { PLAIN, STYLES, sharing, type Model, type Tint } from '../build/styles.ts';
 import { RETRY, TRIES } from '../stream.ts';
 import type { Dressed } from '../worker.ts';
 import { U, createBuilt } from './materials.ts';
@@ -58,15 +58,16 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
   /** To free with the village. At once when it closed meanwhile. */
   const keep = <T extends { dispose(): void }>(thing: T): T => { if (closed) thing.dispose(); else kept.push(thing); return thing; };
 
-  async function load({ file, lamps, tint, metal, rubble = 1, ashlar }: Model) {
+  async function load({ file, lamps, metal, rubble = 1, ashlar }: Model) {
     const { scene } = await loader.loadAsync(new URL(`modeles/${file}`, document.baseURI).href), meshes: Mesh[] = [];
     scene.traverse(o => { if (o instanceof Mesh) meshes.push(o); });
     const [{ geometry, material }] = meshes, { map, normalMap } = material as MeshStandardMaterial;
     for (const thing of [geometry, map!, normalMap!]) keep(thing);
     if (!geometry.hasAttribute('_ao')) geometry.setAttribute('_ao', new BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1)); // a file older than ombre.mjs
-    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, tint, rubble, metal, ashlar)) };
+    return { geometry: geometry as BufferGeometry, material: keep(built.model({ map: map!, normalMap: normalMap! }, lamps, rubble, metal, ashlar)) };
   }
-  const add = (geometry: BufferGeometry, material: Material, matrices: Matrix4[]): InstancedMesh => {
+  const add = (geometry: BufferGeometry, material: Material, matrices: Matrix4[], tints: Tint[]): InstancedMesh => {
+    geometry.setAttribute('dye', new InstancedBufferAttribute(new Float32Array(tints.flat()), 4));
     const mesh = keep(new InstancedMesh(geometry, material, matrices.length));
     matrices.forEach((at, i) => mesh.setMatrixAt(i, at));
     mesh.castShadow = mesh.receiveShadow = true;
@@ -76,17 +77,17 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
   const turnSails = () => { for (const { mesh, at } of sails) { at.forEach((hub, i) => mesh.setMatrixAt(i, turned.makeRotationZ(angle).premultiply(hub))); mesh.instanceMatrix.needsUpdate = true; } }, turned = new Matrix4();
 
   async function open(): Promise<void> {
-    const style = STYLES[decor.style], names = [...new Set(decor.pieces.map(({ name }) => name))], models = await Promise.all(names.map(async name => {
-      const piece = style.pieces[name], [body, sail] = await Promise.all([load(piece), piece.spins && load(piece.spins)]);
-      return { name, body, sail, hub: piece.spins?.hub, facing: piece.spins?.turn };
+    const style = STYLES[decor.style], models = await Promise.all(sharing(decor.pieces, style).map(async names => {
+      const piece = style.pieces[names[0]], [body, sail] = await Promise.all([load(piece), piece.spins && load(piece.spins)]);
+      return { names, body, sail, spins: piece.spins };
     }));
     if (closed) return;
-    const { pieces, meshes: dressed, crowns } = await dress(Object.fromEntries(models.map(({ name, body }) => { const { min, max } = new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute); return [name, { min, max }]; })));
+    const { pieces, meshes: dressed, crowns } = await dress(Object.fromEntries(models.flatMap(({ names, body }) => { const { min, max } = new Box3().setFromBufferAttribute(body.geometry.getAttribute('position') as BufferAttribute); return names.map(name => [name, { min, max }]); })));
     if (closed) return;
-    for (const { name, body, sail, hub, facing } of models) {
-      const mine = pieces.filter(piece => piece.name === name), at = mine.map(({ x, y, z, yaw, sides }) => new Matrix4().makeRotationY(yaw).scale(new Vector3(...sides)).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
-      casters.push({ mesh: add(body.geometry, body.material, at), ...casts });
-      if (sail) sails.push({ mesh: add(sail.geometry, sail.material, at), at: at.map(m => m.clone().multiply(new Matrix4().makeRotationY((facing ?? 0) * Math.PI / 180).setPosition(...hub!))) });
+    for (const { names, body, sail, spins } of models) {
+      const mine = pieces.filter(piece => names.includes(piece.name)), at = mine.map(({ x, y, z, yaw, sides }) => new Matrix4().makeRotationY(yaw).scale(new Vector3(...sides)).setPosition(x, y, z)), casts = { data: around(mine), near: REACH.draw };
+      casters.push({ mesh: add(body.geometry, body.material, at, mine.map(({ name }) => style.pieces[name].tint ?? PLAIN)), ...casts });
+      if (sail) sails.push({ mesh: add(sail.geometry, sail.material, at, mine.map(() => spins!.tint ?? PLAIN)), at: at.map(m => m.clone().multiply(new Matrix4().makeRotationY((spins!.turn ?? 0) * Math.PI / 180).setPosition(...spins!.hub))) });
       if (sail) casters.push({ mesh: sails.at(-1)!.mesh, ...casts });
     }
     turnSails();
@@ -137,7 +138,7 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
 export function decorSwatch(built: Built, land: Material): { group: Group; dispose(): void } {
   const picture = (srgb: boolean): Texture => Object.assign(new DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1), { ...(srgb && { colorSpace: SRGBColorSpace }), wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
   const map = picture(true), normalMap = picture(false), corners = Float32Array.of(0, 0, 0, 0, 0, 0.001, 0.001, 0, 0);
-  const model = new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setAttribute('normal', new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 32767, 0, 0, 0, 32767, 0, 0, 0, 32767, 0, 0), 4), 3, 0, true)).setAttribute('_ao', new BufferAttribute(new Float32Array(3), 1)).setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
+  const model = new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setAttribute('normal', new InterleavedBufferAttribute(new InterleavedBuffer(Int16Array.of(0, 32767, 0, 0, 0, 32767, 0, 0, 0, 32767, 0, 0), 4), 3, 0, true)).setAttribute('_ao', new BufferAttribute(new Float32Array(3), 1)).setAttribute('uv', new BufferAttribute(new Uint16Array(6), 2, true)).setAttribute('dye', new InstancedBufferAttribute(new Float32Array(4), 4)).setIndex(new BufferAttribute(Uint16Array.of(0, 1, 2), 1));
   const ground = built.soil(land), piece = new InstancedMesh(model, built.model({ map, normalMap }, []), 1), dressing = Object.entries(DRESSED).map(([name, look]) => look(geometryOf({ position: corners, color: new Uint8Array(12), uv: new Float32Array(6), flow: name === 'earth' ? undefined : new Float32Array(12) }), built, ground));
   piece.setMatrixAt(0, new Matrix4());
   piece.castShadow = piece.receiveShadow = true;

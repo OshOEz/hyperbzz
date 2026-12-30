@@ -5,6 +5,6 @@
   { "id": "les-casses", "s": 62360, "name": "Rigole-de-Miel", "place": "Les Cassés", "kind": "canopy" },
   { "id": "saint-ferreol", "s": 77480, "name": "Miroir-de-Nectar", "place": "Sorèze", "kind": "barge" },
   { "id": "saissac", "s": 97240, "name": "Éperon-du-Dard", "place": "Saissac", "kind": "air" },
-  { "id": "moussoulens", "s": 112660, "name": "Rougeanne-aux-Essaims", "place": "Moussoulens", "kind": "clearing" },
+  { "id": "moussoulens", "s": 112680, "name": "Rougeanne-aux-Essaims", "place": "Moussoulens", "kind": "clearing" },
   { "id": "carcassonne", "s": 131210.6, "name": "Créneaux-de-Propolis", "place": "Carcassonne", "end": true }
 ]

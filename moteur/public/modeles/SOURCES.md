@@ -64,6 +64,8 @@ node batiment.mjs maison-passage.glb village-confluence-maison-passage.glb --tri
 node batiment.mjs maison-croupe.glb  village-confluence-maison-croupe.glb  --triangles 3000 --height 7.5
 node batiment.mjs arche.glb          village-confluence-arche.glb          --triangles 2000 --height 3
 node batiment.mjs traboule.glb       village-confluence-traboule.glb       --triangles 3000 --height 3.2
+
+node reduire.mjs village-confluence-maison-basse.glb village-confluence-maison-basse.glb --triangles 1500
 ```
 
 Ceux des Pavillons de Zinc, avec les mêmes réglages :
@@ -141,6 +143,8 @@ node batiment.mjs maison.glb        village-beffroi-maison.glb        --triangle
 node batiment.mjs maison-longue.glb village-beffroi-maison-longue.glb --triangles 2000 --height 9.4
 node batiment.mjs ecluse-nette.glb  village-beffroi-ecluse.glb        --triangles 3000 --height 4.7
 ```
+
+Le beffroi reçoit ensuite, une fois mis en mètres, le côté élargi de sa galerie, où l'abeille se pose : `node replat.mjs beffroi village-beffroi-tour.glb village-beffroi-tour.glb`.
 
 `ecluse-nette.glb` est le brut `ecluse.glb` sans les fers fins au-dessus de la porte, que la simplification changeait en pointes ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
 

@@ -125,7 +125,7 @@ Sept villages, tous choisis par l'agent. Les noms de Toulouse et de Carcassonne 
 | 112,7 | Rougeanne-aux-Essaims | Moussoulens | `clearing` | `canopy`, `ledge` | Dans un pré, entre la route et un coude de la Rougeanne, 400 m après l'église de Moussoulens |
 | 131,2 | Créneaux-de-Propolis | Carcassonne | arrivée | | Le pont Vieux, la Cité en face ; premier village de `carcassonne-narbonne` |
 
-Les écarts entre deux villages : 22,3 ; 25 ; 15,1 ; 15,1 ; 19,8 ; 15,4 ; 18,6 km.
+Les écarts entre deux villages : 22,3 ; 25 ; 15,1 ; 15,1 ; 19,8 ; 15,4 ; 18,5 km.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|

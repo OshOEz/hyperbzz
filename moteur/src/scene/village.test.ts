@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Matrix4, MeshBasicNodeMaterial, Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import { EMBLEMS, KINDS, type Site, type Sites } from '../../../commun/kinds.ts';
-import type { Village } from '../../../commun/line.ts';
+import type { Line, Village } from '../../../commun/line.ts';
 import { tileOf } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
@@ -43,8 +43,9 @@ test('a halt with a village of its own in decor.json is modelled, and no other; 
   try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
 });
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
+  const homes = ['lyon-valensole', 'lille-amiens'].map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/${id}/${file}.json`, import.meta.url), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
   for (const decor of DECORS.filter(({ halt }) => halt)) {
-    const halt = haltOf((villages as Village[]).find(({ id }) => id === decor.halt)!, sites), chair = placeAt(line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
+    const home = homes.find(({ villages }) => villages.some(({ id }) => id === decor.halt))!, halt = haltOf(home.villages.find(({ id }) => id === decor.halt)!, home.sites), chair = placeAt(home.line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
     const pieces = placed(decor, ground, name => modelOf(STYLES[decor.style].pieces[name].file)), away = (x: number, z: number) => Math.hypot(x + ground.grid.x - chair.x, ground.grid.y - z - chair.y), near = new Set<string>();
     for (const [name, { position: p }] of Object.entries(dress(decor, ground, pieces).meshes)) for (let i = 0; i < p.length; i += 3) if (p[i + 1] > chair.z && away(p[i], p[i + 2]) < 6.5) near.add(`${name}, ${away(p[i], p[i + 2]).toFixed(1)} m, ${(p[i + 1] - chair.z).toFixed(1)} m over it`);
     assert.deepEqual([...near], [], decor.style);

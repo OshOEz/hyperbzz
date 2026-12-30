@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from 'three';
 import { spotAt, tileOf as tileUnder, type Decor } from '../../../commun/decor.ts';
@@ -22,7 +22,12 @@ import { MIDDLE, RADIUS } from './tunnel.ts';
 import { HER, PLATFORM, away, between, spread } from './village.fake.ts';
 import { piecesOf } from './village.ts';
 
-const LINE = 'lyon-valensole', read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/${LINE}/${file}`, import.meta.url), 'utf8'));
+const LINES = new URL('../../../referentiel/lignes/', import.meta.url), read = <T>(id: string, file: string): T => JSON.parse(readFileSync(new URL(`${id}/${file}`, LINES), 'utf8'));
+/** The halts of each line that has a village of ours at one. */
+const halts = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/decor.json`, LINES)) && read<Decor[]>(id, 'decor.json').some(({ halt }) => halt)).flatMap(id => {
+  const sites = read<Sites>(id, 'sites.json'), line = read<Line>(id, 'ligne.json');
+  return read<Village[]>(id, 'villages.json').map(village => ({ id: village.id, on: id, line, ...haltOf(village, sites) }));
+});
 /** The triangles of a model, as its file has them. */
 function shapeOf(file: string): BufferGeometry {
   const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), length = bytes.readUInt32LE(12), { meshes: [{ primitives: [{ attributes, indices }] }], accessors, bufferViews } = JSON.parse(bytes.toString('utf8', 20, 20 + length));
@@ -88,8 +93,7 @@ for (const { decor, name, perch: { pose, view } } of perches) test(`${name}: on 
 });
 
 test('in the axes of a station a perch is the same place, the same nose and the same view', () => {
-  const line = read<Line>('ligne.json');
-  for (const { id, s } of read<Village[]>('villages.json')) for (const { decor, perch } of perches) if (decor.halt === id) {
+  for (const { id, s, line } of halts) for (const { decor, perch } of perches) if (decor.halt === id) {
     const { place, yaw, view } = perchOn(line, s, perch), there = placeAt(line, s, place), same = (a: number, b: number) => assert.ok(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6, `${id}: ${a}, ${b}`);
     assert.ok(Math.hypot(there.x - perch.pose.x, there.y - perch.pose.y, there.z - perch.pose.z) < 0.001, id);
     same(yawOf(there) + yaw, yawOf(perch.pose)); same(yawOf(there) + view.turn, yawOf(perch.pose) + perch.view.turn);
@@ -97,15 +101,15 @@ test('in the axes of a station a perch is the same place, the same nose and the 
 });
 
 test('from an act to the ledge and from the ledge to an act the view goes on: it does not jump', () => {
-  for (const village of read<Village[]>('villages.json')) {
-    const { s, site, kind, perch } = haltOf(village, sites), { line } = views; if (!perch) continue;
+  for (const { id, line, s, site, kind, perch } of halts) {
+    if (!perch) continue;
     const ledge = perchOn(line, s, perch), camera = new PerspectiveCamera(60, 390 / 844, 0.1, 9000), was = new Vector3(), turn = new Quaternion(), out = exitOf('quick', site, kind, ledge), back = joinOf('quick', site, kind, ledge);
     rebase(perch.pose.x, perch.pose.y);
     let nose = 0;
     const act = (cues: typeof out, at: number, dt: number) => { const { place, view } = stagedAt(cues, at), pose = placeAt(line, s, place); if (at === 0 && dt) carry(camera, yawOf(pose) - nose, view.turn); nose = yawOf(pose); follow(camera, pose, dt, ALONG, undefined, view, view.back); };
     /** Metres and radians since the last time. */
     const step = () => { const by = [was.distanceTo(camera.position), turn.angleTo(camera.quaternion)]; was.copy(camera.position); turn.copy(camera.quaternion); return by; };
-    const goes = (what: string, now: number[], before: number[]) => assert.ok(now[0] < before[0] + 0.01 && now[1] < before[1] + 0.002, `${village.id}, ${what}: ${now.map(by => by.toFixed(3))} after ${before.map(by => by.toFixed(3))}`);
+    const goes = (what: string, now: number[], before: number[]) => assert.ok(now[0] < before[0] + 0.01 && now[1] < before[1] + 0.002, `${id}, ${what}: ${now.map(by => by.toFixed(3))} after ${before.map(by => by.toFixed(3))}`);
     let before: number[] = [];
     for (let i = 0; i / 60 < out.at(-1)!.at; i++) { act(out, i / 60, i && 1 / 60); before = step(); }
     carry(camera, yawOf(perch.pose) - nose, perch.view.turn); nose = yawOf(perch.pose);
@@ -127,12 +131,12 @@ for (const { decor, name, perch: { pose, view } } of perches) test(`${name}: an 
   assert.deepEqual(wrong, []);
 });
 
-const views = openViews(LINE), sites = read<Sites>('sites.json'), halts = read<Village[]>('villages.json').map(village => ({ id: village.id, ...haltOf(village, sites) }));
+const views = new Map(halts.filter(({ perch }) => perch).map(({ on }) => [on, openViews(on)]));
 test('every village of ours with a halt has its way from the platform checked here', () => {
   assert.deepEqual(DECORS.flatMap(({ halt }) => halt ?? []).sort(), halts.flatMap(({ id, perch }) => (perch ? id : [])).sort());
 });
 for (const { id, ...halt } of halts) if (halt.perch) test(`${id}: from the platform to the ledge and back, neither she nor the view meets a roof, a wall or a tree, and nothing hides her`, () => {
-  const { s, site, kind, perch } = halt, { line, tileOf, available, hamlets } = views, decor = DECORS.find(({ halt }) => halt === id)!, built = builtOf(decor), ledge = perchOn(line, s, perch!);
+  const { s, site, kind, perch } = halt, { line, tileOf, available, hamlets } = views.get(halt.on)!, decor = DECORS.find(({ halt }) => halt === id)!, built = builtOf(decor), ledge = perchOn(line, s, perch!);
   // The land, its roofs and its crowns, with the crowns that dress the village; its own buildings are read from their models.
   const [kx, ky] = tileUnder(decor).split('_').map(Number), keys = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => `${kx + i}_${ky + j}`)).filter(key => available.has(key)), top = joinTops((kx - 1) * 1000, (ky - 1) * 1000, 3000, 3000, keys.map(key => buildTop(tileOf(key))));
   const { ground, all } = hamlets.find(hamlet => hamlet.decor === decor)!; raiseTops(top, ground, all.filter(one => !('name' in one)));

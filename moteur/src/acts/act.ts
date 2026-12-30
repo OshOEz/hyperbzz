@@ -43,7 +43,9 @@ export const before = ({ place: [right, up, ahead], yaw }: Ledge): Place => [rig
 /** Above a ledge: she comes down on it and goes up from it there, clear of a railing 1 m high, however near it stands. */
 export const over = ({ place: [right, up, ahead] }: Ledge): Place => [right, up + 1.4, ahead];
 /** Where she stops a moment between the platform and a tower, beside what carries down to the village: straight from one to the other she would go through the sign of the station, and through the posts of the carrier. */
-export const BESIDE: Place = [ASTERN[0] - 4.6, 0.6, ASTERN[2]]; // shortcut: every tower stands on the side of the platform, to the left of the line; the day one stands to its right, perch.test.ts says that she goes through the tube
+export const BESIDE: Place = [ASTERN[0] - 4.6, 0.6, ASTERN[2]];
+/** Where she stops between the platform and a ledge. The station is to the left of the line: to a tower on its right she goes straight up, then over the tube. */
+export const stops = ({ place: [right] }: Ledge): Place[] => (right > 0 ? [[DECK[0], 7.5, DECK[2]]] : [ASTERN, BESIDE]);
 /** The nearest yaw to `from` that looks the same way: she turns by the shorter side. */
 export const turned = (yaw: number, from: number): number => yaw + 2 * Math.PI * Math.round((from - yaw) / (2 * Math.PI));
 /** Metres from a place to another. */
