@@ -125,7 +125,7 @@ Six villages, plus l'arrivée. Les noms sont inventés, les places calculées pa
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
-| 0 | Plantagenêt-de-Cire | Le Mans | `stilts` | `clearing`, `ledge` | Le nœud : sur la Sarthe, au pied de la muraille romaine et du palais des comtes du Maine |
+| 0 | Plantagenêt-de-Cire | Le Mans | `air` | `clearing`, `stilts`, `ledge` | Le nœud : suspendu au-dessus de la Sarthe, au pied de la muraille romaine et du palais des comtes du Maine |
 | 23,6 | Rhonne-au-Miel | Teloché | `clearing` | `canopy` | Sur un terrain dégagé au bord du Rhonne, 250 m environ avant le château du Rancher |
 | 44,9 | Chênes-au-Nectar | Saint-Vincent-du-Lorouër | `canopy` | aucune, sinon l'air | Dans les arbres de Bercé, 200 m avant les sources de l'Hermitière |
 | 69,5 | Varennes-aux-Essaims | Marçon | `barge` | `stilts` | Au milieu du lac des Varennes, l'éperon de la chapelle Sainte-Cécile 1,2 km plus loin |
@@ -135,12 +135,13 @@ Six villages, plus l'arrivée. Les noms sont inventés, les places calculées pa
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
-| Obtenu | 4 | 2 | 0 | deux fois | 5 |
+| Obtenu | 3 | 2 | 1 | deux fois | 5 |
 | Fourchette, de 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | 3 au moins |
 
-- **Un écart à la proposition de l'outil** : il proposait `air` à Saint-Paterne-Racan. Le village est posé sur la pente (`ledge`), au pied de la roche qui donne son nom au château et au village.
+- **Deux écarts à la proposition de l'outil**, un de plus que le cahier ne le permet. Au Mans, il propose `stilts` : un pont y coupait le village en deux, et le nœud ne bouge pas. À Saint-Paterne-Racan, il
+  propose `air`, dont la route n'a droit qu'à un seul, pris au Mans. Le village est posé sur la pente (`ledge`), au pied de la roche qui donne son nom au château et au village.
 - **Les écarts** entre deux villages : 23,6 ; 21,3 ; 24,6 ; 19,5 ; 15,4 ; 16,5 km. Plus près de Semblançay, le cinquième passerait sous 15 km.
-- **Les voisins** : `angers-tours` finit par une pente, cette route par une clairière. `caen-le-mans` ne doit pas finir sur pilotis, et `tours-bourges` ne doit commencer ni par une clairière ni par une
+- **Les voisins** : `angers-tours` finit par une pente, cette route par une clairière. `caen-le-mans` ne doit pas finir en l'air, et `tours-bourges` ne doit commencer ni par une clairière ni par une
   pente. Aucune des deux n'a encore ses villages.
 
 Dit de mémoire, donc à vérifier avant de l'écrire dans le jeu : le lien des Plantagenêts avec Le Mans et les chênes de Bercé, que disent les noms des villages.
