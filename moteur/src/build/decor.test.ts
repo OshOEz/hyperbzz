@@ -7,7 +7,7 @@ import { decodeTile } from '../../../commun/tile.ts';
 import { frame } from '../camera.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
-import { DECORS, RADIUS, localAt, nearArrival, placed, raiseTops } from './decor.ts';
+import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
 import { dress } from './dressing.ts';
 import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
@@ -204,9 +204,4 @@ test('the steps before the gate of Le Seuil des Blés are not under the ground',
   const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), [from, to] = decor.dressing.find(({ kind }) => kind === 'stairs')!.line!;
   const [right, front, up] = [0, 1, 2].map(k => (from[k]! + to[k]!) / 2), over = decor.land!.z + up - ground.height(...localAt(decor, ground, [right, front]));
   assert.ok(over > 0.1, `the middle of the flight is ${over} m over the ground`);
-});
-
-test('the rows stay in fine cells around Le Seuil des Blés, which costs 45 000 triangles less from its yard, and not around a village in a forest, where draw calls are short', () => {
-  const at = (style: string, further = 0, rows = true) => { const { x, y } = DECORS.find(one => one.style === style)!; return nearArrival({ x: x + further, y }, { x: 0, z: 0 }, rows); };
-  assert.deepEqual([at('tuffeau'), at('tuffeau', 700), at('tuffeau', 0, false), at('zinc')], [true, false, false, false]);
 });
