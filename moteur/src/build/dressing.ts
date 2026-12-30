@@ -4,7 +4,7 @@ import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
 import { EVEN, SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type Ground, type MeshData, type P } from './ground.ts';
-import { ball, block, boulder, bush, cloth, crown, cypress, disc, fir, fruit, knob, melonPlant, oak, patch, rod, slab, straw, thicket, tree, tuft, vine, windswept, type Heap, type Rnd } from './shapes.ts';
+import { ball, block, boulder, bush, cloth, column, crown, cypress, disc, fir, fruit, knob, melonPlant, oak, patch, rod, slab, straw, thicket, tree, trellis, tuft, vine, windswept, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
 /** `earth`: flat on the ground. `solid`: what casts a shadow. `wood`: the crowns of a wood, too many to cast: each is darker below. `low`: what is seen from close by only, and casts none: small plants, dry stone, furniture. `fine`: the part of the `low` plants that goes first with the distance. `glow`: light, at night only. `soil`: the fine ground, and its boulders. `lamps`: what lights the corners of all that. `crowns`: the trees she flies over. */
@@ -16,7 +16,7 @@ type Draw = (item: Item, heaps: Heaps, place: Place) => void;
 const LIFT = 0.12; // metres: over the fields, that lie at 0.1
 const SETTS = ['#77737a', '#aea49f'] as const;
 const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', IRON = '#2e2a27', PANE = '#3d4258';
-const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], fullCypress: ['#2a351a', '#6a7342'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#42452b', '#b0b066'], shade: ['#3f4532', '#adb078'], box: ['#454c22', '#98933f'], lawn: ['#6e6638', '#7e742f'], cabbage: ['#4a6350', '#b4cdb0'], rust: ['#6b4a2a', '#c98a52'], melon: ['#4a6128', '#b3c07a'], pine: ['#3a3f28', '#9a9660'], silver: ['#73775a', '#d6d8b8'], golden: ['#565024', '#aaa04e'], vineyard: ['#4a5524', '#b3b25a'], fir: ['#2c3a1c', '#8f9c4c'] } as const;
+const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], fullCypress: ['#2a351a', '#6a7342'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oak: ['#42452b', '#b0b066'], shade: ['#3f4532', '#adb078'], box: ['#454c22', '#98933f'], lawn: ['#6e6638', '#7e742f'], cabbage: ['#4a6350', '#b4cdb0'], rust: ['#6b4a2a', '#c98a52'], melon: ['#4a6128', '#b3c07a'], pine: ['#3a3f28', '#9a9660'], silver: ['#73775a', '#d6d8b8'], golden: ['#565024', '#aaa04e'], vineyard: ['#4a5524', '#b3b25a'], trellis: ['#5c7026', '#c6d05c'], fir: ['#2c3a1c', '#8f9c4c'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
 /* ---------- on the ground ---------- */
@@ -233,6 +233,8 @@ const KINDS: Record<string, Draw> = {
   },
   /** Dry stone, `size` metres high: under 0.4, a single course; from 1.4 on, what holds a terrace, of larger stones, at whose foot the ground is already darker. */
   wall(item, heaps, place) { const line = lineOf(item, place); if (item.size! >= 0.4 && item.size! < 1.4) strip(place.ground, line, [-0.6, 0, 0.6], 0, k => [k % 2], LIFT, dim(heaps)); stones(heaps, place, line, item.size ?? 0.6, item.size! >= 1.4 ? 0.36 : undefined); },
+  /** The same of blocks twice as large, for a long wall that is seen from afar only. */
+  dyke(item, heaps, place) { stones(heaps, place, lineOf(item, place), item.size ?? 1.5, 0.95); },
   /** The same, `size` metres high, under a flat coping. */
   parapet(item, heaps, place) {
     const { height, rnd, palette } = place, { size = 0.6 } = item, line = lineOf(item, place);
@@ -296,6 +298,15 @@ const KINDS: Record<string, Draw> = {
     const one = (at: Vector3, h: number, yaw: number) => { boulder(soil, at.clone().add(new Vector3(0, h * foot, 0)), new Vector3(h * wide * lerp(0.6, 0.8, rnd()), h * (1 - foot), h * wide * lerp(0.5, 0.65, rnd())), yaw, rnd); if (h > 2) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); };
     for (const [right, front, h] of spots) one(on(right, front), h, rnd() * 7);
     if (line.length) walk(lineOf(item, place), () => size * lerp(0.75, 1.1, rnd()), (x, z, yaw) => one(new Vector3(x, height(x, z), z), size * lerp(0.7, 1.15, rnd()), yaw + (rnd() - 0.5) * 0.8));
+  },
+  /** The pillars of a limestone cliff, one after the other along its line, about `size` metres wide, each as high as the line says there, with grass on some and bushes in the clefts. */
+  crag(item, { soil, low }, place) {
+    const { height, rnd, palette } = place, { size = 2 } = item, green = new Color(palette.verge ?? LEAVES.lawn[1]);
+    walk(lineOf(item, place), () => size * lerp(0.6, 1.15, rnd()), (x, z, yaw, long) => {
+      const out = (rnd() - 0.5) * size * 0.9, u = x + Math.sin(yaw) * out, v = z + Math.cos(yaw) * out, top = new Vector3(u, height(x, z) - rnd() ** 2 * size * 1.3, v);
+      column(soil, top, long * lerp(0.6, 0.78, rnd()), 13, rnd, rnd() < 0.4 ? green : undefined);
+      if (rnd() < 0.45) thicket(low, top.clone().add(new Vector3((rnd() - 0.5) * long, rnd() < 0.6 ? -0.2 : -size * lerp(0.5, 1.6, rnd()), (rnd() - 0.5) * long)), lerp(0.7, 1.5, rnd()), greenOf(rnd, palette), rnd);
+    });
   },
   /** Long low rocks of the village, one after the other along the line, about `size` metres high and three times as long. */
   ledge(item, { soil }, place) {
@@ -546,6 +557,10 @@ const KINDS: Record<string, Draw> = {
   oak: each((at, h, { solid, crowns }, rnd, palette) => { oak(solid, at, h, greenOf(rnd, palette), rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
   /** The bushes of a wood: the tall ones are young oaks, the small ones cast nothing. */
   shrub: each((at, h, { solid, low }, rnd, palette) => (h < 1.6 ? thicket(low, at, h, greenOf(rnd, palette), rnd) : oak(solid, at.clone().setY(at.y - h * 0.18), h * 1.15, greenOf(rnd, palette), rnd))),
+  /** Roses against the grass: a low bush, and its flowers. */
+  roses: each((at, h, { low }, rnd) => { bush(low, at, h * 0.8, LEAVES.vine, rnd); for (let k = 0; k < 3; k++) tuft(low, at.clone().add(new Vector3((rnd() - 0.5) * h, h * 0.15, (rnd() - 0.5) * h)), h * lerp(0.7, 0.95, rnd()), h * 0.8, new Color(LEAVES.pink[rnd() < 0.5 ? 0 : 1]), rnd, 'blossom', 3); }),
+  /** Thickets of any height, too many to cast. */
+  copse: each((at, h, { wood }, rnd, palette) => thicket(wood, at.setY(at.y - h * 0.12), h, greenOf(rnd, palette), rnd)),
   olive: orchard(LEAVES.olive, 'leaf', '#6d5c49', 8),
   /** An olive tree of dry terraces: silver, and round from near its foot. */
   silverOlive: orchard(LEAVES.silver, 'leaf', '#6d5c49', 6, true),
@@ -557,6 +572,14 @@ const KINDS: Record<string, Draw> = {
   vineyard(item, { low }, place) {
     const { height, rnd } = place, { size = 1.4 } = item;
     walk(lineOf(item, place), () => lerp(0.75, 1.1, rnd()), (x, z, yaw) => vine(low, new Vector3(x, height(x, z), z), size * lerp(0.82, 1.12, rnd()), yaw, LEAVES.vineyard, rnd));
+  },
+  /** Vines on their wires, seen from some way off, inside its outline: rows `size` metres apart, `rows` degrees to the right of the front, that climb with the ground. */
+  vines(item, { wood }, place) {
+    const { height, rnd } = place, { size = 2.4, rows = 0 } = item, line = lineOf(item, place), a = place.yaw - rows * Math.PI / 180, [ux, uz] = [Math.sin(a), Math.cos(a)], sides = line.map(([x, z]) => z * ux - x * uz);
+    for (let v = Math.min(...sides) + size / 2; v < Math.max(...sides); v += size) for (const [from, to] of spans([line], [ux, uz], v)) {
+      const n = Math.round((to - from) / size), at = (k: number) => { const u = lerp(from, to, k / n), x = u * ux - v * uz, z = u * uz + v * ux; return new Vector3(x, height(x, z) - 0.05, z); };
+      for (let k = 0; k < n; k++) if (rnd() > 0.03) trellis(wood, at(k), at(k + 1), lerp(1.5, 2, rnd()), LEAVES.trellis, rnd);
+    }
   },
   /** Pines that the wind has laid over to the right of the village. */
   windswept({ spots = [] }, { solid, crowns }, { on, rnd }) {
