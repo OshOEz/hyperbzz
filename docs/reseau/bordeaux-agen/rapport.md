@@ -98,12 +98,12 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux.
 |---|---|
 | Ligne | 1 848 points ; 153 passages de commune, 185 reliefs, 234 bâtiments, 79 eaux |
 | Emplacements d'objets | 434 (92 berges, 42 toits, 300 arbres) ; plus grand écart 11 849 m, à partir du km 0,6 ; le deuxième, 8 007 m, à partir du km 14,9 : la Garonne aussi |
-| Carreaux | 597, tous nouveaux pour `dev` |
-| Carrés lointains | 102 : 98 nouveaux, 4 partagés avec `dev` |
-| Poids ajouté | 38,0 Mo, soit **0,21 Mo par km** |
+| Carreaux | 597 : 588 nouveaux, 9 partagés avec `agen-toulouse` |
+| Carrés lointains | 102 : 61 nouveaux, 41 partagés avec `dev` |
+| Poids ajouté | 36,3 Mo, soit **0,20 Mo par km** |
 | Carreau le plus lourd | `417_6420`, à Bordeaux : 282 Ko |
 
-- **En commun avec `agen-toulouse`**, pas encore dans `dev` : 9 carreaux et 41 carrés lointains, de même empreinte. La seconde des deux routes à entrer pèsera donc un peu moins.
+- **En commun avec `agen-toulouse`**, entrée dans `dev` pendant ce travail : 9 carreaux et 41 carrés lointains, de même empreinte.
 - **LiDAR HD** : quelques points comblés par le MNS corrélé dans quatre carreaux. Aucun carreau sans arbre connu. Le détail est dans `referentiel/lignes/bordeaux-agen/sources.md`.
 - **Une correction à la main** : un point du bord nord de `488_6340`, 80,9 m porté à 80,6 m, l'altitude de son voisin, pour que les deux carreaux se joignent.
 - **La ligne a été refaite une fois**, pour s'écarter des trois bois disparus et des cimes : 26 m sous des cimes au lieu de 280.
@@ -191,8 +191,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 ## À reporter dans les fichiers communs
 
-- `referentiel/SOURCES.md` : le paragraphe `bordeaux-agen/`, depuis `referentiel/lignes/bordeaux-agen/sources.md` ; les totaux de `carreaux/` (+ 597) et de `lointain/` (+ 98), moins 9
-  et 41 si `agen-toulouse` entre avant ; la ligne de `488_6340` dans le tableau des corrections.
+- `referentiel/SOURCES.md` : le paragraphe `bordeaux-agen/`, depuis `referentiel/lignes/bordeaux-agen/sources.md` ; les totaux de `carreaux/` (+ 588) et de `lointain/` (+ 61) ; la ligne de `488_6340` dans le tableau des corrections.
 - `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Bordeaux → Agen, à passer à l'état fait ; 184,6 km tracés pour 124,1 inscrits.
 - Le fichier des nœuds du réseau : `bordeaux`, « Cannelé-de-Cire », Bordeaux.

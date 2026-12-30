@@ -32,7 +32,7 @@ La fabrique a comblé des points sans hauteur par le **MNS corrélé** (édition
 
 ## Carreaux
 
-597 carreaux, tous nouveaux. 102 carrés lointains, dont 98 nouveaux et 4 déjà dans `dev`.
+597 carreaux, dont 588 nouveaux et 9 déjà apportés par `agen-toulouse`. 102 carrés lointains, dont 61 nouveaux ; les 41 autres étaient déjà dans `dev`.
 
 ## Corrections
 
