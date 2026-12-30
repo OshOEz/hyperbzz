@@ -32,4 +32,12 @@ Aucun carreau n'a plus de 1 % de sa surface sans hauteur : c'est le seuil à par
 
 ## Corrections
 
-Aucune. La fabrique n'a annoncé aucun trou du relief, et tous les carreaux voisins se joignent.
+Deux, à la main, le 2026-12-30 : pour un point partagé par deux carreaux, le service de l'IGN a donné deux altitudes. Un des deux carreaux prend celle de son voisin, pour que les bords se joignent,
+comme dans `referentiel/SOURCES.md`. Les quatre carreaux sont nouveaux.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `666_6617` | bord est, 940 m au sud du coin nord | 160,6 m | 160,5 m |
+| `722_6608` | bord nord, 650 m à l'est du coin ouest | 206,7 m | 206,6 m |
+
+La fabrique n'a annoncé aucun trou du relief.

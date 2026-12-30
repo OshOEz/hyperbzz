@@ -6,7 +6,8 @@ principal doit savoir :
 1. **Le budget est tenu partout, avec de la marge** : 364 124 triangles et 137 appels de dessin au plus, villages posés.
 2. **L'abeille traverse des cimes** sur 146 m en tout, en cinq endroits, de 3,7 m au plus. Au km 5,3, un feuillage couvre la moitié droite de l'écran, mais ni l'abeille ni le ciel. Rien n'a été
    déplacé : le décalage exact est donné plus bas, à longueur presque égale.
-3. **Un croisement de câbles est bas** : au km 127,8, l'abeille passe à 15 à 18 m du sol, sous une ligne électrique dont la hauteur n'est pas dans les données.
+3. **Un croisement de câbles est bas** : au km 127,8, l'abeille vole de 15 à 18 m du sol en croisant une ligne électrique. La hauteur des câbles n'est pas dans les données : on ne sait pas
+   si elle passe dessus, dessous ou à travers.
 
 L'idée : les eaux calmes du milieu de la France. Le canal de Berry et l'Auron, les étangs de Tronçais, et à chaque halte les pierres des moines et des ducs, jusqu'à l'Allier.
 
@@ -110,7 +111,8 @@ Les km 28,8, 108,1 et 132,3 sont des lignes de 400 000 volts. Partout, elle pass
 | Carreau le plus lourd | `654_6664`, à Bourges : 265 Ko |
 | Durées | 2 min pour la ligne, 1 h 50 environ pour les carreaux, deux relances comprises, après deux erreurs 400 passagères de l'IGN |
 
-LiDAR HD absent sur une part d'un seul carreau, `675_6616`, à 70 m de la ligne vers le km 80,5 : comblé par le MNS corrélé.
+LiDAR HD absent sur une part d'un seul carreau, `675_6616`, à 70 m de la ligne vers le km 80,5 : comblé par le MNS corrélé. Deux points du relief ont été corrigés à la main, de 0,1 m, au bord des carreaux `666_6617` et `722_6608`, pour
+joindre leurs voisins : le tableau est dans `sources.md`.
 
 ## Le budget du moteur
 
@@ -200,7 +202,8 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 
 ## Les contrôles
 
-`make.py trace` ne reproche rien ; `villages.mjs --controle` : « 9 villages, every check holds » ; `node outils/check.mjs` est vert, après la reprise de `dev`.
+`make.py trace` ne reproche rien ; `villages.mjs --controle` : « 9 villages, every check holds » ; `node outils/check.mjs` est vert, après la reprise de `dev`. Les images et le budget datent d'avant les deux corrections de 0,1 m du relief,
+qui sont loin de la ligne ou trop petites pour s'y voir.
 
 ## Ce qui n'est pas vérifié
 
@@ -219,7 +222,7 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 
 - `referentiel/SOURCES.md` : le paragraphe `bourges-moulins/`, depuis `referentiel/lignes/bourges-moulins/sources.md` ; les totaux de `carreaux/` et `lointain/` (+ 467 et + 60, moins ce que les
   routes voisines auront apporté d'ici là) ; et la ligne « `bourges-moulins/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par
-  `outils/villages.mjs` ». Aucune ligne au tableau des corrections du relief.
+  `outils/villages.mjs` » ; au tableau des corrections du relief, les deux lignes de `sources.md`.
 - `referentiel/reseau.json` : Bourges → Moulins, à passer à l'état fait ; 144,6 km tracés pour 95,8 inscrits.
 - `orleans-bourges` et `tours-bourges` : leur dernier village ne doit pas être une clairière. `moulins-roanne` : son premier ne doit pas être dans les arbres.
 - `docs/passation.md` : l'état de la route, les 146 m sous les cimes, le ruban clair sur l'eau.
