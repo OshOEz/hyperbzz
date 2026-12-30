@@ -28,7 +28,7 @@
   {"name": "Cloître de Moissac", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000002291942085"},
   {"name": "Pont-canal du Cacor", "layer": "construction_surfacique", "key": "CONSSURF0000000025706466"},
   {"name": "Château de Lavalade", "layer": "zone_d_habitation", "key": "PAIHABIT0000000025712311"},
-  {"name": "Temple de Villemade", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000113413461"},
+  {"name": "Temple de Barry-d'Islemade", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000113413461"},
   {"name": "Église d'Albefeuille-Lagarde", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000111655863"},
   {"name": "Pont de l'Avenir, à Montauban", "layer": "construction_surfacique", "key": "CONSSURF0000000221337693"},
   {"name": "Cours Foucault, à Montauban", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000025667581"},

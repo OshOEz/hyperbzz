@@ -68,8 +68,8 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 51,5 | Abbatiale Saint-Pierre de Moissac | 198 m | L'abbatiale et son clocher, à gauche, au-dessus des toits |
 | 53,5 | Pont-canal du Cacor | 77 m | Le canal passe au-dessus du Tarn |
 | 56,3 | Château de Lavalade | 290 m | Le château, dans la plaine au sud de la rivière |
-| 72,5 | Temple de Villemade | 150 m | Le temple, au bord du Tarn |
-| 72,9 | Église d'Albefeuille-Lagarde | 73 m | L'église et le hameau, sur l'autre rive |
+| 72,5 | Temple de Barry-d'Islemade | 150 m | Le temple, au bord du Tarn, rive gauche. L'IGN ne lui donne pas de nom : c'est celui de sa commune |
+| 72,9 | Église d'Albefeuille-Lagarde | 73 m | L'église et le hameau, sur la même rive que le temple, à droite de la ligne |
 | 79,3 | Pont de l'Avenir, à Montauban | 19 m | Le premier grand pont, à l'arrivée à Montauban |
 | 81,1 | Cours Foucault, à Montauban | 139 m | La promenade sur la hauteur, à gauche de la ligne |
 | 81,8 | Pont Vieux de Montauban | 7 m | Le vieux pont, qu'on frôle avant de quitter la rivière |
