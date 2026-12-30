@@ -3,10 +3,12 @@
 La route est faite : ligne, 484 carreaux, 92 carrés lointains, neuf villages, documents. `make.py trace` ne reproche rien, les deux nœuds sont bien pris et aucun toit n'est
 traversé. Ce que l'agent principal doit savoir :
 
-1. **Un petit dépassement du budget** : 153 appels de dessin pour 150, en deux endroits de 30 et 20 m, aux km 29,24 et 107,25. Aucune vue ne dépasse les triangles.
-2. **L'abeille traverse des arbres** sur 162 m en tout, en cinq endroits. Le pire est au km 105,2, 7,5 m sous une cime, et cela se voit.
+1. **Le budget est tenu partout**, mais tout juste : 150 appels de dessin pour 150 au km 107,24. Les deux dépassements d'avant la relecture (153 et 152) ont disparu.
+2. **L'abeille traverse encore des arbres** sur 32 m en tout, au lieu de 162 : 3,2 m sous une cime au km 47,9, 1,4 m au plus au km 106,8. L'arbre du km 105,2, le seul qui se voyait, est évité.
 3. **À Toulouse, 14,1 m de marche en hauteur** : on arrive à 160,3 m, `toulouse-carcassonne` repart à 174,4 m.
 4. **Le premier village d'Agen manque dans le fichier des nœuds** : son nom est proposé ici, et `bordeaux-agen` devra le recopier.
+
+La ligne a été corrigée après la relecture, en trois endroits, sans changer de longueur : voir « La correction du tracé ».
 
 L'idée : deux fleuves et trois villes de brique. La Garonne jusqu'au confluent, le Tarn par Moissac jusqu'à Montauban, un canal, puis la Garonne jusqu'à Toulouse.
 
@@ -46,9 +48,22 @@ La route couvre un seul tronçon de `reseau.json`, Agen → Toulouse : **du km 0
 
 **Les virages.** Le plus fort : 33 degrés en 100 m au km 40,4, dans les îles boisées avant Saint-Nicolas-de-la-Grave, puis 28 juste après.
 
+## La correction du tracé
+
+Faite le 2026-12-30, après `relecture.md`. Chaque écart est rattrapé sur place : la ligne garde sa longueur, 148 091,7 m, et aucun point ne bouge, ni en place ni en hauteur, hors de ces trois passages.
+
+| Km | Écart au plus | Pourquoi | Avant | Après |
+|---|---|---|---|---|
+| 28,8 à 29,9 | 20 m vers la gauche | la descente d'Agre, au-dessus du même bois | 152 appels de dessin | 145 |
+| 74,6 à 76,3 | 14 m vers la gauche | les grands arbres au bord du Tarn | 84 m dans les arbres, 3,3 m au plus | aucun |
+| 104,5 à 107,7 | 53 m vers la droite au km 105,2, 21 m vers la gauche au km 107,2 | le bois au nord de Mas-Grenier, puis celui d'après | 58 m dans les arbres, 7,5 m au plus ; 153 appels | 12 m, 1,4 m au plus ; 150 appels |
+
+Le survol du château d'Agre (km 28,8, 37 m) et celui d'Auvillar n'ont pas changé. L'église de Mas-Grenier passe de 117 à 129 m, l'abbaye de 275 à 289 m. Aucun carreau n'est ajouté ni modifié ; les
+neuf villages et leurs places sont les mêmes.
+
 ## Le profil du vol
 
-Regardé sur `controle.jpg`, puis relu sur les carreaux. Le vol va de 45 à 171 m, le plus haut au km 28,8, sur le plateau d'Agre, avec 1 551 m de montée en tout. La hauteur médiane au-dessus du sol
+Regardé sur `controle.jpg`, puis relu sur les carreaux. Le vol va de 45 à 171 m, le plus haut au km 28,8, sur le plateau d'Agre, avec 1 555 m de montée en tout. La hauteur médiane au-dessus du sol
 est de 24 m, la plus petite de 5,6 m.
 
 - **Un seul grand sommet**, le coteau d'Agre (km 28,8) : du vrai relief. La descente qui suit est la plus haute de la route, 360 m à plus de 60 m du sol, **90 m au plus**, vers le km 29,2.
@@ -58,22 +73,20 @@ est de 24 m, la plus petite de 5,6 m.
   Sans doute le pont de la voie rapide. Le vol y monte de 19 m, sans marche.
 - **Aucune marche** : la pente ne dépasse jamais 15 m pour 100 m. Elle les atteint au km 29,2.
 - **Au-dessus des toits** : aucun toit traversé.
-- **Dans les arbres**, comptés au pas de 2 m, 162 m en tout. Je n'ai pas redessiné la route pour cela.
+- **Dans les arbres**, comptés au pas de 2 m, 32 m en tout. Au km 47,9, la ligne n'a pas été reprise ; au km 106,8, une bande d'arbres barre le passage, à la même hauteur partout.
 
 | Km | Longueur | Sous la cime, au plus |
 |---|---|---|
 | 47,91 | 20 m | 3,2 m |
-| 75,77 | 44 m | 3,3 m |
-| 75,87 | 40 m | 2,5 m |
-| 105,21 | 28 m | **7,5 m** |
-| 106,78 | 30 m | 2,4 m |
+| 106,79 | 8 m | 1,4 m |
+| 106,83 | 4 m | 0,2 m |
 
 ## Ce qui est fabriqué
 
 | | |
 |---|---|
 | Ligne | 125 communes, 149 reliefs, 210 bâtiments, 82 eaux |
-| Emplacements d'objets | 465 (167 berges, 37 toits, 261 arbres). Plus grand écart : 3 182 m, à partir du km 8,3 |
+| Emplacements d'objets | 464 (166 berges, 38 toits, 260 arbres). Plus grand écart : 3 182 m, à partir du km 8,3 |
 | Carreaux | 484, 31,8 Mo : 476 nouveaux, 8 partagés avec `toulouse-carcassonne`, déjà dans `dev` |
 | Carrés lointains | 92, 1,0 Mo : 51 nouveaux, 41 partagés avec `dev` |
 | Poids ajouté à `dev` | 30,9 Mo (30,3 de carreaux, 0,6 de lointain), soit **0,21 Mo par km** |
@@ -86,21 +99,21 @@ est de 24 m, la plus petite de 5,6 m.
 ## Le budget du moteur
 
 Mesuré le 2026-12-30 par `budget-ligne.mjs` au pas de 100 m, resserré autour des pires vues, avec le moteur de `dev` du jour : 2 075 lieux, sur cinq tailles d'écran, puis 456 lieux pendant
-qu'un niveau de détail en remplace un autre. La mesure de la veille, avec le moteur d'avant, donnait les mêmes pires vues. **100 vues au-dessus de 150 appels**, toutes en deux endroits ; **aucune au-dessus** de 450 000 triangles.
+qu'un niveau de détail en remplace un autre. La mesure de la veille, avec le moteur d'avant, donnait les mêmes pires vues. Après la correction du tracé, seuls les passages touchés ont été recomptés, au pas de 10 m puis de 1 m : km 28,7 à 29,8, 74,4 à 77 et 104,4 à 107,9.
+**Aucune vue au-dessus** de 150 appels ni de 450 000 triangles.
 
 | Pire vue | Valeur | Où |
 |---|---|---|
 | Triangles | 387 536 | km 145,8, carreau `572_6279`, téléphone couché : la Garonne à l'entrée de Toulouse |
-| Appels de dessin | **153** pour 150 | km 107,25, carreau `555_6310`, ordinateur et téléphone couché : le bois au bord de la Garonne, après Mas-Grenier |
+| Appels de dessin | **150** pour 150 | km 107,24, carreau `555_6310`, ordinateur et téléphone couché : le bois au bord de la Garonne, après Mas-Grenier |
 | Triangles, pendant un changement de niveau | 353 705 | km 145,8, téléphone couché |
-| Appels, pendant un changement de niveau | 143 | km 29,24, carreau `528_6334`, ordinateur et téléphone couché |
+| Appels, pendant un changement de niveau | 143 au plus | c'était au km 29,24, qui n'en demande plus que 136 ; la nouvelle pire vue n'a pas été cherchée |
 
-| Au-dessus | Longueur | Pire | Vues |
-|---|---|---|---|
-| km 29,235 à 29,265, la descente d'Agre | 30 m | 152 appels | 40 : 31 sur ordinateur, 9 sur téléphone couché |
-| km 107,249 à 107,269 | 20 m | 153 appels | 60 : 21 sur ordinateur, 39 sur téléphone couché |
+**Ce qui fait ces appels.** Un bois se dessine par morceaux : un appel par morceau et par sorte d'arbre, et d'autres pour les ombres. Quand l'abeille arrive à 250 m environ d'un nouveau carreau boisé, tous ses
+morceaux s'ajoutent d'un coup, avant que ceux du carreau quitté ne sortent de l'image. Au km 107,24, les 150 appels sont : 58 pour les arbres (25 du carreau `555_6310` qu'on quitte, 33 de `556_6310` où l'on entre), 25 pour les
+reliefs, les routes, les eaux et les toits, 19 pour les ombres, 11 pour le lointain, et 37 toujours comptés (l'abeille, sa tenue, le ciel, le tube). Au km 29,24, c'est le bois du vallon d'Agre : 50 appels d'arbres sur 152 avant, 47 sur 145 maintenant.
 
-Sur un téléphone debout, rien ne dépasse : 137 appels au plus, au km 66,3.
+Sur un téléphone debout, rien ne dépasse : 137 appels au plus, au km 66,3. Au même endroit, sur ordinateur, 149 appels : l'autre passage tout près de la limite.
 
 ## Les gares
 
@@ -116,7 +129,7 @@ Neuf villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 | 82,2 | Pont-Vieux-au-Pollen, à Montauban | `canopy` | 7 | 270 | 715 m |
 | 97,5 | Pente-d’Eau-au-Miel, à Montech | `roofs` | 7 | 262 | 3 668 m |
 | 112,5 | Ramier-aux-Butineuses, à Verdun-sur-Garonne | `stilts` | 7 | 273 | aucune à moins de 7 km |
-| 127,9 | Labyrinthe-au-Nectar, à Merville | `canopy` | 7 | 282 | 3 895 m |
+| 127,9 | Labyrinthe-au-Nectar, à Saint-Jory, en face de Merville | `canopy` | 7 | 282 | 3 895 m |
 | 148,1 | Violette-Nectar, à Toulouse | arrivée | | | |
 
 Ces distances ne comptent que les routes présentes dans les carreaux de la ligne : au-delà d'un kilomètre environ, une route plus proche peut exister hors des carreaux.
@@ -140,7 +153,7 @@ Les neuf vues de dessus (`--image`) ont été regardées : hors la rue de Montau
 ## Ce qui se voit dans le jeu
 
 Treize images prises au moteur le 2026-12-29 (km 0,4, 28,6, 34, 46,9, 51,2, 81,6, 95,3, 105,2, 107,25, 111,2, 121,8, 145,8 et 147), toutes regardées. Six ont été reprises le 2026-12-30
-avec le moteur du jour, et regardées aussi : ce sont celles d'ici. Aucun arbre dans l'eau, aucun trou dans le sol, aucun bâtiment flottant, aucune erreur de console sur les six dernières.
+avec le moteur du jour, et regardées aussi : ce sont celles d'ici. Après la correction du tracé, `km-107.jpg` a été refaite, et trois autres prises aux km 29,24, 75,8 et 105,22 : au km 105,2, l'abeille longe maintenant le bois, au-dessus d'un pré ; aux trois autres, elle passe au-dessus des cimes. Aucun arbre dans l'eau, aucun trou dans le sol, aucun bâtiment flottant, aucune erreur de console sur les six dernières.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -148,7 +161,7 @@ avec le moteur du jour, et regardées aussi : ce sont celles d'ici. Aucun arbre 
 | `km-047.jpg` (km 46,9) | Le grand lac du confluent et le coteau de Moissac au fond |
 | `km-051.jpg` (km 51,2) | Les toits de Moissac au pied de la colline |
 | `km-082.jpg` (km 81,6) | Montauban : la vieille ville sur sa hauteur, le Tarn et le pont Vieux à droite, une langue de terre plantée d'arbres au milieu |
-| `km-107.jpg` (km 107,25) | L'endroit qui demande le plus d'appels : le bois après Mas-Grenier |
+| `km-107.jpg` (km 107,25) | L'endroit qui demande le plus d'appels : le bois après Mas-Grenier, sur la ligne corrigée |
 | `km-146.jpg` (km 145,8) | L'endroit le plus lourd en triangles : la Garonne, à l'entrée de Toulouse |
 
 La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
@@ -165,24 +178,32 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 - Tout le tracé, et d'abord le détour par le Tarn, Moissac et Montauban, plutôt que la Garonne par Belleperche et Castelsarrasin.
 - L'arrivée à Toulouse par Saint-Cyprien, au cap dont part la route suivante.
 - Les neuf villages, leurs places, et les noms ; neuf plutôt que six, pour en donner un à chaque ville et au bord du fleuve.
-- Laisser les 162 m sous les cimes et les 50 m au-dessus du budget, plutôt que de refaire la ligne et ses carreaux.
+- Décaler la ligne en trois endroits, à longueur égale, pour les arbres et pour le budget ; laisser les 32 m qui restent sous les cimes, aux km 47,9 et 106,8.
+- Nommer le temple du km 72,5 d'après sa commune, Barry-d'Islemade : l'IGN ne lui donne pas de nom.
 - Les six images.
 
 ## Doutes
 
-- **Le passage dans l'arbre du km 105,2** : à juger en volant. Le corriger demande de décaler le tracé et de refaire la ligne.
+- **Le budget au km 107,24** : 150 appels pour 150, sans aucune marge. Un ajout au moteur le ferait dépasser.
 - **La marche de 14,1 m à Toulouse** : à juger au passage d'une route à l'autre.
 - **Les dents de scie du vol**, de bois en rivière : à juger en volant, elles peuvent lasser.
 - **Les arbres de 45 à 46 m à Verdun** (km 111,4) sont grands pour des arbres de rivière. Sur l'image du km 111,2, ce sont des arbres ; la photo aérienne n'a pas été regardée.
 - **Le Tarn du km 56,3 au km 72,5** : 16,2 km sans lieu remarquable, le passage le plus vide.
 
+## Les contrôles
+
+Relancés après la correction et la reprise de `dev` : `make.py trace` ne reproche rien ; `villages.mjs --controle` : « 9 villages, every check holds » ; les caps aux deux nœuds sont les mêmes, 7 et
+6 degrés ; `node outils/check.mjs` est vert.
+
 ## Ce qui n'est pas vérifié
 
+- Le budget des kilomètres que la correction n'a pas touchés n'a pas été recompté : ni la ligne ni les carreaux n'y ont changé.
+- La carte entière, `carte.jpg`, n'a pas été refaite : à son échelle, 53 m ne se voient pas.
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
 - L'arrivée elle-même : la dernière image est au km 147. Le pont Neuf n'a pas été vu.
 - Les données brutes ont encore 18 628 arbres dans l'eau, sur 384 955. Le moteur les filtre ; ce qu'il en reste n'a été cherché que sur les images.
 - Les ponts coupés par le bord d'un carreau, qui se dessinent en V, n'ont pas été cherchés.
-- Les distances aux pylônes, aux immeubles et aux clochers, dans la feuille de route, datent du dessin du tracé : elles n'ont pas été remesurées.
+- Les distances aux pylônes, aux immeubles et aux clochers, dans la feuille de route, datent du dessin du tracé : elles n'ont pas été remesurées, sauf le long des trois passages corrigés : un seul pylône y est à moins de 150 m, à 62 m (km 76,3).
 - Les faits dits de mémoire, listés à la fin de la feuille de route.
 - Que les noms de villages ne soient pas déjà ceux de vrais lieux : aucune recherche n'a été faite. Ils sont uniques dans le réseau, routes voisines comprises.
 - Les images sont de jour, sans nuit ni pluie, prises sur une machine chargée : leurs temps d'image ne disent rien d'un téléphone.
@@ -194,5 +215,5 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
   `outils/villages.mjs` ». Aucune ligne au tableau des corrections du relief.
 - `referentiel/reseau.json` : Agen → Toulouse, à passer à l'état fait ; 148,1 km tracés pour 98,6 inscrits.
 - Le fichier des villages aux nœuds : ajouter `agen`, « Pruneau-au-Miel », Agen. C'est le bout de `bordeaux-agen`, dont le dernier village ne doit pas être une barge.
-- `docs/passation.md` : l'état de la route, les 153 appels, les arbres traversés et le ruban clair sur l'eau.
+- `docs/passation.md` : l'état de la route, les 150 appels sans marge, les 32 m sous les cimes et le ruban clair sur l'eau.
 - Les traductions : les noms des lieux et des villages, si le jeu les affiche.
