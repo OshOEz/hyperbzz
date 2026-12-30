@@ -240,3 +240,10 @@ test('an upright block stands as high as it says, about as wide as its `size`, a
   const range = (k: number) => { const all = rock.map(i => p[3 * i + k]); return [Math.min(...all), Math.max(...all)]; }, [low, high] = range(1);
   near(high, 105, 0.8); assert.ok(low < 96, `${low} m`); for (const k of [0, 2]) { const [a, b] = range(k); assert.ok(b - a > 1.8 && b - a < 5, `${b - a} m`); }
 });
+
+test('`moor`: inside its outline the bare relief has the colours of its village, on whatever tile, and outside those of the land', () => {
+  const colours = (moor?: Spot[]) => { const { meshes } = buildTile(landed(plain(), [village({ moor }, { style: 'volcan' })]), 1); return meshes.filter(({ layer }) => layer === 'ground').flatMap(({ position: p, color }) => Array.from({ length: p.length / 3 }, (_, i) => ({ x: p[3 * i], z: p[3 * i + 2], y: p[3 * i + 1], c: [...color!.slice(4 * i, 4 * i + 3)].join() }))).filter(({ y }) => y > 99); };
+  const [bare, wild] = [colours(), colours(box(0, 0, 400, 400))], within = ({ x, z }: { x: number; z: number }, half: number) => Math.abs(x - 503.3) < half && Math.abs(z + 502.9) < half;
+  assert.equal(wild.length, bare.length);
+  assert.ok(wild.filter((p, i) => within(p, 150) && p.c === bare[i].c).length === 0); assert.ok(wild.every((p, i) => within(p, 250) || p.c === bare[i].c));
+});

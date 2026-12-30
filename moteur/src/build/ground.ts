@@ -328,16 +328,16 @@ const DRY = new Color('#d9cb72').lerp(new Color('#adc25e'), 0.5), SCRUB = new Co
 /** Colour of bare ground, from its slope and altitude. */
 export const bare = (out: Color, slope: number, altitude: number) =>
   out.copy(DRY).lerp(SCRUB, smoothstep(0.08, 0.3, slope)).lerp(CLAY, smoothstep(0.5, 0.75, slope) * 0.6).lerp(ROCK, smoothstep(1300, 2000, altitude));
-/** The colour of a moor at a point, in Lambert-93 metres, on that slope: its dry grass, green and gold in patches, its heather, and its rock where it is steep (value noise in vertex colours). */
+const WARM = new Color(1.35, 1.1, 0.75); // the lichen on its stones, or the sky alone would turn them blue in the shade
+/** The colour of a moor at a point, in Lambert-93 metres, on that slope: its dry grass, green and gold in patches, its heather, and its scree where it is steep (value noise in vertex colours). */
 export type Moor = (out: Color, x: number, y: number, slope: number) => void;
-/** `rock`: the slope from which there is nothing else. Without it, the finer ground draws its own. */
-export function moorOf({ verge, leaf, grass, rock }: Pick<Palette, 'verge' | 'leaf' | 'grass' | 'rock'>): (sheer?: number) => Moor {
-  const [gold, green, heather, dark] = [verge, leaf?.[0], grass, rock?.[0]].map((hex, i) => new Color(hex ?? ['#8b8a44', '#4a5428', '#a0705a', '#33322f'][i]));
+export function moorOf({ verge, leaf, grass, rock }: Pick<Palette, 'verge' | 'leaf' | 'grass' | 'rock'>): Moor {
+  const [gold, green, heather, dark, pale] = [verge ?? '#8b8a44', leaf?.[0] ?? '#4a5428', grass ?? '#a0705a', rock?.[0] ?? '#1c1a19', rock?.[1] ?? '#6f6a62'].map(hex => new Color(hex)), stone = new Color();
   const noise = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), u = smoothstep(0, 1, x - i), v = smoothstep(0, 1, y - j); return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
-  return sheer => (out, x, y, slope) => {
+  return (out, x, y, slope) => {
     const wide = noise(x / 31, y / 31), near = noise(x / 9 + 40, y / 9), pink = noise(x / 17 - 70, y / 17);
-    out.copy(gold).lerp(green, smoothstep(0.3, 0.85, wide * 0.5 + near * 0.5 + slope * 0.25)).lerp(heather, smoothstep(0.55, 0.85, pink) * 0.55 * smoothstep(0.9, 0.4, slope));
-    if (sheer) out.lerp(dark, smoothstep(sheer * 0.5, sheer, slope + (near - 0.5) * 0.7));
+    out.copy(gold).lerp(green, 0.8 * smoothstep(0.3, 0.9, wide * 0.5 + near * 0.5 + slope * 0.2)).lerp(heather, smoothstep(0.5, 0.85, pink) * 0.5 * smoothstep(0.9, 0.4, slope));
+    out.lerp(stone.copy(dark).lerp(pale, 0.7 + near * 0.6).multiply(WARM), 0.6 * smoothstep(0.75, 1.9, slope + (near - 0.5) * 0.9));
   };
 }
 /** The rock of a village: the slope from which it shows, the one from which nothing else does, how far around it, in metres, the ground still knows it is near, and how far a hollow looks for what hides its sky (choix de l'agent). */

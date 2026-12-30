@@ -43,7 +43,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const { key, local, ground, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
-  const wild = local.moor && STYLES[local.moor.style].palette, moor = wild && { line: local.moor!.line, paint: moorOf(wild)(wild.sheer) };
+  const moor = local.moor && { line: local.moor.line, paint: moorOf(STYLES[local.moor.style].palette) };
 
   if (level === 1) {
     const all = new Sheet('ground', FINE, SIDE);
