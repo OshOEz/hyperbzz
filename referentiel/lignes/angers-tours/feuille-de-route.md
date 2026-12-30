@@ -92,7 +92,7 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 | 101,6 | Pont de Grenon | 27 m | Un pont sur l'Indre, dans les prés |
 | 103,2 | Pont Neuf | 21 m | L'Indre fait un large détour vers le nord |
 | 106,4 | Moulin de Marnay | 52 m | Le moulin au bord de l'Indre |
-| 108,9 | Moulin de Luré | 76 m | Le moulin entre deux bras |
+| 108,9 | Moulin de Luré | 77 m | Le moulin entre deux bras |
 | 109,8 | Château de l'Islette | 62 m | Le château au bord de l'Indre |
 | 112,4 | Château d'Azay-le-Rideau | 65 m | Le château posé sur l'eau |
 | 123,7 | Pile de Cinq-Mars | 214 m | La tour romaine, sur le coteau |
@@ -101,16 +101,16 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 | 133,5 | Château de Luynes | 167 m | Les tours au-dessus du bourg |
 | 135,2 | Aqueduc gallo-romain de Luynes | 167 m | Les piles debout dans les champs |
 | 137,2 | Château de Chatigny | 115 m | Le château sur le bord du coteau |
-| 142,7 | Prieuré de Saint-Cosme | 69 m | Les jardins et les ruines, à l'entrée de Tours |
-| 144,3 | Église de Saint-Cyr-sur-Loire | 160 m | Le village sur le coteau, Tours en face |
+| 142,7 | Prieuré de Saint-Cosme | 68 m | Les jardins et les ruines, à l'entrée de Tours |
+| 144,2 | Église de Saint-Cyr-sur-Loire | 161 m | Le village sur le coteau, Tours en face |
 | 145,8 | Pont Wilson | 11 m | Le long pont de pierre sur la Loire |
 
 Le plus long passage sans lieu déclaré fait 11,2 km, d'Azay-le-Rideau à la pile de Cinq-Mars : le plateau, ses vignes, puis les prés de la Loire.
 
 La vue depuis la ligne a été calculée sur le relief et la hauteur des arbres et des toits de l'IGN, à la hauteur de vol attendue : chaque lieu, ou une bonne part de lui, est en vue. Les
 moins dégagés sont le pont de Clan, l'église de Saint-Germain-sur-Vienne, le moulin du Val Hulin et le Pont Neuf, en vue sur 100 à 300 m seulement. La colonne « ce qu'on voit » décrit le vrai lieu ; le jeu
-dessine les châteaux et les églises comme de grands immeubles. Vus à l'image : Angers, Gennes, Cunault, Saumur, Turquant, Chinon, Ussé, l'Islette, Azay et Luynes. Montsoreau, Candes et Fontevraud
-passent sur le côté, hors de la vue droit devant.
+dessine les châteaux et les églises comme de grands immeubles. Vus à l'image : Angers, Gennes, Cunault, Saumur, Turquant, Chinon, Ussé, l'Islette, Azay et Luynes. Montsoreau, Candes, Fontevraud
+et l'aqueduc de Luynes passent sur le côté, hors de la vue droit devant.
 
 ## Les villages
 
@@ -163,9 +163,12 @@ dans la vallée de l'Indre (105,9 et 108,7), sur le plateau d'Azay (117 et 117,7
 | Les Ponts-de-Cé | 4 km | Il faudrait quitter les ardoisières |
 | Château de Brissac | 8 km | Trop au sud |
 | Château de Boumois | 1,1 km | Dans la plaine ; on reste sur le fleuve |
+| Abbaye Saint-Florent, à Saumur | 1,15 km, au km 46,9 | On reste sur le fleuve jusqu'au quai de Saumur |
 | La Devinière, à Seuilly | 3,6 km | On reste sur la Vienne |
 | Château de Langeais | 4,2 km | Il est en aval : il faudrait revenir en arrière après Azay |
 | Saché | 5,7 km | Plus haut sur l'Indre ; la route est à 4,7 km de la longueur permise |
+| Château de Cinq-Mars-la-Pile | 990 m, au km 122,8 | On reste sur le fleuve ; la pile romaine, plus près de la ligne, est gardée |
+| Château du Plessis-lès-Tours | 1,07 km, au km 142,9 | On passe par le prieuré de Saint-Cosme, puis le coteau de Saint-Cyr, sur l'autre rive |
 | Cathédrale Saint-Gatien de Tours | 800 m après l'arrivée | À la route suivante |
 
 ## Dit de mémoire

@@ -5,7 +5,8 @@ aucun toit n'est traversé.
 
 À savoir d'abord :
 
-- **Au km 138,42, un arbre remplit l'écran et cache l'abeille**, une seconde ou deux. Au km 108,15, la ligne passe 42 m dans des cimes. Rien n'a été déplacé ; le décalage exact à faire est donné plus bas.
+- **Deux passages dans les arbres ont été corrigés après la relecture** : au km 138,4, où l'abeille traversait un arbre et disparaissait de l'image, et au km 108,15, 42 m sous les cimes. La ligne y passe 20 m et 28 m
+  plus loin. Il reste 26 m sous des cimes, en deux endroits sans gravité.
 - **Au km 57,7, Turquant est hérissé de 29 fausses tours** de 15 à 23 m : la hauteur est fausse dans la donnée.
 - **Le nœud d'Angers est au bord d'une voie de type autoroutier** : il est imposé, la gare aussi.
 
@@ -63,35 +64,36 @@ Les fils : la Loire 26 %, son bras du sud 22 %, l'Indre 13 %, la Vienne 11 %, l'
 
 ## Le profil du vol
 
-Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux. Le vol va de 25 à 131 m d'altitude ; 1 858 m de montée en tout.
+Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux. Le vol va de 25 à 131 m d'altitude ; 1 857 m de montée en tout.
 
 - **Aucun pic étroit, aucune marche** : la pente ne dépasse jamais 15 %, la limite de la fabrique. Les bosses des km 19,7, 60,8, 64,3, 85,7, 93,7 et 144,9 sont de vrais coteaux.
 - **Quatre pentes à 15 %** : les plongées des km 65,1, 83,3 et 94,1, et la montée du km 84,8, à la sortie de Chinon.
 - La hauteur médiane au-dessus du sol est de 24,5 m ; la plus grande, 58 m, au km 64, au-dessus du vallon de Fontevraud.
 - **Des plats à moins de 7 m de l'eau** : km 21,4 à 22,6, km 23,2 à 24,5, km 25,2 à 25,9, km 46,4 à 47,1, et cinq autres de moins de 700 m. Tous sur la Loire. Un seul plat aussi bas sur la terre : 350 m, au km 88,8.
+- **Le trou du km 6,5 est une carrière, pas un défaut.** À Trélazé, du km 6,5 au km 6,7, le relief tombe de 35 m à -2 m en 80 m ; `controle.jpg` y montre une fente blanche jusqu'en bas. C'est une ancienne carrière
+  d'ardoise, avec 160 m d'eau sous la ligne. Le vol ne plonge pas : il reste vers 52 m d'altitude, à 54 m au-dessus de l'eau. À l'image, au km 6,35, on voit la falaise et le lac.
 - **Aucun toit traversé** (`toits.mjs`).
 
-**Les cimes : 88 m sous des arbres, en cinq endroits** (`cimes.mjs`), tous regardés à l'image :
+**Les cimes : 26 m sous des arbres, en deux endroits** (`cimes.mjs`) ; c'était 88 m, en cinq endroits, avant la correction. Les deux qui restent ont été regardés à l'image :
 
 | Km | Longueur | Profondeur | Ce que montre l'image |
 |---|---|---|---|
 | 101,30 | 16 m | 1,9 m | Une cime grossit juste devant, un tiers de l'écran, puis on est passé. Sans gravité |
-| 108,14 à 108,19 | 42 m | 3,5 m | La cime de droite prend la moitié de l'écran ; l'abeille reste visible à l'entrée. **À corriger de préférence** |
 | 119,11 | 10 m | 3,5 m | Un arbre isolé, un tiers de l'écran ; l'abeille reste visible. Sans gravité |
-| 138,43 | 10 m | 3,7 m | **Un arbre remplit l'écran et cache l'abeille. À corriger** |
-| 138,48 | 10 m | 0,7 m | Le bord du même bois ; corrigé avec le précédent |
 
-**Le décalage à faire dans `trace.json`**, si l'agent principal le décide (points comptés à partir de zéro) :
+**Les décalages faits dans `trace.json`**, après la relecture (points comptés à partir de zéro) :
 
-| Km | Point | Aujourd'hui | À écrire | Effet |
+| Km | Point | Avant | Maintenant | Effet |
 |---|---|---|---|---|
+| 108,07 | 730 | 0,41382 ; 47,27269 | 0,41371 ; 47,27245 | 28 m à droite, vers l'Indre |
+| 108,22 | 731 | 0,41566 ; 47,27222 | 0,41555 ; 47,27198 | 28 m à droite |
 | 138,3 | 938 | 0,59947 ; 47,38241 | 0,59960 ; 47,38257 | 20 m à gauche, au-dessus de la Loire |
 | 138,45 | 939 | 0,60114 ; 47,38177 | 0,60127 ; 47,38193 | 20 m à gauche |
-| 108,07 | 730 | 0,41382 ; 47,27269 | 0,41371 ; 47,27245 | 28 m à droite, au-dessus de l'Indre |
-| 108,22 | 731 | 0,41566 ; 47,27222 | 0,41555 ; 47,27198 | 28 m à droite |
 
-Calculé sur les arbres des carreaux, à la hauteur de vol d'aujourd'hui : il ne reste aucun mètre sous les cimes, avec 10,8 m de marge au km 138,4 et 2,7 m au km 108. Il faudrait refaire la ligne,
-les carreaux, les `s` des villages placés après, `sites.json` et ce rapport.
+Mesuré sur la ligne refaite, à l'abeille et à 4 m de chaque côté : 6 m au moins au-dessus des cimes du km 107,9 au km 108,4, et 8,9 m du km 138 au km 138,8. Le vol a été recalculé avec la ligne : il est 2 m plus bas au km 108,5, où
+il ne reste que 0,9 m au-dessus d'une cime, contre 2,7 m avant. L'abeille y reste entière à l'image. Le plus fort virage fait 10 degrés au km 108,3, et 8 degrés au km 138,4, où il en faisait 15.
+Vu dans le moteur, image arrêtée au mètre voulu, aux km 108,08 à 108,2, 108,48 à 108,52 et 138,36 à 138,48 : l'abeille est entière sur les quinze images. Au km 138,4, elle vole au-dessus de la Loire, sans rien devant elle ;
+au km 108,16, elle passe au ras des arbres de la rive.
 
 **L'eau.** Regardée sur la Loire (km 16,2, 26,2, 36, 48,7, 69,4, 71,5 et 143), la Vienne (km 83,5), l'Indre (km 96,9, 100,9, 108, 109,6 et 112,2) et le Cher (km 126,7, de loin). Aucun arbre dans
 l'eau, aucun trou, aucun bâtiment flottant. La Loire est survolée à 5,5 m au plus bas, la Vienne à 11 m, l'Indre à 20 m, le Cher à 10 m.
@@ -110,20 +112,22 @@ Deux autres tours étroites, de 11 et 17 m² et de 23 et 25 m, sont au km 141,8,
 | | |
 |---|---|
 | Ligne | 1 460 points ; 98 passages de commune, 146 reliefs, 252 bâtiments, 93 eaux |
-| Emplacements d'objets | 507 (187 berges, 39 toits, 281 arbres) ; plus grand écart 2 508 m, à partir du km 46 |
+| Emplacements d'objets | 507 (190 berges, 40 toits, 277 arbres) ; plus grand écart 2 508 m, à partir du km 46 |
 | Carreaux | 467 : 459 nouveaux, 8 partagés avec `nantes-angers` |
 | Carrés lointains | 88 : 48 nouveaux, 40 partagés avec `dev` |
 | Poids ajouté | 31,9 Mo, soit **0,22 Mo par km** |
 | Carreau le plus lourd | `432_6713`, à Angers : 287 Ko |
 
 - **LiDAR HD** : quelques points comblés par le MNS corrélé dans dix carreaux. Aucun carreau sans arbre connu. Le détail est dans `referentiel/lignes/angers-tours/sources.md`.
-- **Aucune correction à la main.** Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
+- **Aucun carreau refait pour les décalages** : la nouvelle ligne demande les mêmes 467 carreaux et les mêmes 88 carrés lointains.
+- **Aucune correction à la main dans les carreaux.** Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 - Le service de l'IGN a répondu une fois « 400 » pendant la fabrication ; relancée, elle est allée au bout.
 
 ## Le budget du moteur
 
-Mesuré par `budget-ligne.mjs`, villages posés, au pas de 100 m : 1 459 lieux, sur cinq tailles d'écran, puis 352 lieux pendant qu'un niveau de détail en remplace un autre. Puis au pas de 20 m du km 0 au
-km 3,6. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
+Mesuré par `budget-ligne.mjs`, villages posés, au pas de 100 m : 1 459 lieux, sur cinq tailles d'écran, puis 352 lieux pendant qu'un niveau de détail en remplace un autre. Tout ce compte est
+refait sur la ligne corrigée, avec les mêmes pires vues. Au pas de 20 m, seulement : du km 0 au km 3,6 (avant la correction, qui n'y change rien), du km 107 au
+km 109,5, du km 137,5 au km 139,5, du km 143 au bout, et 600 m autour d'Azay-le-Rideau et de Villandry. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 
 | Pire vue | Valeur | Où |
 |---|---|---|
@@ -133,11 +137,23 @@ km 3,6. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 | Triangles, pendant un changement de niveau | 358 055 | km 0,9, ordinateur et téléphone couché |
 | Appels, pendant un changement de niveau | 129 | km 2,8, ordinateur et téléphone couché |
 
-Hors d'Angers, la route est plus légère. Une vue tournée par le joueur n'est pas comptée.
+**La route est lourde ailleurs qu'à Angers.** Au pas de 100 m, sur ordinateur : 356 567 triangles au km 19,9 (la butte de Gohier), 361 780 au km 96,4 (Ussé) et 365 711 au km 145,2 (Tours, carreau `524_6702` ; la relecture y comptait
+366 144 au km 145,1, avant la correction). Au pas de 20 m, Tours monte à 376 695, au km 145,14, sur téléphone couché. Saumur est plus légère : 299 759.
+
+Là où la ligne a bougé, au pas de 20 m, avant puis après la correction :
+
+| Passage | Triangles au pire | Appels au pire |
+|---|---|---|
+| Km 107 à 109,5 | 320 514, puis 320 514 (km 107,16) | 129, puis 129 |
+| Km 137,5 à 139,5 | 295 513, puis 295 704 (km 139,04) | 110, puis 109 |
+| Azay-le-Rideau, km 111,7 à 112,3 | 327 803, puis 327 803 (km 111,78) | 126, puis 126 |
+| Villandry, km 126,9 à 127,5 | 271 045, puis 263 949 (km 126,94) | 113, puis 114 |
+
+Une vue tournée par le joueur n'est pas comptée.
 
 ## Ce qui se voit dans le jeu
 
-Cinquante-sept images prises au moteur, toutes regardées ; six sont ici. Aucune erreur de console.
+Cinquante-sept images prises au moteur, toutes regardées ; six sont ici. Quinze autres, aux deux endroits corrigés, ont été regardées après la relecture. Aucune erreur de console.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -156,6 +172,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 3. **Les jardins de Villandry sont un pré** : leurs carrés ne sont pas dans la donnée du sol.
 4. **Des marches et des éclats clairs** au bord de l'eau, là où la berge coupe le relief (km 5,8, 48,7 et 83,5).
 5. **Montsoreau, Candes et Fontevraud** passent sur le côté : sans tourner la vue, on les manque.
+6. **L'aqueduc de Luynes ne se voit pas à l'image** au km 135,1, qui ne montre qu'un champ : ses piles, à 167 m, passent elles aussi sur le côté.
 
 ## Les gares
 
@@ -164,7 +181,9 @@ Neuf villages d'abeilles et l'arrivée à Tours, dans `villages.json` ; leurs pl
 
 - **Répartition** : quatre villages en bas (44 %), quatre entre deux (44 %), un en l'air (11 %) ; six sortes différentes, aucune plus de deux fois (22 %). Tout est dans la fourchette, sans phrase d'écart. Aucun `mast`.
   Avec cette ligne, le réseau de cet arbre est à 47 %, 40 % et 13 %.
-- **Écarts** : 18,4 ; 15,0 ; 15,1 ; 15,1 ; 18,3 ; 15,0 ; 15,1 ; 15,2 ; 18,7 km. Deux sont juste à la limite de 15 km (Blaison à Gennes, Chinon à Ussé) : c'est le prix de neuf villages, un par grand lieu.
+- **Écarts** : 18,4 ; 15,0 ; 15,1 ; 15,1 ; 18,3 ; 15,0 ; 15,1 ; 15,2 ; 18,7 km. Deux sont à 15 000 m tout juste, la limite (Blaison à Gennes, Chinon à Ussé) : c'est le prix de neuf villages, un par grand lieu.
+- **Après les décalages** : Azay-le-Rideau passe de 112 000 à 112 004 m, Villandry de 127 180 à 127 184 m, l'arrivée de 145 855 à 145 851,6 m. Les villages sont restés au même endroit sur le terrain ; les deux
+  écarts de 15 000 m sont avant les décalages et n'ont pas bougé.
 - **Toutes les sortes sont celles que l'outil propose.**
 - **Les planchers** (`planchers.mjs`) : « free » partout. De 162 à 273 boîtes par village, toujours sous 280 ; le plus chargé est Manège-au-Nectar. Dolmen-au-Miel, en l'air, et Écailles-de-Miel n'ont que trois
   maisons, Fuseau-de-Cire quatre ; les autres en ont sept.
@@ -179,12 +198,12 @@ Neuf villages d'abeilles et l'arrivée à Tours, dans `villages.json` ; leurs pl
 
 - Tout le tracé, les gares et leurs noms, sauf ceux d'Angers et de Tours, fixés pour tout le réseau.
 - Neuf villages, le plus que la règle permette, plutôt que huit : avec huit, il fallait laisser Ussé ou Fontevraud.
-- Le tracé laissé tel quel aux km 108 et 138,4, avec la correction toute prête.
+- Les deux passages dans les cimes laissés tels quels, aux km 101,3 et 119,11 : l'abeille y reste visible.
 - Les six images : cinq beaux lieux et l'endroit le plus lourd en triangles.
 
 ## Doutes
 
-- **Le km 138,4** gêne vraiment, mais une à deux secondes à 25 km/h. Le corriger demande de refaire la ligne.
+- **Le km 108,5** : 0,9 m seulement au-dessus d'une cime. L'image est bonne, mais c'est le point le plus serré des passages corrigés.
 - **La longueur**, à 4,7 km de la limite : elle interdit Saché et Langeais.
 - **Le nom « Fuseau-de-Cire »** s'appuie sur la légende qui place la Belle au bois dormant à Ussé ; « Blason-de-Cire » n'est qu'un jeu sur le nom de Blaison.
 - **Le nom « Écailles-de-Miel »** ne se comprend que si l'on connaît les cuisines de Fontevraud, que le jeu ne dessine pas.
@@ -192,7 +211,8 @@ Neuf villages d'abeilles et l'arrivée à Tours, dans `villages.json` ; leurs pl
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- Le milieu des 42 m du km 108,14 à 108,19 n'a pas été pris : les images sont juste avant et juste après.
+- Les passages corrigés ont été vus en images arrêtées, sur ordinateur, pas en vol continu.
+- `carte.jpg` n'a pas été refaite : un décalage de 28 m y fait moins d'un point.
 - Les villages n'ont pas été vus dans le jeu, à l'arrêt : seulement de dessus, et par `planchers.mjs`.
 - Le dernier kilomètre et l'arrivée au pont Wilson : la page de mesure ne part pas plus loin que le km 144,8.
 - Aucun fait n'a été vérifié sur le web ; ceux dits de mémoire sont listés à la fin de la feuille de route.
