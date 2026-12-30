@@ -9,7 +9,7 @@
 "tables":{"buildings":["Indifférenciée/Résidentiel","Indifférenciée/Indifférencié","Indifférenciée/Annexe","Industriel, agricole ou commercial/Commercial et services","Industriel, agricole ou commercial/Indifférencié","Indifférenciée/Commercial et services","Industriel, agricole ou commercial/Industriel","Eglise/Religieux","Industriel, agricole ou commercial/Annexe","Industriel, agricole ou commercial/Résidentiel","Indifférenciée/Sportif"],"water_lines":["Ecoulement naturel","Permanent","Entre 15 et 50 m","forward","Plus de 50 m","Intermittent","Entre 0 et 5 m"],"water_areas":["Réservoir-bassin d'orage","Intermittent","Ecoulement naturel","Permanent"],"crops":[],"woods":["Bois","Forêt fermée de feuillus"],"hedges":[],"roads":["Route à 1 chaussée","0","Rond-point","Chemin","Escalier","Sentier","Route à 2 chaussées","1","Route empierrée","Type autoroutier","Bretelle","2"]},
 "buildings":[
 [0,35,[[720,108,50,72,31,-22,-6,-8,-2,2,-2,-3,-7,5,-25,-35,20,-15,7,10,10,-8,-23,-34]]],
-[1,0,[[992,635,16,-13,4,20,18,7,1,4,12,-2,0,-2,7,-7,14,-1,-51,-61,-15,12,-2,-4,-33,27,6,9]]],
+[1,28,[[992,635,16,-13,4,20,18,7,1,4,12,-2,0,-2,7,-7,14,-1,-51,-61,-15,12,-2,-4,-33,27,6,9]]],
 [2,10,[[388,1739,-3,6,10,5,3,-5]]],
 [2,13,[[590,1934,4,-8,4,2,3,-7,15,7,-6,13]]],
 [2,7,[[916,1797,11,8,7,-10,-10,-9]]],

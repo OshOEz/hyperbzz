@@ -51,3 +51,4 @@ Aucun carreau n'a été retouché à la main.
 - **Neuf bâtiments**, de 15 à 375 m², à moins de 300 m de la ligne, sont donnés par la BD TOPO plus de 8 m plus haut que ce que le LiDAR HD y voit : aux km 0 (13,5 m contre 6,9 au plus), 0,7 (28,5 contre 20,9), 25,9 (13 contre 4,9 presque partout),
   31,2 (375 m², 12,5 m, sol nu presque partout), 317,8 (13 contre 4,9), 327,5 (10, sol nu), 327,7 (13,5 contre 5,5), 328,4 (18,5 contre 6,7 presque partout) et 329,7 (14,5 contre 6,5). Le plus proche est à 66 m, au km 31,2. Non corrigé,
   cause non vérifiée. La comparaison n'a été faite que là où il y a du LiDAR : rien ne le dit entre les km 64,6 et 274,8.
+- **Un autre bâtiment est corrigé** le 2026-12-30, à l'arrivée à Rennes (km 329,8) : une cour couverte entre des immeubles, 13 m ramenés à 4. Il est au tableau de `referentiel/SOURCES.md`, sur `rennes-angers`, plus proche.
