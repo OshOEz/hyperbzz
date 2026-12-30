@@ -107,8 +107,8 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     floor: (c: Vec3): Vec3 => floorOf(c, 0),
     /** Garrigue: over its dry grass, low tufts that gather in patches, olive or grey, and pale rock between them (procedural splatting by noise thresholds). */
     wild: (c: Vec3): Vec3 => {
-      const tuft = smoothstep(0.45, 0.53, tufts.x.mul(0.62).add(crumbs.x.mul(0.38)).add(patches.sub(0.5).mul(0.7))), rock = smoothstep(0.55, 0.6, texture(noise, turned.div(10)).r.mul(0.6).add(crumbs.x.mul(0.4)).add(patches.sub(0.5).mul(-0.5))).mul(tuft.oneMinus());
-      const green = mix(flat('#55501f'), flat('#7f7a48'), smoothstep(0.44, 0.58, texture(noise, here.div(25)).r));
+      const tuft = smoothstep(0.41, 0.49, tufts.x.mul(0.62).add(crumbs.x.mul(0.38)).add(patches.sub(0.5).mul(0.7))), rock = smoothstep(0.55, 0.6, texture(noise, turned.div(10)).r.mul(0.6).add(crumbs.x.mul(0.4)).add(patches.sub(0.5).mul(-0.5))).mul(tuft.oneMinus());
+      const green = mix(flat('#4a4722'), flat('#736e45'), smoothstep(0.44, 0.58, texture(noise, here.div(25)).r));
       return mix(mix(c.mul(strewn.g), green.mul(strewn.b), tuft.mul(0.85)), flat('#d9bb8e').mul(strewn.g), rock.mul(0.75)).mul(broad);
     },
     /** Its normals: halfway to the sky, so that a slope is not seen facet by facet, then bent by the slopes of the noise of its tufts (procedural normal mapping). `share`: 0 for any other field. */

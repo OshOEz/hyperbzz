@@ -25,7 +25,7 @@ const CROPS: Crop[] = [
   { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },
   { codes: ['OLI', 'VRG', 'PVT', 'PFR', 'TRU', 'PEV'], floor: '#c2b06c', contrast: 0.25 },
   { codes: ['JAC', 'SNE'], floor: '#d6c27c', contrast: 0 },
-  { codes: ['GAR'], floor: '#b58d4a', contrast: WILD }, // garrigue: no code of the RPG, only villages of ours lay it, over their whole land
+  { codes: ['GAR'], floor: '#a27f4a', contrast: WILD }, // garrigue: no code of the RPG, only villages of ours lay it, over their whole land
 ];
 const MEADOW: Crop = { codes: [], floor: '#a9bd5a', contrast: 0 }; // meadows, field edges, and every code not listed: green rather than a hole
 const SOIL = new Color('#c98d5a');
