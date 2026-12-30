@@ -115,6 +115,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `stairs`, `litStairs` | `line` : **toute la volée, du pied à la tête**, chaque point avec sa hauteur ; `size` : la largeur, 1,6 m par défaut. Marches de 0,2 m. `litStairs` pose une lampe toutes les quatre marches | 20 par marche ; 4 par lampe |
 | `vineyard` | `line` : un rang ; `size` : la hauteur d'un cep. Un cep tous les 0,75 à 1,1 m, tronc nu et feuilles qui retombent. Les piquets d'une vigne palissée sont des `post` | 22 par cep |
 | `wall` de 1,4 m et plus | pierres deux fois plus grosses et plus épaisses : un mur de soutènement, à rangs de 0,36 m ; ni bande sombre à son pied ni cœur sombre : la roche de la terrasse est derrière | 10 par pierre |
+| `wall` de 1,4 m et plus, style avec `rubble` | les mêmes murs en petits moellons, larges de `rubble` mètres : dessinés sur les faces, seul le couronnement est en vraies pierres | 45 par mètre environ |
 | `heath` | `line` : un contour. La lande sèche d'un village à niveaux, peinte sur son sol fin : elle tient sur les pentes jusqu'à la roche, là où `undergrowth` s'efface | aucun |
 | `lantern` | `spots` : une lanterne sur son pied, de la hauteur dite, allumée la nuit | 74 |
 | `tree` | un arbre à feuilles, seul | 148 |
@@ -123,6 +124,9 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `silverOlive` | un olivier bas et argenté, sa couronne presque au ras du sol | 210 |
 | `goldenBush`, `goldenTree` | un buisson, ou un arbre rond, doré comme un genêt | 77 ; 240 |
 | `tuft` | une touffe d'herbe sèche | 12 |
+| `scrub`, `hay` | une broussaille à tiges écartées, dans les verts du style ; une touffe d'herbe jaune | 30 à 48 ; 10 |
+| `ropeway`, `mast` | `line` : un câble qui pend entre deux points, `rows` lanternes ; `spots` : des mâts à feu rouge, de la hauteur dite | 520 pour onze lanternes ; 70 |
+| `gleam` avec `rows` | chaque reflet de lampe brisé en `rows` traînées inégales | 2 par traînée |
 | `ledge` | `line` et `size` : une file de longs rochers bas, qui se touchent | selon la longueur |
 | `paving` | avec `size` : des dalles le long de `line`, sur un lit de la couleur `track` ; sans `size` : dans le contour | selon la surface |
 | `meadow` | un contour, `size` la hauteur : paille, feuilles grises, petits buissons, quelques fleurs pâles | selon la surface |
