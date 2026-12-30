@@ -1,6 +1,6 @@
 # Rapport de `brest-rennes`
 
-**La ligne, les 1 047 carreaux et les seize villages sont faits. Aucune vue ne dépasse le budget du moteur, aucun toit ni aucun arbre n'est traversé.** Dix passages ont été écartés des arbres avant de poser les villages.
+**La ligne, les 1 047 carreaux et les seize villages sont faits. Aucune vue ne dépasse le budget du moteur, aucun toit ni aucun arbre n'est traversé.** Onze passages ont été écartés des arbres.
 
 **À savoir avant tout** : l'IGN n'a pas de LiDAR HD du km 64,6 au km 274,8, soit 210 km sur 330. Le modèle de surface corrélé, tiré des photos aériennes, le remplace.
 
@@ -10,7 +10,7 @@ L'idée : remonter l'eau de la mer jusqu'aux landes des monts d'Arrée, puis red
 
 | Mesure | Valeur | Limite |
 |---|---|---|
-| Longueur | 329,8 km (329 796,8 m), 1,56 fois le vol d'oiseau | 1,15 à 1,6 |
+| Longueur | 329,8 km (329 796,4 m), 1,56 fois le vol d'oiseau | 1,15 à 1,6 |
 | Plus long passage tout droit | 1 950 m | 2 000 m |
 | Part qui suit un fil | 77 % (canal de Nantes à Brest 41 %, Élorn 16 %, Blavet 11 %, Meu 6 %, Aulne 5 %, Yvel 4 %, Fao, Comper et Vilaine 2 % chacun) | 60 % au moins |
 | Traversées de ville | 1,9 km, soit 0,6 % : Rennes, km 327,7 à 329,6 | 20 % |
@@ -42,12 +42,13 @@ Le détail est dans la feuille de route.
 
 ## La correction du tracé
 
-Faite avant les villages, le 2026-12-30. La ligne passait dans des cimes, ou sa caméra les touchait, en huit endroits ; deux autres étaient à moins de 1 m. Aucun carreau refait ni ajouté.
+Faite le 2026-12-30, avant les villages, puis reprise du km 83,8 au km 88,9. La ligne passait dans des cimes, ou sa caméra les touchait, en huit endroits ; trois autres étaient à moins de 1 m. Aucun carreau refait ni ajouté.
 
 | Km | Le défaut : jusqu'où dans la cime | Écart, au plus |
 |---|---|---|
 | 42,3 | 0,9 m | 20 m à droite |
-| 85,7 | 0,7 m | 25 m à gauche |
+| 85,7 | 0,7 m | 15 m à gauche |
+| 88,5 | cime 0,7 m sous elle | 9 m à droite |
 | 124,6 | 4,3 m, vue bouchée | 30 m à droite |
 | 149,8 | 4,1 m, vue bouchée | 22 m à gauche |
 | 153,7 | 4,5 m, vue bouchée | 25 m à gauche |
@@ -57,14 +58,14 @@ Faite avant les villages, le 2026-12-30. La ligne passait dans des cimes, ou sa 
 | 235,6 | cime 0,6 m sous elle | 15 m à droite |
 | 290 | 1,4 m | 14 m à gauche |
 
-Deux autres écarts, au km 40,4 (7 m à droite) et au km 84,1 (15 m à gauche), reprennent la longueur ajoutée par les premiers. La ligne entière ne gagne que 2,7 m : les kilomètres de la feuille de route restent justes à 100 m près.
+Trois autres écarts, au km 40,4 (7 m à droite), au km 84,1 (9 m à gauche) et au km 87,6 (3 m à droite), reprennent la longueur ajoutée par les premiers. La ligne entière ne gagne que 2,3 m : les kilomètres de la feuille de route restent justes à 100 m près. La reprise vient de l'écart du km 85,7 : à 25 m, il faisait tourner le tracé de 30,2°, et le moteur n'en veut pas plus de 30. Le plus fort virage est maintenant de 27,9°.
 
 **La recherche des arbres gênants** a été faite tous les 2 m sur toute la ligne, avec les arbres que le moteur plante : sous l'abeille et ses ailes, sur le trajet de la caméra à l'abeille, et autour de la caméra. Après : aucun
-passage. `toits.mjs` : 0 toit traversé. **Il reste vingt endroits, en forêt, où une cime est à moins de 3 m sous elle** ; les plus serrés sont au km 88,5 (0,7 m), au km 113,4 (1,4 m) et au km 27,2 (1,5 m).
+passage. `toits.mjs` : 0 toit traversé. **Il reste dix-neuf endroits, en forêt, où une cime est à moins de 3 m sous elle** ; les plus serrés sont au km 113,4 (1,4 m), au km 27,2 (1,5 m) et au km 236,9 (1,6 m).
 
 ## Le profil du vol
 
-Le vol va de 5,5 m d'altitude (km 1,7, sur la rade) à 380,6 m (km 63,4, Tuchenn Kador) ; 3 686 m de montée en tout. Au-dessus du sol : 29 m au milieu ; 5,5 m au plus bas, sur l'eau ; 71 m au plus haut, au km 263,2, au-dessus du
+Le vol va de 5,5 m d'altitude (km 1,7, sur la rade) à 380,6 m (km 63,4, Tuchenn Kador) ; 3 688 m de montée en tout. Au-dessus du sol : 29 m au milieu ; 5,5 m au plus bas, sur l'eau ; 71 m au plus haut, au km 263,2, au-dessus du
 Val sans Retour.
 
 - **Les deux grands pics sont vrais** : Tuchenn Kador (km 63,4) et le Mont-Saint-Michel (km 65,8, 347 m). Celui du km 7,4 (86 m) est la pointe de Plougastel, celui du km 10,9 (45 m) les deux ponts, celui du km 105 le bourg de Cléden-Poher, celui du
@@ -78,7 +79,7 @@ Val sans Retour.
 | | |
 |---|---|
 | Ligne | 419 passages de commune, 330 reliefs, 197 bâtiments, 205 eaux |
-| Emplacements d'objets | 1 159 (608 berges, 61 toits, 490 arbres) ; plus grand écart 7 095 m, à partir du km 7,7, sur la rade et l'estuaire |
+| Emplacements d'objets | 1 158 (609 berges, 60 toits, 489 arbres) ; plus grand écart 7 095 m, à partir du km 7,7, sur la rade et l'estuaire |
 | Carreaux | 1 047 : 1 040 faits, 7 partagés, tous à Rennes |
 | Carrés lointains | 149 : 108 faits, 41 partagés |
 | Poids | 58,7 Mo ajoutés (57,6 de carreaux, 1,1 de lointain), soit 0,18 Mo par km. Avec les partagés : 60,4 Mo |
@@ -90,7 +91,7 @@ Val sans Retour.
 
 ## Le budget du moteur
 
-Mesuré le 2026-12-30 par `budget-ligne.mjs` sur toute la ligne, villages posés, au pas de 100 m : 3 298 lieux sur cinq tailles d'écran, puis 796 lieux pendant qu'un niveau de détail en remplace un autre. **0 vue au-dessus** de 450 000
+Mesuré le 2026-12-30 par `budget-ligne.mjs` sur toute la ligne, villages posés, au pas de 100 m : 3 298 lieux sur cinq tailles d'écran, puis 795 lieux pendant qu'un niveau de détail en remplace un autre. **0 vue au-dessus** de 450 000
 triangles ou de 150 appels.
 
 | Pire vue | Valeur | Où |
@@ -98,7 +99,7 @@ triangles ou de 150 appels.
 | Triangles | 389 886 | km 167,8, carreau `253_6802`, ordinateur et téléphone couché : les bois du Blavet, après Guerlédan |
 | Appels de dessin | 138 | km 53,2, carreau `177_6834`, ordinateur et téléphone couché : le bois après Sizun |
 | Triangles, pendant un changement de niveau | 370 855 | km 328,1, carreau `351_6789` : l'entrée de Rennes |
-| Appels, pendant un changement de niveau | 136 | km 208,4, carreau `272_6789` : Rohan et son village |
+| Appels, pendant un changement de niveau | 135 | km 83,2, carreau `201_6828` : le Fao, après Huelgoat |
 
 ## Les gares
 
@@ -113,7 +114,7 @@ Seize villages pour 329,8 km, tous les 16,1 à 24,7 km ; le tableau est dans la 
 - **Dans l'ordre** : dans les arbres, clairière, dans les arbres, en corniche, barge, sur les toits, clairière, en l'air, sur pilotis, sur les toits, sur pilotis, sur les toits, barge, dans les arbres, en l'air, sur pilotis. Aucun grand mât.
 - **Au nœud de Rennes** : le dernier village est sur pilotis, et `rennes-angers` commence en clairière. La règle tient.
 - **Ce qui n'a pas tenu, à Brest** : l'outil propose une corniche, mais ses planchers entreraient jusqu'à 13 m dans les arbres et les bâtiments. C'est le seul écart à ses propositions. Une clairière y tient aussi, mais la vue au repos serait dans un
-  arbre ou un toit. Dans les arbres, le village fait **287 boîtes**, sept de plus que les 280 voulues ; le moteur en accepte 320.
+  arbre ou un toit. Dans les arbres, le village fait **287 boîtes**, sept de plus que les 280 voulues ; le moteur en accepte 320. Cléden-Poher en fait 282.
 - **Des lieux sans village** : Sizun, Bon-Repos et la Chambre au Loup, faute d'écart possible.
 - **Les petits villages** : trois maisons seulement à Mellionnec et à Iffendic, comme toujours en l'air ; six à Mordelles ; sept ailleurs.
 - **Les noms** : aucun n'est déjà pris dans les arbres des autres routes ni dans le fichier des nœuds. L'absence d'un lieu réel du même nom n'a pas été cherchée.
@@ -123,7 +124,7 @@ Seize villages pour 329,8 km, tous les 16,1 à 24,7 km ; le tableau est dans la 
 
 ## Ce qui se voit dans le jeu
 
-Soixante-huit images prises au moteur le 2026-12-30 et regardées, dont quarante-deux avant la correction. Aucun trou dans le sol, aucun bâtiment flottant, l'abeille entière partout. Six sont ici.
+Soixante-quatorze images prises au moteur le 2026-12-30 et regardées : quarante-deux avant la correction, vingt-six après, six après la reprise du km 83,8 au km 88,9. Aucun trou dans le sol sous l'abeille, aucun bâtiment flottant, l'abeille entière partout. Six sont ici.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -153,12 +154,13 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 | **Le pont de l'Iroise sans pylônes** | Un modèle à part, si le jeu en veut un : c'est le plus grand monument du départ |
 | **Une nappe verte lisse à la place des arbres**, près de l'abeille, à Huelgoat (km 82,2) | Le carreau simplifié trop proche, déjà signalé sur `rennes-angers` |
 | **Un arbre très haut au km 42,25** : sa cime dépasse l'abeille de 13 m, à 10 ou 20 m sur sa gauche. Il remplit un coin de l'image sur ordinateur, sans la cacher | Rien à faire, ou un écart plus large |
+| **Du ciel à travers les bois lointains**, à gauche, au km 88,7 : la nappe qui remplace les arbres finit en dents au-dessus du sol | Défaut du moteur, déjà signalé sur `le-mans-tours` et `limoges-clermont` |
 | **Neuf hauteurs de bâtiments douteuses** à moins de 300 m | La liste est dans `sources.md`. À trancher avec les autres routes |
 
 ## Choix de l'agent
 
 - Tout le tracé, les places des seize villages et les noms des quinze qui ne sont pas à un nœud.
-- Les écarts de la ligne, leur côté et leur largeur ; les vingt cimes proches laissées telles quelles.
+- Les écarts de la ligne, leur côté et leur largeur ; les dix-neuf cimes proches laissées telles quelles.
 - Le village de Brest dans les arbres plutôt qu'en l'air : sept maisons au lieu de trois, pour un départ de route.
 - Le Mont-Saint-Michel plutôt que Sizun, Guerlédan plutôt que Bon-Repos.
 - Les six images : cinq beaux lieux, et l'endroit le plus lourd.

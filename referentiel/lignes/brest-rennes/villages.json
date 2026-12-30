@@ -15,5 +15,5 @@
   { "id": "paimpont", "s": 272680, "name": "Brocéliande-au-Miel", "place": "Paimpont", "kind": "canopy" },
   { "id": "iffendic", "s": 294840, "name": "Schiste-Rouge-au-Miel", "place": "Iffendic", "kind": "air" },
   { "id": "mordelles", "s": 310960, "name": "Bourdon-sur-Meu", "place": "Mordelles", "kind": "stilts" },
-  { "id": "rennes", "s": 329796.8, "name": "Pans-de-Bois-au-Pollen", "place": "Rennes", "end": true }
+  { "id": "rennes", "s": 329796.4, "name": "Pans-de-Bois-au-Pollen", "place": "Rennes", "end": true }
 ]
