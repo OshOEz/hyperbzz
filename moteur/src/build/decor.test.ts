@@ -62,10 +62,10 @@ for (const decor of DECORS) {
       `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
-  test(`${decor.style}: pieces of one file are drawn together, so that only their tints may differ`, () => {
-    const names = sharing(decor.pieces, style);
-    assert.equal(new Set(names.map(([name]) => style.pieces[name].file)).size, names.length);
-    for (const [first, ...others] of names) for (const name of others) assert.deepEqual({ ...style.pieces[name], tint: null }, { ...style.pieces[first], tint: null }, name);
+  test(`${decor.style}: pieces that differ by their tint alone are drawn together, and no others`, () => {
+    const names = sharing(decor.pieces, style), looks = names.map(([name]) => ({ ...style.pieces[name], tint: null }));
+    for (const [i, group] of names.entries()) for (const name of group) assert.deepEqual({ ...style.pieces[name], tint: null }, looks[i], name);
+    looks.forEach((look, i) => looks.slice(i + 1).forEach(other => assert.notDeepEqual(look, other)));
   });
 
   test(`${decor.style}: its models are light, stand on their feet, and their lamps are on them`, () => {

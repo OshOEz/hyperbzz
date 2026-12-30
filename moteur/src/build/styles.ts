@@ -124,5 +124,5 @@ export const STYLES: Record<string, Style> = {
     },
   },
 };
-/** The names of these pieces, those of one file together: one draw call for all, and their tints alone may differ. */
-export const sharing = (pieces: readonly { name: string }[], { pieces: cards }: Style): string[][] => Object.values(Object.groupBy(new Set(pieces.map(({ name }) => name)), name => cards[name].file)) as string[][];
+/** The names of these pieces, those that differ by their tint alone together: one draw call for all. */
+export const sharing = (pieces: readonly { name: string }[], { pieces: cards }: Style): string[][] => Object.values(Object.groupBy(new Set(pieces.map(({ name }) => name)), name => JSON.stringify({ ...cards[name], tint: null }))) as string[][];
