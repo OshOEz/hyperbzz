@@ -17,6 +17,7 @@ L'idée : d'une fausse montagne à l'autre. On remonte l'Orne à travers la Suis
 | Plus long passage sans lieu | 14,8 km | 30 km |
 
 **Les raccords** (`raccords.py`) : cette route arrive au Mans au cap 150°, `le-mans-tours` repart au cap 160° : **10°**. On veut 30° au plus, 60° est la limite. Aucune route n'arrive à Caen : le réseau y commence, au cap 167°.
+En hauteur, il y a **une marche de 19,7 m au Mans** : cette route y arrive à 71,2 m d'altitude, `le-mans-tours` en repart à 90,9 m. Le réseau en a de semblables, 33,7 m à Sens et 18,4 m à Tours.
 
 ## Les tronçons
 
@@ -75,6 +76,8 @@ Le vol va de 11 m d'altitude (km 4,6, sur l'Orne) à 328 m (km 112,3, la crête)
 
 - **Aucun pic parasite.** Les sommets étroits du profil sont de vrais reliefs : km 29 (le coteau de Thury-Harcourt), 60 (Oëtre), 80,5 (le Haut du Château, à la Courbe), 82,5 (le Ménil-Glaise), 136 (la butte au-dessus de Saint-Céneri) et 159.
 - **Une marche** : Oëtre, 100 m de montée en un kilomètre (km 59 à 60), puis presque autant de descente jusqu'à l'Orne.
+- **Près du sol et loin de lui** : 2,6 km de vol en tout à moins de 8 m du sol, 5,5 m au plus bas (km 154,76) ; 113 m au plus haut, au bord du plateau d'Oëtre (km 59,73).
+- **Un passage serré entre des arbres**, au km 159,1 : 3,9 m au-dessus des cimes, mais une cime dépasse la ligne de 5,3 m, à 12 m à droite. Aucun contact.
 - **Aucune plongée plus raide que la règle** : 15 %, la pente maximale, aux km 59,3 à 59,7, 135,3, 136,8 et 158,8.
 
 ## Ce qui est fabriqué
@@ -121,7 +124,7 @@ Onze villages pour 211,7 km, tous les 15,0 à 24,8 km ; le tableau est dans la f
 - **Peu de jeu** : les deux derniers écarts font 24,8 et 24,5 km, et celui de Carrouges au Fault 15,02 km.
 - **Les passerelles** : 12 m à Écouché, 8 m à Saint-Léonard, 4 m au plus ailleurs.
 - **Les petits villages** : trois maisons à Clécy, comme souvent en l'air ; sept ailleurs.
-- **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées. La plus proche est à 173 m, à Caen, puis 254 m, à Écouché. Le bout, au Mans, est à 39 m d'une route à deux chaussées : le nœud est imposé, et on n'y dort pas ici.
+- **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées. La plus proche est à 173 m, à Caen, puis 254 m, à Écouché. Le bout, au Mans, est à 32 m d'une route à deux chaussées : le nœud est imposé, et on n'y dort pas ici.
 - **Les noms** : aucun n'est déjà pris dans les arbres des autres routes ni dans le fichier des nœuds. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Vues de dessus, toutes regardées** : rien de mal posé.
 - **Vus dans le jeu** le 2026-12-30, à la descente, à l'arrêt et de dehors : les onze villages et la gare d'arrivée, au Mans. Aucun plancher dans un arbre, un toit ou l'eau. À Fresnay, un poteau de la tour passe devant l'abeille pendant la descente, un défaut de dessin du moteur.

@@ -158,7 +158,9 @@ butte de Narbonne n'y sont pas, mais la ligne passe devant (km 59,7, km 43,3 et 
 - **Le mont des Avaloirs et le signal d'Écouves**, les deux sommets : à 7 et 9 km du Sarthon. On les voit de loin.
 - **L'Abbaye aux Dames de Caen** : à 700 m du départ, dans l'autre sens.
 - **La boucle du Hom, à Thury-Harcourt, et la grande boucle de la Courbe** : vues de leur col, sans en faire le tour.
-
+- **Le prieuré de Vivoin**, monument historique ouvert à la visite : à 1,9 km du km 179,1, à l'écart de la Sarthe.
+- **Le château de Rabodanges** : à 1,7 km du km 67,9 ; la ligne reste au fond des gorges.
+- **Le château de Serans** : à 203 m du km 88,0. Il n'est pas compté parmi les lieux.
 - **Le château de Monthéard, à Neuville-sur-Sarthe** (km 201) : à 176 m, mais les arbres du parc le cachent.
 - **L'écomusée de l'Abeille de Clécy** : à 760 m du km 43, sur le plateau, derrière les rochers des Parcs. Y monter ferait quitter la rivière ; le musée de la Hutte, lui, est sous la ligne.
 
