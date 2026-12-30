@@ -102,7 +102,8 @@ const farTree = (tree: Tree, y: number, r: number, squash: Triple, seed: number)
 
 /** Firs: closed cones one above the other, each cut as a ball of leaves is, so that the edge of its boughs is ragged. */
 const firTree = (tiers: number, sides: number) => merge([paint(spike(0.3), bark, 0.12, 1), paint(merge(Array.from({ length: tiers }, (_, i) => {
-  const t = tiers > 1 ? i / (tiers - 1) : 0, foot = lerp(0.12, 0.72, t), r = lerp(0.29, 0.1, t), tall = i === tiers - 1 ? 1 - foot : lerp(1.7, 1.45, t) * 0.6 / tiers, g = new ConeGeometry(1, 1, sides, 1).rotateY(i * 2.4), p = g.getAttribute('position'), crown = new Float32Array(p.count * 4);
+  const t = tiers > 1 ? i / (tiers - 1) : 0, foot = lerp(0.08, tiers > 2 ? 0.72 : 0.4, t), r = lerp(0.29, tiers > 2 ? 0.1 : 0.19, t), // two cones alone overlap by a third: apart, the upper one would float over the lower one
+    tall = i === tiers - 1 ? 1 - foot : lerp(1.7, 1.45, t) * 0.6 / tiers, g = new ConeGeometry(1, 1, sides, 1).rotateY(i * 2.4), p = g.getAttribute('position'), crown = new Float32Array(p.count * 4);
   for (let k = 0; k < p.count; k++) {
     const x = p.getX(k), z = p.getZ(k), out = Math.hypot(x, z) > 0.5, up = p.getY(k) > 0, far = out ? 1 + (hash(Math.round(x * 50) * 512 + i, Math.round(z * 50)) - 0.5) * 0.3 : 0;
     p.setXYZ(k, x * r * far, foot + (up ? tall : out ? (far - 1) * -0.12 : tall * 0.3), z * r * far); // the longer a bough, the lower it hangs
