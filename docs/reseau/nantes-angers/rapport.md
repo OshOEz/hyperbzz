@@ -1,7 +1,7 @@
 # Rapport de `nantes-angers`
 
-**La ligne, les 407 carreaux et les six villages sont faits. Aucune vue ne dépasse le budget du moteur. Deux défauts se voient dans le jeu** : l'abeille s'enfonce dans le toit d'une
-grande serre au km 21,96, et le château de Goulaine a l'air posé au milieu d'un lac (km 16,9). Le premier se corrige en décalant quatre points du tracé ; le second demande un choix sur le moteur.
+**La ligne, les 407 carreaux et les six villages sont faits. Aucune vue ne dépasse le budget du moteur. Un défaut se voit dans le jeu** : le château de Goulaine a l'air posé au milieu
+d'un lac (km 16,9), ce qui demande un choix sur le moteur. La serre traversée au km 21,96 est corrigée depuis la relecture.
 
 L'idée : la Loire des îles et ses quatre détours, le marais de Goulaine, les gorges de l'Èvre, les boucles du Layon, puis la Maine jusqu'à Angers.
 
@@ -18,6 +18,28 @@ L'idée : la Loire des îles et ses quatre détours, le marais de Goulaine, les 
 
 **Le raccord d'Angers** (`raccords.py`) : la route arrive au cap 96°, `angers-tours` repart au cap 103° dans son dessin du moment. Le virage est de **7°**, pour 30° voulus et 60° permis.
 Aucune route n'arrive à Nantes.
+
+## La correction du tracé
+
+Faite le 2026-12-30, après la relecture : l'abeille traversait le toit d'une grande serre (10 790 m², haute de 8,2 m).
+
+| | Avant | Après |
+|---|---|---|
+| Toits traversés (`toits.mjs`) | 63 m, jusqu'à 2,2 m sous le toit | 0 |
+| Distance à cette serre | 0 | 23 m |
+| Distance à la serre suivante, km 22,37 | 8 m | 14 m |
+| Mètres sous les cimes (`cimes.mjs`) | 0 | 0 |
+| Longueur | 126 962,4 m | 126 962,4 m |
+
+- **Quatre points passent à l'ouest de la serre** (indices 149 à 152 de `trace.json`), de 37 à 75 m : c'est la correction proposée ici et recalculée par le relecteur.
+- **Douze points rendent les 18 m de détour** (indices 155 à 166, km 22,6 à 24,4) : ils coupent un peu le virage qui suit, de 45 m au plus, vers le km 23,4. Choix de l'agent. L'abeille y survole
+  toujours des maisons basses de Saint-Julien-de-Concelles, et passe à 42 m du milieu du plan d'eau du Chêne, au lieu de 61.
+- **Rien d'autre ne bouge** : la ligne ne change de place que du km 21,6 au km 24,4 ; l'altitude change de quelques centimètres au plus aux km 24,5 et 24,7. Sur ce passage, elle va de 11 à 35 m. Aucun carreau
+  refait ni ajouté, aucun village déplacé, `sites.json` identique, et tous les autres kilomètres restent justes.
+- **Un premier essai a été refusé** par le contrôle : partager la compensation avant et après la serre donnait 2 250 m tout droit.
+- **Budget refait** du km 19 au km 26, au pas de 100 m : au pire 309 719 triangles (km 24,2) et 120 appels (km 23,8). Aucune vue au-dessus.
+- **Cinq images refaites et regardées**, aux km 21,86, 21,96, 22,3, 23,3 et 24 : des champs, des maisons, puis le lac ; le grand toit blanc ne barre plus l'écran, et rien n'est traversé. Aucune des six images du dossier ne montre ce passage ;
+  `carte.jpg` et `controle.jpg` sont refaites.
 
 ## Les tronçons
 
@@ -42,7 +64,7 @@ Le détail est dans la feuille de route. La fabrication n'a décalé aucun kilom
 
 ## Le profil du vol
 
-Le vol va de 5 m (km 3,7, sur la Loire) à 118 m (km 57,8, sur le plateau des Mauges) ; environ 1 590 m de montée en tout.
+Le vol va de 5 m (km 3,7, sur la Loire) à 118 m (km 57,8, sur le plateau des Mauges) ; environ 1 600 m de montée en tout.
 
 - **Aucun pic parasite.** Deux bosses étroites, et ce sont de vrais coteaux boisés au bord de la Loire : les folies Siffait (km 35,1, 72 m) et l'éperon de Champtoceaux (km 38,7, 95 m).
 - **Aucune marche, aucune plongée raide** : la pente ne passe jamais 15 %. Elle les atteint autour des deux bosses, à la montée comme à la descente.
@@ -52,8 +74,8 @@ Le vol va de 5 m (km 3,7, sur la Loire) à 118 m (km 57,8, sur le plateau des Ma
 
 | | |
 |---|---|
-| Ligne | 69 communes, 127 reliefs, 288 bâtiments, 76 eaux |
-| Emplacements d'objets | 482 (190 berges, 45 toits, 247 arbres) ; plus grand écart 1 189 m, à partir du km 84,2 |
+| Ligne | 69 communes, 127 reliefs, 288 bâtiments, 75 eaux |
+| Emplacements d'objets | 481 (190 berges, 43 toits, 248 arbres) ; plus grand écart 1 189 m, à partir du km 84,2 |
 | Carreaux | 407 faits, 0 partagé |
 | Carrés lointains | 81 faits, 0 partagé |
 | Poids | 32,0 Mo (31,1 de carreaux, 0,8 de lointain), soit 0,25 Mo par km |
@@ -115,7 +137,7 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 ### Les trois points à regarder
 
-- **La serre du km 21,96 : cela se voit.** Vers le km 21,9, l'abeille est à moitié enfoncée dans un grand toit blanc qui remplit l'écran. `toits.mjs` : 63 m de toit traversés, 2,2 m sous le faîte.
+- **La serre du km 21,96 : corrigée.** L'abeille était à moitié enfoncée dans un grand toit blanc ; elle passe maintenant à 23 m du mur, au-dessus d'un champ.
 - **La tour de la Bourgonnière, km 54,1 : rien à reprendre.** L'abeille passe au-dessus des toits du domaine ; la tour, à 30 m sur la droite, n'est pas traversée et ne se voit pas dans l'image.
 - **Le km 107,38 : rien à reprendre.** L'abeille passe au-dessus des arbres du rocher de Saint-Offange, puis survole un pré. Rien n'est traversé.
 
@@ -123,7 +145,6 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 | Défaut | Proposition |
 |---|---|
-| **La serre traversée**, km 21,96 | Dans `trace.json`, décaler vers l'ouest les points d'indice 149 à 152 (comptés depuis 0), latitudes inchangées : longitudes -1.38315 → **-1.38364**, -1.38323 → **-1.38422**, -1.3833 → **-1.38429**, -1.38338 → **-1.38387**. Soit 37, 75, 75 et 37 m. La ligne passe alors à 23 m du mur, et à 17 m de la serre suivante (8 m aujourd'hui). Calculé sur le dessin des bâtiments, **pas fabriqué**. Il faudrait refaire la ligne, puis les carreaux, et reprendre le `s` de tous les villages après Goulaine. Non fait : la consigne était de ne pas redessiner. Autre remède : un toit plat ou plus bas, dans le moteur, pour les bâtiments très larges |
 | **Le marais de Goulaine peint en lac**, km 13,5 à 18,3 et 19,7 à 20,6 | Le contour de l'IGN contient le château et 40 bâtiments, et des haies sortent de l'eau. Le tracé n'y est pour rien. Ne pas peindre en eau pleine les surfaces « Marais » intermittentes, dans le moteur ou la fabrique : à décider pour tout le réseau. Le village du km 17,4 est une barge sur cette eau : il serait à revoir |
 | **Une maison dans la Loire**, à Nantes, 250 m après le km 1,5 | Un objet de 51 m sur 38 que la BD TOPO range parmi les bâtiments ; sans doute un bateau ou un ponton. Mineur |
 | **Des éclats blancs sur l'eau**, km 117 et 124,4 | Peut-être le ruban du cours d'eau qui perce la surface de l'étang ou de la rivière ; cause non cherchée. Défaut du moteur, mineur |
@@ -131,9 +152,9 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 ## Choix de l'agent
 
 - Tout le tracé, les places et les noms des six villages, et les deux noms des nœuds.
-- La serre laissée telle quelle, avec sa correction prête.
+- La longueur gardée au mètre près après la correction de la serre, en coupant un peu le virage suivant.
 - Le cirque de Courossé rattaché à Montrevault-sur-Èvre : la rivière y sépare deux communes, et Montjean porte déjà Mauges-sur-Loire.
-- Les six images : cinq beaux lieux et l'endroit le plus lourd. Ni la serre ni le marais n'y sont.
+- Les six images : cinq beaux lieux et l'endroit le plus lourd. Le marais n'y est pas.
 
 ## Ce qui n'est pas vérifié
 
@@ -151,4 +172,4 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 - `referentiel/reseau.json` : Nantes → Angers, fabriquée, 127,0 km.
 - `referentiel/SOURCES.md` : le paragraphe de `sources.md`, et la ligne des villages donnée plus haut.
 - Le fichier des nœuds du réseau : `nantes` et `angers`, avec les noms ci-dessus.
-- `docs/passation.md` : la route est faite, pas relue.
+- `docs/passation.md` : la route est faite, relue, et la serre du km 21,96 est corrigée.
