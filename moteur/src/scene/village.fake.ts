@@ -16,9 +16,11 @@ import { placeAt, villageAt, type Halt } from './station.ts';
 import type { Box } from './terrace.ts';
 import { CAP, CORNERS, createVillage, piecesOf } from './village.ts';
 
-/** The sixteen villages of the line with what stands under them, drawn in the game or not yet. */
-export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) }) as Halt & { id: string; name: string; kind: Kind; site: Site });
+/** The sixteen villages of the line with what stands under them, drawn in the game or not yet; each as an ordinary halt, whatever decor.json has there. */
+export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) })).map(({ modelled, ...halt }) => halt as Halt & { id: string; name: string; kind: Kind; site: Site });
 export type Drawn = (typeof SIXTEEN)[number];
+/** The same halt with a village of its own in 3D, whether decor.json has one there or not. */
+export const modelledOf = (village: Drawn): Drawn => ({ ...village, id: `${village.id}, modelled`, modelled: true });
 /** Every act of a village, but the still ones. */
 export const actsOf = ({ site, kind }: Pick<Drawn, 'site' | 'kind'>): [string, Cue[]][] => [...(['long', 'wink', 'short', 'quick', 'first'] as const).map((v): [string, Cue[]] => [`exit ${v}`, exitOf(v, site, kind)]), ...(['long', 'wink', 'short', 'quick'] as const).map((v): [string, Cue[]] => [`join ${v}`, joinOf(v, site, kind)])];
 
@@ -42,14 +44,14 @@ const innAround = (site: Site): Box[] => ([[[-7.875, -1.6, 0.9], [3.05, 0.6, 5.1
 const HER = 0.9; // metres that she takes across, wings folded
 const RESTS = [4.4, 5.2, 6]; // metres from her chair to the view, wherever a zoom takes it
 
-/** `kind`: every village of that kind is looked at, whether it is `ready` or not. */
+/** `kind`: every village of that kind is looked at, whether it is `ready` or not, then again as a modelled one. */
 export function holdsTo(kind: Kind): void {
-  const look = LOOKS[kind], all = SIXTEEN.filter(village => village.kind === kind), pieces = new Map(all.map(village => [village.id, piecesOf(village)])), solid = new Map([...pieces].map(([id, { still, loose }]) => [id, [...still, ...loose]])), shown = new Map([...pieces].map(([id, { site }]) => [id, site])); // `shown`: with the homes that are drawn
+  const look = LOOKS[kind], all = SIXTEEN.filter(village => village.kind === kind).flatMap(village => [village, modelledOf(village)]), pieces = new Map(all.map(village => [village.id, piecesOf(village)])), solid = new Map([...pieces].map(([id, { still, loose }]) => [id, [...still, ...loose]])), shown = new Map([...pieces].map(([id, { site }]) => [id, site])); // `shown`: with the homes that are drawn
   assert.ok(all.length, `no village is a ${kind}`);
 
   test(`${kind}: every floor is held at its corners, down to what is under it; in the air, from above`, () => {
-    for (const { id } of all) {
-      const { inn, homes, emblem } = shown.get(id)!, floors: [string, Floor, readonly number[]][] = [['the inn', inn, CORNERS.inn], ...homes.map((home, i): [string, Floor, readonly number[]] => [`home ${i}`, home, CORNERS.home]), ...(look.hive === false ? [] : [['the emblem', emblem, CORNERS.emblem] as [string, Floor, readonly number[]]])];
+    for (const { id, modelled } of all) {
+      const { inn, homes, emblem } = shown.get(id)!, floors: [string, Floor, readonly number[]][] = [['the inn', inn, CORNERS.inn], ...homes.map((home, i): [string, Floor, readonly number[]] => [`home ${i}`, home, CORNERS.home]), ...(look.hive === false || modelled ? [] : [['the emblem', emblem, CORNERS.emblem] as [string, Floor, readonly number[]]])];
       for (const [name, { at: [x, up, ahead], air }, [left, right, front, back]] of floors) {
         const held = [left, right].flatMap(dx => [front, back].map(dz => solid.get(id)!.some(box => {
           const [wide, tall] = spread(box), beside = Math.max(Math.abs(box[0] - x - dx) - wide, Math.abs(box[2] + ahead - dz) - box[5] / 2) < 0.6; // metres: under its corner, or a little inside

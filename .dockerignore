@@ -9,6 +9,7 @@
 !moteur
 !traductions
 moteur/dist
+moteur/dist-essai
 **/*.test.ts
 **/*.fake.ts
 **/base-locale*

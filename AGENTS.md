@@ -46,6 +46,8 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
 - La référence visuelle « Weatherglass » est une inspiration : ne copie pas son code, son
   auteur et sa licence sont inconnus.
 - Un tronçon dit ce qu'il y a et où, jamais comment le dessiner.
+- Un village d'abeilles en 3D se fait avec le skill `.claude/skills/creer-village/SKILL.md` ; sa fiche est dans
+  `docs/villages/`.
 
 ## Travailler avec le mainteneur
 

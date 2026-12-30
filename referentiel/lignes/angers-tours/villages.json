@@ -1,0 +1,12 @@
+[
+  { "id": "angers", "s": 0, "name": "Ardoise-au-Miel", "place": "Angers", "kind": "barge" },
+  { "id": "blaison", "s": 18400, "name": "Blason-de-Cire", "place": "Blaison-Saint-Sulpice", "kind": "clearing" },
+  { "id": "gennes", "s": 33400, "name": "Dolmen-au-Miel", "place": "Gennes-Val-de-Loire", "kind": "air" },
+  { "id": "saumur", "s": 48480, "name": "Manège-au-Nectar", "place": "Saumur", "kind": "stilts" },
+  { "id": "fontevraud", "s": 63540, "name": "Écailles-de-Miel", "place": "Fontevraud-l'Abbaye", "kind": "canopy" },
+  { "id": "chinon", "s": 81860, "name": "Cabernet-au-Miel", "place": "Chinon", "kind": "ledge" },
+  { "id": "usse", "s": 96860, "name": "Fuseau-de-Cire", "place": "Rigny-Ussé", "kind": "canopy" },
+  { "id": "azay-le-rideau", "s": 112004, "name": "Reflets-de-Nectar", "place": "Azay-le-Rideau", "kind": "clearing" },
+  { "id": "villandry", "s": 127184, "name": "Potager-au-Pollen", "place": "Villandry", "kind": "ledge" },
+  { "id": "tours", "s": 145851.6, "name": "Tuffeau-au-Miel", "place": "Tours", "end": true }
+]

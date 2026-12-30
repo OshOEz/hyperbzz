@@ -3,12 +3,12 @@
 **L'idée** : quitter l'azur de la mer pour retrouver celui du Verdon. On longe la baie des Anges, on monte aux Préalpes par trois torrents, le Loup, la
 Siagne et le Rieu Tort, on passe un col, puis on descend l'eau turquoise au fond du Grand Canyon, jusqu'au lac de Sainte-Croix et à la lavande.
 
-163,6 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+166,6 km, soit 1,54 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : la place Masséna, à 230 m de la mer. On fait d'abord le tour de la vieille ville et de la colline du Château, puis on revient par le
   bord de l'eau : on repasse à 200 m au sud du départ, au bord de la plage.
-- **Arrivée** : le dernier point de la ligne `lyon-valensole`, à Valensole. On y vient par l'est, par le plateau.
-- **Étapes** : Nice → Grasse, 41 km ; Grasse → Castellane, 53,4 km ; Castellane → Valensole, 69,2 km.
+- **Arrivée** : le dernier point de la ligne `lyon-valensole`, à Valensole. On y vient par l'est, par le plateau, en passant au sud du village. La fin, depuis le km 163,7, a été redessinée le 2026-12-29 (choix de l'agent), pour finir au nouveau départ du vol libre, au sud du Moulin des Lavandes, à 2,9 km au sud-ouest de l'ancien bout.
+- **Étapes** : Nice → Grasse, 41 km ; Grasse → Castellane, 53,4 km ; Castellane → Valensole, 72,2 km.
 
 ## Les tronçons
 
@@ -33,7 +33,7 @@ Siagne et le Rieu Tort, on passe un col, puis on descend l'eau turquoise au fond
 | 140,7 | 142,9 | **Le Maïre**, encore, jusqu'au bord du plateau |
 | 142,9 | 145,1 | Le plateau : Notre-Dame de Ségriès |
 | 145,1 | 154,9 | **Le Colostre**, vers l'aval : Roumoules, Riez et ses colonnes romaines (km 154,2) |
-| 154,9 | 163,6 | Le plateau de Valensole : des ravins, des bois, puis les champs jusqu'au village |
+| 154,9 | 166,6 | Le plateau de Valensole : des ravins, des bois, les champs jusqu'au village, puis l'arrivée avec le Moulin des Lavandes à main droite |
 
 ## Les lieux remarquables
 
@@ -119,7 +119,7 @@ La distance est celle du tracé au point que l'IGN donne au lieu.
 | 152,3 | Château de Campagne | 171 m | Le château au bord du Colostre |
 | 154,2 | Les Colonnes de Riez | 18 m | Quatre colonnes romaines debout dans un pré |
 | 163,2 | Chapelle Saint-Mayeul, à Valensole | 169 m | La chapelle au-dessus du village |
-| 163,3 | Église Saint-Blaise de Valensole | 179 m | Le village, le clocher, le plateau : l'arrivée |
+| 163,3 | Église Saint-Blaise de Valensole | 179 m | Le village, le clocher, le plateau, avant l'arrivée |
 
 ## Le vol dans le Grand Canyon
 
@@ -144,17 +144,17 @@ Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des
 | Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi |
 |---|---|---|---|---|---|
 | 0 | Galets-de-Miel | Nice | arbres (`canopy`) | `clearing` | Le départ, sur la place Masséna : cinq maisons dans les arbres de la place, à deux pas des galets de la plage |
-| 20 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `roofs`, `canopy` | Le Loup, juste après la chapelle Saint-Donat, avant ses gorges basses |
+| 18,1 | Nectar-du-Loup | Roquefort-les-Pins | pilotis (`stilts`) | `clearing`, `canopy`, `ledge` | Le Loup, 400 m après la passerelle de la Luona, là où il descend de 5 m le long du village ; Roquefort commence 800 m plus loin |
 | 40,1 | Essence-de-Pollen | Grasse | toits (`roofs`) | `clearing`, `canopy`, `ledge` | Les maisons en terrasses, 1 km avant la vieille ville et ses parfums |
 | 56,2 | Foux-de-Propolis | Saint-Cézaire-sur-Siagne | arbres (`canopy`) | `ledge` | La forêt des gorges de la Siagne, 400 m avant la source de la Foux |
 | 72,4 | Haute-Plaine-au-Miel | Séranon | clairière (`clearing`) | `air` | Un pré de la plaine perchée, 200 m après Notre-Dame de Gratemoine, sous la montagne de Lachens |
-| 94 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 250 m avant le Roc : on voit la chapelle là-haut |
+| 94,1 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 150 m avant le Roc : on voit la chapelle là-haut |
 | 113,2 | Canyon-au-Nectar | Rougon | en l'air (`air`) | `canopy`, `ledge` | Le Grand Canyon, juste après le couloir Samson, sous le belvédère de Trescaire : le plus grand vide de la route |
 | 133,4 | Turquoise-au-Miel | Aiguines | radeau (`barge`) | `stilts` | L'entrée du lac de Sainte-Croix, 120 m après le pont du Galetas |
 | 148,4 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
-| 163,6 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
+| 166,6 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
 
-Les écarts : 20 ; 20,1 ; 16,1 ; 16,2 ; 21,6 ; 19,1 ; 20,3 ; 15 et 15,2 km, tous entre 15 et 25.
+Les écarts : 18,1 ; 22 ; 16,1 ; 16,2 ; 21,7 ; 19 ; 20,3 ; 15 et 18,2 km, tous entre 15 et 25.
 
 | | Cette route | Fourchette pour 9 villages |
 |---|---|---|

@@ -3,15 +3,19 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { gridConvergence, pointAt, type Line, type Spot } from './line.ts';
+import type { Decor } from './decor.ts';
+import { gridConvergence, pointAt, type Line, type Spot, type Village } from './line.ts';
 import { STATES, type Network } from './network.ts';
 import type { Plateau } from './plateau.ts';
 import { decodeFar, decodeTile, tileKey, type TileIndex } from './tile.ts';
+import { STEPS, type Village3d } from './villages3d.ts';
 
 const DATA = join(import.meta.dirname, '../referentiel'), text = (path: string) => readFileSync(join(DATA, path), 'utf8');
 const read = <T>(path: string): T => JSON.parse(text(path));
 const lines = readdirSync(join(DATA, 'lignes')).filter(id => existsSync(join(DATA, 'lignes', id, 'carreaux.json')));
 const published = new Set<string>();
+/** What a file of a line lists, nothing when it has none. */
+const listed = <T>(id: string, name: string): T[] => (existsSync(join(DATA, 'lignes', id, name)) ? read(`lignes/${id}/${name}`) : []);
 
 for (const id of lines) {
   const line = read<Line>(`lignes/${id}/ligne.json`), index = read<TileIndex>(`lignes/${id}/carreaux.json`);
@@ -38,10 +42,21 @@ for (const id of lines) {
     }
   });
 
-  if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned to the nearest lavender`, () => {
+  test(`${id}: a village of ours stands at a halt that no other line has, each at its own, alone at the end, or at none`, () => {
+    const at = listed<Decor>(id, 'decor.json').map(({ halt }) => halt).filter(halt => halt !== null);
+    assert.equal(new Set(at).size, at.length);
+    for (const halt of at) if (halt) assert.deepEqual(lines.filter(one => listed<Village>(one, 'villages.json').some(village => village.id === halt && !village.end)), [id], halt);
+  });
+
+  if (plateau) test(`${id}: the plateau is 5 × 5 tiles around the end of the line, where she comes out, turned beside the village of ours, or to the nearest lavender`, () => {
     const last = line.points.at(-1)!, { start } = plateau;
     assert.deepEqual([around.length, tileKey(Math.floor(last.x / 1000), Math.floor(last.y / 1000))], [25, around[12]]);
     assert.deepEqual([start.x, start.y, start.z], [last.x, last.y, last.z]);
+    const arrival = listed<Decor>(id, 'decor.json').find(({ halt }) => halt === undefined);
+    if (arrival) {
+      const { x, y } = arrival, seen = Math.atan2(x - start.x, y - start.y) * 180 / Math.PI + gridConvergence(start.x, start.y);
+      return assert.ok(Math.abs(((start.heading + 7 - seen + 540) % 360) - 180) < 0.1, `${start.heading}, not 7 degrees to the left of ${seen}`); // BESIDE of fabrique/make.py
+    }
     type Ring = [number, number][];
     const fields = around.flatMap(key => decodeTile(read(`carreaux/${key}.json`)).crops.filter(c => c.code.startsWith('LAV')).map(c => c.rings[0] as Ring));
     /** Metres to the nearest point of the edges, every metre along them. */
@@ -117,8 +132,21 @@ test('the network: every leg joins two known towns, end to end, with its kilomet
     });
   }
 });
+const odd = ([x, y]: number[]) => france.flatMap(ring => ring.slice(1).map((b, i) => [ring[i], b])).filter(([a, b]) => (a[1] > y) !== (b[1] > y) && x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])).length % 2;
+/** Inside the outline, or on its shore. */
+const ashore = ([x, y]: number[]) => [[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]].some(([dx, dy]) => odd([x + dx, y + dy]));
 test('the outline of France is closed, and every town of the network is inside, or on its shore', () => {
-  const odd = ([x, y]: number[]) => france.flatMap(ring => ring.slice(1).map((b, i) => [ring[i], b])).filter(([a, b]) => (a[1] > y) !== (b[1] > y) && x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])).length % 2;
   for (const ring of france) assert.deepEqual(ring[0], ring.at(-1));
-  assert.deepEqual(Object.entries(network.towns).filter(([, [x, y]]) => ![[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]].some(([dx, dy]) => odd([x + dx, y + dy]))).map(([name]) => name), []);
+  assert.deepEqual(Object.entries(network.towns).filter(([, at]) => !ashore(at)).map(([name]) => name), []);
+});
+test('the villages in 3D: twenty, each with its own name, its places in France, and how far it is made', () => {
+  const villages = read<Village3d[]>('villages-3d.json');
+  for (const key of ['id', 'name'] as const) assert.equal(new Set(villages.map(village => village[key])).size, 20, key);
+  for (const { id, name, region, places, done, doing, waits, note } of villages) {
+    assert.match(id, /^[a-z0-9-]+$/); // it names its pictures
+    assert.ok(name && region && places.length, id);
+    for (const { name, at, fixed } of places) assert.ok(name && ashore(at) && [undefined, 'halt', 'site'].includes(fixed), `${id}: ${name}`);
+    assert.ok(Number.isInteger(done) && done >= 0 && done <= STEPS && !(doing && done === STEPS), `${id}: ${done} steps`);
+    assert.ok([undefined, true].includes(doing) && [waits, note].every(text => text === undefined || (typeof text === 'string' && text)), id);
+  }
 });

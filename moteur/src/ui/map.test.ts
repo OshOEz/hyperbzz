@@ -7,7 +7,7 @@ import fr from '../../../traductions/fr.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import type { LogLine, State, Stop } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
-import type { Place, Village } from '../../../commun/line.ts';
+import type { Line, Place, Village } from '../../../commun/line.ts';
 import { HOUR } from '../../../commun/sun.ts';
 import type { Reading } from '../live.ts';
 import { fakePage } from './dom.fake.ts';
@@ -15,7 +15,7 @@ import { placeWords } from './deck.ts';
 import { createMap, offerOf, type Ahead, type Offer } from './map.ts';
 
 const T = Date.parse('2026-06-21T12:00Z'), villages = known as Village[];
-const reading = (facts: Partial<Flight>): Reading => ({ serverNow: T, receivedAt: T, speed: 25, landsAt: T + 3 * HOUR, flight: { phase: 'flying', s: 82_000, t: T, stage: 2, wokenAt: T, destination: null, free: false, energy: 100, ...facts } });
+const reading = (facts: Partial<Flight>): Reading => ({ serverNow: T, receivedAt: T, speed: 25, landsAt: T + 3 * HOUR, flight: { phase: 'flying', s: 82_984, t: T, stage: 2, wokenAt: T, destination: null, free: false, energy: 100, ...facts } });
 const landed = (stage: number, s: number) => ({ kind: 'landed', t: T, stage, name: null, sample: { t: T, s } }) as LogLine;
 
 /** A second later, when the map looks at her again. */
@@ -23,14 +23,14 @@ let passed = 0;
 const mockLater = (act: () => void) => { const { now } = performance, later = now.call(performance) + (passed += 5000); performance.now = () => later; try { act(); } finally { performance.now = now; } };
 
 /** The map, once the page has shown it: `button` on the landscape, and the screen it opens. */
-function shown(facts: Partial<Flight> = {}, ahead: Ahead = { halt: 'Trois-Alvéoles', landsS: 162_200 }, { texts = fr as Record<string, string>, relief = async () => [[200, 8000, 65000, 10, 0, 0, 10]], log = async (): Promise<LogLine[] | string> => [landed(1, 60_000)] } = {}) {
-  const { page } = fakePage(), asked = { relief: 0, log: 0 }, left: string[] = [];
-  const map = createMap(texts, texts === fr ? 'fr' : 'en', line, places as Place[], { relief: () => { asked.relief++; return relief(); }, log: () => { asked.log++; return log(); } }, village => { left.push(village); });
+function shown(facts: Partial<Flight> = {}, ahead: Ahead = { halt: 'Trois-Alvéoles', landsS: 163_397 }, { texts = fr as Record<string, string>, relief = async () => [[200, 8000, 65000, 10, 0, 0, 10]], log = async (): Promise<LogLine[] | string> => [landed(1, 60_000)] } = {}) {
+  const { page } = fakePage(), asked = { relief: 0, log: 0 }, left: string[] = [], passed: number[] = [];
+  const map = createMap(texts, texts === fr ? 'fr' : 'en', { line, places: places as Place[] }, { relief: () => { asked.relief++; return relief(); }, log: () => { asked.log++; return log(); } }, village => { left.push(village); }, sister => { passed.push(sister); });
   page.body.append(map.button as never);
   const [button, dialog] = [page.body.all('button').find(b => b.id === 'minimap')!, page.body.all('dialog')[0]], [turn, close] = dialog.all('button').slice(-2);
   const say = () => dialog.all('p').filter(p => p.className !== 'said' && p.id !== 'no-return').map(p => p.textContent.replaceAll('\u00a0', ' ')), names = (node = dialog) => node.all('text').map(text => text.textContent);
   const show = (more: Partial<Flight> = facts, next = ahead, offer: Offer | null = null) => map.show(reading(more), next, T, offer);
-  return { left, page, map, button, dialog, turn, close, say, names, show, asked };
+  return { left, passed, page, map, button, dialog, turn, close, say, names, show, asked };
 }
 
 test('the small map has its name for a screen reader, and asks for nothing before the landscape is seen', () => {
@@ -46,11 +46,11 @@ test('a touch opens the map that guides: the next town, what is left, when she l
   button.click(); assert.equal(dialog.open, false); // nobody knows yet where she is
   show(); button.click();
   assert.equal(dialog.open, true);
-  assert.deepEqual(say(), ['Au-dessus de', 'La Roche-de-Glun', 'Valence, dans 12 km', '236 km.', 'Vers Trois-Alvéoles', 'Elle se pose dans 3 h 00']);
+  assert.deepEqual(say(), ['Au-dessus de', 'La Roche-de-Glun', 'Valence, dans 12 km', '233 km.', 'Vers Trois-Alvéoles', 'Elle se pose dans 3 h 00']);
   assert.ok(names().includes('Valence') && names().includes('N') && !names().includes('Lyon'));
 });
 test('its title is the one of the flight deck, over a town that it announces and between two of them', () => {
-  for (const [s, commune, next] of [[95_000, 'Valence', 'Livron-sur-Drôme, dans 15 km'], [134_600, 'Montélimar', 'Donzère, dans 15 km'], [131_000, 'La Coucourde', 'Montélimar, dans 3,6 km'], [line.length - 9_000, 'Valensole', '']] as const) {
+  for (const [s, commune, next] of [[95_000, 'Valence', 'Livron-sur-Drôme, dans 16 km'], [135_600, 'Montélimar', 'Donzère, dans 15 km'], [132_000, 'La Coucourde', 'Montélimar, dans 3,6 km'], [line.length - 7_000, 'Valensole', '']] as const) {
     const { show, button, say } = shown({ s }), deck = placeWords(fr, 'fr', places as Place[], s);
     show(); button.click();
     assert.deepEqual(say().slice(0, 3), [deck.over, deck.commune, next]);
@@ -84,7 +84,7 @@ test('an instant drawn again knows no night after it, and yellow is for tonight 
   assert.deepEqual(await nights(30_000, null), []);
   assert.deepEqual(await nights(61_000, null), ['slept']); // as she lands there
   assert.deepEqual(await nights(100_000, null), ['slept']);
-  assert.deepEqual(await nights(131_000, { halt: 'Arc-en-Cire', landsS: 185_900 }), ['slept', 'slept', 'tonight']);
+  assert.deepEqual(await nights(131_000, { halt: 'Arc-en-Cire', landsS: 186_400 }), ['slept', 'slept', 'tonight']);
 });
 test('closed, the focus is back on the small map; the next time it follows her again', () => {
   const { page, button, dialog, turn, close, show, map } = shown();
@@ -97,10 +97,10 @@ test('closed, the focus is back on the small map; the next time it follows her a
 });
 test('at rest, arrived, in the last kilometre and in an instant drawn again, it says what is true', () => {
   const said = (facts: Partial<Flight>, ahead?: Ahead) => { const { show, button, say, turn } = shown(facts, ahead); show(); button.click(); return [...say(), turn.textContent]; }, glun = ['Au-dessus de', 'La Roche-de-Glun'], there = ['Au-dessus de', 'Valensole'];
-  assert.deepEqual(said({ phase: 'resting' }, { halt: 'Vigne-Bourdonne', landsS: 162_200 }), [...glun, 'Valence, dans 12 km', '236 km.', 'À l’auberge : Vigne-Bourdonne', 'Elle se repose', 'Toute la ligne']);
+  assert.deepEqual(said({ phase: 'resting' }, { halt: 'Vigne-Bourdonne', landsS: 163_397 }), [...glun, 'Valence, dans 12 km', '233 km.', 'À l’auberge : Vigne-Bourdonne', 'Elle se repose', 'Toute la ligne']);
   assert.deepEqual(said({ phase: 'arrived', s: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'Elle est à Valensole', 'Arrivée à 14 h 00', 'Suivre']);
   assert.deepEqual(said({ s: line.length - 420, destination: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'Vers Valensole', 'Elle arrive dans 3 h 00', 'Toute la ligne']);
-  assert.deepEqual(said({}, null), [...glun, 'Valence, dans 12 km', '236 km.', '', '', 'Toute la ligne']);
+  assert.deepEqual(said({}, null), [...glun, 'Valence, dans 12 km', '233 km.', '', '', 'Toute la ligne']);
   assert.deepEqual(said({ phase: 'arrived', s: line.length }, null), [...there, '', '0 km.', 'Elle est à Valensole', '', 'Suivre']); // her arrival, drawn again
 });
 test('without its relief or its logbook the map still opens', async () => {
@@ -209,6 +209,18 @@ test('a click on the picture picks the halt under it, and the list shows it', ()
   assert.deepEqual([halts()[2].ariaPressed, page.shown === halts()[2], go().textContent], ['true', true, 'Partir vers Rive-Bourdonnante']);
   mockLater(() => show({}, undefined, null)); picture.click(at); // in flight a touch on it does nothing
   assert.equal(dialog.all('button').length, 3);
+});
+test('the other bees are on the map with their names; a touch on one closes it and passes to her, and the whole map holds them all', () => {
+  const west: Line = { ...line, id: 'west', points: line.points.slice(0, 200).map(p => ({ ...p, x: p.x - 60_000 })) }, others = [{ sister: 2, name: 'Garance', line: west, s: 5000 }];
+  const { map, button, dialog, turn, passed } = shown(), show = () => map.show(reading({}), null, T, null, others), picture = dialog.all('svg').find(node => node.attributes.class === 'chart')!;
+  const her = () => { const [x, y] = dialog.all('path').find(p => p.attributes.class === 'bee other')!.attributes.transform.match(/-?[\d.]+/g)!.map(Number); return { x, y }; };
+  show(); button.click();
+  assert.equal(turn.textContent, fr['map.all']); assert.ok(her().x < 0 || her().x > 390); // far from the one on show
+  turn.click(); const { x, y } = her();
+  assert.ok(x > 0 && x < 390 && y > 0 && y < 600 && dialog.all('text').some(text => text.textContent === 'Garance'));
+  assert.ok(dialog.all('path').find(p => p.attributes.class === 'beside')!.attributes.d.startsWith('M'));
+  picture.click({ clientX: x + 100, clientY: y }); assert.deepEqual([passed, dialog.open], [[], true]);
+  picture.click({ clientX: x + 6, clientY: y - 6 }); assert.deepEqual([passed, dialog.open], [[2], false]);
 });
 test('what goes wrong is said on the map, which covers the news of the page, in a place that never leaves it, and only while she chooses', () => {
   const { map, dialog, choose, show } = choosing(), said = dialog.all('p').find(p => p.className === 'said')!;

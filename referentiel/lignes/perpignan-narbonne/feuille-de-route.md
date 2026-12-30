@@ -98,10 +98,10 @@ Cinq villages, tous choisis par l'agent. Les noms de Perpignan et de Narbonne so
 | 15 | Salanque-au-Nectar | Claira | `stilts` | `clearing`, `barge`, `canopy` | Sur l'Agly, 500 m après la chapelle de Juhegues ; la Salanque est la plaine de vergers et de jardins qu'on vient de traverser |
 | 30 | Moulin-à-Pollen | Salses-le-Château | `ledge` | `clearing` | Au pied des Corbières, juste avant le pont dels Molins, le « pont des moulins » en catalan ; le fort est 2,1 km plus tôt |
 | 45,1 | Cap-des-Essaims | Leucate | `air` | `clearing`, `ledge` | Suspendu entre la falaise et la mer, 1,2 km après le phare : le sol tombe de 42 m autour |
-| 61,7 | Passerelle-de-Propolis | Port-la-Nouvelle | `barge` | `clearing`, `stilts` | Sur l'eau, contre la rive, à côté de la passerelle Charles le Goux de la Berchère, avant les étangs |
+| 62,8 | Passerelle-de-Propolis | Port-la-Nouvelle | `barge` | `stilts` | Sur l'étang de Bages et de Sigean, l'eau de tous les côtés, 1,1 km après la passerelle Charles le Goux de la Berchère dont il garde le nom |
 | 82,1 | Miel-de-Robine | Narbonne | arrivée | | La place de l'Hôtel-de-Ville ; premier village de `narbonne-montpellier` |
 
-Les écarts entre deux villages : 15 ; 15 ; 15 ; 16,6 ; 20,4 km. Cinq villages plutôt que quatre : la mer et la montagne ont ainsi chacune le leur.
+Les écarts entre deux villages : 15 ; 15 ; 15 ; 17,8 ; 19,3 km. Cinq villages plutôt que quatre : la mer et la montagne ont ainsi chacune le leur.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|

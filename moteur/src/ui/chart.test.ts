@@ -4,8 +4,7 @@ import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { 
 import found from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import { pointAt, type Line, type Place } from '../../../commun/line.ts';
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
-import type { Stop } from '../../../commun/api.ts';
-import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, stopNear, toPicture, type Mode } from './chart.ts';
+import { around, frameOf, gridHeading, matrixOf, namesIn, nextTown, prepare, toPicture, touched, waysBeside, type Mode } from './chart.ts';
 
 const places = found as Place[], chart = prepare(line, places), { length } = line, end = length - 0.1;
 const near = (a: number, b: number, by = 0.01) => assert.ok(Math.abs(a - b) < by, `${a}, not ${b}`);
@@ -75,12 +74,20 @@ test('fifty metres before the end of the line, the map of the choice still has a
   assert.ok(inside(seen('reach', s, pointAt(line, s))) && inside(seen('reach', s, pointAt(line, length))));
 });
 test('a touch gives the halt under it, the nearest one, and none too far from all of them', () => {
-  const stops = villages.filter(v => v.s > 185_900) as Stop[], frame = frameOf('reach', line, chart, 185_900, 390, 600), dot = (id: string) => toPicture(matrixOf(frame), pointAt(line, villages.find(v => v.id === id)!.s));
+  const stops = villages.filter(v => v.s > 185_900).map(({ id, s }) => ({ ...pointAt(line, s), id })), frame = frameOf('reach', line, chart, 185_900, 390, 600), dot = (id: string) => toPicture(matrixOf(frame), pointAt(line, villages.find(v => v.id === id)!.s));
   const { x, y } = dot('merindol');
-  assert.equal(stopNear(stops, frame, line, { x: x - 6, y: y + 8 }), 'merindol');
-  assert.equal(stopNear(stops, frame, line, { x, y: y + 40 }), null);
-  assert.equal(stopNear(stops, frame, line, dot('valensole')), null); // out of the picture: nobody sees it there
-  assert.equal(stopNear([], frame, line, { x, y }), null);
+  assert.equal(touched(stops, frame, { x: x - 6, y: y + 8 })?.id, 'merindol');
+  assert.equal(touched(stops, frame, { x, y: y + 40 }), null);
+  assert.equal(touched(stops, frame, dot('valensole')), null); // out of the picture: nobody sees it there
+  assert.equal(touched([], frame, { x, y }), null);
+});
+test('beside the way on show, a line that two bees fly is drawn once', () => {
+  const at = (id: string, from: number, to: number, shift = 0): Line => ({ id, version: 1, length: to - from + shift, points: Array.from({ length: (to - from) / 100 + 1 }, (_, i) => ({ s: i * 100 + shift, x: from + i * 100, y: id.length, z: 0, lon: 0, lat: 0, heading: 0 })) });
+  const long = at('long', 0, 10_000), side = at('side', 2000, 4000), joined: Line = { id: 'side+long', version: 1, length: 8000, points: [...side.points, ...at('long', 4100, 10_000, 2100).points], parts: [{ id: 'side', s: 0, from: 0 }, { id: 'long', s: 2000, from: 4000 }] };
+  const ends = (ways: { x: number; y: number }[][]) => ways.map(way => [way[0].x, way.at(-1)!.x, way[0].y]);
+  assert.deepEqual(ends(waysBeside(long, [joined])), [[2000, 4000, 4]]);
+  assert.deepEqual(ends(waysBeside(joined, [long])), [[0, 4000, 4]]);
+  assert.deepEqual(ends(waysBeside(at('far', 0, 500), [joined, long, joined])), [[2000, 4000, 4], [4000, 10_000, 4], [0, 4000, 4]]);
 });
 test('a line with a single commune, or none, still has its map', () => {
   const short: Line = { ...line, points: line.points.slice(0, 30), length: line.points[29].s };
@@ -106,7 +113,7 @@ test('a halt that is picked and has no room for its name lends its place to no o
     without++;
     for (const { name, tx, ty, anchor } of names) {
       const wide = name.length * 8 + 22, left = tx - { start: 0, middle: wide / 2, end: wide }[anchor];
-      assert.ok(Math.hypot(Math.max(left - x, 0, x - left - wide), Math.max(Math.abs(ty - y) - 9, 0)) > 30, `${from.name}, ${w} px: ${name} beside ${picked.name}`);
+      assert.ok(Math.hypot(Math.max(left - x, 0, x - left - wide), Math.max(Math.abs(ty - y) - 9, 0)) > 20, `${from.name}, ${w} px: ${name} beside ${picked.name}`); // its own name would be 17 away; Valensole and Mont-Nectar are 16 px apart there
     }
   }
   assert.ok(without > 0);
