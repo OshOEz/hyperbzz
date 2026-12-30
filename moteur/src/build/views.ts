@@ -1,28 +1,34 @@
 // What the views of a line draw, counted without a browser: for the tests, and for outils/budget.mjs.
 import { existsSync, readFileSync } from 'node:fs';
 import { Frustum, type BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { tileOf as tileUnder, type Decor } from '../../../commun/decor.ts';
 import type { Sites } from '../../../commun/kinds.ts';
 import { gridConvergence, pointAt, type Line, type Village } from '../../../commun/line.ts';
 import { MINUTE, sunAt } from '../../../commun/sun.ts';
-import { decodeFar, decodeTile, type Tile, type TileIndex } from '../../../commun/tile.ts';
+import { decodeFar, decodeTile, type Grid, type Tile, type TileIndex } from '../../../commun/tile.ts';
 import { BUDGET } from '../budget.ts';
 import { ALONG, FREELY, createOrbit, follow, frame, origin, poseAt, rebase, type Aim, type Pose, type Stand } from '../camera.ts';
 import { farBlocks, farDressed, farParts, strideOf } from '../scene/far.ts';
 import { DROPS } from '../scene/materials.ts';
+import { RUCHER_COST, seesRucher } from '../scene/rucher.ts';
 import { haltOf, type Halt } from '../scene/station.ts';
 import { piecesOf } from '../scene/village.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
 import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import type { Sphere, Triple } from './ground.ts';
-import { buildTile, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
+import { DECORS, NEAR, REACH, around, awayFrom, ball, placed as standing, raiseTops, type Bounds } from './decor.ts';
+import { dress } from './dressing.ts';
+import type { Ground, Sphere, Triple } from './ground.ts';
+import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
+import { groundOf } from './land.ts';
+import { STYLES, sharing } from './styles.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 
 // Phones upright, then on their side, as tall as the bars of the browser leave them, and a desktop.
 export const VIEWS = { phone: [[390, 844], [390, 651], [844, 390], [844, 340]], desktop: [[1280, 800]] };
 const BEE = 8100, SKY = 20 + cloudShape().getAttribute('position').count / 3 * CLOUDS_SEEN + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
 /** What the scene may add to a landscape, its shadows included: `outfit`, the heaviest item on each of her anchors; then the tube over the landscape, the terrace she leaves behind and the object by the road. A test holds the sums. */
-export const OUTFIT = { calls: 16, triangles: 20_080 }, EXTRAS = { calls: OUTFIT.calls + 9, triangles: OUTFIT.triangles + 8_710 };
+export const OUTFIT = { calls: 18, triangles: 21_094 }, EXTRAS = { calls: OUTFIT.calls + 9, triangles: OUTFIT.triangles + 8_710 };
 /** The station, that stands as long as the terrace: until she is `LEFT_BEHIND` metres past it. Only the villages are counted, not a halt from before them. */
 export const STATION = { calls: 7, triangles: 1_134 }, LEFT_BEHIND = 69; // scene/station.ts and scene/scene.ts
 const NEIGHBOUR = { calls: 2, triangles: 616 }; // scene/neighbours.ts, with her shadow
@@ -32,8 +38,10 @@ export function costOf(halt: Halt, boxes?: number): { calls: number; triangles: 
   const { still, loose, carrier, pot, ropes, boards } = piecesOf(halt), count = boxes ?? [still, loose, carrier, pot, ropes].flat().length;
   return { calls: 2 + NEIGHBOUR.calls + (boards.length ? 1 : 0), triangles: count * 12 * 2 + NEIGHBOUR.triangles + boards.length * 2 };
 }
+/** The same, with the little hive where it is drawn. */
+export const withRucher = (pose: { x: number; y: number }, { calls, triangles }: { calls: number; triangles: number }) => (seesRucher(pose) ? { calls: calls + RUCHER_COST.calls, triangles: triangles + RUCHER_COST.triangles } : { calls, triangles });
 /** The heaviest outfit there is, with its shadows: in an act, where her hands and her feet are free, and at the inn, where her right hand is not. bee/fit.test.ts holds them to the real models. */
-export const DRESSED = { act: { triangles: 12_072, calls: 10 }, rest: { triangles: 14_152, calls: 12 } };
+export const DRESSED = { act: { triangles: 14_488, calls: 13 }, rest: { triangles: 16_600, calls: 15 } };
 /** The view turned around her, wherever a drag may take it: every ten degrees, as low as it goes, at the usual height, half way up and as high as it goes. */
 export const TURNED: Aim[] = [-9e3, 0, 126, 9e3].flatMap(high => Array.from({ length: 36 }, (_, turn) => { const orbit = createOrbit(new PerspectiveCamera(), true); orbit.drag(turn * 2 * Math.PI / 36 / 0.0065, high); return orbit.aim!; }));
 /** What a zoom multiplies the usual distance by: the usual view, then as near and as far as it goes. */
@@ -61,6 +69,24 @@ const HALF_HOURS = ['2026-06-21', '2026-12-21', '2026-03-21'].flatMap(day => Arr
 const sunsOver = ({ x, y }: Pose): Sun[] => HALF_HOURS.map(t => sunAt(3 + gridConvergence(x, y) / Math.sin(46.5 * Math.PI / 180), 46.5 + (y - 6_600_000) / 111_000, t)); // Lambert-93 back to degrees, within a tenth: the sun does not see the difference
 const KEPT = 60; // tiles: a place needs fewer, and the whole line does not fit in memory
 
+/** The bounds and the triangles of a model of a village, as its file says. */
+export function modelOf(file: string): Bounds & { triangles: number } {
+  const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), { meshes: [{ primitives: [{ attributes, indices }] }], accessors } = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+  const { min, max } = accessors[attributes.POSITION], corner = ([x, y, z]: number[]) => ({ x, y, z });
+  return { min: corner(min), max: corner(max), triangles: accessors[indices].count / 3 };
+}
+/** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
+function hamletOf(decor: Decor, ground: Ground) {
+  const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean; name?: keyof typeof NEAR }[] = [];
+  for (const names of sharing(pieces, STYLES[decor.style])) {
+    const mine = pieces.filter(piece => names.includes(piece.name)), { file, spins } = cards[names[0]], data = around(mine);
+    for (const model of spins ? [file, spins.file] : [file]) meshes.push({ data, count: modelOf(model).triangles * mine.length, casts: true });
+  }
+  const { meshes: dressed, crowns } = dress(decor, ground, pieces);
+  for (const [name, data] of Object.entries(dressed)) meshes.push({ data: ball(data.sphere), count: data.count / 3, casts: name === 'solid', name: name as keyof typeof NEAR });
+  return { decor, ground, all: [...pieces, ...crowns], meshes };
+}
+
 export function openViews(id: string) {
   const read = (path: string) => JSON.parse(readFileSync(new URL(`../../../referentiel/${path}`, import.meta.url), 'utf8'));
   const line: Line = read(`lignes/${id}/ligne.json`), index: TileIndex = read(`lignes/${id}/carreaux.json`);
@@ -71,11 +97,12 @@ export function openViews(id: string) {
   const available = new Set(Object.keys(index.tiles)), far = farBlocks(Object.keys(index.far).map(key => decodeFar(read(`lointain/${key}.json`))));
   const parts = far.map(farParts); // once: it reads every point
   const shapes: Record<Shape, BufferGeometry[]> = { ...treeShapes(), row: rowShapes() };
+  const hamlets = DECORS.filter(decor => available.has(tileUnder(decor))).map(decor => hamletOf(decor, groundOf(tileOf(tileUnder(decor)))));
   let sunny: { pose: Pose; suns: Sun[] } | undefined, relief: { worn: string; dressed: ReturnType<typeof farDressed>[] } | undefined; // of the last place: many views are counted from each
   const known = <T>(name: string, none: T): T => (existsSync(new URL(`../../../referentiel/lignes/${id}/${name}`, import.meta.url)) ? read(`lignes/${id}/${name}`) : none), sites = known<Sites>('sites.json', {});
   const total = (...all: { calls: number; triangles: number }[]) => ({ calls: all.reduce((n, { calls }) => n + calls, 0), triangles: all.reduce((n, { triangles }) => n + triangles, 0) });
   const halts = known<Village[]>('villages.json', []).map(village => ({ ...pointAt(line, village.s), adds: total(EXTRAS, STATION, costOf(haltOf(village, sites))) }));
-  const beside = ({ x, y }: Pose) => { const halt = halts.find(halt => Math.hypot(halt.x - x, halt.y - y) <= LEFT_BEHIND); return halt?.adds ?? EXTRAS; };
+  const beside = ({ x, y }: Pose) => { const halt = halts.find(halt => Math.hypot(halt.x - x, halt.y - y) <= LEFT_BEHIND); return withRucher({ x, y }, halt?.adds ?? EXTRAS); };
   const sunsAt = (pose: Pose) => (sunny?.pose === pose ? sunny : sunny = { pose, suns: sunsOver(pose) }).suns;
 
   /**
@@ -110,6 +137,13 @@ export function openViews(id: string) {
       const x = Math.min(...block.map(g => g.x)) - origin.x, z = origin.y - Math.min(...block.map(g => g.y));
       for (const mesh of relief!.dressed[n]) { const range = rangeInView(view, mesh.parts, x, z); if (range) add(sum, range.count / 3); }
     });
+    for (const { decor, ground: { grid }, meshes } of hamlets) for (const { data, count, casts, name } of meshes) {
+      const away = awayFrom(decor, pose);
+      if (away >= (name ? NEAR[name] : REACH.draw)) continue;
+      const dx = grid.x - origin.x, dz = origin.y - grid.y;
+      if (inView(view, data, dx, dz)) add(sum, count);
+      if (casts && (!name || away < NEAR.shade)) casters.push({ data, dx, dz, count });
+    }
     if (past && sum.calls + casters.length <= past.calls && casters.reduce((all, { count }) => all + count, sum.triangles) <= past.triangles) return { ...sum, sun: suns[0] };
     const convergence = gridConvergence(pose.x, pose.y), lights = suns.map(sun => {
       const shadows = noShadows(), light = { sun, triangles: 0, calls: 0 };
@@ -134,5 +168,7 @@ export function openViews(id: string) {
     const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
     return left ? now.map(({ key }): Wanted => ({ key, level: before.has(key) ? 0 : 1 })) : null;
   }
-  return { line, available, far, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping };
+  /** Raises the tops of a plateau over its villages, as the scene does. */
+  const raiseVillages = (top: Grid): Grid => { for (const { ground, all } of hamlets) raiseTops(top, ground, all); return top; };
+  return { line, available, far, hamlets, raiseVillages, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping };
 }

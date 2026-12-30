@@ -1,0 +1,12 @@
+[
+  { "id": "bourges", "s": 0, "name": "Vitrail-de-Miel", "place": "Bourges", "kind": "clearing" },
+  { "id": "saint-just", "s": 16760, "name": "Nénuphar-au-Nectar", "place": "Saint-Just", "kind": "canopy" },
+  { "id": "dun-sur-auron", "s": 32140, "name": "Cadran-d’Alvéoles", "place": "Dun-sur-Auron", "kind": "roofs" },
+  { "id": "meillant", "s": 48640, "name": "Dentelle-de-Cire", "place": "Meillant", "kind": "clearing" },
+  { "id": "drevant", "s": 64820, "name": "Théâtre-des-Essaims", "place": "Drevant", "kind": "air" },
+  { "id": "saint-bonnet-troncais", "s": 80500, "name": "Chênaie-de-Miel", "place": "Saint-Bonnet-Tronçais", "kind": "barge" },
+  { "id": "theneuille", "s": 97820, "name": "Bocage-au-Pollen", "place": "Theneuille", "kind": "roofs" },
+  { "id": "bourbon-l-archambault", "s": 114600, "name": "Trois-Tours-de-Propolis", "place": "Bourbon-l'Archambault", "kind": "stilts" },
+  { "id": "souvigny", "s": 129620, "name": "Prieurale-de-Cire", "place": "Souvigny", "kind": "canopy" },
+  { "id": "moulins", "s": 144647.2, "name": "Jacquemart-au-Nectar", "place": "Moulins", "end": true }
+]

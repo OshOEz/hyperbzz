@@ -31,13 +31,13 @@ ruisseau, et la route s'arrête à l'entrée de Sisteron.
 
 ## Les gares et les villages d'abeilles
 
-Trois villages, donc trois écarts, de 18,6 à 23,4 km. Trois sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms sont un choix de
+Trois villages, donc trois écarts, de 18,5 à 23,4 km. Trois sortes différentes, celles que propose `outils/villages.mjs`, sans aucun écart. Les places et les noms sont un choix de
 l'agent ; le premier village et le bout sont ceux que tout le réseau partage.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
 | 0 | Col-des-Alvéoles | Gap | clairière | sur les toits, en l'air | Le nœud : au sol de la place Saint-Arnoux, à côté de la cathédrale |
-| 18,6 | Pommeraie-au-Miel | Curbans | barge | sur pilotis, en l'air | Au milieu du lac de Curbans, 1,5 km avant le pont ; les vergers de pommiers de cette vallée sont cités de mémoire |
+| 18,5 | Pommeraie-au-Miel | Curbans | barge | sur pilotis, en l'air | Au milieu du lac de Curbans, 1,6 km avant le pont ; les vergers de pommiers de cette vallée sont cités de mémoire |
 | 38,5 | Grand-Vallon-au-Pollen | La Motte-du-Caire | dans les arbres | clairière, sur pilotis, en l'air | Dans les arbres des deux rives du torrent du Grand Vallon, 1,8 km après l'église du bourg |
 | 61,9 | Cluse-du-Dard | Sisteron | le bout : on n'y dort pas | — | Le nœud : la cluse, sous la citadelle |
 
