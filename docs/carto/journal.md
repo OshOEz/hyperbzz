@@ -182,3 +182,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-30 01:34 — bordeaux-agen fabriquée (184,6 km). bordeaux-agen : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-30 02:42 — bourges-moulins fabriquée (144,6 km). bourges-moulins : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-30 03:29 — angers-tours fabriquée (145,9 km). angers-tours : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
+- 2026-12-30 04:12 — le-mans-tours fabriquée (120,8 km). le-mans-tours : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
