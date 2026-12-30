@@ -81,7 +81,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 61,9 | Motte féodale de la Chartre-sur-le-Loir | 90 m | La butte de l'ancien château, au-dessus des toits |
 | 69,6 | Lac des Varennes, à Marçon | 21 m | Le lac, traversé dans sa longueur |
 | 70,7 | Chapelle Sainte-Cécile, à Flée | 87 m | La chapelle sur son éperon, au-dessus du Loir |
-| 76,9 | Château de Courcillon | 197 m | Le château, sur sa hauteur |
+| 76,9 | Château de Courcillon | 198 m | Le château, sur sa hauteur |
 | 80 | Manoir de Vaudésir | 184 m | Le manoir au bord de l'Escotais |
 | 82,4 | Église de Saint-Christophe-sur-le-Nais | 168 m | Le village à flanc de coteau |
 | 84,1 | Château d'Hodebert | 11 m | Le château et son parc |
@@ -95,15 +95,15 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 102,8 | Château de la Source | 64 m | Le château et son parc, avec la chapelle Jacques de Beaune |
 | 107,3 | Église Saint-Laurent de Charentilly | 170 m | Le village au bord de l'eau |
 | 109,1 | Moulin Robert | 13 m | Le moulin, sous la ligne |
-| 112,1 | Église Notre-Dame-des-Eaux de la Membrolle | 76 m | L'église, à la rencontre des deux Choisilles |
+| 112,1 | Église Notre-Dame-des-Eaux de la Membrolle | 80 m | L'église, à la rencontre des deux Choisilles |
 | 113,2 | Moulin de Mondoux | 52 m | Le moulin sur la Choisille |
 | 115,3 | Moulin de Garot | 134 m | Le moulin, dans les prés |
 | 115,9 | Moulin de Charcenay | 90 m | Le moulin au bord de la Choisille, à droite |
 | 116,9 | Château Palluau | 224 m | Le château sur le coteau de Saint-Cyr, à gauche, avant la Loire ; les arbres en cachent une partie |
-| 118 | Prieuré de Saint-Cosme | 154 m | Le prieuré et ses jardins, où Ronsard finit sa vie |
+| 118 | Prieuré de Saint-Cosme | 152 m | Le prieuré et ses jardins, où Ronsard finit sa vie |
 | 119,4 | Église de Saint-Cyr-sur-Loire | 165 m | L'église sur le coteau du nord |
-| 120 | Pont Napoléon | 225 m | Le pont à l'ouest de la ville, qu'on franchit par le nord |
-| 120,2 | Île Simon | 140 m | L'île et son parc, à droite |
+| 120 | Pont Napoléon | 224 m | Le pont à l'ouest de la ville, qu'on franchit par le nord |
+| 120,3 | Île Simon | 140 m | L'île et son parc, à droite |
 | 120,8 | Pont Wilson | 11 m | Le pont de pierre, et tout Tours derrière lui |
 
 **Laissés de côté** :
