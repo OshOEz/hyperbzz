@@ -102,7 +102,7 @@ Avant la correction du tracé, trois vues dépassaient, toutes au km 78.
 ## Les gares
 
 Huit villages pour 174,1 km, tous les 15,5 à 25,0 km ; le tableau est dans la feuille de route. `node outils/villages.mjs rennes-angers --controle` : « 8 villages, every check holds », sans aucune note. `planchers.mjs` : « free »
-partout ; de 161 à 278 boîtes, sous les 280 voulues.
+partout ; de 161 à 278 boîtes, sous les 280 voulues, sauf Châteaubourg : 289, pour 320 permises.
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
@@ -118,6 +118,9 @@ partout ; de 161 à 278 boîtes, sous les 280 voulues.
 - **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées. La plus proche est à 194 m, à Rennes ; ensuite 429 m, à Châteaubourg. Le bout, à Angers, est à 72 m d'une voie « de type autoroutier » : le nœud est
   imposé, et on n'y dort pas ici.
 - **Les noms** : aucun n'est déjà pris dans les arbres des autres routes ni dans le fichier des nœuds. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **À Châteaubourg, la gare a avancé de 8 m**, du mètre 23 440 au mètre 23 448. Vu dans le jeu, la tour était à 6 m du quai, sans rien pour y passer : le moteur ne dessine pas de passerelle pour un village sur
+  pilotis. Elle touche maintenant le quai. Même sorte ; revu dans le jeu.
+- **Vus dans le jeu**, à la descente, à l'arrêt et de dehors : les huit villages et la gare d'arrivée, au pont de Verdun.
 - **Vues de dessus, toutes regardées** : rien de mal posé. À La Guerche, le village tient dans la cour d'une ferme ou d'un domaine, entre les bâtiments et le chemin ; à Craon, la passerelle fait 22 m, au-dessus d'un champ.
 - **La ligne pour `SOURCES.md`** : « `rennes-angers/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - **Aucune sorte neuve** proposée, aucun emblème.
@@ -160,10 +163,9 @@ survole les arbres du bord de la Sarthe ; le pylône, à 43 m, ne se voit pas à
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- **Le dernier kilomètre n'a aucune image**, sauf ses 200 premiers mètres : ni l'arrivée au pont de Verdun, ni le château d'Angers. Seuls les toits, les arbres et le budget y ont été calculés.
+- **Le dernier kilomètre n'a aucune image**, sauf ses 200 premiers mètres et la gare du pont de Verdun : ni l'approche, ni le château d'Angers. Seuls les toits, les arbres et le budget y ont été calculés.
 - La recherche des arbres gênants ne vaut que pour la vue habituelle, pas pour une vue tournée ou éloignée par le joueur.
 - Le budget est compté tous les 100 m, et tous les 20 m seulement du km 77 au km 79,5 : une pointe entre deux points peut échapper. Les vues tournées n'ont pas été comptées.
-- Les villages n'ont été vus que de dessus, pas dans le jeu.
 - Le château de Vitré, la basilique de La Guerche et le Plessis-Bourré ne se reconnaissent pas à coup sûr dans les images.
 - Une image d'avant la correction, au km 162,3, a signalé que le curseur de la page ne bougeait pas ; le programme de capture l'a prise quand même, et elle est nette.
 - Les images sont en rendu logiciel, de jour : ni nuit, ni pluie.
