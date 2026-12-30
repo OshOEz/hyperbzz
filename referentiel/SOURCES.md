@@ -837,3 +837,16 @@ du bâtiment et arrondie au demi-mètre.
 | `432_6715` | 432084, 6715478, `rennes-angers` km 172,1 | 14 m | 4,5 m |
 | `431_6714` | 431559, 6714259, `rennes-angers` km 173,6 | 21,5 m | 4 m |
 | `431_6714` | 431604, 6714274, `rennes-angers` km 173,6 | 23,5 m | 16 m |
+
+À l'inverse, le même jour, des voisins mitoyens restés au ras du sol contre un immeuble relevé plus haut. Ils prennent la hauteur médiane du LiDAR HD, comptée de la même façon. Celle des bâtiments
+en 654224, 6865798 et en 653330, 6864658 mélange l'immeuble et sa cour : leur contour déborde du toit d'environ un tiers.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `654_6865` | 654224, 6865798, `amiens-paris` km 171 | 0 m | 31 m |
+| `654_6865` | 654213, 6865786, `amiens-paris` km 171 | 0 m | 23,5 m |
+| `653_6864` | 653384, 6864724, `amiens-paris` km 172,2 | 2 m | 13 m |
+| `653_6864` | 653373, 6864738, `amiens-paris` km 172,2 | 2 m | 12,5 m |
+| `653_6864` | 653364, 6864718, `amiens-paris` km 172,2 | 4 m | 15 m |
+| `653_6864` | 653330, 6864658, `amiens-paris` km 172,3 | 3 m | 17,5 m |
+| `1046_6840` | 1046903, 6840657, `strasbourg-mulhouse` km 4,2 | 0 m | 14,5 m |
