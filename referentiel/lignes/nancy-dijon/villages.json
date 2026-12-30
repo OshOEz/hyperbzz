@@ -1,5 +1,5 @@
 [
-  { "id": "nancy", "s": 0, "name": "Grilles-d’Alvéoles", "place": "Nancy", "kind": "clearing" },
+  { "id": "nancy", "s": 0, "name": "Grilles-d’Alvéoles", "place": "Nancy", "kind": "roofs" },
   { "id": "flavigny", "s": 24960, "name": "Deux-Eaux-de-Miel", "place": "Flavigny-sur-Moselle", "kind": "stilts" },
   { "id": "sion", "s": 48820, "name": "Fer-à-Cheval-au-Miel", "place": "Saxon-Sion", "kind": "air" },
   { "id": "balleville", "s": 73320, "name": "Vraine-au-Miel", "place": "Balléville", "kind": "canopy" },

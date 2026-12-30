@@ -19,7 +19,7 @@ test('a notice says its lines to a screen reader, and goes with the first button
 test('Poly is offered with two buttons, in the order of the words', () => {
   const { page } = fakePage(), pressed: string[] = [], { show } = createNotice(fr), box = page.body.all('aside')[0];
   show(['offer.slow', 'offer.later'], [['offer.poly', () => pressed.push('Poly')], ['offer.keep', () => pressed.push('Texture')]]);
-  assert.deepEqual(box.all('p').map(one => one.textContent), ['L’affichage saccade sur cet appareil. Passer en mode Poly ?', 'Tu peux changer dans Paramètres.']);
+  assert.deepEqual(box.all('p').map(one => one.textContent), ['Affichage saccadé. Passer en mode Poly ?', 'Modifiable dans Paramètres.']);
   assert.deepEqual(box.all('button').map(one => one.textContent), ['Passer en Poly', 'Garder Texture']);
   box.all('button')[1].click(); assert.deepEqual([pressed, box.hidden], [['Texture'], true]);
 });
@@ -28,7 +28,7 @@ test('a notice waits for an open sheet to close: under it, nobody would hear it 
   sheet.showModal(); show(['look.fell'], []); assert.equal(box.hidden, true);
   sheet.close(); assert.equal(box.hidden, false);
   hide(); sheet.showModal(); show(['look.fell'], []); hide(); sheet.close(); assert.equal(box.hidden, true); // what it said is over
-  sheet.showModal(); show(['look.fell'], []); show(['offer.slow'], []); sheet.close(); assert.equal(box.all('p').map(one => one.textContent).join(), 'L’affichage saccade sur cet appareil. Passer en mode Poly ?'); // the last one alone
+  sheet.showModal(); show(['look.fell'], []); show(['offer.slow'], []); sheet.close(); assert.equal(box.all('p').map(one => one.textContent).join(), 'Affichage saccadé. Passer en mode Poly ?'); // the last one alone
 });
 test('the news of the page are said in a place that never leaves it, only empty: a status that comes with its words is not read aloud', () => {
   const { page } = fakePage(), { line, tell } = createNews();

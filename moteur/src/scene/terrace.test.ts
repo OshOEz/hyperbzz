@@ -40,6 +40,16 @@ test('a cup waits on the table as long as none is in her hand', () => {
   assert.ok(Math.abs(stood.position.x - 1.08) < 0.3 && Math.abs(stood.position.y - (-1.25 + 0.78)) < 1e-9);
   terrace.dispose();
 });
+test('without its chalet nothing is left over the rail: no wall, no window, no roof, and no stay from it; it all comes back exactly', () => {
+  const terrace = createTerrace(false), [boxes, window] = terrace.group.children as [InstancedMesh, Mesh], at = new Matrix4(), corner = new Vector3(), whole = boxes.instanceMatrix.array.slice();
+  const left = () => Array.from({ length: boxes.count }, (_, i) => { boxes.getMatrixAt(i, at); return at.determinant() ? Math.max(...Array.from({ length: 8 }, (_, k) => corner.set((k & 1) - 0.5, (k >> 1 & 1) - 0.5, (k >> 2) - 0.5).applyMatrix4(at).y)) : null; }).filter(high => high !== null);
+  for (const hung of [true, false]) {
+    terrace.show(HERE, false, 0, 0, hung, false); assert.equal(window.visible, false);
+    assert.equal(left().length, 16 + 2 + 5 + 5 + 4); assert.ok(Math.max(...left()) < -0.3, `${Math.max(...left())} m`); // the floor and its beams, the rail, the chair, the table
+  }
+  terrace.show(HERE, false); assert.equal(window.visible, true); assert.deepEqual(boxes.instanceMatrix.array, whole);
+  terrace.dispose();
+});
 test('it hangs from the tube: nothing reaches lower than 0.3 m under the floor, and two stays go up to the wall', () => {
   const terrace = createTerrace(false), boxes = terrace.group.children[0] as InstancedMesh, at = new Matrix4(), corner = new Vector3();
   let lowest = Infinity, stays = 0;

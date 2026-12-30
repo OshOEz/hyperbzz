@@ -65,7 +65,7 @@ autres joueurs, les mini-jeux, le départ de la commune du joueur.
 | On choisit la prochaine halte parmi celles que l'énergie permet | « On propose que les prochains spots qui sont accessibles avec l'énergie, un peu comme des villes étapes mais des villages abeilles » |
 | L'énergie se recharge au repos, à l'heure | « On recharge l'énergie la nuit (x/heure de repos) » |
 | Un village a une auberge sûre | « une grande auberge safe où on peut dormir, manger » |
-| Un village a une zone à explorer en vol libre | « une zone où on peut explorer et trouver des trucs (en vol libre) » |
+| Un village a une zone à explorer en vol libre | « une zone où on peut explorer et trouver des trucs (en vol libre) » ; le 2026-12-29 : « On va faire du vol libre dans tous les villages » |
 | On y rencontre des méchants et on y trouve des ressources | « un peu comme des herbes hautes de Pokémon », « des coffres (ou similaire) » |
 | Ce que donnent les coffres | « des skins, des choses qu'il mange ou des armures rares » |
 | La nourriture se mange à l'auberge | « on doit retourner à l'auberge pour le manger » |

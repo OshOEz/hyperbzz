@@ -12,23 +12,23 @@ const stop = (id: string, name: string, place: string, cost: number, lasts: numb
 const near = stop('entraigues', 'Entre-deux-Nectars', 'Entraigues-sur-la-Sorgue', 17.6, 42.3 * MINUTE), far = stop('cavaillon', 'Pollen-les-Melons', 'Cavaillon', 38, 91.2 * MINUTE, { inReach: false, readyAt: now + 48 * MINUTE }), end = stop('valensole', 'Valensole', 'Valensole', 131.8, 316.1 * MINUTE, { inReach: false });
 const words = (one: Stop, energy = 30, at = now, texts: Record<string, string> = fr) => stopWords(texts, one, at, energy).replaceAll('\u00a0', ' ');
 
-test('what is said of a halt: how far, how long, what it costs, and what is missing', () => {
-  assert.equal(words(near), '18 km, 43 min de vol, 18 ¤');
-  assert.equal(words({ ...near, visited: true }), '18 km, 43 min de vol, 18 ¤, déjà visité');
-  assert.equal(words(far), '38 km, 1 h 32 de vol. Il manque 8 ¤ : à portée dans 48 min');
-  assert.equal(words(end), '132 km, 5 h 17 de vol. Trop loin d’ici : plus d’un plein');
-  assert.equal(words({ ...far, visited: true }, 30, now, en), '38 km, 1 h 32 of flight. 8 ¤ short: in reach in 48 min, already visited');
+test('what is said of a halt: how far, how long, and what is missing', () => {
+  assert.equal(words(near), '18 km · 43 min');
+  assert.equal(words({ ...near, visited: true }), '18 km · 43 min · déjà visité');
+  assert.equal(words(far), '38 km · 1 h 32 · manque 8 ¤ (48 min)');
+  assert.equal(words(end), '132 km · 5 h 17 · trop loin');
+  assert.equal(words({ ...far, visited: true }, 30, now, en), '38 km · 1 h 32 · 8 ¤ short (48 min) · visited');
 });
 test('what she needs is rounded up, what it takes to have it too, and never less than one', () => {
-  assert.equal(words({ ...near, km: 22.4, cost: 22.4 }), '23 km, 43 min de vol, 23 ¤');
-  assert.match(words(far, 37.2, now + 43.2 * MINUTE), /Il manque 1 ¤ : à portée dans 5 min$/);
-  assert.equal(words({ ...near, km: 0.4, cost: 0.4, lasts: MINUTE }), '1 km, 1 min de vol, 1 ¤');
+  assert.equal(words({ ...near, km: 22.4, cost: 22.4 }), '23 km · 43 min');
+  assert.match(words(far, 37.2, now + 43.2 * MINUTE), / · manque 1 ¤ \(5 min\)$/);
+  assert.equal(words({ ...near, km: 0.4, cost: 0.4, lasts: MINUTE }), '1 km · 1 min');
 });
 test('the coffee to come shortens the wait, not what is missing', () => {
-  assert.match(words({ ...far, readyAt: now + 10 * MINUTE }), /Il manque 8 ¤ : à portée dans 10 min$/); // the sun rises in ten minutes
+  assert.match(words({ ...far, readyAt: now + 10 * MINUTE }), / · manque 8 ¤ \(10 min\)$/); // the sun rises in ten minutes
 });
 test('a halt that the rest has brought in reach since the answer is in reach', () => {
-  assert.equal(words(far, 38, far.readyAt!), '38 km, 1 h 32 de vol, 38 ¤');
+  assert.equal(words(far, 38, far.readyAt!), '38 km · 1 h 32');
 });
 
 function list(stops = [near, far, end], energy = 30) {
@@ -49,7 +49,7 @@ test('each halt is a button with its name, its place and its words, and says whe
 });
 test('she leaves only for a halt that is picked and in reach', () => {
   const { row, go, left } = list();
-  assert.deepEqual([go().textContent, go().disabled], ['Choisis une halte', true]);
+  assert.deepEqual([go().textContent, go().disabled], ['Partir', true]);
   row('Entre').click();
   assert.deepEqual([go().textContent, go().disabled], ['Partir vers Entre-deux-Nectars', false]);
   go().click(); assert.deepEqual(left, ['entraigues']);
@@ -61,7 +61,7 @@ test('under the departure, a picked halt says that there is no way back; nothing
   const { halts, row, go } = list(), note = (halts.box as unknown as FakeNode).all('p')[0];
   assert.equal(note.hidden, true);
   row('Entre').click();
-  assert.deepEqual([note.hidden, note.textContent, go().attributes['aria-describedby'] === note.id], [false, 'Sans retour : un départ ne s’annule pas.', true]);
+  assert.deepEqual([note.hidden, note.textContent, go().attributes['aria-describedby'] === note.id], [false, 'Départ définitif', true]);
   halts.pick(null); assert.equal(note.hidden, true);
 });
 test('other numbers keep the buttons, the pick and the focus; a halt that is gone is picked no more', () => {
@@ -72,7 +72,7 @@ test('other numbers keep the buttons, the pick and the focus; a halt that is gon
   assert.ok(row('Entre').textContent.includes('1\u00a0h\u00a000'));
   assert.deepEqual([halts.picked, page.activeElement === row('Pollen'), go().disabled], ['cavaillon', true, false]);
   halts.show([end], now, 30);
-  assert.deepEqual([halts.picked, go().textContent, buttons().length], [null, 'Choisis une halte', 2]);
+  assert.deepEqual([halts.picked, go().textContent, buttons().length], [null, 'Partir', 2]);
 });
 test('a refusal under the focus gives it to the halt that is picked, and takes it from nobody else', () => {
   const { page, halts, row, go } = list(), refused = [{ ...near, inReach: false, readyAt: now + HOUR }, far, end];
@@ -86,11 +86,12 @@ test('a refusal under the focus gives it to the halt that is picked, and takes i
   assert.ok(page.activeElement === row('Valensole'));
 });
 test('after a departure: she flies there, elsewhere, or not at all', () => {
-  const state = (phase: string, halt: Stop | null) => ({ flight: { phase }, halt }) as State;
-  assert.equal(departed(null, state('flying', near), 'entraigues'), null);
-  assert.equal(departed(null, state('flying', far), 'entraigues'), 'elsewhere'); // another tab was faster
-  assert.equal(departed(null, state('flying', null), 'entraigues'), null); // no name to give
-  assert.deepEqual([departed(null, state('resting', near), 'cavaillon'), departed('offline', state('resting', near), 'cavaillon'), departed('offline', null, 'cavaillon')], ['not-left', 'offline', 'offline']);
+  const state = (phase: string, halt: Stop | null) => ({ sister: 1, flight: { phase }, halt }) as State;
+  assert.equal(departed(null, state('flying', near), 'entraigues', 1), null);
+  assert.equal(departed(null, state('flying', far), 'entraigues', 1), 'elsewhere'); // another tab was faster
+  assert.equal(departed(null, state('flying', null), 'entraigues', 1), null); // no name to give
+  assert.deepEqual([departed(null, state('resting', near), 'cavaillon', 1), departed('offline', state('resting', near), 'cavaillon', 1), departed('offline', null, 'cavaillon', 1)], ['not-left', 'offline', 'offline']);
+  assert.deepEqual([departed(null, state('resting', near), 'cavaillon', 2), departed(null, null, 'cavaillon', 2), departed('offline', null, 'cavaillon', 2)], [null, null, 'offline']); // another bee is on show: her state says nothing of the one who left
 });
 test('picked from elsewhere, a halt comes into view in the list', () => {
   const { page, halts, row, pressed } = list();

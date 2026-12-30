@@ -3,15 +3,16 @@
 **L'idée** : la Saône est si lente qu'elle ne descend que de huit mètres d'ici à Lyon ; la route la quitte deux fois pour voir ce qu'elle cache
 derrière ses coteaux, d'abord la pierre (Tournus, Brancion, Cluny, Solutré), puis la vigne (le Beaujolais), et la rivière l'attend chaque fois plus bas.
 
-180,2 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+181 km, soit 1,59 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont Saint-Laurent, sur la Saône, à Chalon. On part vers l'aval.
 - **Étape** : **Mâcon** (km 95,2), le pont Saint-Laurent, là où l'on retrouve la Saône.
-- **Arrivée** : le premier point de la ligne `lyon-valensole`, place Bellecour, juste après la Saône et le pont Bonaparte.
-- **Les deux tronçons du réseau** : Chalon → Mâcon, 95,2 km ; Mâcon → Lyon, 85 km.
+- **Arrivée** : le premier point de la ligne `lyon-valensole`, sur le Rhône, en aval du pont de la Guillotière. La fin, depuis le km 180,1, a été redessinée le
+  2026-12-29 (choix de l'agent) : la ligne de Lyon part maintenant de là, à 643 m de l'ancienne arrivée. On traverse la presqu'île par Bellecour, puis on descend le Rhône.
+- **Les deux tronçons du réseau** : Chalon → Mâcon, 95,2 km ; Mâcon → Lyon, 85,8 km.
 - **Ce qui la distingue de `lyon-valensole`** : celle-ci descend le Rhône, un grand fleuve pressé entre des montagnes. Ici l'eau ne bouge presque pas ; le
   relief est à côté, et il faut quitter la rivière pour le trouver. Le sol passe de 172 m à Chalon à 477 m entre Cluny et Berzé (km 69,6), revient
-  à 171 m après Mâcon, remonte à 393 m au-dessus de Fleurie (km 115,6), puis à 449 m au mont Cindre (km 170,3), pour finir à 169 m.
+  à 171 m après Mâcon, remonte à 393 m au-dessus de Fleurie (km 115,6), puis à 449 m au mont Cindre (km 170,3), pour finir au bord du Rhône.
 
 ## Les tronçons
 
@@ -33,13 +34,13 @@ derrière ses coteaux, d'abord la pierre (Tournus, Brancion, Cluny, Solutré), p
 | 123,8 | 129,2 | **L'Ardières**, vers l'aval : Saint-Jean, Belleville |
 | 129,2 | 168,2 | **La Saône** : Montmerle, Port-Rivière, Fareins, Beauregard, Jassans, la grande boucle d'Anse et l'arrivée de l'Azergues, Trévoux, Neuville, le barrage de Couzon |
 | 168,2 | 173,5 | Les monts d'Or : Couzon, Saint-Romain, le mont Cindre et son ermitage, Saint-Cyr. Pas de fil |
-| 173,5 | 180,2 | **La Saône**, de l'île Barbe à la presqu'île de Lyon, puis Bellecour |
+| 173,5 | 181 | **La Saône**, de l'île Barbe à la presqu'île de Lyon, puis Bellecour et le Rhône |
 
 Le contrôle compte comme suivis les 62 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins : la Saône 46 %,
 la Grosne 8 %, la Natouze et l'Ardières 3 % chacune, la Petite Grosne 2 %, la Mauvaise 1 % de la longueur totale. La plus longue droite fait 1,95 km : aucune
 exception n'est demandée.
 
-Trois traversées de ville sont déclarées, 12,6 km en tout : Chalon (km 0 à 2), Charnay et Mâcon (km 93 à 95,1), Saint-Cyr et Lyon (km 171,4 à 180).
+Trois traversées de ville sont déclarées, 12,6 km en tout : Chalon (km 0 à 2), Charnay et Mâcon (km 93 à 95,1), Saint-Cyr et Lyon (km 171,5 à 179,9).
 
 ## Les lieux remarquables
 
@@ -123,7 +124,7 @@ Brouilly, plus à l'ouest, a été écartée : elle ajoutait 8 km.
 | 178,4 | Passerelle de l'Homme-de-la-Roche | 12 m | La rivière tourne vers la presqu'île |
 | 179,1 | Église Saint-Vincent de Lyon | 116 m | Les quais de la presqu'île |
 | 179,8 | Cathédrale Saint-Jean de Lyon | 138 m | La cathédrale, au pied de Fourvière |
-| 179,9 | Pont Bonaparte | 64 m | Le dernier pont, avant Bellecour |
+| 179,9 | Pont Bonaparte | 64 m | Le dernier pont de la Saône, avant Bellecour |
 
 ## Les villages d'abeilles
 
@@ -142,9 +143,9 @@ Dix villages, tous choisis par l'agent. Les noms de Chalon et de Lyon sont ceux 
 | 131,8 | Île-aux-Alvéoles | Montmerle-sur-Saône | `stilts` | `barge`, `air` | Sur la Saône, entre la grande île et la chapelle des Minimes |
 | 149,1 | Méandre-de-Cire | Saint-Bernard | `roofs` | `clearing`, `air` | Sur les toits du village, 620 m avant le château de Saint-Bernard et la grande boucle |
 | 164,2 | Neuve-Alvéole | Neuville-sur-Saône | `barge` | `stilts`, `air` | Sur l'eau, 200 m après le pont de Neuville, là où la vallée se resserre |
-| 180,2 | Traboule-Miel | Lyon | arrivée | | La place Bellecour ; premier village de `lyon-valensole` |
+| 181 | Traboule-Miel | Lyon | arrivée | | Sur le Rhône, en aval du pont de la Guillotière ; premier village de `lyon-valensole` |
 
-Les écarts entre deux villages : 21,7 ; 20,5 ; 23,4 ; 18 ; 15,6 ; 15,6 ; 16,9 ; 17,3 ; 15,1 ; 16 km.
+Les écarts entre deux villages : 21,7 ; 20,5 ; 23,4 ; 18 ; 15,6 ; 15,6 ; 16,9 ; 17,3 ; 15,1 ; 16,8 km.
 
 | | Obtenu | Pour 8 villages et plus |
 |---|---|---|

@@ -12,13 +12,15 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 
 Les deux bouts sont les nœuds `roanne` et `lyon` de `noeuds.json`, recopiés tels quels. Celui de Lyon est le premier point de `lyon-valensole`.
 
+La fin, depuis le km 102,6, a été redessinée le 2026-12-29 (choix de l'agent), pour rejoindre le nouveau départ de `lyon-valensole`. Aucun carreau n'a été fabriqué pour elle.
+
 ## Éditions et dates
 
 La route est dans la Loire (42) jusqu'à la ligne de partage des eaux, vers le km 49, puis dans le Rhône (69).
 
-- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 330 carreaux.
-- **RGE ALTI**, par département : 42, le 2024-01-15 (162 carreaux) ; 69, le 2023-07-28 (173 carreaux). Un carreau à cheval sur la limite cite les deux.
-- **MNH LiDAR HD** : le 2025-01-14 (80 carreaux), le 2025-02-20 (78), le 2025-08-06 (164) et le 2025-09-15 (8).
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 332 carreaux.
+- **RGE ALTI**, par département : 42, le 2024-01-15 (162 carreaux) ; 69, le 2023-07-28 (175 carreaux). Un carreau à cheval sur la limite cite les deux.
+- **MNH LiDAR HD** : le 2025-01-14 (80 carreaux), le 2025-02-20 (80), le 2025-08-06 (164) et le 2025-09-15 (8).
 - **MNS corrélé**, sans date donnée par le service, là où le LiDAR HD est vide : trois carreaux, tous sur le lac de Villerest. `779_6540` et `779_6541`, du
   km 12,2 au km 13 ; `781_6535`, du km 18,7 au km 19,9. Le trou ne touche plus la bande de 20 m sous la ligne : aucune hauteur du vol ne vient de là.
 - **Relief lointain**, RGE ALTI. En plus du 42 et du 69 : 63, le 2021-01-22 ; 43, le 2022-12-16 ; 01, le 2023-08-08 ; 03 et 71, le 2023-08-10 ; 07, 26 et 38,
@@ -28,7 +30,7 @@ Aucun arbre inconnu n'a été annoncé. La fabrique n'a pas cherché dans les 12
 
 ## Carreaux
 
-330 carreaux, dont 318 nouveaux, et 78 carrés lointains, dont 35 nouveaux. Les autres, 12 carreaux autour de Lyon et 43 carrés lointains, étaient déjà dans
+332 carreaux, dont 318 fabriqués pour cette route, et 78 carrés lointains, dont 35. Les autres, 14 carreaux autour de Lyon et 43 carrés lointains, étaient déjà dans
 `dev`, inchangés.
 
 ## Défaut connu du MNS corrélé

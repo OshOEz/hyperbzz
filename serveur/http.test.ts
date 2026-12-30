@@ -8,10 +8,13 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, mock } from 'node:test';
+import type { Accessory } from '../commun/api.ts';
+import type { Flight } from '../commun/flight.ts';
 import type { Line } from '../commun/line.ts';
 import { HOUR, MINUTE } from '../commun/sun.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
-import { openServer } from './database.ts';
+import type { Town } from '../commun/towns.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
+import { openServer, type Database } from './database.ts';
 import { createHttp, frontOf, networkOf } from './http.ts';
 import { secretHash } from './secret.ts';
 import { freshDatabase, wire } from './database.fake.ts';
@@ -29,10 +32,12 @@ after(() => rmSync(folder, { recursive: true }));
 const PEPPER = 'a pepper for the tests, long enough', JSON_TYPE = { 'Content-Type': 'application/json' };
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'straight', version: 1, length: 232_000, points: [end(0, 4.832, 45.7578), end(232_000, 5.98, 43.84)] };
+const town = (id: string, item: string, open = true): Town => ({ id, name: id.toUpperCase(), tier: 'main', lon: 4.832, lat: 45.7578, region: '84', bee: `Bee ${id}`, item, open });
+const towns = [town('lyon', 'pot'), town('b', 'pet-b'), town('shut', 'pet-shut', false)], accessories = ['hat', 'pot', 'pet-b'].map((id): Accessory => ({ id, family: 'test', anchor: id, model: `${id}.glb` }));
 
 async function setup(options: { front?: string; commit?: string } = {}) {
   const clock = { t: Date.parse('2026-06-21T07:52Z') }, now = () => clock.t;
-  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, line, places: [], villages: villagesEvery(line, 20_000) });
+  const db = await freshDatabase(), store = await openStore(db), world = await createWorld({ store, source: recorded(join(import.meta.dirname, 'scenarios/vent-de-face.json'), now), now, random: Math.random, journeys: sameWay(towns, line, villagesEvery(line, 20_000)), towns, accessories });
   const server = createHttp({ store, world, pepper: PEPPER, now, ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -47,10 +52,18 @@ async function setup(options: { front?: string; commit?: string } = {}) {
 }
 const MALFORMED = ['jeu.example', '127.0.0.1, 127.0.0.2', '127.0.0.1,', ',127.0.0.1', '192.0.2.7,,192.0.2.8', '192.0.2.0/24,jeu.example', '192.0.2.0/24,0.0.0.0/0', '192.0.2.0/', '/24', '192.0.2.0/33', '192.0.2.0/-1', '192.0.2.0/2x', '192.0.2.0/024', '192.0.2.0/24/24', '192.0.2/24', '192.0.2.0/255.255.255.0', ' 192.0.2.0/24', '2001:db8::/129', '0.0.0.0/0', '::/0'];
 const HOLDS_IPV4 = ['::ffff:192.0.2.0/24', '::/1', '::/8', '::ffff:0:0/96', '::ffff:192.0.2.0/120', '::ffff:c000:200/120', '192.0.2.0/24,::ffff:0:0/96'];
+/** Each address of one bee, with a body that it takes. */
+const BEE_ROUTES: [string, unknown?][] = [['GET /api/bees/RANK'], ['POST /api/bees/RANK/depart', { village: 'v1' }], ['POST /api/bees/RANK/presence', { gestureAgo: 0 }], ['POST /api/bees/RANK/out'], ['POST /api/bees/RANK/talk'],
+  ['GET /api/bees/RANK/log'], ['GET /api/bees/RANK/stages/1'], ['POST /api/bees/RANK/finds/7'], ['PUT /api/bees/RANK/outfit', { items: [] }]];
+/** All that the database holds. */
+async function everything(db: Database): Promise<string> {
+  const tables = await db.query<{ name: string }>('SELECT table_name AS name FROM information_schema.tables WHERE table_schema = current_schema()');
+  return JSON.stringify(await Promise.all(tables.map(({ name }) => db.query(`SELECT * FROM ${name}`))));
+}
 const wrong = (n: number) => ({ secret: String(n).padStart(16, '0') });
 
 test('a hive is created, and its cookie opens it', async () => {
-  const { call } = await setup(), made = await call('POST /api/hive', { pseudo: '  Miellette ' });
+  const { call } = await setup(), made = await call('POST /api/hive', { pseudo: '  Miellette ', town: 'lyon' });
   assert.equal(made.status, 201);
   assert.match(made.body.secret, /^\d{16}$/);
   assert.match(made.set!, /^hive=[^;]+; Path=\/api; Max-Age=31536000; HttpOnly; Secure; SameSite=Strict$/);
@@ -59,14 +72,21 @@ test('a hive is created, and its cookie opens it', async () => {
   assert.deepEqual([state.status, state.body.pseudo, state.body.flight.phase], [200, 'Miellette', 'resting']);
   assert.deepEqual((await call('GET /api/secret', undefined, made.cookie)).body, { secret: made.body.secret });
 });
+test('the first read of a page writes the cookie for a year again, and no other one does', async () => {
+  const { call } = await setup(), { set, cookie } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' }), opening = await call('GET /api/player?opening', undefined, cookie);
+  assert.deepEqual([opening.status, opening.body.pseudo, opening.set], [200, 'Miellette', set]);
+  for (const route of ['GET /api/player', 'GET /api/bees/1', 'GET /api/secret']) assert.equal((await call(route, undefined, cookie)).set, null, route);
+  const nobody = await call('GET /api/player?opening');
+  assert.deepEqual([nobody.status, nobody.set], [401, null]);
+});
 test('without a cookie this server signed, nothing opens', async () => {
-  const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
+  const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' });
   for (const Cookie of ['', 'hive=', `hive=${secret}`, `hive=${secret}.${secretHash(secret, PEPPER)}`]) {
-    for (const route of ['GET /api/state', 'GET /api/secret', 'POST /api/depart']) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
+    for (const route of ['GET /api/state', 'GET /api/secret', 'POST /api/bees/1/depart']) assert.equal((await call(route, undefined, { Cookie })).status, 401, `${route} ${Cookie}`);
   }
 });
 test('two touches on the departure: one flight, two 200; too far, 409 and the state; an unknown village, 400', async () => {
-  const { call, clock } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette' }), leave = (body: unknown) => call('POST /api/depart', body, cookie);
+  const { call, clock } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' }), leave = (body: unknown) => call('POST /api/bees/1/depart', body, cookie);
   assert.equal((await call('POST /api/wake', undefined, cookie)).status, 404); // nobody wakes her any more
   const far = await leave({ village: 'v6' });
   assert.deepEqual([far.status, far.body.flight.phase, far.body.halt.id], [409, 'resting', 'v0']);
@@ -77,8 +97,112 @@ test('two touches on the departure: one flight, two 200; too far, 409 and the st
   assert.ok((await call('GET /api/state', undefined, cookie)).body.flight.s > 500);
   assert.deepEqual([(await leave({ village: 'v2' })).status, (await leave({ village: 'v3' })).status], [200, 409]);
 });
+/** A hive born in Lyon. */
+const bornWith = (call: Awaited<ReturnType<typeof setup>>['call']) => async (pseudo: string) => { const { body, cookie } = await call('POST /api/hive', { pseudo, town: 'lyon' }); return { secret: body.secret as string, cookie }; };
+
+test('each route of the player and of her bees: what it answers, and 401 without a cookie', async () => {
+  const { call, store, clock } = await setup(), { cookie } = await bornWith(call)('Miellette'), first = (await store.bee(1))!;
+  const put = (flight: Partial<Flight>) => store.save(first.id, { flight: { ...first.flight, ...flight }, samples: [], events: [] });
+  /** Asks without the cookie, then with it. */
+  const ask = async (route: string, body?: unknown) => {
+    const { status, body: refused } = await call(route, body);
+    assert.deepEqual([status, refused], [401, { error: 'no-hive' }], route);
+    const answer = await call(route, body, cookie);
+    return [answer.status, answer.body] as const;
+  };
+  const refused = async (route: string, body: unknown, status: number, error: string) => assert.deepEqual(await ask(route, body), [status, { error }], `${route} ${JSON.stringify(body)}`);
+  const told = async (route: string, body?: unknown) => { const [status, { player, ...rest }] = await ask(route, body); return [status, rest, player.bees.map((bee: { town: string }) => bee.town)]; };
+
+  assert.deepEqual((({ body: { pseudo, level, canMove, bees } }) => [pseudo, level, canMove, bees.length])({ body: (await ask('GET /api/player'))[1] }), ['Miellette', 1, true, 1]);
+  for (const body of [{ town: 'shut' }, { town: ['b'] }, {}]) assert.deepEqual(await told('PUT /api/first-town', body), [409, { refused: 'bad-town' }, ['lyon']]);
+  assert.deepEqual(await told('PUT /api/first-town', { town: 'b' }), [200, { refused: null }, ['b']]);
+  for (const [town, why] of [['shut', 'bad-town'], ['lyon', 'no-card'], ['b', 'on-her-way']]) assert.deepEqual(await told('POST /api/bees', { town }), [409, { sent: null, refused: why }, ['b']]);
+
+  const [status, state] = await ask('GET /api/bees/1');
+  assert.deepEqual([status, state.sister, state.town, state.lineVersion], [200, 1, 'b', 1]);
+  for (const [route, body] of BEE_ROUTES) await refused(route.replace('RANK', '2'), body, 404, 'no-bee');
+  await refused('POST /api/bees/1/depart', { village: 'nowhere' }, 400, 'bad-village');
+  assert.equal((await ask('POST /api/bees/1/depart', { village: 'v9' }))[0], 409);
+  await refused('POST /api/bees/1/presence', { gestureAgo: -1 }, 400, 'bad-presence');
+  assert.deepEqual(await ask('POST /api/bees/1/presence', { gestureAgo: 0 }), [200, { glimmer: null }]);
+  assert.deepEqual((({ 0: status, 1: { plateau } }) => [status, plateau])(await ask('POST /api/bees/1/out')), [409, null]);
+  await refused('POST /api/bees/1/talk', undefined, 409, 'nobody');
+  assert.deepEqual(await ask('GET /api/bees/1/log'), [200, []]);
+  await refused('GET /api/bees/1/stages/3', undefined, 404, 'no-sheet');
+  await refused('POST /api/bees/1/finds/7', undefined, 410, 'out-of-reach');
+  await refused('PUT /api/bees/1/outfit', { items: 'hat' }, 400, 'bad-outfit');
+  await refused('PUT /api/bees/1/outfit', { items: ['hat'] }, 403, 'not-owned');
+  assert.deepEqual(await ask('PUT /api/bees/1/outfit', { items: [] }), [204, null]);
+
+  await put({ s: 20_000, stage: 1 }); // at an inn
+  assert.deepEqual([(await ask('POST /api/bees/1/talk')), (await ask('POST /api/bees/1/talk'))], [[200, { gift: null, first: true }], [200, { gift: null, first: false }]]);
+  assert.deepEqual(await told('PUT /api/first-town', { town: 'lyon' }), [409, { refused: 'too-late' }, ['b']]);
+  assert.equal((await ask('POST /api/bees/1/depart', { village: 'v2' }))[0], 200);
+
+  await put({ phase: 'arrived', s: line.length, stage: 2, t: clock.t });
+  await refused('PUT /api/bees/1/outfit', { items: [] }, 409, 'arrived');
+  assert.deepEqual((({ 0: status, 1: { plateau } }) => [status, plateau.outAt])(await ask('POST /api/bees/1/out')), [200, clock.t]);
+  assert.deepEqual(await told('POST /api/bees', { town: 'b' }), [201, { sent: 2, refused: null }, ['b', 'b']]);
+  assert.equal((await ask('GET /api/bees/2'))[1].sister, 2);
+  const scenes = async () => (await ask('GET /api/player'))[1].scenes.map(({ id }: { id: number }) => id), due = await scenes();
+  assert.equal(due.length, 3); // she has arrived, a level, the wheel
+  for (let i = 0; i < 2; i++) assert.deepEqual(await ask(`POST /api/scenes/${due[0]}/seen`), [204, null]);
+  assert.deepEqual(await scenes(), due.slice(1));
+  for (const route of ['POST /api/sister', 'POST /api/depart', 'POST /api/presence', 'POST /api/out', 'GET /api/log', 'GET /api/stages/1', 'POST /api/finds/1', 'PUT /api/outfit']) assert.equal((await call(route, undefined, cookie)).status, 404, route); // the addresses of before
+});
+test('a number too large for the database is a number that nobody has, and nothing breaks', async () => {
+  const log = mock.method(console, 'error', () => {}), { call } = await setup(), { cookie } = await bornWith(call)('Miellette'), ask = async (route: string, body?: unknown) => { const { status, body: said } = await call(route, body, cookie); return [status, said]; };
+  const nobody = BEE_ROUTES.map(([route, body]) => [route, body, 404, { error: 'no-bee' }] as const);
+  for (const [route, body, ...unknown] of [...nobody, ['GET /api/bees/1/stages/RANK', undefined, 404, { error: 'no-sheet' }], ['POST /api/bees/1/finds/RANK', undefined, 410, { error: 'out-of-reach' }], ['POST /api/scenes/RANK/seen', undefined, 204, null]] as const) {
+    for (const n of ['99', '2147483647', '2147483648', '99999999999', '9'.repeat(400)]) assert.deepEqual(await ask(route.replace('RANK', n), body), unknown, `${route} ${n.slice(0, 12)}`);
+    for (const n of ['0', '-1', '1.5', '1e3', 'x', '']) assert.equal((await ask(route.replace('RANK', n), body))[0], 404, `${route} ${n}`);
+  }
+  assert.equal(log.mock.callCount(), 0);
+  log.mock.restore();
+});
+test('a hive is born in an open town only', async () => {
+  const { call, store } = await setup();
+  for (const town of ['nowhere', 'shut', '__proto__', 7, null, undefined]) { const { status, body, set } = await call('POST /api/hive', { pseudo: 'Miellette', town }); assert.deepEqual([status, body, set], [400, { error: 'bad-town' }, null]); }
+  assert.deepEqual(await store.flock(), []);
+});
+test('a birth refused for its town is none of the ten of the hour: a page opened before the towns does not close the door to its whole network', async () => {
+  const { call } = await setup(), born = async (town?: string) => (await call('POST /api/hive', { pseudo: 'Miellette', town })).status;
+  for (let i = 0; i < 12; i++) assert.equal(await born(), 400);
+  for (let i = 0; i < 10; i++) assert.equal(await born('lyon'), 201);
+  assert.deepEqual([await born('lyon'), await born()], [429, 400]);
+});
+test('a number that opens another hive asks first, and the same one does not', async () => {
+  const { call } = await setup(), born = bornWith(call), mine = await born('Miellette'), other = await born('Butineuse');
+  assert.deepEqual([(await call('POST /api/session', { secret: other.secret }, mine.cookie)).status, (await call('POST /api/session', { secret: mine.secret }, mine.cookie)).status], [409, 204]);
+  const refused = await call('POST /api/session', { secret: other.secret, replace: 'yes' }, mine.cookie);
+  assert.deepEqual([refused.status, refused.body, refused.set], [409, { error: 'has-hive' }, null]);
+  const opened = await call('POST /api/session', { secret: other.secret, replace: true }, mine.cookie);
+  assert.deepEqual([opened.status, (await call('GET /api/player', undefined, opened.cookie)).body.pseudo], [204, 'Butineuse']);
+  assert.equal((await call('POST /api/session', { secret: '0000000000000000' }, mine.cookie)).status, 401); // unknown first: it must not say that it exists
+});
+test('nothing of where the player lives is written', async () => {
+  const lines: string[] = [], logs = (['log', 'error'] as const).map(kind => mock.method(console, kind, (...text: unknown[]) => { lines.push(text.join(' ')); })), { call, db, world } = await setup(), here = { lon: 4.83, lat: 45.76 };
+  const { status, cookie } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon', ...here });
+  assert.equal(status, 201);
+  assert.equal((await call('PUT /api/first-town', { town: 'b', ...here }, cookie)).status, 200);
+  world.firstTown = async () => { throw new Error('broken'); };
+  assert.equal((await call('PUT /api/first-town', { town: 'lyon', ...here }, cookie)).status, 500);
+  logs.forEach(log => log.mock.restore());
+  const kept = await everything(db);
+  assert.ok(kept.includes('Miellette')); assert.match(lines.join(), /broken/);
+  for (const figure of Object.values(here)) assert.ok(!kept.includes(String(figure)) && !lines.join().includes(String(figure)));
+});
+test('a page of before the collection is told to stop, and does not fail', async () => {
+  const { call, store, clock } = await setup(), { cookie } = await bornWith(call)('Miellette'), read = async () => (await call('GET /api/state', undefined, cookie)), { status, body } = await read();
+  assert.deepEqual([status, body.lineVersion, body.flight.phase, body.outfit, body.stops.length > 0], [200, -1, 'resting', ['pot'], true]);
+  const { id, flight } = (await store.bee(1))!;
+  await store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 1, t: clock.t }, samples: [], events: [] });
+  await call('POST /api/bees', { town: 'lyon' }, cookie);
+  assert.deepEqual((({ body }) => [body.sister, body.lineVersion])(await read()), [2, -1]); // the last bee
+  assert.equal((await call('GET /api/state')).status, 401);
+});
 test('the number opens the hive again, however it is typed', async () => {
-  const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
+  const { call } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' });
   const again = await call('POST /api/session', { secret: ` ${secret.replace(/(\d{4})(?=\d)/g, '$1 ')}\n` });
   assert.deepEqual([again.status, again.body], [204, null]);
   assert.equal((await call('GET /api/state', undefined, again.cookie)).body.pseudo, 'Miellette');
@@ -86,7 +210,7 @@ test('the number opens the hive again, however it is typed', async () => {
   assert.deepEqual([no.status, no.set], [401, null]);
 });
 test('the eleventh guess is refused, for an hour, at that address', NEEDS_LOOPBACK, async () => {
-  const { call, clock, port } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette' });
+  const { call, clock, port } = await setup(), { body: { secret } } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' });
   for (const secret of ['12', '', null, 1234567890123456, '12345678901234567']) assert.equal((await call('POST /api/session', { secret })).status, 400); // not a guess: not counted
   const guess = async (nth: number) => { for (let i = 1; i < nth; i++) { assert.equal((await call('POST /api/session', wrong(i))).status, 401); clock.t += MINUTE; } return call('POST /api/session', { secret }); };
   assert.equal((await guess(11)).status, 429); // even with the right number
@@ -98,8 +222,8 @@ test('the eleventh guess is refused, for an hour, at that address', NEEDS_LOOPBA
   assert.deepEqual([(await call('POST /api/session', wrong(1))).status, (await call('POST /api/session', wrong(2))).status], [401, 429]);
 });
 test('the eleventh hive of the hour is refused, a refused pseudo does not count', async () => {
-  const { call, clock } = await setup(), create = async () => (await call('POST /api/hive', { pseudo: 'Miellette' })).status;
-  assert.equal((await call('POST /api/hive', { pseudo: '' })).status, 400);
+  const { call, clock } = await setup(), create = async () => (await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' })).status;
+  assert.equal((await call('POST /api/hive', { pseudo: '', town: 'lyon' })).status, 400);
   for (let i = 0; i < 10; i++) assert.equal(await create(), 201);
   assert.equal(await create(), 429);
   assert.equal((await call('POST /api/session', wrong(1))).status, 401); // counted apart
@@ -196,10 +320,10 @@ test('behind a range, only a health check from 127.0.0.1 goes without a word: it
 });
 test('only small JSON gets in', async () => {
   const { call, port } = await setup(), status = async (body: string, type = 'application/json') => (await call('POST /api/hive', body, { 'Content-Type': type })).status;
-  assert.equal(await status('{"pseudo":"Miellette"}', 'text/plain'), 415);
-  assert.equal(await status('{"pseudo":"Miellette"}', 'application/json; charset=utf-8'), 201);
+  assert.equal(await status('{"pseudo":"Miellette","town":"lyon"}', 'text/plain'), 415);
+  assert.equal(await status('{"pseudo":"Miellette","town":"lyon"}', 'application/json; charset=utf-8'), 201);
   for (const body of ['', '{"pseudo":', 'null', '[]', '"Miellette"', '{"pseudo":7}']) assert.equal(await status(body), 400, body);
-  const padded = (size: number) => '{"pseudo":"Miellette"}'.padEnd(size);
+  const padded = (size: number) => '{"pseudo":"Miellette","town":"lyon"}'.padEnd(size);
   assert.deepEqual([await status(padded(4096)), await status(padded(4097))], [201, 413]);
   // Three megabytes are announced, and refused before they come: this client sends no more until it has read the answer.
   const large = open({ port, method: 'POST', path: '/api/hive', headers: { ...JSON_TYPE, 'Content-Length': 3_000_000 } }).on('error', () => {});
@@ -209,7 +333,7 @@ test('only small JSON gets in', async () => {
   large.destroy();
 });
 test('a pseudo: 1 to 24 characters, none that hides or reorders', async () => {
-  const { call } = await setup(), pseudo = async (pseudo: string) => (await call('POST /api/hive', { pseudo })).status;
+  const { call } = await setup(), pseudo = async (pseudo: string) => (await call('POST /api/hive', { pseudo, town: 'lyon' })).status;
   for (const bad of ['', '   ', 'a'.repeat(25), 'a\nb', 'a\0b', 'a\u007fb', 'a\u202eb', 'a\u2028b', 'a\ud800', '\u200b', '\u2060\u200b', '\u3164', '\u2800', '\u200d\ufe0f']) assert.equal(await pseudo(bad), 400, JSON.stringify(bad));
   for (const good of ['é', 'Zoé-Anaïs', 'e\u0301', '👩\u200d🚀', '❤\ufe0f', '🐝'.repeat(24), '<b>Zoé</b>']) assert.equal(await pseudo(good), 201, good);
 });
@@ -230,13 +354,13 @@ test('what does not exist is a 404', async () => {
 });
 test('the secret is not in the database, nor in a log, nor in an error', async () => {
   const log = mock.method(console, 'error', () => {}), pseudo = 'Miellette', { call, db, world } = await setup();
-  const { body: { secret }, cookie } = await call('POST /api/hive', { pseudo });
-  await call('POST /api/session', { secret }); await call('GET /api/secret', undefined, cookie); await call('POST /api/depart', { village: 'v1' }, cookie);
+  const { body: { secret }, cookie } = await call('POST /api/hive', { pseudo, town: 'lyon' });
+  await call('POST /api/session', { secret }); await call('GET /api/secret', undefined, cookie); await call('POST /api/bees/1/depart', { village: 'v1' }, cookie);
   await call(`GET /api/${secret}`); await call('POST /api/session', `{"secret":"${secret}"`);
   world.state = async () => { throw new Error('broken'); };
   const failed = await call('GET /api/state', undefined, cookie);
   assert.deepEqual([failed.status, failed.body], [500, { error: 'server' }]);
-  const tables = await db.query<{ name: string }>('SELECT table_name AS name FROM information_schema.tables WHERE table_schema = current_schema()'), kept = JSON.stringify(await Promise.all(tables.map(({ name }) => db.query(`SELECT * FROM ${name}`))));
+  const kept = await everything(db);
   assert.ok(kept.includes(pseudo)); assert.ok(!kept.includes(secret));
   assert.equal(log.mock.callCount(), 1);
   const written = JSON.stringify(log.mock.calls[0].arguments);
@@ -245,7 +369,7 @@ test('the secret is not in the database, nor in a log, nor in an error', async (
   log.mock.restore();
 });
 test('a failure is logged even when the player has left, his leaving is not', async () => {
-  const log = mock.method(console, 'error', () => {}), { call, server, world, port } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette' });
+  const log = mock.method(console, 'error', () => {}), { call, server, world, port } = await setup(), { cookie } = await call('POST /api/hive', { pseudo: 'Miellette', town: 'lyon' });
   let left = () => {};
   const gone = new Promise<void>(resolve => { left = resolve; });
   world.state = async () => { asked.destroy(); await gone; throw new Error('disk full'); };
@@ -293,18 +417,21 @@ test('the server refuses to start without a pepper, without a database in produc
   assert.match(nobody, /the database 127\.0\.0\.1:1\/game does not open: .*ECONNREFUSED/); assert.doesNotMatch(nobody, /a-password|a-user/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SCENARIO }), /HYPERBZZ_SCENARIO.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*production/);
+  assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_DATABASE_URL, NODE_ENV, HYPERBZZ_TRIAL: '1' }), /HYPERBZZ_TRIAL.*production/);
   assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_SPEED: '600' }), /HYPERBZZ_SPEED.*HYPERBZZ_SCENARIO/); // a fast clock would call Open-Meteo 600 times too often
   for (const OPEN_METEO_URL of ['https://user:a-key@meteo.example/v1/forecast', 'https://a-key@meteo.example/v1', 'a-key']) {
     const said = start({ HYPERBZZ_PEPPER, OPEN_METEO_URL });
     assert.match(said, /OPEN_METEO_URL/); assert.ok(!said.includes('a-key'));
   }
-  const base = await wire(), store = await openStore((await openServer(base.url, assert.ifError))!), flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, destination: null, free: false, energy: 100 } as const;
-  await store.addHive('arrived', 'Butineuse', 98, { ...flight, phase: 'arrived' });
-  await store.addHive('resting', 'Miellette', 99, flight);
-  await store.close();
+  const base = await wire();
+  after(() => base.close()); // left open by a failure, it would hold the process for ever
+  const store = await openStore((await openServer(base.url, assert.ifError))!), born = { town: 'lyon', outfit: [] }, flight = { phase: 'resting', s: 5000, t: 0, stage: 1, wokenAt: 0, destination: null, free: false, energy: 100 } as const;
+  try {
+    await store.addHive('arrived', 'Butineuse', born, 98, { ...flight, phase: 'arrived' });
+    await store.addHive('resting', 'Miellette', born, 99, flight);
+  } finally { await store.close(); }
   const other = await new Promise<string>(done => { execFile(process.execPath, [MAIN], { cwd: folder, env: { HYPERBZZ_PEPPER, HYPERBZZ_PORT: '0', HYPERBZZ_DATABASE_URL: base.url } }, (error, stdout, stderr) => { assert.equal(error?.code, 1); done(stderr); }); }); // not `start`: the database answers from this process
-  await base.close();
-  assert.match(other, /version 99.*version 1\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
+  assert.match(other, /version 99.*version 2\b.*docs\/exploitation\.md/); assert.doesNotMatch(other, /98|Miellette/); // she has arrived: nothing moves her
   for (const HYPERBZZ_FRONT of MALFORMED.slice(0, 6)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT/);
   for (const HYPERBZZ_FRONT of HOLDS_IPV4.slice(0, 4)) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_FRONT }), /HYPERBZZ_FRONT.*write the IPv4 range/);
   for (const HYPERBZZ_HOST of ['jeu.example', 'localhost', '0.0.0.0:8787', '0.0.0.0/0']) assert.match(start({ HYPERBZZ_PEPPER, HYPERBZZ_HOST }), /HYPERBZZ_HOST/);
@@ -324,17 +451,16 @@ test('the server listens on this machine alone, unless HYPERBZZ_HOST says otherw
 });
 test('on a PostgreSQL server, the game plays; when the session of its lock falls, it stops and says why, without the password', async () => {
   const base = await wire(), cwd = place('server'), server = spawn(process.execPath, [MAIN], { cwd, env: { HYPERBZZ_PEPPER: PEPPER, HYPERBZZ_PORT: '0', NODE_ENV: 'production', HYPERBZZ_DATABASE_URL: base.url } });
-  after(() => server.kill('SIGKILL'));
+  after(async () => { server.kill('SIGKILL'); await base.close(); });
   let said = '', port = '';
   server.stderr.on('data', chunk => { said += chunk; });
   for await (const chunk of server.stdout.iterator({ destroyOnReturn: false })) { said += chunk; port = /"port":(\d+)/.exec(said)?.[1] ?? ''; if (port) break; }
-  const made = await fetch(`http://127.0.0.1:${port}/api/hive`, { method: 'POST', headers: JSON_TYPE, body: '{"pseudo":"Miellette"}' });
+  const made = await fetch(`http://127.0.0.1:${port}/api/hive`, { method: 'POST', headers: JSON_TYPE, body: '{"pseudo":"Miellette","town":"lyon"}' });
   assert.equal(made.status, 201, said);
   const state = await fetch(`http://127.0.0.1:${port}/api/finds`, { headers: { Cookie: made.headers.get('set-cookie')!.split(';')[0] } }); // no route that would call the weather service
   assert.deepEqual([state.status, await state.json()], [200, []]);
   base.cut();
   const [status] = await once(server, 'exit');
-  await base.close();
   assert.equal(status, 1);
   assert.match(said, /the database 127\.0\.0\.1:\d+\/postgres: the session that keeps other servers away is lost/); assert.doesNotMatch(said, /a-password/);
 });
