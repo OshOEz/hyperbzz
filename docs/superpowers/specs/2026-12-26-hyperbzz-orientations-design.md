@@ -153,6 +153,21 @@ de 15 km/h ramène l'abeille à 10 km/h ; le même vent dans le dos la porte à 
 Animations (2026-12-28, [conception](2026-12-28-animations-design.md)) : OshOEz a demandé de la voir sortir du tube par une porte, y revenir le matin, et partir le premier jour. La
 sortie et le retour jouent dans le jeu (lot A) ; la mise en scène est un choix de l'agent.
 
+Textes de l'interface (2026-12-30) : OshOEz a demandé de cesser de décrire l'abeille et les boutons, d'être verbeux et d'afficher les calculs. Choix de l'agent, d'après les
+guides d'[Apple](https://developer.apple.com/design/human-interface-guidelines/writing) (un verbe sur un bouton, une erreur dit quoi faire) et de
+[GNOME](https://developer.gnome.org/hig/guidelines/writing-style.html) (le moins de mots qui gardent le sens) :
+
+| Avant | Après |
+|---|---|
+| 25 − 13 = 12 km/h ; Vent de face, 16 km/h | 12 km/h ; Vent de face, −13 km/h |
+| Elle se pose dans 1 h 21 | Dans 1 h 21 |
+| 23 ¤ : 23 km de portée, 10 de plus avec le café | 23 ¤ · café +10 ¤ |
+| 38 ¤ pour y aller, il en restera 36 avec le café | −38 ¤ · reste 36 ¤ · café compris |
+| 34 km, 1 h 22 de vol. Il manque 1 ¤ : à portée dans 2 min | 34 km · 1 h 22 · manque 1 ¤ (2 min) |
+
+À l'auberge, le vent garde sa vraie vitesse : il ne lui coûte rien. Le prix d'une halte n'est plus dans la liste, puisqu'un kilomètre vaut un nectar ; il s'affiche quand elle est choisie.
+Les phrases des animations restent : seul un lecteur d'écran les dit.
+
 ## 5. Approches pour fabriquer le monde
 
 | Approche | Principe | Limite |

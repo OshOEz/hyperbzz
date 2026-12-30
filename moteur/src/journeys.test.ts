@@ -11,7 +11,7 @@ const disk = async <T>(path: string): Promise<T> => JSON.parse(readFileSync(new 
 test('every journey says where it leaves each of its lines: its length is known before its files are read', async () => {
   const { load } = createJourneys(disk);
   for (const { id, parts } of ROUTES.values()) assert.ok(Math.abs(parts.reduce((sum, { from, to }) => sum + to! - from, 0) - (await load(id)).line.length) < 1, id);
-  assert.deepEqual([daysFrom(fr, 'lyon'), daysFrom(fr, 'saint-etienne'), daysFrom(en, 'saint-etienne'), daysFrom(fr, 'ajaccio')], ['3\u00a0jours environ', '4\u00a0jours environ', 'about 4\u00a0days', '']);
+  assert.deepEqual([daysFrom(fr, 'lyon'), daysFrom(fr, 'saint-etienne'), daysFrom(en, 'saint-etienne'), daysFrom(fr, 'ajaccio')], ['≈ 3\u00a0jours', '≈ 4\u00a0jours', '≈ 4\u00a0days', '']);
 });
 test('all that a journey flies over has its words, in both languages: a department without a name stops the page', async () => {
   const { load } = createJourneys(disk), missing = new Set<string>();

@@ -21,7 +21,7 @@ test('the scenes play in the order of the server, one at a time, each one seen a
   const { sheet, seen, next, words, leave } = setup([ARRIVED, LEVEL, WHEEL]);
   next(false); assert.equal(sheet.open, false); // something else holds the screen
   next(true); next(true);
-  assert.match(words(), /^Mélissa est arrivée !.*Mélissa.*à Marseille.*Dans le Sac à dos : Bob.*Tu la retrouveras au Plateau\./); assert.deepEqual(seen, []);
+  assert.match(words(), /^Mélissa est arrivée !.*Mélissa.*à Marseille.*Dans le Sac à dos : Bob.*À retrouver au Plateau/); assert.deepEqual(seen, []);
   leave(); assert.deepEqual([sheet.open, seen], [false, [4]]);
   next(true);
   assert.match(words(), /^Niveau supérieur !.*Voyageuse.*Niveau 2.*2 abeilles en même temps.*Globe-butineuse, à 1 500 km.*Sa carte : Flo, à Paris/);
@@ -40,17 +40,17 @@ test('a level offers the passport, over the scene, which is still there afterwar
 });
 test('a card that someone will hand over is not told before: the scene says to whom it is brought, and where', () => {
   const { next, words, leave } = setup([{ ...LEVEL, sister: 2, to: 1 }, { ...LEVEL, id: 7, level: 5 }]);
-  next(true); assert.match(words(), /Quelqu’un l’apporte à Mélissa, à Rive-Bourdonnante\./); assert.doesNotMatch(words(), /Flo/);
-  leave(); next(true); assert.match(words(), /Légende de la ligne.*Il n’y a rien au-dessus.*Sa carte : Flo/);
-  const end = setup([{ ...LEVEL, to: 1 }], { phase: 'arrived' }); end.next(true); assert.match(end.words(), /à Mélissa, au Terminus\./);
+  next(true); assert.match(words(), /Pour Mélissa, à Rive-Bourdonnante/); assert.doesNotMatch(words(), /Flo/);
+  leave(); next(true); assert.match(words(), /Légende de la ligne.*Niveau maximum.*Sa carte : Flo/);
+  const end = setup([{ ...LEVEL, to: 1 }], { phase: 'arrived' }); end.next(true); assert.match(end.words(), /Pour Mélissa, au Terminus/);
 });
 test('the wheel never goes by Ajaccio, whose bee it cannot give', () => {
   for (const id of [0, 7, 14]) { const { sheet, next } = setup([{ ...WHEEL, id }]); next(true); assert.ok(!sheet.all('li').some(({ textContent }) => textContent === 'Ajaccio')); }
 });
 test('a sister who arrives brings no object, and a wheel may have nothing left', () => {
   const { next, words, leave } = setup([{ ...ARRIVED, item: null, first: false }, { ...WHEEL, gift: null }]);
-  next(true); assert.match(words(), /sa carte est déjà rangée/);
-  leave(); next(true); assert.match(words(), /Tu as déjà tout/);
+  next(true); assert.match(words(), /Sa carte est déjà rangée/);
+  leave(); next(true); assert.match(words(), /Collection complète/);
 });
 test('the wheel ends by itself, or at a touch; closed while it turns, it still says what it gave', () => {
   mock.timers.enable({ apis: ['setTimeout'] });

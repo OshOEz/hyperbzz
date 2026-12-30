@@ -35,21 +35,21 @@ test('she leaves with her card, a seat, and no bee of her town on her way: or th
 });
 test('the bar stops when it is full, and says that the level waits at the next village', () => {
   const at = (level: number, km: number, nextAt: number | null) => { const { share, words } = progressOf(fr, 'fr', { level, km, nextAt }); return [share, words.replaceAll('\u202f', ' ')]; };
-  assert.deepEqual(at(1, 25, 100), [0.25, 'Encore 75 km avant « Voyageuse ».']);
-  assert.deepEqual(at(1, 99.5, 100)[1], 'Encore 1 km avant « Voyageuse ».');
-  assert.deepEqual(at(2, 1800, 1500), [1, 'C’est gagné\u00a0: « Globe-butineuse » au prochain village.']);
+  assert.deepEqual(at(1, 25, 100), [0.25, '« Voyageuse » dans 75 km']);
+  assert.deepEqual(at(1, 99.5, 100)[1], '« Voyageuse » dans 1 km');
+  assert.deepEqual(at(2, 1800, 1500), [1, '« Globe-butineuse » au prochain village']);
   assert.deepEqual(at(5, 20_000, null), [1, fr['profile.last']]);
 });
 test('the profile tells the level and the totals, never the key, which is on the passport only', async () => {
   const { open, text, touch, credits } = setup();
   await open();
-  for (const words of ['Miellette', 'Voyageuse', 'Niveau 2', '820 / 1 500 km', 'Encore 680 km', 'Temps de vol31 h 30', 'Villages visités9', 'Objets dans le Sac1', 'Abeilles4']) assert.ok(text().includes(words), `« ${words} » in « ${text()} »`);
+  for (const words of ['Miellette', 'Voyageuse', 'Niveau 2', '820 / 1 500 km', 'dans 680 km', 'Temps de vol31 h 30', 'Villages visités9', 'Objets dans le Sac1', 'Abeilles4']) assert.ok(text().includes(words), `« ${words} » in « ${text()} »`);
   assert.ok(!text().includes('0123'));
   touch('Crédits'); assert.equal(credits(), 1);
   touch('Mon passeport'); await settle();
   assert.ok(text().includes('0123 4567 8901 2345'));
   touch('Retour au profil');
-  assert.ok(text().includes('Encore 680 km') && !text().includes('0123'));
+  assert.ok(text().includes('dans 680 km') && !text().includes('0123'));
 });
 test('the passport reads the name with the key: another tab may have opened another hive', async () => {
   let now: Player | null = player();
@@ -79,7 +79,7 @@ test('the album has 36 cells whose standing is a word, and a touch on one opens 
   assert.deepEqual(['Lucie', 'Flo', 'Mélissa', 'Élodie', 'Corse', 'Bretagne'].map(said), ['LucieLyonArrivée', 'FloParisEn route', 'MélissaMarseilleArrivée, une sœur en route', 'ÉlodieNantesCarte reçue', 'CorseBientôt, par la mer', 'BretagneInconnue']);
   assert.ok(!text().includes('Fanny')); // of Rennes, closed: the card gives nothing away
   touch('Mélissa');
-  for (const words of ['Mélissa : arrivée le 3 mai, 120 km', 'Mélissa 2 : à l’auberge, 120 km', 'Boules de pétanque', fr['error.on-her-way']]) assert.ok(text().includes(words), `« ${words} » in « ${text()} »`);
+  for (const words of ['Arrivée le 3 mai · 120 km', 'À l’auberge · 120 km', 'Boules de pétanque']) assert.ok(text().includes(words), `« ${words} » in « ${text()} »`);
   assert.equal(page.body.all('dialog').filter(({ open }) => open).length, 1);
   touch('Retour à l’album');
   assert.equal(page.activeElement?.textContent, said('Mélissa'));
@@ -87,7 +87,7 @@ test('the album has 36 cells whose standing is a word, and a touch on one opens 
 test('the album opens at once too, with its way back to the profile', async () => {
   const { openAlbum, cells, touch, text } = setup();
   await openAlbum(); assert.equal(cells().length, 36);
-  touch('Retour au profil'); assert.ok(text().includes('Encore 680 km'));
+  touch('Retour au profil'); assert.ok(text().includes('dans 680 km'));
 });
 test('a card just received has a class of its own, not the one of the cards of the talk; it opens at once too, from the talk', async () => {
   const { openAlbum, openCard, cells, sheet, text, touch, sent } = setup();

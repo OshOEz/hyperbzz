@@ -61,3 +61,18 @@ jump) »
 - Des panneaux ou une pièce du décor gênent la vue de l'auberge à Limoges, à Besançon et à Nîmes.
 - La crème solaire de Nice ne se voit pas de dos, et le pansement de Limoges se voit peu.
 - Pour un joueur daltonien, les pelages de Marseille et d'Aix-en-Provence se ressemblent.
+
+## 7. L'interface, sa liste du 2026-12-30
+
+Sa note et ses captures annotées. Les textes sont faits (« Textes de l'interface », section 4 du
+[document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md)) ; il reste :
+
+- **Recentrer tout seul** : quand la vue est tournée et que personne ne la touche pendant 10 s, une jauge circulaire se remplit autour de « Recentrer » ; au bout,
+  la vue revient doucement (**camera easing**). Un geste remet la jauge à zéro (choix de l'agent).
+- **« Recentrer » en bas à gauche.**
+- **Enlever « Tube » de l'écran du paysage.** Où le mettre reste à trancher ; piste de l'agent : dans « Paramètres », avec Texture et Poly.
+- **Un peu d'irrégularité dans son vol**, légère et douce : une dérive lente de sa position et de son inclinaison (**low-frequency noise**), sans toucher au trajet.
+  Sa note dit « Tropi » : lu « entropie ».
+- **Refaire l'accueil des nouveaux joueurs** (« onboarding »).
+- **« Voir si on peut utiliser blood pour refaire le jeu des abeilles »** : mot dicté, sens à lui demander.
+- **La carte du choix de la halte** : il l'a entourée en entier, sans dire pourquoi. À lui demander ; l'agent y voit un grand vide à gauche et des noms loin de leur point.

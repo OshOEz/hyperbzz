@@ -49,7 +49,7 @@ test('without a card there is one answer, which leaves; the explanation comes on
   answers().all('button')[0].click();
   assert.equal(sheet.open, false);
   const alone = opened('nobody'); await alone.open();
-  assert.match(alone.sheet.textContent, /personne à qui parler/);
+  assert.match(alone.sheet.textContent, /Personne ici/);
 });
 test('an answer that was lost, or that came to a closed sheet, is still owed, until its words are shown', async () => {
   const lost = opened('offline'); assert.equal(lost.talk.owed, false);
