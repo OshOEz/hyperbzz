@@ -1,5 +1,5 @@
 [
-  { "id": "moulins", "s": 0, "name": "Jacquemart-au-Nectar", "place": "Moulins", "kind": "barge" },
+  { "id": "moulins", "s": 0, "name": "Jacquemart-au-Nectar", "place": "Moulins", "kind": "stilts" },
   { "id": "neuilly-le-real", "s": 16000, "name": "Barreaux-de-Cire", "place": "Neuilly-le-Réal", "kind": "clearing" },
   { "id": "saint-pourcain-sur-besbre", "s": 31720, "name": "Deux-Châteaux-au-Miel", "place": "Saint-Pourçain-sur-Besbre", "kind": "air" },
   { "id": "diou", "s": 47080, "name": "Canal-des-Butineuses", "place": "Diou", "kind": "ledge" },
