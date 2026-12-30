@@ -56,6 +56,12 @@ sur `geo.api.gouv.fr` le 2026-12-28, coordonnées reprises de `reseau.json`.
 Le trajet de chaque ville ouverte, de la ville à Valensole : ses lignes bout à bout, avec le mètre où l'on entre sur chacune et celui où on la quitte, et sa version. `commun/journey.ts` les
 assemble, d'après la règle de [c3-jonctions.md](../docs/explorations/c3-jonctions.md). `from` se calcule : le point le plus proche de la fin de la ligne d'avant, ou le village à moins de 100 m. Un essai le vérifie.
 
+## `villages-3d.json`
+
+Les villages d'abeilles à faire en 3D : leurs lieux possibles et leur avancement, `done` étapes sur les neuf du skill `creer-village`.
+Il se corrige à la main, à chaque étape finie ; le panneau du mainteneur le montre, le jeu ne le lit pas. Une ville citée a les
+coordonnées de `reseau.json` ; `fixed` dit une place plus précise, une halte d'une ligne (`halt`) ou le lieu choisi (`site`).
+
 ## `lignes/lyon-valensole/`
 
 Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-valensole`.

@@ -118,6 +118,9 @@ test('with a site she rests at its inn, on the ground, seen from no lower than s
   scene.zoom(9); show(rest, 0.02); near(away(seat), 6);
   const stays = () => { const boxes = things().inn.children[0] as InstancedMesh, at = new Matrix4(); let none = 0; for (let i = 0; i < boxes.count; i++) { boxes.getMatrixAt(i, at); if (!at.elements[0] && !at.elements[5]) none++; } return none; };
   assert.equal(stays(), 2); // it stands: nothing holds it from above
+  const { length } = things().inn.children.filter(({ visible }) => visible), feet = () => (things().rest as Object3D[])[1].position.y, floor = feet();
+  show({ ...rest, station: { ...rest.station, modelled: true } }); assert.ok(stays() > 2); assert.equal(things().inn.children.filter(({ visible }) => visible).length, length - 1); near(floor - feet(), site.homes[0].air); // no chalet, and the neighbour on the ground
+  show(rest); assert.equal(stays(), 2);
   show({ rest: 'coffee' }); assert.deepEqual([stays(), village().visible], [0, false]); stands(things().bee, placeAt(line, S, INN)); // without a site, as before
   show(rest, 0, 'tunnel'); assert.equal(village().visible, true);
 });
@@ -136,6 +139,14 @@ test('at rest the view stops where a tree would stand in it, even when the fligh
   const turned = () => { show({ s: 0, rest: 'coffee', station }); const angle = Math.atan2(view.position.x - (seat.x - origin.x), view.position.z - (origin.y - seat.y)) - yawOf(seat); return Math.round(Math.atan2(Math.sin(angle), Math.cos(angle)) * 180 / Math.PI - 0.5 * 180 / Math.PI); };
   show({}); scene.turn(400, 0); show({}); assert.ok(Math.abs(turned() - 60) <= 1, `${turned()}`); // 149 degrees in flight
   scene.turn(400, 0); assert.ok(Math.abs(turned() - 60) <= 1); scene.turn(-2000, 0); assert.ok(Math.abs(turned() + 90) <= 1, `${turned()}`);
+});
+test('at a halt with a village of ours, the view at rest is the one its site says; a drag leaves it, the way back gives it again, and her mirror has the usual one', t => {
+  t.after(() => scene.recentre());
+  const { entraigues: site } = known as unknown as Sites, station = { s: 0, name: 'Pollen-les-Melons', kind: 'clearing' as const, site }, seat = placeAt(line, 0, innOf(site)), at = { s: 0, rest: 'coffee' as const, station };
+  const turned = (moment: Partial<Moment> = {}) => { show({ ...at, ...moment }); const angle = Math.atan2(view.position.x - (seat.x - origin.x), view.position.z - (origin.y - seat.y)) - yawOf(seat); return Math.round(Math.atan2(Math.sin(angle), Math.cos(angle)) * 180 / Math.PI - 0.5 * 180 / Math.PI); };
+  assert.ok(Math.abs(turned() - site.faces![0]) <= 1 && !scene.turned, `${turned()}`);
+  scene.turn(100, 0); assert.ok(Math.abs(turned() - site.faces![0] - 37) <= 1, `${turned()}`);
+  scene.recentre(); assert.ok(Math.abs(turned() - site.faces![0]) <= 1); assert.ok(Math.abs(turned({ dressing: true })) <= 1, `${turned({ dressing: true })}`);
 });
 test('a village in the air keeps the low view and the stays of an inn that hangs alone, but not its far view', t => {
   t.after(() => scene.recentre());
@@ -171,7 +182,7 @@ test('on a boat she, her inn, the village and its neighbour roll as one, only on
   assert.equal(lean(picture(scene, {}, 0).inn), 0); for (let i = 0; i < 100; i++) assert.equal(lean(picture(scene, {}).inn), 0); // `scene` was opened with less motion
 });
 test('an inn of fortune does not hang where it would touch a roof', () => {
-  const s = 185_971;
+  const s = 120_060;
   show({ s, rest: 'coffee' }); assert.ok(clearAt(line, s) < s); stands(things().inn, placeAt(line, clearAt(line, s), INN)); stands(things().bee, placeAt(line, clearAt(line, s), INN));
 });
 test('the free flight has the zoom and not the turn, and both its ways in and out give the usual view back', () => {
@@ -351,23 +362,25 @@ test('a tile of one mesh that is behind the view is not drawn', async t => {
 test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {
   published = true; t.after(() => { published = false; });
   const { createScene } = await import('./scene.ts');
-  /** All that the picture and its shadow map may draw, over the lavender of the plateau and with its real tiles. */
+  /** All that the picture and its shadow map may draw, over the lavender of the plateau, beside its village and with its real tiles. */
   const look = async (textured: boolean) => {
-    const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length - 1100, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [];
+    const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [], village: string[] = [];
     let triangles = 0;
     for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
     drawn.traverseVisible(object => {
       const { geometry, material, count = 1, castShadow } = object as InstancedMesh;
       if (!geometry) return;
+      if (['earth', 'solid'].includes(object.name)) village.push(object.name);
       const each = (geometry.index ?? geometry.attributes.position).count / 3 * count;
       triangles += each; materials.add([material].flat()[0].uuid);
       meshes.push(`${[material].flat()[0].type} ${object.parent!.children.indexOf(object)} ${each} ${castShadow}`);
     });
     other.dispose();
-    return { triangles, materials: materials.size, meshes: meshes.sort() };
+    return { triangles, materials: materials.size, meshes: meshes.sort(), village: village.sort() };
   };
   const poly = await look(false);
   assert.ok(poly.triangles > 200_000 && poly.meshes.length > 40, `${poly.triangles} triangles, ${poly.meshes.length} meshes`);
+  assert.deepEqual(poly.village, ['earth', 'solid']); // the village of the plateau is there, its ground too
   assert.deepEqual(await look(true), poly);
 });
 test('the picture of the warm-up casts with every material that a tile casts with: no shader is left to compile in flight', async t => {

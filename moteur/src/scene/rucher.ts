@@ -15,15 +15,15 @@ import { INK, bar, home } from './planks.ts';
 import { ON_BOARD, cutOut } from './station.ts';
 import { DARK, WOOD, joinery, type Box } from './terrace.ts';
 
-/** The middle of its deck, in Lambert-93: 17 m ahead of where the free flight starts and 10.5 m lower, over the grass between the first houses. `heading`: that of the start, so that its front faces who comes out. */
-export const RUCHER = { x: 939_621.6, y: 6_309_060.9, z: 588.95, heading: 212.5 };
+/** The middle of its deck, in Lambert-93: 17 m ahead of where the free flight starts and 5.2 m lower, over the edge of the plateau. `heading`: that of the start, so that its front faces who comes out, and the mill stands beside it, 7 degrees to the right. */
+export const RUCHER = { x: 936_790.5, y: 6_309_731.9, z: 580.2, heading: 346.6 };
 /** Metres from her, further than which it is not drawn: it would be a few pixels high (choix de l'agent). */
 const SEEN = 160;
 export const seesRucher = ({ x, y }: { x: number; y: number }): boolean => Math.hypot(x - RUCHER.x, y - RUCHER.y) < SEEN;
 /** What it adds to a picture, shadows included, with five bees who all wear the heaviest object there is. A test holds it to the real meshes. */
 export const RUCHER_COST = { calls: 5 + GUESTS, triangles: 11_000 };
 
-const AIR = 8.6; // metres, from the deck to the ground
+const AIR = 2; // metres, from the deck to the feet of its posts, in the ground
 const SIGN = { x: 0.55, y: 1.95, z: -1.5, width: 1.95, height: 1.3 };
 /** Every box, around the middle of the deck: x right, y up, z towards who comes. */
 export function* piecesOfRucher(): Generator<Box> {

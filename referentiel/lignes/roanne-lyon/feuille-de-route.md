@@ -3,11 +3,12 @@
 **L'idée** : changer de mer. On remonte la Loire par ses gorges, on passe la montagne à près de 800 m, là où l'eau cesse d'aller à l'Atlantique,
 puis on descend avec la Turdine vers la Méditerranée et l'on entre dans Lyon par le chemin de l'eau romaine, des arcades de Beaunant à Fourvière.
 
-103 km, soit 1,57 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+103,7 km, soit 1,56 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont du Coteau, sur la Loire, à Roanne. On part vers l'amont : l'aval est laissé à la route qui arrive de Moulins.
-- **Arrivée** : le premier point de la ligne `lyon-valensole`, place Bellecour. On y arrive par le nord, en passant la
-  Saône juste en amont du pont Bonaparte : la ligne suivante repart vers le sud, presque sans tourner.
+- **Arrivée** : le premier point de la ligne `lyon-valensole`, sur le Rhône, en aval du pont de la Guillotière. On passe la Saône juste en amont du pont Bonaparte, puis
+  la presqu'île par Bellecour, et l'on descend le Rhône. La fin, depuis le km 102,6, a été redessinée le 2026-12-29 (choix de l'agent) : la ligne suivante part
+  maintenant de là.
 
 ## Les tronçons
 
@@ -23,9 +24,9 @@ puis on descend avec la Turdine vers la Méditerranée et l'on entre dans Lyon p
 | 75 | 81,7 | Les coteaux : Éveux, le couvent de la Tourette, Lentilly. Pas de fil |
 | 81,7 | 92,9 | **Le ruisseau de Charbonnières**, vers l'aval : les bois de Lacroix-Laval, Charbonnières-les-Bains, le pont d'Alaï, jusqu'à l'Yzeron |
 | 92,9 | 96,3 | Francheville, puis l'aqueduc romain du Gier : le Plat de l'Air, où la ligne fait presque demi-tour (122° en 600 m, vers le km 95), et Beaunant. L'IGN n'a pas de ligne pour cet aqueduc : il ne peut pas être un fil |
-| 96,3 | 103 | Lyon par la colline : Sainte-Foy, Saint-Irénée, les théâtres romains, Fourvière, la cathédrale Saint-Jean, la Saône, le quartier des Célestins, Bellecour |
+| 96,3 | 103,7 | Lyon par la colline : Sainte-Foy, Saint-Irénée, les théâtres romains, Fourvière, la cathédrale Saint-Jean, la Saône, le quartier des Célestins, Bellecour, le Rhône |
 
-Le contrôle compte comme suivis les 77 % de la route, ville à part, où un même fil reste à moins de 400 m pendant 2 km au moins : la Loire 31 %, la
+Le contrôle compte comme suivis les 76 % de la route, ville à part, où un même fil reste à moins de 400 m pendant 2 km au moins : la Loire 31 %, la
 Turdine 25 %, le ruisseau de Charbonnières 12 %, le Bernand 6 % de la longueur totale. La plus longue droite fait 1,8 km.
 
 Une traversée de ville est déclarée, 3,6 km : Lyon, de l'église Sainte-Foy au pont Bonaparte (km 99 à 102,6). Roanne et Tarare ne le sont pas :
@@ -81,7 +82,7 @@ l'IGN. Le jeu ne le montre pas toujours : les vestiges de l'aqueduc romain (km 9
 | 101,8 | Théâtres romains de Fourvière | 39 m | Les gradins dans la pente |
 | 102,1 | Basilique Notre-Dame de Fourvière | 108 m | La basilique au bord de la colline, tout Lyon en bas |
 | 102,5 | Cathédrale Saint-Jean | 19 m | La cathédrale au pied de la colline, au bord de la Saône |
-| 102,6 | Pont Bonaparte | 136 m | Le pont, en aval, pendant qu'on passe la Saône |
+| 102,6 | Pont Bonaparte | 113 m | Le pont, en aval, pendant qu'on passe la Saône |
 
 ## Les villages d'abeilles
 
@@ -96,9 +97,9 @@ arbres que la fabrique y a lus. Ses trois maisons sont en amont, sur l'eau.
 | 41,7 | Viaduc-des-Essaims | Sainte-Colombe-sur-Gand | `clearing` | `air` | Dans un pré au fond du vallon du Bernand, 52 m sous la ligne, 200 m avant le viaduc de Pont Marteau |
 | 63,1 | Tour-d’Alvéoles | Vindry-sur-Turdine | `roofs` | `clearing`, `air` | Sur les toits de Pontcharra, au bord de la Turdine, entre l'église et la tour |
 | 86,7 | Futaie-de-Propolis | La Tour-de-Salvagny | `canopy` | `clearing`, `roofs`, `ledge`, `air` | Dans les grands arbres, 200 m avant le château de Lacroix-Laval et son parc ; la propolis vient de la résine des arbres. Une voie ferrée passe à 7 m du plancher le plus proche |
-| 103 | Traboule-Miel | Lyon | arrivée | | La place Bellecour ; premier village de `lyon-valensole` |
+| 103,7 | Traboule-Miel | Lyon | arrivée | | Sur le Rhône, en aval du pont de la Guillotière ; premier village de `lyon-valensole` |
 
-Les écarts entre deux villages : 24,7 ; 17 ; 21,4 ; 23,6 ; 16,3 km. Tarare et L'Arbresle n'ont pas de gare : un sixième village les aurait servies, mais
+Les écarts entre deux villages : 24,7 ; 17 ; 21,4 ; 23,6 ; 17 km. Tarare et L'Arbresle n'ont pas de gare : un sixième village les aurait servies, mais
 il aurait fallu en serrer quatre à 15 km les uns des autres, loin de la tour de Pontcharra et de la vieille ville de L'Arbresle.
 
 | | Obtenu | Pour 4 à 7 villages |

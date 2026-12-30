@@ -24,7 +24,7 @@ export type Tile = {
   sources: string[]; ground: Grid;
   buildings: { kind: string; height: number; rings: Point[][] }[];
   streams: { kind: string; permanent: boolean; width: string; flow: string; line: Point[] }[]; // points run downstream
-  basins: { kind: string; permanent: boolean; rings: Point[][] }[];
+  basins: { kind: string; permanent: boolean; rings: Point[][]; up?: number }[]; // `up`: the altitude of the water of a village of ours. That of IGN lies on its relief
   crops: { code: string; axis: number; rings: Point[][] }[]; // axis of the rows: degrees from east towards north, under 180
   woods: { kind: string; height: number; trees: number; rings: Point[][] }[];
   hedges: { height: number; trees: number; line: Point[] }[];
@@ -37,14 +37,25 @@ export const tileKey = (x: number, y: number): string => `${x}_${y}`;
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
-/** Heights on a square grid, row by row from the north-west corner. (x, y) is the south-west corner. */
+/** A finer relief over a part of a tile. `sizes`, cell by cell: the side in cells of the square that is drawn there, whose heights all lie on its two facets; 0 where there is none, and the tile shows. */
+export type Finer = { grid: Grid; sizes: Uint8Array };
+/** Heights on a square grid, row by row from the north-west corner. (x, y) is the south-west corner. Under what is `finer`, its own readings go down: only its mesh reads them. */
 export class Grid {
+  readonly finer?: Finer;
   readonly x: number; readonly y: number; readonly step: number; readonly cols: number; readonly rows: number; readonly z: Float32Array;
-  constructor(x: number, y: number, step: number, cols: number, z: Float32Array) {
+  constructor(x: number, y: number, step: number, cols: number, z: Float32Array, finer?: Finer) {
+    if (finer) this.finer = finer;
     this.x = x; this.y = y; this.step = step; this.cols = cols; this.rows = z.length / cols; this.z = z;
+  }
+  /** Whether a finer relief is drawn over it there. */
+  hidden(x: number, y: number): boolean {
+    if (!this.finer) return false;
+    const { grid, sizes } = this.finer, i = Math.floor((x - grid.x) / grid.step), j = Math.floor(grid.rows - 1 - (y - grid.y) / grid.step);
+    return i >= 0 && j >= 0 && i < grid.cols - 1 && j < grid.rows - 1 && sizes[j * (grid.cols - 1) + i] > 0;
   }
   /** Two triangles per cell, split from its north-west to its south-east corner: a mesh must split them the same way. */
   height(x: number, y: number): number {
+    if (this.hidden(x, y)) return this.finer!.grid.height(x, y);
     const { cols, rows, step, z } = this;
     const u = clamp((x - this.x) / step, 0, cols - 1), v = clamp(rows - 1 - (y - this.y) / step, 0, rows - 1);
     const i = Math.min(Math.floor(u), cols - 2), j = Math.min(Math.floor(v), rows - 2), a = u - i, b = v - j, k = j * cols + i;

@@ -16,7 +16,7 @@ export type Words = 'nofly' | 'step' | 'floor0' | 'floor1' | 'floor2' | 'floor3'
 export type Board = { at: Place; faces: 'back' | 'right'; words: Words };
 /**
  * Every box is in the axes of the station, x to the right of the line, y up, z behind: a `Place` [right, up, ahead] is at [right, up, -ahead]. The village draws the homes, their floors and the emblem by itself.
- * The site they are given has only the homes that are drawn, and no `ride` in the air.
+ * The site they are given has only the homes that are drawn, none at a modelled halt, where the emblem is not drawn either; and no `ride` in the air.
  */
 export type Look = {
   /** `haltOf` gives the site only then: until its file is done, a village hangs as it does today. */
