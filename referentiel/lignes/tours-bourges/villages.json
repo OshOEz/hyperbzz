@@ -5,11 +5,11 @@
   { "id": "chedigny", "s": 56580, "name": "Rosiers-de-Miel", "place": "Chédigny", "kind": "roofs" },
   { "id": "loches", "s": 71580, "name": "Logis-de-Cire", "place": "Loches", "kind": "air" },
   { "id": "montresor", "s": 91940, "name": "Trésor-de-Miel", "place": "Montrésor", "kind": "clearing" },
-  { "id": "villentrois", "s": 107120, "name": "Étang-aux-Butineuses", "place": "Villentrois-Faverolles-en-Berry", "kind": "canopy" },
+  { "id": "villentrois", "s": 107100, "name": "Étang-aux-Butineuses", "place": "Villentrois-Faverolles-en-Berry", "kind": "canopy" },
   { "id": "valencay", "s": 125500, "name": "Dômes-de-Cire", "place": "Valençay", "kind": "clearing" },
   { "id": "chabris", "s": 141000, "name": "Cher-Essaim", "place": "Chabris", "kind": "stilts" },
   { "id": "mennetou", "s": 157460, "name": "Porte-de-Propolis", "place": "Mennetou-sur-Cher", "kind": "roofs" },
-  { "id": "vierzon", "s": 175980, "name": "Porcelaine-de-Miel", "place": "Vierzon", "kind": "ledge" },
+  { "id": "vierzon", "s": 175985, "name": "Porcelaine-de-Miel", "place": "Vierzon", "kind": "ledge" },
   { "id": "mehun", "s": 191380, "name": "Conte-de-Miel", "place": "Mehun-sur-Yèvre", "kind": "roofs" },
-  { "id": "bourges", "s": 208451.0, "name": "Vitrail-de-Miel", "place": "Bourges", "end": true }
+  { "id": "bourges", "s": 208455.2, "name": "Vitrail-de-Miel", "place": "Bourges", "end": true }
 ]
