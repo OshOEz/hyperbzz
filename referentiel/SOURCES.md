@@ -321,7 +321,6 @@ sur son emprise, arrondie au demi-mètre. Ne sont corrigés que les plus visible
 | `1016_6292` | 1016240, 6292295, une église, `nice-valensole` km 41,4 | 24 m | 12 m |
 | `1016_6292` | 1016063, 6292125, `nice-valensole` km 41,5 | 21 m | 11,5 m |
 | `1010_6290` | 1010752, 6290967, `nice-valensole` km 47,5 | 14 m | 4,5 m |
-| `958_6310` | 958964, 6310621, `nice-valensole` km 139,8 | 21 m | 11,5 m |
 | `937_6230` | 937189, 6230415, `toulon-valensole` km 2,1 | 17 m | 7 m |
 | `945_6238` | 945622, 6238577, `toulon-valensole` km 15,7 | 15,5 m | 5,5 m |
 | `945_6239` | 945848, 6239571, `toulon-valensole` km 16,8 | 14,5 m | 4,5 m |
