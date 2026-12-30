@@ -113,7 +113,7 @@ Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées p
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
 | 0 | Vitrail-de-Miel | Bourges | `clearing` | `roofs`, `canopy` | Le nœud, au pied de la cathédrale et de ses vitraux |
-| 16,8 | Nénuphar-au-Nectar | Saint-Just | `canopy` | `clearing` | Dans les arbres des deux rives du canal de Berry, sous le village |
+| 16,8 | Nénuphar-au-Nectar | Saint-Just | `canopy` | `clearing` | Dans les arbres des deux rives de l'Auron, sous le village |
 | 32,1 | Cadran-d’Alvéoles | Dun-sur-Auron | `roofs` | aucune | Sur les toits de la vieille ville, à une centaine de mètres de la tour de l'Horloge |
 | 48,6 | Dentelle-de-Cire | Meillant | `clearing` | `canopy` | Au bord du parc du château, dont la tour est sculptée comme une dentelle |
 | 64,8 | Théâtre-des-Essaims | Drevant | `air` | `clearing`, `stilts` | Suspendu à 30 m au-dessus du canal, le théâtre romain à côté |
@@ -132,4 +132,4 @@ Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées p
 - **Neuf villages, pour six au moins** : un près de chaque grand lieu. Les écarts vont de 15,0 à 17,3 km.
 - **Les voisins** : `orleans-bourges` et `tours-bourges` ne doivent pas finir par une clairière, et `moulins-roanne` ne doit pas commencer dans les arbres. Aucune des trois n'a encore ses villages.
 
-Dit de mémoire, donc à vérifier avant de l'écrire dans le jeu : le jacquemart de Moulins et les nénuphars du canal, que disent les noms des villages.
+Dit de mémoire, donc à vérifier avant de l'écrire dans le jeu : le jacquemart de Moulins et les nénuphars de l'Auron, que disent les noms des villages.
