@@ -77,7 +77,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
 | 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
 | 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
-| 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
+| 14 Vosges | coteau de vignes au sud de Kaysersberg (1 018 220 ; 6 789 760), retenu par l'Architecte | `strasbourg-mulhouse` 78,6 | 300 m | 70° | **forte** | `kaysersberg` +0,9 km | les trois terrasses, les murs, les rangs de vigne, des sapins ; le sommet boisé est 3° trop haut |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
 | 15 Estuaire | baie de Txingudi, à Hendaye (312 961 ; 6 263 479) | Bayonne–Pau, à prolonger | | | forte, mesuré sans carreau | | le quai et le bassin, les pins devant Hendaye, le lointain côté Espagne |
 | 11 Craie | plateau de Varengeville (554 749 ; 6 981 752) | Dieppe–Rouen, à construire | | | forte, mesuré sans carreau | | la falaise à pic, les haies qui cachent les maisons du sud |
@@ -226,7 +226,7 @@ Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coord
 
 | Village | La photo exige | 1re zone | 2e zone |
 |---|---|---|---|
-| 14 Vosges | coteau de vignes en terrasses, grès rose, forêt de sapins au-dessus, vallée à gauche | **Guebwiller** (7,21 ; 47,91) : vignes très pentues sur murs de grès rose, forêt au-dessus | Andlau (7,42 ; 48,39), sous les châteaux |
+| 14 Vosges | coteau de vignes en terrasses, grès rose, forêt de sapins au-dessus, vallée à gauche | **Coteau au sud de Kaysersberg** (7,279 ; 48,131), mesuré sur les carreaux le 2026-12-30 ; Guebwiller (7,21 ; 47,91) est écarté, la ligne n'y passe pas. Comparaison dans la fiche [14-vosges](14-vosges.md) | Andlau (1 026 420 ; 6 819 480), mais la halte quitterait le mont Sainte-Odile |
 | 18 Occitanie | étang à gauche avec îlots, garrigue rocheuse à droite, chaîne basse au loin | **Peyriac-de-Mer**, étang de Bages-Sigean (2,96 ; 43,09) | Leucate, côté étang (3,03 ; 42,91) |
 | 15 Estuaire | bassin de pierre, eau à droite, bancs de sable, pins et vignes, Pyrénées au fond | **Hendaye**, baie de Txingudi (−1,78 ; 43,36), 25 km au sud-ouest de Bayonne | Talmont-sur-Gironde (−0,91 ; 45,54), sans montagne |
 | 11 Craie | falaises blanches à droite et au fond, mer, prairie et pommiers sur le plateau | **Varengeville-sur-Mer** (1,00 ; 49,91), à 8 km de Dieppe | Étretat (0,20 ; 49,71), loin des lignes prévues |
