@@ -825,21 +825,29 @@ y voit un toit à 10 m ou plus, sauf sur des voisins plus bas, relevés avec eux
 | `782_6792` | 782098, 6792064, un bâtiment d’activité, `troyes-auxerre` km 9,5 | 2 m | 12,5 m |
 | `769_6772` | 769767, 6772099, `troyes-auxerre` km 38,3 | 0 m | 10 m |
 
-De même, le 2026-12-30, sur `rennes-angers` et `caen-le-mans` : la BD TOPO donne à ces bâtiments au moins 7 m de trop. Chacun prend la hauteur médiane du toit au LiDAR HD, comptée depuis le sol moyen
-du bâtiment et arrondie au demi-mètre.
+De même, le 2026-12-30, sur `rennes-angers`, `caen-le-mans` et au départ de `le-mans-tours` : la BD TOPO donne à ces bâtiments au moins 5 m de trop. Chacun prend la hauteur médiane du toit au
+LiDAR HD, comptée depuis le sol moyen du bâtiment et arrondie au demi-mètre.
 
 | Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
 |---|---|---|---|
 | `454_6903` | 454764, 6903765, `caen-le-mans` km 0 | 18 m | 8 m |
+| `454_6903` | 454749, 6903739, `caen-le-mans` km 0,1 | 17 m | 9 m |
+| `455_6903` | 455128, 6903714, `caen-le-mans` km 0,2 | 10,5 m | 3 m |
+| `454_6900` | 454313, 6900950, `caen-le-mans` km 3,4 | 11,5 m | 4 m |
 | `489_6774` | 489924, 6774705, `caen-le-mans` km 208 | 14 m | 2,5 m |
 | `490_6772` | 490993, 6772282, `caen-le-mans` km 210,6 | 11,5 m | 2,5 m |
+| `490_6771` | 490919, 6771283, `le-mans-tours` km 0,1 | 18,5 m | 10,5 m |
+| `352_6789` | 352068, 6789036, `rennes-angers` km 0,2 | 13 m | 4 m |
+| `386_6788` | 386329, 6788804, `rennes-angers` km 38,7 | 11,5 m | 6,5 m |
+| `386_6788` | 386325, 6788810, `rennes-angers` km 38,7 | 13 m | 5,5 m |
 | `386_6788` | 386962, 6788731, `rennes-angers` km 39,3 | 13,5 m | 3 m |
+| `422_6754` | 422989, 6754483, `rennes-angers` km 114,7 | 12 m | 4,5 m |
 | `432_6715` | 432084, 6715478, `rennes-angers` km 172,1 | 14 m | 4,5 m |
 | `431_6714` | 431559, 6714259, `rennes-angers` km 173,6 | 21,5 m | 4 m |
 | `431_6714` | 431604, 6714274, `rennes-angers` km 173,6 | 23,5 m | 16 m |
 
 À l'inverse, le même jour, des voisins mitoyens restés au ras du sol contre un immeuble relevé plus haut. Ils prennent la hauteur médiane du LiDAR HD, comptée de la même façon. Celle des bâtiments
-en 654224, 6865798 et en 653330, 6864658 mélange l'immeuble et sa cour : leur contour déborde du toit d'environ un tiers.
+en 654213, 6865786, en 654224, 6865798, en 653330, 6864658 et en 653384, 6864724 mélange l'immeuble et ce qui l'entoure, plus bas : leur contour déborde du toit d'un tiers à deux cinquièmes.
 
 | Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
 |---|---|---|---|
@@ -851,7 +859,7 @@ en 654224, 6865798 et en 653330, 6864658 mélange l'immeuble et sa cour : leur c
 | `653_6864` | 653330, 6864658, `amiens-paris` km 172,3 | 3 m | 17,5 m |
 | `1046_6840` | 1046903, 6840657, `strasbourg-mulhouse` km 4,2 | 0 m | 14,5 m |
 
-Le même jour encore, les autres toits sûrs à moins de 1 km d'une ligne : la BD TOPO les publie sans hauteur, ou à 3 m au plus, et le LiDAR HD y voit un toit à 10 m ou plus, sauf sur des voisins
+Le même jour encore, les autres toits sûrs à environ 1 km d'une ligne ou moins : la BD TOPO les publie sans hauteur, ou à 3 m au plus, et le LiDAR HD y voit un toit à 10 m ou plus, sauf sur des voisins
 mitoyens plus bas, relevés avec eux. Ils prennent sa hauteur médiane, comptée de la même façon.
 
 | Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
@@ -1220,6 +1228,8 @@ mitoyens plus bas, relevés avec eux. Ils prennent sa hauteur médiane, comptée
 | `642_6862` | 642946, 6862415, un bâtiment d’activité, `rouen-paris` km 162,9 | 0 m | 16 m |
 | `642_6862` | 642943, 6862388, un bâtiment d’activité, `rouen-paris` km 162,9 | 0 m | 16 m |
 | `642_6862` | 642987, 6862397, un bâtiment d’activité, `rouen-paris` km 162,9 | 0 m | 17 m |
+| `642_6862` | 642940, 6862358, un bâtiment d’activité, `rouen-paris` km 162,9 | 0 m | 13,5 m |
+| `642_6862` | 642950, 6862445, un bâtiment d’activité, `rouen-paris` km 162,9 | 0 m | 12,5 m |
 | `643_6862` | 643114, 6862657, `rouen-paris` km 163 | 0 m | 16 m |
 | `644_6864` | 644151, 6864415, `rouen-paris` km 164,7 | 0 m | 17,5 m |
 | `644_6864` | 644040, 6864418, `rouen-paris` km 164,7 | 0 m | 14,5 m |
