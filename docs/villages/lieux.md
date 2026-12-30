@@ -74,7 +74,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 10 Beffroi | langue de terre du canal de la Deûle (692 421 ; 7 048 070), posé | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
-| 17 Alpes | Roc de Chère, lac d'Annecy (947 625 ; 6 531 975) | Annecy–Chambéry, à construire | | | forte, mesuré sans carreau | | la neige des sommets, les terrasses |
+| 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
 | 19 Calanque | lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928), retenu par l'Architecte | `nice-valensole` 135 | 267 m | 203° | moyenne à forte | Aiguines +1,58 km ; Roumoules +1,86 km | le versant blanc, le cap, les terrasses : presque tout est du remblai |
 | 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
@@ -183,9 +183,11 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. Sisteron (934 500 ; 6 348 980)**, km 61,4, voie à 687 m, façade 75°, regard 255°. Eau à 17 m, 6 m plus bas, large de 130 m ; versant de +99 m à gauche avec des barres de 44 m ; montagnes de +1 028 m à 13 km, 4,4°. Un bâtiment dans le champ, à 181 m au plus près.
 - **B. Lac de Curbans (940 420 ; 6 373 900)**, km 19,9, voie à 111 m, façade 225°, regard 45°. Lac à 40 m, large de 200 à 270 m ; vrais grands sommets, +2 010 m à 38 km, 3 à 4° ; mais ni versant ni sapins.
-- **C. Roc de Chère, lac d'Annecy (947 625 ; 6 531 975)**, 5 km environ au sud de la halte d'Annecy, regard vers 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Annecy–Chambéry, à construire). Lac à 13 m, 18 m plus bas ; versant raide à
-  gauche ; sommets de 2 224 à 2 351 m à 7,7 km, 12,9° ; aucun bâtiment à moins de 1 097 m. **C'est le lieu à viser** (choix de l'agent) ; il manque la neige et le glacier. Comparé au lac du Chambon et à Serre-Ponçon dans la fiche [17-alpes](17-alpes.md).
-- **Manque en A** : la neige et la taille des sommets. À attendre si la route d'Annecy se construit d'abord.
+- **C. Lac du Sautet, sous Ambel (931 252 ; 6 416 386)**, `grenoble-sisteron` km 60,7, voie à 193 m, façade 332°, regard 152°, mesuré sur les carreaux le 2026-12-30. Lac au pied, large, l'autre rive au ras de l'eau à droite ; versant boisé de 21 à 24° à gauche ; Obiou et Dévoluy au
+  fond à droite, 1 700 à 2 180 m à 5 km, 9 à 15°. Première maison à 323 m, hors du champ. **C'est le lieu retenu** (choix de l'agent) : la halte `sautet` reste au km 60,6, rien ne bouge. Il manque la neige, des sommets plus hauts, et des sapins : le bois est de feuillus.
+- **D. Lac du Sautet, km 62,8 (931 130 ; 6 414 405)**, voie à 51 m, façade 335°, regard 155°, en réserve. Sommets de 14 à 17° à 3,5 km, vrais conifères, aucun bâtiment à 650 m, mais un lac de 100 m de large ; il faudrait déplacer `sautet` de 2,2 km et `etroits` de 1,3 km au moins.
+- **E. Roc de Chère, lac d'Annecy (947 800 ; 6 531 885)** : **écarté**. Voie à 1 447 m au moins, et moins de 10 km de la halte d'Annecy : il faudrait refaire 5 km de ligne, et toutes les lignes sont en service.
+- La comparaison complète est dans la fiche [17-alpes](17-alpes.md).
 
 ## 19 Calanque
 

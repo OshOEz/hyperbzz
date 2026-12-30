@@ -393,11 +393,12 @@ export function relief(ground: Ground, streams: Local['streams'], cover: Cover, 
  * For each point of the finer relief of a village: which way it faces, smoothed over a metre, how far the rock is, in metres (a distance field, by a chamfer transform), and how much of the sky it sees (baked ambient occlusion).
  * The edge of the rock then follows that distance, and no longer the squares.
  */
-function rocky({ grid: { step: s, cols, rows, z: h }, sizes }: NonNullable<Grid['finer']>) {
+function rocky({ grid: { step: s, cols, rows, z: h }, sizes }: NonNullable<Grid['finer']>, sheer: number) {
+  const steep = sheer * STEEP / SHEER;
   const n = cols - 1, far = new Float32Array(h.length).fill(NEARBY), at = (i: number, j: number) => h[clamp(j, 0, rows - 1) * cols + clamp(i, 0, n)];
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) {
     if (!sizes[j * n + i]) continue;
-    const k = j * cols + i, slope = Math.hypot(h[k + 1] - h[k] + h[k + cols + 1] - h[k + cols], h[k + cols] - h[k] + h[k + cols + 1] - h[k + 1]) / (2 * s), here = slope < STEEP ? NEARBY : 1 - smoothstep(STEEP, SHEER, slope);
+    const k = j * cols + i, slope = Math.hypot(h[k + 1] - h[k] + h[k + cols + 1] - h[k + cols], h[k + cols] - h[k] + h[k + cols + 1] - h[k + 1]) / (2 * s), here = slope < steep ? NEARBY : 1 - smoothstep(steep, sheer, slope);
     for (const m of [k, k + 1, k + cols, k + cols + 1]) far[m] = Math.min(far[m], here);
   }
   const read = (i: number, j: number) => (i < 0 || j < 0 || i > n || j >= rows ? Infinity : far[j * cols + i]), aslant = s * Math.SQRT2;
@@ -411,10 +412,10 @@ function rocky({ grid: { step: s, cols, rows, z: h }, sizes }: NonNullable<Grid[
     sky: (i: number, j: number) => 1 - 0.6 * clamp(ring.reduce((sum, [u, v]) => sum + Math.max(0, at(i + u, j + v) - at(i, j)), 0) / 8 / AROUND, 0, 1),
   };
 }
-/** The finer relief around a village, one colour per facet, that of bare ground, or `verge`. uv: how far the rock is, in metres, and how much of the sky is seen; flow: which way the rock faces, see `soil` in scene/materials.ts. Its squares are of many sizes: each one is cut at every corner that the smaller ones have on its edges, or pixels would show through. */
-export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Sheet, verge?: string): void {
+/** The finer relief around a village, one colour per facet, that of bare ground, or `verge`. `sheer`: the slope from which it is all rock. uv: how far the rock is, in metres, and how much of the sky is seen; flow: which way the rock faces, see `soil` in scene/materials.ts. Its squares are of many sizes: each one is cut at every corner that the smaller ones have on its edges, or pixels would show through. */
+export function soil({ grid: { x: west, y: south, finer } }: Ground, sheet: Sheet, verge?: string, sheer = SHEER): void {
   if (!finer) return;
-  const { grid: { x, y, step: s, cols, rows, z: h }, sizes } = finer, { far, normal, sky } = rocky(finer), n = cols - 1, c = new Color(), left = x - west, back = south - y - (rows - 1) * s;
+  const { grid: { x, y, step: s, cols, rows, z: h }, sizes } = finer, { far, normal, sky } = rocky(finer, sheer), n = cols - 1, c = new Color(), left = x - west, back = south - y - (rows - 1) * s;
   const sizeAt = (i: number, j: number) => (i >= 0 && j >= 0 && i < n && j < rows - 1 ? sizes[j * n + i] : 0), at = (i: number, j: number): P => [left + i * s, h[j * cols + i], back + j * s, i, j];
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) {
     const size = sizeAt(i, j);
@@ -525,6 +526,14 @@ function levelOf(ground: Ground, rings: P[][]): number | undefined {
   return beds.filter(bed => Math.abs(bed - level) < 0.15).length > 0.85 * beds.length ? level : undefined;
 }
 const STREAM_WIDTH = 4; // metres: the tile only says "Entre 0 et 5 m"
+const SHALLOW = 7; // metres from the shore of a village: as far as the bed is seen through the water (choix de l'agent)
+/** A shape cut along the squares of a grid, `side` metres wide. */
+function squares(shape: P[], side: number): P[][] {
+  return [0, 1].reduce<P[][]>((parts, k) => parts.flatMap(part => {
+    const at = part.map(p => p[k]), first = Math.floor(Math.min(...at) / side), last = Math.ceil(Math.max(...at) / side);
+    return Array.from({ length: last - first }, (_, i) => clip(clip(part, p => p[k] - (first + i) * side), p => (first + i + 1) * side - p[k])).filter(piece => piece.length > 2 && area(piece) > 1e-3);
+  }), [shape]);
+}
 /** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. */
 export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water: Sheet): void {
   const half = STREAM_WIDTH / 2, wet = waterPen(water);
@@ -537,10 +546,11 @@ export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet,
       if (permanent) strip(ground, part, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet, EVEN);
     }
   }
-  for (const { rings, up } of basins) {
+  for (const { rings, up, shore } of basins) {
     const level = up ?? levelOf(ground, rings);
     if (level === undefined) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
-    else for (const t of triangles(rings)) draw(ground.like({ height: () => level }), t.map(p => [...p, 0, 0, 1, 0]), 0, up === undefined ? 0.2 : 0, wet); // still water is flat: its outline alone is cut in triangles
+    // Still water is flat: its outline alone is cut in triangles. Shallow along the shore of a village: small squares there, whose corners say how deep it is.
+    else for (const t of triangles(rings)) for (const part of shore ? squares(t, SHALLOW / 2) : [t]) draw(ground.like({ height: () => level }), part.map(p => [...p, 0, 0, shore ? lerp(0.3, 1, smoothstep(0, SHALLOW, nearest(p, shore).far)) : 1, 0]), 0, up === undefined ? 0.2 : 0, wet);
   }
 }
 
@@ -551,7 +561,7 @@ export function localise({ ground, sources: _, ...tile }: Tile): Local {
   const point = ([x, y]: Point): Point => [x - ground.x, ground.y - y], ring = (r: Point[]) => r.map(point);
   const lines = <T extends { line: Point[] }>(list: T[]) => list.map(o => ({ ...o, line: ring(o.line) })), shapes = <T extends { rings: Point[][] }>(list: T[]) => list.map(o => ({ ...o, rings: o.rings.map(ring) }));
   return {
-    buildings: shapes(tile.buildings), streams: lines(tile.streams), basins: shapes(tile.basins), crops: shapes(tile.crops), woods: shapes(tile.woods),
+    firs: tile.firs, buildings: shapes(tile.buildings), streams: lines(tile.streams), basins: shapes(tile.basins).map(basin => (basin.shore ? { ...basin, shore: ring(basin.shore) } : basin)), crops: shapes(tile.crops), woods: shapes(tile.woods),
     hedges: lines(tile.hedges), roads: lines(tile.roads), trees: tile.trees.map(({ x, y, height }) => ({ x: x - ground.x, z: ground.y - y, height })),
   };
 }
