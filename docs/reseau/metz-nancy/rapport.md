@@ -73,7 +73,7 @@ Durées : la dernière reprise de la ligne a pris 1 min, celle des carreaux 10 m
 
 ## Les gares
 
-Quatre villages, avec des écarts de 15,7 ; 19,2 ; 22,6 et 16,8 km ; le tableau est dans la feuille de route. `node outils/villages.mjs metz-nancy --controle` : « 4 villages, every check holds ».
+Quatre villages, avec des écarts de 15,7 ; 19,2 ; 22,5 et 16,9 km ; le tableau est dans la feuille de route. `node outils/villages.mjs metz-nancy --controle` : « 4 villages, every check holds ».
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
@@ -87,15 +87,20 @@ Quatre villages, avec des écarts de 15,7 ; 19,2 ; 22,6 et 16,8 km ; le tableau 
 | 0 | Pierre-de-Miel (Metz) | sur pilotis | 2,9 m | 7 | 280 | 739 m |
 | 15,72 | Gloriette-de-Cire (Corny-sur-Moselle) | sur les toits | 1,9 m | 7 | 246 | 5,2 km |
 | 34,9 | Lumière-de-Cire (Mousson) | en l'air | 18,2 m | 3 | 167 | 990 m |
-| 57,46 | Ville-Haute-au-Nectar (Liverdun) | barge | 1,4 m | 7 | 240 | 6 km |
+| 57,38 | Ville-Haute-au-Nectar (Liverdun) | barge | 1,6 m | 7 | 241 | 6 km |
 
-- **Les voisins** : aucune route n'arrive à Metz. Le dernier village est une barge ; le premier de `nancy-dijon` est une clairière.
+- **Les voisins** : aucune route n'arrive à Metz. Le dernier village est une barge ; le premier de `nancy-dijon` est sur les toits.
 - **Le réseau** avec cette ligne : 48 % en bas, 39 % entre deux, 13 % en l'air, dans la fourchette. Aucun `mast` : les dix permis sont pris. Le test « the network balances » passe.
 - **Vues de dessus, toutes regardées** : à Metz et à Liverdun, tous les planchers sont sur l'eau ; à Corny, tous sont sur le même grand toit, sauf un bord de la maison 5, qui dépasse au-dessus du vide ; à Mousson, à 20 m au-dessus du pré, loin des arbres.
 - **Ce qui n'a pas tenu** : un village à Prény (km 24), entre Corny et Mousson, à moins de 15 km des deux.
 - **À noter** : à Metz la ligne est à 40 m de l'eau, la descente fait 38 m ; à Corny les maisons 6 et 7 sont sur une partie basse du toit, 5,5 m sous leur plancher.
 - **Aucune sorte neuve** proposée, aucun emblème.
-- **Pas vérifié** : les villages n'ont pas été vus dans le jeu. L'absence d'un lieu réel du même nom n'a pas été cherchée.
+- **Vus dans le jeu**, à la descente, à l'arrêt et de dehors : les quatre villages et la gare d'arrivée, à Nancy.
+- **À Liverdun, la gare a reculé de 80 m**, du mètre 57 460 au mètre 57 380. Vu dans le jeu, la Moselle y était en pente, de 2,6 m sous le village : l'eau recouvrait la barge, et l'auberge et trois maisons
+  sortaient de l'eau sans plancher. Au nouvel endroit la pente est de 0,1 m et la barge flotte entière. Même sorte ; revu dans le jeu.
+- **À Metz, un défaut reste** : la tour est à 7 m du quai, et le moteur ne dessine pas de passerelle entre les deux pour un village sur pilotis. Le nœud ne bouge pas. La corniche, seule autre sorte avec
+  l'air, a été essayée dans le jeu : son rail cache l'abeille à la descente et le village se vide à l'arrêt. Les pilotis sont gardés.
+- **Pas vérifié** : l'absence d'un lieu réel du même nom n'a pas été cherchée.
 
 ## Le budget du moteur
 
@@ -142,7 +147,7 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- **Le dernier kilomètre n'a pas été vu dans le jeu** : l'outil des captures s'arrête 1 km avant le bout. Le palais ducal, la place de la Carrière et la place Stanislas sont donc à regarder.
+- **Le dernier kilomètre n'a pas été vu en vol**, seulement depuis la gare d'arrivée : l'outil des captures s'arrête 1 km avant le bout. Le palais ducal, la place de la Carrière et la place Stanislas sont donc à regarder.
 - Les vues tournées par la joueuse ou le joueur n'ont pas été comptées dans le budget.
 - Les images sont en rendu logiciel, de jour : ni nuit, ni pluie. Leurs temps d'image ne disent rien d'un téléphone.
 - Ce que la feuille de route cite de mémoire, listé à sa fin, et la pierre jaune de Metz, dans le nom du premier village.
