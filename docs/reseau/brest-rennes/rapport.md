@@ -104,7 +104,7 @@ triangles ou de 150 appels.
 
 ## Les gares
 
-Seize villages pour 329,8 km, tous les 16,1 à 24,7 km ; le tableau est dans la feuille de route. `node outils/villages.mjs brest-rennes --controle` : « 16 villages, every check holds », sans aucune note. `planchers.mjs` : « free » partout ; de
+Seize villages pour 329,8 km, tous les 16,2 à 24,7 km ; le tableau est dans la feuille de route. `node outils/villages.mjs brest-rennes --controle` : « 16 villages, every check holds », sans aucune note. `planchers.mjs` : « free » partout ; de
 155 à 287 boîtes.
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
@@ -117,15 +117,24 @@ Seize villages pour 329,8 km, tous les 16,1 à 24,7 km ; le tableau est dans la 
 - **Ce qui n'a pas tenu, à Brest** : l'outil propose une corniche, mais ses planchers entreraient jusqu'à 13 m dans les arbres et les bâtiments. C'est le seul écart à ses propositions. Une clairière y tient aussi, mais la vue au repos serait dans un
   arbre ou un toit. Dans les arbres, le village fait **287 boîtes**, sept de plus que les 280 voulues ; le moteur en accepte 320. Cléden-Poher en fait 282.
 - **Des lieux sans village** : Sizun, Bon-Repos et la Chambre au Loup, faute d'écart possible.
-- **Les petits villages** : trois maisons seulement à Mellionnec et à Iffendic, comme toujours en l'air ; six à Mordelles ; sept ailleurs.
+- **Deux gares déplacées** le 2026-12-30, après les avoir vues dans le jeu. À Mordelles, la tour était à 20 m du quai, et le moteur ne dessine pas de passerelle pour un village sur pilotis : l'abeille arrivait à une tour seule dans la rivière. La gare
+  avance de 78 m, du km 310,96 au km 311,04, et la tour touche le quai. À Rohan, la tour était décalée de 2 m, et aucune passerelle ne reliait les maisons : la gare recule de 10 m, au km 208,45 ; la tour touche le quai, et les maisons les plus proches y sont reliées.
+- **Les petits villages** : trois maisons seulement à Mellionnec et à Iffendic, comme toujours en l'air ; sept places ailleurs. Le moteur n'en dessine pas toujours autant : six sur pilotis, cinq dans les arbres et sur les toits, quatre en
+  corniche, trois en clairière et sur une barge.
 - **Les noms** : aucun n'est déjà pris dans les arbres des autres routes ni dans le fichier des nœuds. L'absence d'un lieu réel du même nom n'a pas été cherchée.
-- **Vues de dessus, toutes regardées** : rien de mal posé. À Mordelles, la passerelle fait 20 m, au-dessus d'un pré.
+- **Les passerelles** : 21 m à Cléden-Poher, 14 m à Landerneau, 12 m à Pontivy ; le moteur les dessine pour ces sortes. À Paimpont, l'abeille descend par un câble en biais, sur 6 m. 2 m au plus ailleurs.
+- **Les barges** : le pont est à 0,5 m au-dessus de l'eau à Huelgoat, à 0,4 m à Ploërmel.
+- **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées ou d'une voie rapide. Les plus proches sont à 410 m, à Paule et à Brest.
+- **Vues de dessus, toutes regardées** : rien de mal posé.
+- **Vus dans le jeu** le 2026-12-30, à l'arrivée, à deux moments de la descente, à l'arrêt et de dehors : les seize villages. Partout l'abeille est visible, des maisons aussi à l'arrêt, et aucun plancher n'est dans un arbre, un toit ou l'eau. Aucun pont ni aucune route
+  ne traverse un village. Les deux gares déplacées ont été revues. La gare d'arrivée, à Rennes, a été regardée aussi : libre de tout toit.
+- **Autour des deux gares déplacées**, tous les 20 m sur 1 km, 0 vue au-dessus du budget : au plus 135 appels à Rohan et 327 780 triangles à Mordelles.
 - **La ligne pour `SOURCES.md`** : « `brest-rennes/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - **Aucune sorte neuve** proposée, aucun emblème.
 
 ## Ce qui se voit dans le jeu
 
-Soixante-quatorze images prises au moteur le 2026-12-30 et regardées : quarante-deux avant la correction, vingt-six après, six après la reprise du km 83,8 au km 88,9. Aucun trou dans le sol sous l'abeille, aucun bâtiment flottant, l'abeille entière partout. Six sont ici.
+Soixante-quatorze images de la route prises au moteur le 2026-12-30 et regardées, sans compter celles des villages : quarante-deux avant la correction, vingt-six après, six après la reprise du km 83,8 au km 88,9. Aucun trou dans le sol sous l'abeille, aucun bâtiment flottant, l'abeille entière partout. Six sont ici.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -149,7 +158,7 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 | Défaut | Proposition |
 |---|---|
-| **Des éclats blancs en ligne sur l'eau** : la Penfeld, le pont de l'Iroise, Landerneau, le canal, Josselin, Rennes | Déjà signalés sur d'autres routes. À régler dans le moteur, pour tout le réseau |
+| **Des éclats blancs en ligne sur l'eau** : la Penfeld, le pont de l'Iroise, Landerneau, le canal, Josselin, Rennes | Déjà signalés sur d'autres routes. C'est la berge des ruisseaux, que le moteur dessine aussi au milieu des lacs et des rivières larges (`waters`, dans `moteur/src/build/ground.ts`). À régler là, pour tout le réseau |
 | **L'eau qui monte sur la berge, en dents**, à l'embouchure de la Penfeld (km 0,3) et à Landerneau (km 24,7) | Là où le contour de l'eau et le relief ne coïncident pas. Le tracé n'y est pour rien |
 | **Les châteaux ressemblent à des immeubles** : Brest, Josselin | Défaut connu du moteur |
 | **Aucun rocher au chaos de Huelgoat** (km 82,4) : à l'image, une forêt | Le moteur n'a pas de rochers. Le tracé n'y est pour rien |
@@ -157,6 +166,7 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 | **Une nappe verte lisse à la place des arbres**, près de l'abeille, à Huelgoat (km 82,2) | Le carreau simplifié trop proche, déjà signalé sur `rennes-angers` |
 | **Un arbre très haut au km 42,25** : sa cime dépasse l'abeille de 13 m, à 10 ou 20 m sur sa gauche. Il remplit un coin de l'image sur ordinateur, sans la cacher | Rien à faire, ou un écart plus large |
 | **Du ciel à travers les bois lointains**, à gauche, au km 88,7 : la nappe qui remplace les arbres finit en dents au-dessus du sol | Défaut du moteur, déjà signalé sur `le-mans-tours` et `limoges-clermont` |
+| **Le pont des barges paraît sous l'eau**, vu de 60 m avant la gare, à Huelgoat et à Ploërmel ; il est sec à l'arrêt | Le moteur rapproche l'eau de l'œil (`polygonOffset`, dans `moteur/src/scene/materials.ts`) et elle passe devant le pont. Vérifié : sans ce décalage, le pont est sec de loin aussi. Changer la place n'y fait rien |
 | **Neuf hauteurs de bâtiments douteuses** à moins de 300 m | La liste est dans `sources.md`. À trancher avec les autres routes |
 
 ## Choix de l'agent
@@ -174,7 +184,7 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 - **Le dernier kilomètre n'a aucune image** : la page de mesure ne sait pas partir plus loin. Seuls les toits, les arbres et le budget y ont été calculés.
 - La recherche des arbres gênants ne vaut que pour la vue habituelle, pas pour une vue tournée ou éloignée par le joueur.
 - Le budget est compté tous les 100 m : une pointe entre deux points peut échapper. Les vues tournées n'ont pas été comptées.
-- Les villages n'ont été vus que de dessus, pas dans le jeu.
+- Les villages sont vus dans le jeu, mais sur des images fixes, sur un écran d'ordinateur : pas sur un téléphone, ni pendant toute la descente.
 - Les images sont en rendu logiciel, de jour : ni nuit, ni pluie.
 - La durée de fabrication complète n'a pas été relevée.
 - Les faits cités de mémoire sont listés à la fin de la feuille de route.
