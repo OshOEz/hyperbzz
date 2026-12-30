@@ -2,13 +2,14 @@
 import { Box3, Sphere as Ball, Vector3 } from 'three';
 import chartresParis from '../../../referentiel/lignes/chartres-paris/decor.json' with { type: 'json' };
 import grenobleSisteron from '../../../referentiel/lignes/grenoble-sisteron/decor.json' with { type: 'json' };
+import lilleAmiens from '../../../referentiel/lignes/lille-amiens/decor.json' with { type: 'json' };
 import lyonValensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
 import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import type { Ground, MeshData, P, Triple } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
-export const DECORS = [...lyonValensole, ...chartresParis, ...grenobleSisteron] as Decor[];
+export const DECORS = [...lyonValensole, ...chartresParis, ...grenobleSisteron, ...lilleAmiens] as Decor[];
 /** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */

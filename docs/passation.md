@@ -714,6 +714,9 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
   Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
 - **Les Trois Restanques sont posées à la halte de Gervans** ([fiche](villages/02-coteaux.md)) : terrasses, vignes, verger et nuit au cadrage de la photo, avec le vrai Rhône. Écarts et budget dans la fiche.
+- **L'Écluse du Beffroi est posée à la halte de Don**, sur `lille-amiens` ([fiche](villages/10-beffroi.md)) : place, écluse, quais, quatre bras d'eau et nuit au cadrage de la photo, avec le vrai canal de la Deûle. La
+  halte passe du km 17,5 au km 19,6. Écarts et budget dans la fiche.
+  Un seul trajet passe par Don, celui de Lille. Aucun recalage d'abeilles à écrire (OshOEz, 2026-12-30).
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
@@ -1447,7 +1450,7 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 **La collection est en production** depuis le 2026-12-29 (PR #122). Son essai sur un vrai téléphone reste à faire.
 Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont dans [À faire](a-faire.md).
 
-**Les villages 3D et la collection sont réunis dans `dev`** depuis le 2026-12-30, à la demande d'OshOEz, qui a joué la réunion. **Avant `main`** : régler le dépassement de Lyon ci-dessous, et relire le nombre de ruches en ligne : **la mise en production les efface toutes** (version 4 de la base, décision d'OshOEz du 2026-12-30 ; [exploitation](exploitation.md)). Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
+**Les huit premiers villages 3D sont en production** depuis le 2026-12-30 (PR #125), avec une base vidée (version 4, décision d'OshOEz ; [exploitation](exploitation.md)). **Tout ce qui reste est dans [À faire](a-faire.md)** ; l'agent de la collection a fini. Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
 
 - **Lyon** : `chalon-lyon` et `roanne-lyon` finissent au nouveau départ de la ligne, sur le Rhône, par Bellecour et le pont de la Guillotière (écart 0,0 m, virage 49° pour 60° permis). Elles arrivent un mètre plus bas que le départ : la gare de Lyon n'a pas bougé.
 - **Valensole** : `nice-valensole`, `toulon-valensole` et `sisteron-valensole` finissent au nouveau départ du vol libre (écart 0,0 m), avec le Moulin des Lavandes à main droite. Le petit Rucher est 17 m devant ce départ, 5 m plus bas ; le moulin reste à sa droite.
@@ -1455,15 +1458,16 @@ Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont d
 - **Manosque** : c'est `marseille-manosque` qui a bougé, pas la halte ni la ligne de Lyon. Elle finit sur la halte (301 220), dans son axe (écart 0,1 m, virage 0°). Marseille et Aix-en-Provence gardent donc Manosque.
 - **Une halte au raccord garde le cap de sa propre ligne** (`commun/journey.ts`) : sa gare, son auberge et la vue assise vers le village sont les mêmes d'où que l'on vienne. Un essai le tient.
 - **Les 23 trajets sont en version 2.**
-- **Budget : il reste un dépassement à Lyon, en vue tournée seulement**, sur ordinateur et téléphone couché. Mesuré avec la tenue la plus lourde :
-  - par le raccord du nord (Dijon, Besançon, Paris, Rouen, Amiens, Lille, Reims, Nancy, Mulhouse), avec les carreaux des deux lignes : jusqu'à 460 251 triangles et 151 appels, de 10 à 40 m après la gare. `outils/budget-tour.mjs` ne voit pas ce cas : il compte une ligne à la fois ;
-  - depuis Lyon : 151 appels, aux km 0,02 et 0,03. À la fin de `chalon-lyon` et de `roanne-lyon`, comptées seules : 455 670 et 452 102 triangles ;
-  - `crowd` (de 25 à 60) ne le règle pas : il ajoute de 2 à 11 appels. Il faut alléger le village ou ses grands chênes, ce qui se voit.
+- **Lyon tient sous le budget depuis le 2026-12-30**, sur `feat/villages-3d-lyon-budget`, avec la tenue la plus lourde : 443 170 triangles et 148 appels au plus en vue tournée, au lieu de 460 251 et 151. C'est compté au départ, par le raccord du nord avec les carreaux des deux lignes, et aux fins de `chalon-lyon` et de `roanne-lyon`. Trois changements :
+  - les pièces d'un même modèle se dessinent en un seul appel, et chacune garde sa teinte : une teinte de plus ne coûte plus rien, dans tous les villages ;
+  - la maison basse passe de 2 500 à 1 500 triangles, sans toucher à ses images (`explorations/e6-atelier/reduire.mjs`) ;
+  - à Lyon, les plantes les plus fines se dessinent avec les basses (`few`, `moteur/src/build/styles.ts`).
+- **Les raccords** se comptent avec les carreaux des deux lignes : `node outils/budget-tour.mjs --raccords`, ou `--raccords chalon-lyon` pour ceux d'une ligne. Le 2026-12-30, les 24 raccords des 23 trajets tiennent, un lieu tous les 20 m sur 500 m de chaque côté. Les plus justes : Amiens → Paris → Sens (449 522 triangles) et Lyon (148 appels). Le changement de niveau d'un carreau n'y est pas compté.
 - **Le reste tient**, tous villages 3D compris : au passage, 426 429 triangles et 143 appels en vue droite ; hors de Lyon, 443 113 et 148 en vue tournée, un lieu tous les 20 m ; assise, à toutes les haltes de Lyon–Valensole ; en vol libre, 448 609 et 148 autour de nos villages, 401 976 et 134 autour du petit Rucher.
   Au Moulin des Lavandes, la nouvelle tenue faisait 151 appels : les rangs des champs s'y regroupent un peu plus tôt (`THIN.arrival`, 450 au lieu de 400).
-**Prochaine action pour les villages 3D : alléger Lyon**, puis réunir à `dev` les nouveaux arbres, le vol libre, le Beffroi et les bâtiments de Granit, Volcan et Corse, mesurés avec la collection.
+**Prochaine action pour les villages 3D** : réunir à `dev` les nouveaux arbres, le vol libre, le Beffroi et les bâtiments de Granit, Volcan et Corse, mesurés avec la collection.
 
-Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la base. Le prochain changement de tracé reposera la question.
+Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la base, et ne veut pas de recalage tant qu'il est le seul à jouer (2026-12-30). Le prochain changement de tracé reposera la question.
 
 **La partie d'essai** : `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ; les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Les réglages changent dans `commun/dosage.ts` seulement. Ce qui est fait et ce qui reste :
 
@@ -1483,7 +1487,7 @@ Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la b
    - **23 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les quatorze du 2026-12-29 : Nîmes, Aix-en-Provence, Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
      Amiens, Lille, Reims, Nancy et Mulhouse, dont Valdieu tient maintenant sous le plafond. La plus longue route est celle de Lille : 1 294 km et 68 villages avant Valensole, celui du départ compris. Le virage le plus serré à un raccord neuf est de 33°, pour 60° permis.
      Vues dans `node outils/capture.mjs --parcours villes`, sur un téléphone simulé : les 23 premières auberges et les 24 raccords, une fois chacun. Rien n'est vu sur un vrai téléphone, et `holdsTo` n'est pas lancé sur les lignes neuves.
-   - **12 villes attendent une route** : Strasbourg (`strasbourg-mulhouse`), Metz (sa route `metz-nancy` est dans `dev` : elle peut s'ouvrir), Le Havre (`le-havre-rouen`), Bordeaux (`agen-toulouse`, `bordeaux-agen`), Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest
+   - **12 villes attendent une route** : Strasbourg (`strasbourg-mulhouse`), Metz (`metz-nancy`), Le Havre (`le-havre-rouen`), ces trois routes étant dans `dev` : elles peuvent s'ouvrir ; puis Bordeaux (`agen-toulouse`, `bordeaux-agen`), Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest
      ([l'ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md)). Ajaccio vient après le lancement.
    - **Nîmes et Aix-en-Provence partent en cours de ligne** : `from` de leur première partie est le mètre exact de leur village, et rien de ce qui est avant ne compte. Nîmes, 193,3 km et 9 haltes avant Valensole ; Aix-en-Provence, 71,6 km et 3 haltes, la route la plus courte.
      À Nîmes, la poignée de la tyrolienne et une pièce sombre du village couvrent le bord gauche de la vue sur un téléphone, sans toucher l'abeille ; et le départ est dans le passage au-dessus du budget cité à la couche 5.

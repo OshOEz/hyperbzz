@@ -145,7 +145,7 @@ jamais au-dessus.
 | 132,9 | Conclave-de-Propolis | Avignon | `ledge` | `clearing`, `roofs`, `canopy` | Accroché au rocher des Doms, juste après le pont Saint-Bénezet et avant le palais des Papes |
 | 148,9 | Demi-Pont-de-Miel | Entraigues-sur-la-Sorgue | arrivée | | Le raccord avec `lyon-valensole`, en pleine campagne ; le nom rappelle le pont d'Avignon |
 
-Les écarts entre deux villages : 20,4 ; 21,3 ; 24,1 ; 15,6 ; 16,8 ; 15,5 ; 19,2 ; 16 km. Six villages auraient suffi. Huit permettent d'en donner un aux gorges du
+Les écarts entre deux villages : 20,4 ; 21,3 ; 24,1 ; 15,6 ; 16,8 ; 15,5 ; 19,3 ; 16 km. Six villages auraient suffi. Huit permettent d'en donner un aux gorges du
 Gardon, au pont du Gard, au Rhône et à Avignon.
 
 Les sortes sont celles que l'outil propose, sans écart.

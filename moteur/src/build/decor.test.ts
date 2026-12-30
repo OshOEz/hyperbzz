@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { PerspectiveCamera, Triangle, Vector3 } from 'three';
+import { PerspectiveCamera, Ray, Triangle, Vector3 } from 'three';
 import { spotAt, tileOf, type Item, type Spot } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import { frame } from '../camera.ts';
@@ -13,7 +13,7 @@ import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
-import { STYLES, type Model } from './styles.ts';
+import { STYLES, sharing, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
 
@@ -62,6 +62,12 @@ for (const decor of DECORS) {
       `${one.name} and ${other.name}: ${away(p, q)} m`);
   });
 
+  test(`${decor.style}: pieces that differ by their tint alone are drawn together, and no others`, () => {
+    const names = sharing(decor.pieces, style), looks = names.map(([name]) => ({ ...style.pieces[name], tint: null }));
+    for (const [i, group] of names.entries()) for (const name of group) assert.deepEqual({ ...style.pieces[name], tint: null }, looks[i], name);
+    looks.forEach((look, i) => looks.slice(i + 1).forEach(other => assert.notDeepEqual(look, other)));
+  });
+
   test(`${decor.style}: its models are light, stand on their feet, and their lamps are on them`, () => {
     for (const { name } of decor.pieces) {
       const piece = style.pieces[name], models: Model[] = piece.spins ? [piece, piece.spins] : [piece];
@@ -78,15 +84,17 @@ for (const decor of DECORS) {
   test(`${decor.style}: ${decor.halt === undefined ? 'she comes down in the yard, or on one of its levels, and ' : ''}she flies over the buildings`, () => {
     const top = raised(), { x: west, y: south } = ground.grid, below: Below = { floor: (x, z) => top.height(west + SIDE / 2 + x, south + SIDE / 2 - z), w: 5000, d: 5000, speed: 9 };
     const at = ([x, y]: number[]) => ({ x: x - west - SIDE / 2, z: south + SIDE / 2 - y }), floor = ({ x, z }: { x: number; z: number }) => ground.height(x + SIDE / 2, z - SIDE / 2), from = at(spotAt(decor, [6, 60]));
+    const decks = decor.dressing.filter(({ kind, on, up }) => kind === 'terrace' && on === undefined && up !== undefined).map(({ line = [], up = 0, size = 1.4 }) => ({ line: line.map(([right, front]) => localAt(decor, ground, [right, front])), y: (decor.land?.z ?? 0) + up + size })); // what she stands on where a terrace is built over the water
+    const stood = (p: { x: number; z: number }) => Math.max(floor(p), ...decks.filter(({ line }) => spans([line], [1, 0], p.z - SIDE / 2).some(([a, b]) => p.x + SIDE / 2 > a && p.x + SIDE / 2 < b)).map(({ y }) => y));
     const lands = (spot: Spot) => {
-      const yard = at(spotAt(decor, spot)), goal = { ...yard, y: floor(yard) + 1.5 };
+      const yard = at(spotAt(decor, spot)), goal = { ...yard, y: stood(yard) + 1.5 };
       let s = createPilot(from.x, floor(from) + 20, from.z, 0);
       for (let i = 0; i < 40 * 60; i++) s = pilot(s, { goal }, 1 / 60, below);
-      return Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - floor(s) < 4;
+      return Math.hypot(s.x - yard.x, s.z - yard.z) < 2 && s.y - stood(s) < 4;
     };
-    // A village on levels has its open places where its picture shows them: in the middle of a yard, or of a level.
+    // A village on levels has its open places where its picture shows them: in the middle of a yard, paved or not, or of a level.
     const middleOf = ({ at: [right, front] = [0, 0], turn = 0, line = [] }: Pick<Item, 'at' | 'turn' | 'line'>): Spot => { const a = turn * Math.PI / 180, [u, v] = [0, 1].map(k => line.reduce((sum, p) => sum + p[k]!, 0) / line.length); return [right + u * Math.cos(a) + v * Math.sin(a), front - u * Math.sin(a) + v * Math.cos(a)]; };
-    const levels = decor.land?.levels ?? [], open: Spot[] = levels.length ? [...decor.dressing.filter(({ kind, on }) => kind === 'yard' && on === undefined), ...levels.flatMap(level => ('line' in level ? [level] : []))].map(middleOf).filter(spot => Math.hypot(...spot) < RADIUS.pieces) : [[0, 10]];
+    const levels = decor.land?.levels ?? [], open: Spot[] = levels.length ? [...decor.dressing.filter(({ kind, on }) => (kind === 'yard' || kind === 'setts') && on === undefined), ...levels.flatMap(level => ('line' in level ? [level] : []))].map(middleOf).filter(spot => Math.hypot(...spot) < RADIUS.pieces) : [[0, 10]];
     // Only the village of the arrival is flown over freely: at a halt, she comes down by the carrier.
     assert.ok(decor.halt !== undefined || open.some(lands), `nowhere to come down, among ${open.length} places`);
     for (const { name, x, z, top: y } of pieces) assert.ok(top.height(west + x, south - z) >= y - 1e-3, name);
@@ -124,22 +132,39 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
   assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
 });
 
-// `place`: the one of the page of the villages, as docs/villages/ says it. `of`: which piece is meant, for a name of the sheet that is not one of its models.
+// `place`: the one of the page of the villages, as docs/villages/ says it. `of`: which piece each building of the sheet is; without it, the first of each model, which is the nearest.
 for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of, most } of [
-  { title: 'Le Seuil des Blés', style: 'tuffeau', sheet: '08-tuffeau', place: [2, 45.8, 12, 2.5, 11.8], of: {}, most: [8, 24] },
-  { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
-] as { title: string; style: string; sheet: string; place: number[]; of: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
+  { title: 'Le Seuil des Blés', style: 'tuffeau', sheet: '08-tuffeau', place: [2, 45.8, 12, 2.5, 11.8], most: [8, 24] },
+  { title: 'L’Écluse du Beffroi', style: 'beffroi', sheet: '10-beffroi', place: [0.3, 45.4, 11.4, 0.4, 12.2], most: [8, 24] },
+  { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { auberge: 0, tour: 1, hangar: 2, 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
+] as { title: string; style: string; sheet: string; place: number[]; of?: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
-  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; points: Mark[] }[] };
+  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points: Mark[] }[] };
   const decor = DECORS.find(one => one.style === style)!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
   const pieces = placed(decor, ground, name => modelOf(STYLES[style].pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [right, front]), [a, b] = localAt(decor, ground, [0, 0]);
   frame(camera, 1536, 864); if (fov) camera.fov = fov; camera.updateProjectionMatrix();
   camera.position.set(x, decor.land!.z + up, z); camera.rotation.set(-down * Math.PI / 180, Math.atan2(x - a, z - b) - turn * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
-  const off = buildings.flatMap(({ name, points }) => {
-    const piece = pieces[of[name] ?? decor.pieces.findIndex(one => one.name === name)];
+  // The long house of the Beffroi has its foot hidden.
+  const off = buildings.filter(({ model }, i) => of || (buildings.findIndex(one => one.model === model) === i && model !== 'village-beffroi-maison-longue')).flatMap(({ name, model, points }) => {
+    const piece = of ? pieces[of[name]] : pieces.find(one => STYLES[style].pieces[one.name].file === `${model}.glb`)!;
     return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
   }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));
   assert.ok(mean < most[0] && worst.away < most[1], `${mean} px off, and ${worst.away} for one of ${worst.name}: ${JSON.stringify(off)}`);
+});
+
+test('the quays of L’Écluse du Beffroi stand whole over their canals: water on three sides, no hole in the paving', () => {
+  const decor = DECORS.find(({ style }) => style === 'beffroi')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), z0 = decor.land!.z;
+  const { position: p, uv } = dress(decor, ground, placed(decor, ground, name => modelOf(STYLES.beffroi.pieces[name].file))).meshes.earth!;
+  for (const spot of [[-8, 1], [-4, 4], [3, -12], [10.5, 16.5]] as Spot[]) { const [x, z] = localAt(decor, ground, spot); assert.ok(Array.from({ length: p.length / 3 }, (_, i) => i).some(i => Math.hypot(p[3 * i] - x, p[3 * i + 2] - z) < 0.6 && Math.abs(p[3 * i + 1] - z0 - 0.12) < 0.05 && uv![2 * i] === 1), `a hole at ${spot}`); }
+  for (const spot of [[-9, 12], [2, 30], [14, -3], [22, -15], [17.6, 14.5]] as Spot[]) assert.ok(ground.height(...localAt(decor, ground, spot)) < z0 - 2, `no water at ${spot}`);
+});
+
+test('the bells of L’Écluse du Beffroi leave her a level floor to come down on, a metre around them and open to the sides', () => {
+  const faces = facesOf('village-beffroi-tour.glb'), at = new Vector3();
+  for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.8], [-0.8, -0.8]]) {
+    const ups = faces.flatMap(({ a, b, c }) => { const hit = new Ray(new Vector3(x, 30, z), new Vector3(0, -1, 0)).intersectTriangle(a, b, c, false, at); return hit ? [hit.y] : []; });
+    assert.ok(ups.some(y => Math.abs(y - 13) < 0.15), `no floor at ${[x, z]}`); assert.ok(!ups.some(y => y > 13.2 && y < 15), `something stands at ${[x, z]}: ${ups}`);
+  }
 });
 
 test('the steps before the gate of Le Seuil des Blés are not under the ground', () => {

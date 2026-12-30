@@ -454,11 +454,18 @@ export function fill(ground: Ground, rings: P[][], lift: number, use: Pen, carry
   }
 }
 
-export function strip(ground: Ground, line: P[], offsets: number[], overlap: number, carry: (column: number, way: P) => number[], lift: number, use: Pen): void {
-  const rows = ribbon(line, offsets, overlap), at = (i: number, k: number) => [...rows[i].at[k], ...carry(k, rows[i].t)];
-  for (let i = 0; i + 1 < rows.length; i++) for (let k = 0; k + 1 < offsets.length; k++) {
-    for (const t of [[at(i, k), at(i, k + 1), at(i + 1, k)], [at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)]]) drape(ground, t, (part, f) => draw(ground, part, f, lift, use));
-  }
+export const EVEN = 0.08; // metres: how far above the ground a stretch laid from end to end may pass (choix de l'agent)
+const FIELDS = 0.105; // metres: over the fields, that lie at 0.1; a stretch never sinks under it
+/** Lays a ribbon on the relief, cut along its facets. `even`: where the ground is that even, in metres, a stretch is two triangles laid from end to end instead. */
+export function strip(ground: Ground, line: P[], offsets: number[], overlap: number, carry: (column: number, way: P) => number[], lift: number, use: Pen, even = 0): void {
+  const rows = ribbon(line, offsets, overlap), at = (i: number, k: number) => [...rows[i].at[k], ...carry(k, rows[i].t)], mix = (p: P, q: P, t: number) => p.map((v, c) => lerp(v, q[c], t));
+  const lay = (a: P, b: P, c: P, d: P): void => { // a and b at one end, c and d at the other
+    const long = Math.hypot(c[0] - a[0], c[1] - a[1]), steps = Math.ceil(long), high = (p: P) => ground.height(p[0], p[1]), flat = (p: P, q: P) => Array.from({ length: steps - 1 }, (_, i) => (i + 1) / steps).every(t => { const over = lerp(high(p), high(q), t) - high(mix(p, q, t)); return over < even && over > FIELDS - lift; });
+    const fits = even > 0 && flat(a, c) && flat(b, d) && flat(b, c), half = even > 0 && long > 10;
+    if (!fits && half) { const [p, q] = [mix(a, c, 0.5), mix(b, d, 0.5)]; lay(a, b, p, q); lay(p, q, c, d); return; }
+    for (const t of [[a, b, c], [b, d, c]]) if (fits) draw(ground, t, Math.abs(Math.round(a[0] * 13 + a[1])), lift, use); else drape(ground, t, (part, f) => draw(ground, part, f, lift, use));
+  };
+  for (let i = 0; i + 1 < rows.length; i++) for (let k = 0; k + 1 < offsets.length; k++) lay(at(i, k), at(i, k + 1), at(i + 1, k), at(i + 1, k + 1));
 }
 
 const ROADS: [RegExp, string, number][] = [ // first match on the nature given by BD TOPO: colour, and width when the tile has none
@@ -481,7 +488,7 @@ export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: 
   for (const { kind, width, level, line } of list) {
     const [, colour, usual] = ROADS.find(([test]) => test.test(kind))!, w = width || usual, paved = width > 0;
     for (const [x, z] of along(line, 1.5)) for (let a = -w / 2 - 1; a <= w / 2 + 1; a += 1.5) for (let b = -w / 2 - 1; b <= w / 2 + 1; b += 1.5) busy.mark(x + a, z + b, 1);
-    if (level < 1) { strip(ground, line, [-w / 2, w / 2], paved ? w / 2 : 0, () => [0], paved ? 0.24 : 0.17, pen(sheet, colour, 0)); continue; }
+    if (level < 1) { strip(ground, line, [-w / 2, w / 2], paved ? w / 2 : 0, () => [0], paved ? 0.24 : 0.17, pen(sheet, colour, 0), EVEN); continue; }
     const rows = ribbon(line, [-w / 2, w / 2], 1), ends = [line[0], line[line.length - 1]].map(([x, z]) => ground.height(x, z) + 0.26), c = new Color(colour);
     let run = 0;
     const deck = rows.map(({ at }, i) => {
@@ -497,6 +504,27 @@ export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: 
   }
 }
 
+/** What of a line none of these outlines covers, but for scraps under a metre. */
+export function outsideOf(line: P[], shapes: P[][][]): P[][] {
+  const out: P[][] = [];
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!l) continue;
+    const way: P = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], start = p[0] * way[0] + p[1] * way[1], at = (u: number): P => [p[0] + way[0] * u, p[1] + way[1] * u];
+    const cut = (from: number, to: number) => { if (to - from <= 0) return; if (!from && out.at(-1)?.at(-1) === p) out.at(-1)!.push(to === l ? q : at(to)); else out.push([from ? at(from) : p, to === l ? q : at(to)]); };
+    let from = 0;
+    for (const [a, b] of shapes.flatMap(rings => spans(rings, way, p[1] * way[0] - p[0] * way[1])).sort((a, b) => a[0] - b[0])) { cut(from, Math.min(l, a - start)); from = Math.max(from, b - start); }
+    cut(from, l);
+  }
+  return out.filter(part => lengthOf(part) > 1);
+}
+/** The height of a basin whose bed is level but for its banks, on nine points out of ten; none on a slope. */
+function levelOf(ground: Ground, rings: P[][]): number | undefined {
+  const deep = rings[0].map(p => p[1]), beds: number[] = [];
+  for (let z = Math.ceil(Math.min(...deep) / 5) * 5; z < Math.max(...deep); z += 5) for (const [a, b] of spans(rings, [1, 0], z)) for (let x = Math.ceil(a / 5) * 5; x < b; x += 5) beds.push(ground.height(x, z));
+  const level = beds.sort((a, b) => a - b)[beds.length >> 1];
+  return beds.filter(bed => Math.abs(bed - level) < 0.15).length > 0.85 * beds.length ? level : undefined;
+}
 const STREAM_WIDTH = 4; // metres: the tile only says "Entre 0 et 5 m"
 const SHALLOW = 7; // metres from the shore of a village: as far as the bed is seen through the water (choix de l'agent)
 /** A shape cut along the squares of a grid, `side` metres wide. */
@@ -509,18 +537,20 @@ function squares(shape: P[], side: number): P[][] {
 /** Rivers with their flow map, dry beds for the intermittent ones: it is July. Basins stand still. */
 export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet, water: Sheet): void {
   const half = STREAM_WIDTH / 2, wet = waterPen(water);
+  const real = basins.filter(({ up }) => up === undefined).map(({ rings }) => rings);
   for (const { permanent, line } of streams) {
     const edge = permanent ? half + 1.6 : 1.6;
-    strip(ground, line, [-edge, edge], 0, () => [0], 0.12, pen(sheet, permanent ? '#8c8a58' : '#d8c49a', 0));
-    if (!permanent) continue;
     const [a, b] = [line[0], line[line.length - 1]], fall = clamp((ground.height(a[0], a[1]) - ground.height(b[0], b[1])) / (lengthOf(line) || 1), 0, 0.12), speed = 1.2 + fall * 24;
-    strip(ground, line, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet);
+    for (const part of outsideOf(line, real)) { // a basin hides the bed of what runs through it
+      strip(ground, part, [-edge, edge], 0, () => [0], 0.12, pen(sheet, permanent ? '#8c8a58' : '#d8c49a', 0), EVEN);
+      if (permanent) strip(ground, part, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet, EVEN);
+    }
   }
   for (const { rings, up, shore } of basins) {
-    if (up === undefined) { fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]); continue; }
-    const still = ground.like({ height: () => up });
-    // Shallow along its shore: small squares there, whose corners say how deep it is.
-    for (const t of triangles(rings)) for (const part of shore ? squares(t, SHALLOW / 2) : [t]) draw(still, part.map(p => [...p, 0, 0, shore ? lerp(0.3, 1, smoothstep(0, SHALLOW, nearest(p, shore).far)) : 1, 0]), 0, 0, wet);
+    const level = up ?? levelOf(ground, rings);
+    if (level === undefined) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
+    // Still water is flat: its outline alone is cut in triangles. Shallow along the shore of a village: small squares there, whose corners say how deep it is.
+    else for (const t of triangles(rings)) for (const part of shore ? squares(t, SHALLOW / 2) : [t]) draw(ground.like({ height: () => level }), part.map(p => [...p, 0, 0, shore ? lerp(0.3, 1, smoothstep(0, SHALLOW, nearest(p, shore).far)) : 1, 0]), 0, up === undefined ? 0.2 : 0, wet);
   }
 }
 

@@ -424,6 +424,7 @@ l'agent :
 | Purkinje shift | La nuit, autour d'un village en 3D, les plantes et le sol perdent leur couleur avant leur lumière : la forêt devient bleu nuit | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Radial colour grading | Autour d'un village en 3D, les vrais arbres et l'herbe vont des couleurs de sa photo à celles du pays, de 150 à 520 m | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Procedural ashlar (running bond) | Les assises et les joints d'un mur de pierre de taille, dans le shader, filtrés avec `fwidth()` | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Light streaks (stretched mirror billboards) | La nuit, le reflet de chaque lampe sur un canal : une carte posée au point miroir, étirée vers l'œil et brisée par les rides | Adoptée le 2026-12-29 pour L'Écluse du Beffroi (choix de l'agent) ; non vérifiée sur téléphone |
 | Foliage cards, edge-on fade | Des rameaux dressés, découpés dans une image ; une carte vue par la tranche ne se dessine pas | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Light shaft billboard | Le faisceau du phare d'un village : une carte additive, éteinte de jour, qui pâlit vers son bout | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Per-vertex water depth | Le bord clair d'un lac de village : chaque sommet de l'eau porte sa distance à la rive ; la couleur du lit et la hauteur des vagues viennent du style | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
