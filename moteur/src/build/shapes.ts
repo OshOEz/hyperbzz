@@ -70,6 +70,24 @@ export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number,
     heap.uv.push(-1, lerp(0.45, 1, clamp((at.y / size.y + 0.8) / 1.1, 0, 1))); heap.flow.push(normal.x, normal.y, normal.z, 0);
   }
 }
+/** A pillar of a limestone cliff, for the heap of the ground as a boulder is: a shaft of uneven sides about `r` metres wide, that goes straight down `deep` metres from its broken top, a ledge or two on its way. `grass`: what grows on its top, if any. About 80 triangles. */
+export function column(heap: Heap, top: Vector3, r: number, deep: number, rnd: Rnd, grass?: Color): void {
+  const sides = 8, turn = rnd() * 7, flutes = Array.from({ length: sides }, () => lerp(0.68, 1.18, rnd())), lean = [rnd() - 0.5, rnd() - 0.5].map(v => v * 0.12);
+  const rings = [0, 0.07, 0.3, 0.6, 1].map((t, i, { length }) => {
+    const wide = [0.62, 0.96, 1, 1.12, 1.25][i] * r * lerp(0.9, 1.1, rnd()), down = i && i < length - 1 ? t * deep * lerp(0.75, 1.25, rnd()) : t * deep;
+    return flutes.map((flute, k) => { const a = turn + (k + (rnd() - 0.5) * 0.3) / sides * 2 * Math.PI, out = wide * lerp(flute, 1, i ? 0.1 : 0.6) * lerp(0.94, 1.06, rnd()); return new Vector3(top.x + Math.cos(a) * out + lean[0] * down, top.y - down - (i < 2 ? rnd() * r * 0.5 : (rnd() - 0.5) * r * 0.6), top.z - Math.sin(a) * out + lean[1] * down); });
+  });
+  const face = (all: Vector3[], ring: number, side: number, over = false) => {
+    const flat = all[1].clone().sub(all[0]).cross(all[2].clone().sub(all[0])).normalize();
+    for (const p of all) {
+      const round = p.clone().sub(top).setY(over ? r : 0).normalize(), n = flat.clone().multiplyScalar(1.6).add(round).normalize(), hollow = clamp((flutes[side % sides] - 0.68) / 0.4, 0, 1);
+      put(heap, p.x, p.y, p.z, grass ?? WHITE); heap.uv.push(over && grass ? 1.1 : -1, over ? 1 : lerp(0.5, 1, hollow) * lerp(1, 0.62, ring / 4)); heap.flow.push(n.x, n.y, n.z, 0);
+    }
+  };
+  for (let i = 0; i + 1 < rings.length; i++) for (let k = 0; k < sides; k++) { const [a, b, c, d] = [rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][k], rings[i + 1][(k + 1) % sides]]; face([a, c, b], i, k); face([b, c, d], i, k + 1); }
+  const heart = rings[0].reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(sides).add(new Vector3(0, r * 0.16, 0));
+  for (let k = 0; k < sides; k++) face([rings[0][k], rings[0][(k + 1) % sides], heart], 0, k, true);
+}
 const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
 /** A flat stone, from its rim in turn, seen from above, or from where `way` points. */
 export function slab(heap: Heap, rim: Vector3[], colour: Color, way = UP): void { for (let k = 1; k + 1 < rim.length; k++) for (const p of [rim[0], rim[k], rim[k + 1]]) corner(heap, p, way, FULL, FULL, colour, 1); }
@@ -127,6 +145,11 @@ export function bush(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: 
 export function ball(heap: Heap, middle: Vector3, r: number, colours: Palette, rnd: Rnd): void {
   core(heap, middle, new Vector3(r, r * 0.92, r).multiplyScalar(0.86), new Color(colours[0]), 0.05);
   leafage(heap, middle, new Vector3(r, r * 0.95, r), Math.round(clamp(r * 34, 8, 44)), Math.max(0.2, r * 0.62), colours, rnd, 'leaf', 0.08);
+}
+/** A stretch of a row of vines seen from afar, `h` metres high, from `a` to `b` on the ground: two cards that cross at its ends, no trunk. */
+export function trellis(heap: Heap, a: Vector3, b: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const way = b.clone().sub(a), out = new Vector3(way.z, 0, -way.x).normalize(), foot = a.clone().lerp(b, 0.5), round = from(foot.clone().setY(foot.y - h * 0.2), 0.7);
+  for (const side of [-1, 1]) card(heap, foot.clone().addScaledVector(out, -side * h * 0.16), way.clone().multiplyScalar(1.3).addScaledVector(out, side * h * 0.2), new Vector3(0, h, 0).addScaledVector(out, side * h * 0.3), mixed(...colours, rnd()), rnd, { sprig: 'leaf', large: true, low: 0.6, high: 1.1, sway: [0, 0.1], round });
 }
 /** A vine of a row that goes along `yaw`, `h` metres high: a bent trunk, and shoots that hang on both sides of it, as wide as the row lets them. */
 export function vine(heap: Heap, at: Vector3, h: number, yaw: number, colours: Palette, rnd: Rnd): void {

@@ -134,6 +134,19 @@ export const STYLES: Record<string, Style> = {
       chaletLong: { file: 'village-alpes-chalet-long.glb', most: 3000, rubble: 0, tint: [1.15, 1.22, 1.22, 0.3], lamps: [[-2.1, 3, 2.7, 1.2], [1.5, 3, 2.7, 1.2], [-2.2, 1.3, 2.7, 1.2], [1.7, 1.3, 2.7, 1.2], [4.3, 3, 0, 1.2]] },
     },
   },
+  doubs: {
+    palette: { earth: '#c0ab8c', track: '#a08258', stone: ['#958061', '#dcc7a0'], tile: '#885243', shutter: '#6a4426', door: '#5a3a22', planks: '#6a4426', rock: ['#4f493f', '#b9b0a0'], leaf: ['#434f1e', '#b4b850'], grass: '#74733a', verge: '#7f7c36', sheer: 1.8 },
+    light: { ...LIGHT, moon: { pieces: [2.6, 3.2, 5], plants: [2.2, 2.7, 3.8], soil: [1.2, 1.4, 2] }, walls: 0.5, grey: 0.4, lamp: '#ff9f3a', woods: [0.75, 0.66, 0.42], water: [1, 0.95, 0.72, 0.1], reach: [500, 1200] },
+    few: true,
+    pieces: {
+      auberge: { file: 'village-doubs-auberge.glb', most: 8000, rubble: 0, tint: [0.88, 0.79, 0.63, 0], lamps: [[-6.7, 2.3, 4.5, 1.6], [-2.6, 2.3, 4.5, 1.8], [1.8, 2.3, 4.5, 1.8], [5.4, 2.3, 4.5, 1.6], [-0.4, 0.8, 4.6, 1.6], [-4.8, 0.8, 4.6, 1.3], [3.7, 0.8, 4.6, 1.3]] },
+      tour: { file: 'village-doubs-tour.glb', most: 6000, rubble: 0, lamps: [[0, 13.4, 1, 2.2], [0, 13.4, -1, 2.2], [-1.1, 2, 1.7, 1.8], [1.1, 2, 1.7, 1.8], [-1.7, 0.8, 0, 1.6]] },
+      pont: { file: 'village-doubs-pont.glb', most: 3000, rubble: 0, lamps: [[-1.8, 2, 0, 2.4], [1.8, 2, 0, 2.4]] },
+      terrasse: { file: 'village-doubs-terrasse.glb', most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6]] },
+      maison: { file: 'village-doubs-maison.glb', most: 3000, rubble: 0, tint: [0.86, 0.77, 0.62, 0], lamps: [[-0.9, 1.7, 3.1, 1.4], [0.9, 1.7, 3.1, 1.4], [0, 0.8, 3.3, 1.2]] },
+      maisonHaute: { file: 'village-doubs-maison-haute.glb', most: 3000, rubble: 0, tint: [0.86, 0.77, 0.62, 0], lamps: [[-2.8, 1.2, 3.9, 1.6], [0.8, 1.6, 3.9, 1.4]] },
+    },
+  },
 };
 /** The names of these pieces, those that differ by their tint alone together: one draw call for all. */
 export const sharing = (pieces: readonly { name: string }[], { pieces: cards }: Style): string[][] => Object.values(Object.groupBy(new Set(pieces.map(({ name }) => name)), name => JSON.stringify({ ...cards[name], tint: null }))) as string[][];

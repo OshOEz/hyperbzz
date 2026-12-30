@@ -257,7 +257,7 @@ export function createMaterials(textured = false): Materials {
   const view = normalize(cameraPosition.sub(positionWorld)), fresnel = pow(float(1).sub(max(dot(view, normal), 0)), 4).mul(0.75).add(0.06), mirrored = view.negate().reflect(normal);
   const foam = smoothstep(0.6, 0.67, n.x.add(smoothstep(0.4, 0.02, flow.z).mul(0.3)).add(flow.w.mul(1.6)).sub(0.06)),
     deep = smoothstep(0.05, 0.8, flow.z), tint = (real ? real.bed(deep) : mix(color('#5fe0cc'), color('#1382b4'), deep)).mul(n.x.mul(0.7).add(0.65)).mul(real ? mix(vec3(1), vec3(0.25, 0.5, 1.2), U.night) : vec3(1)); // at night the bed is no longer green: deep water is as blue as what it mirrors (choix de l'agent)
-  water.colorNode = cloudShadow(mix(tint.mul(mix(vec3(1), air.water.xyz.mul(deep.oneMinus().mul(1.6).add(1)), nearby())), color('#f4fffb'), real ? foam.mul(0.35) : foam).mul(U.light))
+  water.colorNode = cloudShadow(mix(tint.mul(mix(vec3(1), air.water.xyz.mul(deep.oneMinus().mul(1.6).add(1)), nearby())), color('#f4fffb'), (real ? foam.mul(0.35) : foam).mul(mix(float(1), smoothstep(0, 0.35, air.water.w), nearby()))).mul(U.light))
     .add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel))
     .add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 180).mul(2.2)));
 
