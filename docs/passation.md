@@ -1436,10 +1436,10 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 ## Prochaine action
 
-**La collection est dans `dev`** depuis le 2026-12-29 : OshOEz l'a essayée (« c'est top ») et a demandé de l'y mettre, pour partir avec la prochaine mise en production. `main` attend toujours son oui explicite et la couche 7.
+**La collection est en production** depuis le 2026-12-29 (PR #122). Son essai sur un vrai téléphone reste à faire.
 Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont dans [À faire](a-faire.md).
 
-**Les villages 3D et la collection sont réunis dans `dev`** depuis le 2026-12-30, à la demande d'OshOEz, qui a joué la réunion. **Avant `main`** : régler le dépassement de Lyon ci-dessous, et recaler les abeilles en chemin s'il y en a. Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
+**Les villages 3D et la collection sont réunis dans `dev`** depuis le 2026-12-30, à la demande d'OshOEz, qui a joué la réunion. **Avant `main`** : régler le dépassement de Lyon ci-dessous, et relire le nombre de ruches en ligne : **la mise en production les efface toutes** (version 4 de la base, décision d'OshOEz du 2026-12-30 ; [exploitation](exploitation.md)). Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
 
 - **Lyon** : `chalon-lyon` et `roanne-lyon` finissent au nouveau départ de la ligne, sur le Rhône, par Bellecour et le pont de la Guillotière (écart 0,0 m, virage 49° pour 60° permis). Elles arrivent un mètre plus bas que le départ : la gare de Lyon n'a pas bougé.
 - **Valensole** : `nice-valensole`, `toulon-valensole` et `sisteron-valensole` finissent au nouveau départ du vol libre (écart 0,0 m), avec le Moulin des Lavandes à main droite. Le petit Rucher est 17 m devant ce départ, 5 m plus bas ; le moulin reste à sa droite.
@@ -1455,7 +1455,7 @@ Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont d
   Au Moulin des Lavandes, la nouvelle tenue faisait 151 appels : les rangs des champs s'y regroupent un peu plus tôt (`THIN.arrival`, 450 au lieu de 400).
 **Prochaine action pour les villages 3D : alléger Lyon**, puis réunir à `dev` les nouveaux arbres, le vol libre, le Beffroi et les bâtiments de Granit, Volcan et Corse, mesurés avec la collection.
 
-La migration des abeilles en chemin (« Changer le tracé de la ligne », [exploitation](exploitation.md)) ne sert que s'il y a des joueurs ce jour-là : le demander à OshOEz.
+Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la base. Le prochain changement de tracé reposera la question.
 
 **La partie d'essai** : `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ; les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Les réglages changent dans `commun/dosage.ts` seulement. Ce qui est fait et ce qui reste :
 

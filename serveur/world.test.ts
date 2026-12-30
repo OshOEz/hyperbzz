@@ -57,7 +57,7 @@ test('the bees on their way when the villages came: a free flight to the next on
   await db.query(`INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, landing, energy) VALUES
     (1, 1, 7, 'flying', 61000, $1, 2, $2, NULL, 40), (2, 1, 7, 'resting', 33333, $2, 1, $2, 'sunset', 40), (3, 1, 7, 'flying', 225000, $1, 3, $2, NULL, 40)`, [MORNING, MORNING - 3 * HOUR]);
   const source = async (cell: string) => ({ cell, start: MIDNIGHT - 24 * HOUR, hours: Array(96).fill(CALM) });
-  const store = await openStore(db), world = await createWorld({ store, source, now: () => clock.t, random: Math.random, journeys, towns });
+  const store = await openStore(db, VERSIONS.slice(0, 3)), world = await createWorld({ store, source, now: () => clock.t, random: Math.random, journeys, towns });
   await db.query("INSERT INTO hive (secret_hash, pseudo) VALUES ('d', 'D'), ('e', 'E')");
   await db.query(`INSERT INTO bee (hive, sister, line_version, phase, s, t, stage, woken_at, energy, town) VALUES (4, 1, 7, 'flying', 45000, $1, 1, $1, 100, 'a'), (5, 1, 7, 'flying', 45000, $1, 1, $1, 100, 'a')`, [MORNING]);
   const place = async (hive: number) => { const { phase, s, energy } = (await world.state(hive, 1))!.flight; return [phase, s, energy]; };
