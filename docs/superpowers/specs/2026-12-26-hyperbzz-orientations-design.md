@@ -440,6 +440,8 @@ l'agent :
 | Procedural texture baking | Les tuiles vernissées d'un toit, dessinées une à une dans l'image du modèle, d'après la place de chaque texel sur le toit (`explorations/e6-atelier/retuiler.mjs`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
 | Glitter-path decals | Le reflet d'une lampe sur de petites vagues : des tirets additifs couchés sur l'eau entre son point miroir et l'œil, inégaux (`glints`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
 | Anisotropic triplanar scaling | La roche d'une falaise à fissures verticales : la même image, resserrée en largeur et étirée en hauteur avant la projection sur trois faces | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Value noise vertex colouring | La lande autour d'un village, au-delà de son sol fin : l'herbe verte et dorée, la bruyère et l'éboulis se mêlent sommet par sommet, selon un bruit et la pente, sans couture d'un maillage à l'autre (`moorOf`, `build/ground.ts`) | Adoptée le 2026-12-30 pour La Couronne de Basalte (choix de l'agent) ; non vérifiée sur téléphone |
+| Moon glitter path | La lune sur un lac : des tirets pâles couchés sur l'eau, le long d'une ligne, plus serrés au milieu (`moonpath`) | Adoptée le 2026-12-30 pour La Couronne de Basalte (choix de l'agent) ; non vérifiée sur téléphone |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
 l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières

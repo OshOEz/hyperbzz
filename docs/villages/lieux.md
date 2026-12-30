@@ -83,7 +83,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 11 Craie | plateau de Varengeville (554 749 ; 6 981 752) | Dieppe–Rouen, à construire | | | forte, mesuré sans carreau | | la falaise à pic, les haies qui cachent les maisons du sud |
 | 13 Bocage | vallée de l'Argos, à Chazé-sur-Argos (409 627 ; 6 734 670) | Rennes–Angers, à construire | | | forte, mesuré sans carreau | | les berges resserrées, les haies, les routes |
 | 12 Granit | Les Rospects, au nord de la pointe Saint-Mathieu (124 853 ; 6 832 433) | Brest–Rennes, à construire | | | forte, mesuré sans carreau | | l'anse et la digue, plus bas que la vraie falaise |
-| 16 Volcan | puy de Louchadière, bord nord du cratère (695 925 ; 6 528 275), retenu par l'Architecte | `limoges-clermont` 198,8 | 68 m | 163° | **forte** | La Coquille −2,5 km | le lac, le bord sud et ouest du cratère relevé, le sommet de l'est abaissé, le bois retiré |
+| 16 Volcan | puy de Louchadière, bord nord du cratère (695 925 ; 6 528 275), **posé le 2026-12-30** | `limoges-clermont` 198,8 | 68 m | 163° | **forte** | La Coquille −2,5 km | le lac, le bord sud et ouest du cratère relevé, le sommet de l'est abaissé, le bois retiré |
 | 20 Corse | éperon entre Miomo et Lavasina, au nord de Bastia (1 228 832 ; 6 205 470) | Ajaccio–Bastia, à construire | | | forte, mesuré sans carreau | | le cap de granite, le maquis devant les maisons modernes |
 
 **L'écart entre haltes tient** (calcul fait avant de courber la ligne ; les vrais kilomètres sont dans « Fait »). Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;

@@ -336,7 +336,7 @@ export function moorOf({ verge, leaf, grass, rock }: Pick<Palette, 'verge' | 'le
   const noise = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), u = smoothstep(0, 1, x - i), v = smoothstep(0, 1, y - j); return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
   return (out, x, y, slope) => {
     const wide = noise(x / 31, y / 31), near = noise(x / 9 + 40, y / 9), pink = noise(x / 17 - 70, y / 17);
-    out.copy(gold).lerp(green, 0.8 * smoothstep(0.3, 0.9, wide * 0.5 + near * 0.5 + slope * 0.2)).lerp(heather, smoothstep(0.5, 0.85, pink) * 0.5 * smoothstep(0.9, 0.4, slope));
+    out.copy(gold).lerp(green, 0.8 * smoothstep(0.3, 0.9, wide * 0.5 + near * 0.5 + slope * 0.2)).lerp(heather, smoothstep(0.5, 0.85, pink) * 0.2 * smoothstep(0.9, 0.4, slope));
     out.lerp(stone.copy(dark).lerp(pale, 0.7 + near * 0.6).multiply(WARM), 0.6 * smoothstep(0.75, 1.9, slope + (near - 0.5) * 0.9));
   };
 }
