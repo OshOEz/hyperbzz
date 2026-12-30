@@ -496,15 +496,12 @@
 {"s":101000.0,"at":101010.0,"kind":"relief","name":null,"drop":15.6},
 {"s":101384.7,"at":102800,"kind":"commune","name":"Pierrevert","department":"04","population":3945},
 {"s":102000.0,"at":102250.0,"kind":"relief","name":null,"drop":29.3},
-{"s":103000.0,"at":103830.0,"kind":"relief","name":null,"drop":37.7},
-{"s":103432.7,"at":106427.5,"kind":"commune","name":"Manosque","department":"04","population":22718},
-{"s":104000.0,"at":104830.0,"kind":"relief","name":null,"drop":8.6},
-{"s":105000.0,"at":105500.0,"kind":"relief","name":null,"drop":56.8},
-{"s":106000.0,"at":106410.0,"kind":"relief","name":null,"drop":25.2},
-{"s":106321.4,"at":106321.4,"kind":"building","name":null,"height":14.7,"nature":"Chapelle"},
-{"s":106363.8,"at":106363.8,"kind":"building","name":null,"height":8.8,"nature":"Chapelle"},
-{"s":106427.5,"at":106427.5,"kind":"building","name":null,"height":14.2,"nature":"Tour, donjon"},
-{"s":106427.5,"at":106427.5,"kind":"building","name":null,"height":10.1,"nature":"Eglise"},
-{"s":106427.5,"at":106427.5,"kind":"building","name":null,"height":9.3,"nature":"Eglise"},
-{"s":106427.5,"at":106427.5,"kind":"building","name":null,"height":21.6,"nature":"Tour, donjon"}
+{"s":103000.0,"at":103400.0,"kind":"relief","name":null,"drop":42.7},
+{"s":103433.7,"at":103600,"kind":"commune","name":"Manosque","department":"04","population":22718},
+{"s":103986.2,"at":103986.2,"kind":"commune","name":"Pierrevert","department":"04","population":3945},
+{"s":103997.9,"at":103997.9,"kind":"commune","name":"Manosque","department":"04","population":22718},
+{"s":104000.0,"at":105000.0,"kind":"relief","name":null,"drop":27.4},
+{"s":104053.8,"at":104053.8,"kind":"commune","name":"Pierrevert","department":"04","population":3945},
+{"s":104204.6,"at":105457.5,"kind":"commune","name":"Manosque","department":"04","population":22718},
+{"s":105000.0,"at":105420.0,"kind":"relief","name":null,"drop":34.0}
 ]

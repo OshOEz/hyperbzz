@@ -9,5 +9,5 @@
   { "id": "montmerle", "s": 131760, "name": "Île-aux-Alvéoles", "place": "Montmerle-sur-Saône", "kind": "stilts" },
   { "id": "saint-bernard", "s": 149060, "name": "Méandre-de-Cire", "place": "Saint-Bernard", "kind": "roofs" },
   { "id": "neuville", "s": 164200, "name": "Neuve-Alvéole", "place": "Neuville-sur-Saône", "kind": "barge" },
-  { "id": "lyon", "s": 180230.9, "name": "Traboule-Miel", "place": "Lyon", "end": true }
+  { "id": "lyon", "s": 181033.7, "name": "Traboule-Miel", "place": "Lyon", "end": true }
 ]

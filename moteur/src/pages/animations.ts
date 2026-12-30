@@ -11,7 +11,7 @@ import type { Moment, View } from '../scene/scene.ts';
 import { BEFORE, haltOf } from '../scene/station.ts';
 import { HIVE, writeText } from '../ui/nectar.ts';
 
-const SHOWN = ['lyon', 'loriol', 'sarras', 'montelimar', 'valence', 'merindol', 'vienne', 'mirabeau']; // one of each kind; the others by the address (choix de l'agent)
+const SHOWN = ['lyon', 'loriol', 'merindol', 'manosque', 'valence', 'villelaure', 'vienne', 'cavaillon']; // one of each kind; the others by the address (choix de l'agent)
 const HOURS = { day: Date.UTC(2026, 5, 21, 8), night: Date.UTC(2026, 5, 21, 22) };
 /** What the address may say, and the key of its words: `&heure=nuit&version=courte&acte=retour`. */
 const ADDRESS = {

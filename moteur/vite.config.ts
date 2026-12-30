@@ -4,6 +4,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { defineConfig, type Plugin } from 'vite';
 import { t, type Texts } from '../commun/i18n.ts';
 import type { TileIndex } from '../commun/tile.ts';
+import type { Route } from '../commun/journey.ts';
+import { trialJourneys, trialTowns } from '../commun/trial.ts';
 import en from '../traductions/en.json' with { type: 'json' };
 import fr from '../traductions/fr.json' with { type: 'json' };
 
@@ -37,6 +39,13 @@ const landscape = (page: boolean): Plugin => ({
 /** `{{fr some.key}}` in a page: the words of the translations, for what must be read before any script. */
 const words: Plugin = { name: 'hyperbzz-words', transformIndexHtml: html => html.replace(/\{\{(fr|en) ([\w.]+)\}\}/g, (_, language: 'fr' | 'en', key: string) => t({ fr, en }[language] as Texts, key)) };
 
+/** `npm run essai`: the page has the same towns and the same journeys as its server. */
+const trialData: Record<string, (code: string) => unknown> = {
+  [join(DATA, 'villes.json')]: code => trialTowns(JSON.parse(code)),
+  [join(DATA, 'trajets.json')]: code => [...trialJourneys(trialTowns(JSON.parse(readFileSync(join(DATA, 'villes.json'), 'utf8'))), new Map((JSON.parse(code) as Route[]).map(route => [route.id, route]))).values()],
+};
+const trial: Plugin = { name: 'hyperbzz-trial', enforce: 'pre', transform: (code, id) => (trialData[id] ? { code: JSON.stringify(trialData[id](code)), map: null } : null) };
+
 /** Asks for the engine as soon as the page is read: start.ts only calls it once it runs itself, a round trip later. */
 const preload: Plugin = {
   name: 'hyperbzz-preload',
@@ -51,8 +60,9 @@ export default defineConfig(({ mode }) => ({
   base: './', // the built site must open from any folder (choix de l'agent)
   server: { proxy: { '/api': `http://127.0.0.1:${process.env.HYPERBZZ_PORT || 8787}` } }, // the game server, in development and in preview
   build: {
+    outDir: mode === 'essai' ? 'dist-essai' : 'dist', // apart: a page with every town open must never go online
     chunkSizeWarningLimit: 1200, // kB: three.js alone is over the default 500 (choix de l'agent)
     rolldownOptions: { input: ['index.html', 'admin.html'].map(page => join(import.meta.dirname, page)) }, // the game, and the maintainer's panel
   },
-  plugins: [landscape(mode === 'page'), words, preload],
+  plugins: [landscape(mode === 'page'), words, preload, mode === 'essai' && trial],
 }));

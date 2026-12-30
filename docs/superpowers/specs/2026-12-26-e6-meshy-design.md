@@ -294,6 +294,8 @@ le solde lu n'est pas expliqué.
 | Exo en corps entier : concepts F1 et F2, 2 images | 18 |
 | Exo en corps entier : F1 en 3D | 20 |
 | **Total de l'après-midi** | **336** |
+| Collection, pilote, le 2026-12-29 : 9 images et 6 modèles 3D | 126 |
+| Collection, les 32 autres, le 2026-12-29 : 40 images et 32 modèles 3D | 640 |
 
 - Solde relu par `get_balance` en fin de nuit : 3 175 crédits. Plafond que l'agent s'était
   fixé pour la nuit : 600.
@@ -301,8 +303,10 @@ le solde lu n'est pas expliqué.
   du matin, pack compris.
 - **Dernier solde lu, après l'Exo en corps entier : 1 594 crédits.** Il tombe juste : 1 930 moins les
   336 de l'après-midi.
-- **Le serveur Meshy est déconnecté depuis le changement de compte** : aucune génération n'est possible
-  tant qu'il n'est pas rebranché ; OshOEz le fera plus tard.
+- **Meshy est rebranché, et le compte rechargé par OshOEz (2026-12-29).** Solde lu avant le pilote de la
+  collection : 1 674 crédits ; après : 1 274. Le pilote en a dépensé 126 ; le reste vient sans doute de
+  l'agent des villages, sur le même compte. **Solde lu après les 32 autres : 634 crédits.** La collection a
+  coûté 766 crédits, pour un plafond de 855.
 - Le solde lu en fin de nuit dépasse de 50 crédits ce que donnent les dépenses de la nuit depuis
   3 600, sans même compter la peluche faite par OshOEz, dont le coût n'est pas connu. Cet écart n'est pas
   expliqué : relire le solde avant chaque lot.
@@ -966,6 +970,77 @@ OshOEz a choisi le concept F1 parmi deux images, puis validé le modèle à 1,5 
 - **Une peau soudée du cou aux pieds**, découpée par le champ `cuts` sur les joints noirs. De 0,9 à
   2,2 % des arêtes changent de plus de 35 % selon la pose ([squelette](../../explorations/e6-squelette.md),
   section 4).
+
+### Collection : le pilote (2026-12-29)
+
+Les objets fétiches des villes, à partir du lot 2 du catalogue. Pour cette collection, OshOEz a donné
+les crédits d'avance : l'agent juge lui-même chaque image avant sa 3D. Mêmes réglages que le lot 1 :
+`nano-banana-3`, `meshy-t2.5` à 1 000 faces, `meshy-n1`. Neuf images et six modèles, 126 crédits. Les
+consignes et les tâches des images sont dans
+[`consignes-collection.json`](../../../explorations/e6-atelier/consignes-collection.json).
+
+| Objet | Ville | Tâche 3D | Triangles | Poids allégé | Essais : images, 3D | Remarque |
+|---|---|---|---|---|---|---|
+| `captain-cap` | Toulon | `01a2c106-0a82-73b2-9255-3cdc0ed9f56a` | 1 001 | 45 Ko | 1, 1 | La calotte crème est restée opaque |
+| `snow-goggles` | Grenoble | `01a2c108-80e2-716c-bfa4-95df6188b3ba` | 1 016 | 38 Ko | 2, 1 | La sangle fait le tour de la tête : on la voit de dos |
+| `zinc-roof-hat` | Paris | `01a2c10b-769b-7677-9e2f-7781c5f1048d` | 1 012 | 47 Ko | 3, 2 | Une lucarne sur chaque pente, pour la vue de dos |
+| `tool-belt` | Saint-Étienne | `01a2c106-101f-7393-b38b-c732f3fa01d6` | 1 012 | 51 Ko | 1, 1 | Tournée de 70° : une poche derrière, une devant ; le marteau est seul dans la sienne |
+| `firefighter-helmet` | Clermont-Ferrand | `01a2c108-8d63-706b-a56d-3b882721a4da` | 1 048 | 41 Ko | 2, 1 | Un petit volcan sur l'écusson |
+
+- **Le détourage troue le bleu ciel** des grandes surfaces lisses, comme il avait troué le crème : un verre se
+  demande opaque, d'une couleur foncée.
+- **Ce qui dit le métier doit se voir de dos.** Le premier toit de Paris, juste de face, y ressemblait à une
+  cloche : c'est la seule 3D refaite.
+- Deux ancres de plus (choix de l'agent) : `waist`, au milieu du corps, sur le bassin ; et `hands`, une paire
+  comme `feet`, dont `gear.ts` pose le second en miroir (`fistL` et `fistR`). `boxing-gloves` est le premier à porter `hands`.
+
+### Collection : les 32 autres (2026-12-29)
+
+Sept objets fétiches, puis les 25 du butin : 40 images et 32 modèles, 640 crédits, aucune 3D refaite. Mêmes
+réglages que le pilote. Poses, retouches et verdicts sont des choix de l'agent.
+
+| Objet | Ville | Tâche 3D | Triangles | Poids allégé | Essais : images, 3D | Remarque |
+|---|---|---|---|---|---|---|
+| `space-pack` | Toulouse | `01a2c12c-8949-7249-9c71-d5929205f228` | 1 026 | 41 Ko | 2, 1 | Une planète en relief au dos |
+| `hard-hat` | Le Havre | `01a2c12a-e732-7649-96a5-54496f1adb23` | 1 040 | 43 Ko | 1, 1 | Deux crayons glissés derrière |
+| `racing-helmet` | Le Mans | `01a2c12a-ed1f-7571-a89c-659df38703ba` | 1 052 | 43 Ko | 1, 1 | Le dos était tout bleu : l'agent y a peint des damiers sur la texture, sans reprise 3D |
+| `yellow-rain-hat` | Brest | `01a2c12a-f292-73b3-bbd5-9e53fbb20a47` | 966 | 42 Ko | 1, 1 | Le grand bord est derrière, les yeux restent libres |
+| `diving-helmet` | Amiens | `01a2c12c-8f40-7394-bfbf-705ff2e63790` | 1 016 | 50 Ko | 2, 1 | De dos, le corps traverse un peu la collerette |
+| `detective-hat` | Metz | `01a2c12c-944b-718b-b821-33462ae2913a` | 1 044 | 44 Ko | 2, 1 | Deux visières et des rabats |
+| `watering-can` | Orléans | `01a2c12a-f7aa-74aa-a0ff-bfbdab744d4b` | 1 056 | 52 Ko | 1, 1 | Plus grosse qu'elle, voulu |
+| `acorn-hat` | butin | `01a2c12e-2172-7782-b77f-8973567829a0` | 1 034 | 38 Ko | 1, 1 |  |
+| `alpine-bell` | butin | `01a2c12e-26ce-76e6-a884-8833f72dff18` | 1 042 | 43 Ko | 1, 1 | De dos, on voit surtout le collier à fleurs ; la cloche dépasse sur le côté |
+| `aviator-cap` | butin | `01a2c12e-2c4d-77f4-a2e6-9a36e9a533cd` | 1 044 | 53 Ko | 1, 1 |  |
+| `belt-bag` | butin | `01a2c12e-3177-7320-bd08-67803d3caeb9` | 1 036 | 46 Ko | 1, 1 | Tournée de 120° : la sacoche est derrière |
+| `boombox` | butin | `01a2c12e-3723-76a9-a81d-93667ea5a699` | 962 | 41 Ko | 1, 1 |  |
+| `boxing-gloves` | butin | `01a2c131-88a4-701a-8194-955e9c5c1712` | 1 048 | 32 Ko | 1, 1 | Premier objet de l'ancre `hands` ; au café, le gant cache presque toute la tasse |
+| `caving-helmet` | butin | `01a2c131-8de7-77ae-860d-31eae67e96f7` | 1 048 | 46 Ko | 1, 1 |  |
+| `chef-hat` | butin | `01a2c131-9312-77c4-8582-6a40ebe2ea41` | 1 022 | 45 Ko | 1, 1 | Des cuillères sur le bandeau |
+| `croissant` | butin | `01a2c131-981f-70c8-8da8-36b4ff02b9f6` | 1 032 | 38 Ko | 1, 1 |  |
+| `cuddly-bear` | butin | `01a2c133-153d-770b-aa09-9c8515eee26f` | 1 048 | 49 Ko | 2, 1 | Le jeu cache ce que tient la main gauche au café et au sommeil |
+| `earflap-hat` | butin | `01a2c133-1c59-7311-8391-e60f30158671` | 1 048 | 44 Ko | 1, 1 |  |
+| `espadrilles` | butin | `01a2c133-2136-722b-8fa5-75ded369fcd9` | 1 048 | 45 Ko | 1, 1 |  |
+| `foam-hand` | butin | `01a2c133-2661-7383-b346-70c69ba7c6d6` | 1 038 | 39 Ko | 1, 1 | Enfilée au poignet, elle suit le bras (demande d'OshOEz) |
+| `mail-satchel` | butin | `01a2c133-2b4f-7664-9ace-793837c55d62` | 1 028 | 38 Ko | 1, 1 | Tournée de 120° ; les ailes cachent souvent les enveloppes |
+| `mushroom-hat` | butin | `01a2c133-3068-77e0-91b1-251e9e2742b1` | 1 044 | 42 Ko | 1, 1 |  |
+| `plush-slippers` | butin | `01a2c135-b172-7506-9984-204937e5a073` | 1 048 | 44 Ko | 1, 1 |  |
+| `pumpkin-hat` | butin | `01a2c135-b7dd-769a-bdc0-4f06ef87e8d6` | 1 040 | 45 Ko | 1, 1 |  |
+| `rocket-boots` | butin | `01a2c135-bcec-74ff-b034-854075e43e9e` | 1 048 | 45 Ko | 1, 1 | Sur une planche, elle tient sur la pointe des flammes |
+| `rubber-duck-hat` | butin | `01a2c135-c3bf-74a9-ae14-9f929a4e3eaa` | 1 048 | 42 Ko | 1, 1 |  |
+| `skep-pack` | butin | `01a2c135-c916-7522-86a3-adb7dcabddf1` | 1 052 | 45 Ko | 1, 1 |  |
+| `ski-boots` | butin | `01a2c136-e161-71ea-9afb-87babac8b4d0` | 1 048 | 60 Ko | 1, 1 |  |
+| `snail-shell` | butin | `01a2c139-7d09-7387-b4a5-759bf4e6399c` | 1 048 | 42 Ko | 3, 1 | La spirale regarde derrière |
+| `starry-hat` | butin | `01a2c136-e69d-7494-ab61-ac46d365d359` | 1 002 | 47 Ko | 1, 1 |  |
+| `travel-camera` | butin | `01a2c138-3480-77c5-a88b-34d0bbd595d8` | 1 034 | 37 Ko | 2, 1 | L'appareil est dans le dos, la sangle devant |
+| `vr-headset` | butin | `01a2c138-3a83-756c-9962-e58b3763ca59` | 1 028 | 40 Ko | 2, 1 | Un boîtier et son antenne derrière la tête |
+
+- **Le crème disparaît parfois au détourage**, même sur un fond gris moyen (la coquille, l'appareil photo) :
+  sur une grande surface, demander une couleur franche.
+- Avec les gants, la tenue la plus lourde passe de 17 à 19 appels de dessin et à 23 252 triangles
+  (`views.ts`). Le butin (`lootOf`) compte 48 objets.
+- `tool-belt`, reposée : la sangle ne bâille plus vue de face. Avec la doudoune, le marteau traverse un peu
+  l'avant de la veste.
+- **Non vérifié** : sur téléphone, en WebGPU, et la plupart des objets portés ensemble.
 
 ### Rendu métallique des armures
 

@@ -9,8 +9,15 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const at = (array, i) => [array[3 * i], array[3 * i + 1], array[3 * i + 2]];
 
+/** Directions of +U and of the top of the image (-V) on a triangle: the glTF tangent space. Null when its UVs are flat. */
+function tangents([p0, p1, p2], [t0, t1, t2]) {
+  const e1 = sub(p1, p0), e2 = sub(p2, p0), [u1, v1, u2, v2] = [t1[0] - t0[0], t1[1] - t0[1], t2[0] - t0[0], t2[1] - t0[1]];
+  const det = u1 * v2 - u2 * v1;
+  return Math.abs(det) < 1e-14 ? null : [e1.map((v, j) => (v * v2 - e2[j] * v1) / det), e1.map((v, j) => (v * u2 - e2[j] * u1) / det)];
+}
+
 /** Spreads sample points over the source surface, each with its normal and its texel colours. */
-function scatter({ indices, position, normal, uv }, maps, wanted = 2e6) {
+function scatter({ indices, position, normal, uv }, maps, normalMap, wanted = 2e6) {
   const triangles = indices.length / 3;
   const areas = new Float32Array(triangles);
   let total = 0;
@@ -28,6 +35,7 @@ function scatter({ indices, position, normal, uv }, maps, wanted = 2e6) {
   for (let t = 0; t < triangles; t++) {
     const k = Math.max(1, Math.ceil(areas[t] / perSample));
     const [a, b, c] = indices.subarray(3 * t, 3 * t + 3);
+    const frame = normalMap && tangents([a, b, c].map((i) => at(position, i)), [a, b, c].map((i) => [uv[2 * i], uv[2 * i + 1]]));
     for (let s = 0; s < k; s++, n++) {
       let u = 1 / 3, v = 1 / 3;
       if (k > 1) { // R2 low-discrepancy sequence folded into the triangle
@@ -40,6 +48,11 @@ function scatter({ indices, position, normal, uv }, maps, wanted = 2e6) {
         normals[3 * n + j] = w * normal[3 * a + j] + u * normal[3 * b + j] + v * normal[3 * c + j];
       }
       const tu = w * uv[2 * a] + u * uv[2 * b] + v * uv[2 * c], tv = w * uv[2 * a + 1] + u * uv[2 * b + 1] + v * uv[2 * c + 1];
+      if (frame) {
+        const N = unit(at(normals, n)), [x, y, z] = [...readTexel(normalMap, tu, tv)].map((v) => v / 127.5 - 1);
+        const [T, B] = frame.map((axis) => unit(sub(axis, N.map((v) => v * dot(axis, N)))));
+        normals.set(unit(N.map((v, j) => x * T[j] + y * B[j] + z * v)), 3 * n);
+      }
       maps.forEach((map, m) => colors[m].set(readTexel(map, tu, tv), 3 * n));
     }
   }
@@ -73,7 +86,7 @@ function buildGrid({ points, normals, colors, spacing }, radius) {
   const found = [], distances = [];
   return function around(p, n) {
     const c = p.map((v, j) => Math.floor((v - min[j]) / cell));
-    let best = Infinity;
+    let best = Infinity, nearest = 0;
     // Widen the search ring by ring: the simplified surface may lie a few cells away from the original.
     for (let ring = 1; ring <= 12 && best === Infinity; ring++) {
       found.length = distances.length = 0;
@@ -86,7 +99,8 @@ function buildGrid({ points, normals, colors, spacing }, radius) {
               // Same side only, so that a thin sheet does not receive the colours of its other face.
               if (normals[3 * i] * n[0] + normals[3 * i + 1] * n[1] + normals[3 * i + 2] * n[2] < 0.2) continue;
               const d = Math.hypot(points[3 * i] - p[0], points[3 * i + 1] - p[1], points[3 * i + 2] - p[2]);
-              found.push(i); distances.push(d); best = Math.min(best, d);
+              found.push(i); distances.push(d);
+              if (d < best) { best = d; nearest = i; }
             }
           }
     }
@@ -94,7 +108,9 @@ function buildGrid({ points, normals, colors, spacing }, radius) {
     const normal = [0, 0, 0], rgb = colors.map(() => [0, 0, 0]);
     let hits = 0;
     for (let k = 0; k < found.length; k++) {
-      if (distances[k] > best + radius) continue;
+      const i = found[k];
+      // Around the nearest sample, not around `p`: far from the surface, that would average a wide cap and blur the image.
+      if (Math.hypot(points[3 * i] - points[3 * nearest], points[3 * i + 1] - points[3 * nearest + 1], points[3 * i + 2] - points[3 * nearest + 2]) > radius) continue;
       hits++;
       for (let j = 0; j < 3; j++) {
         normal[j] += normals[3 * found[k] + j];
@@ -123,9 +139,10 @@ function dilate(images, filled, size, steps = 8) {
 /**
  * @param source { indices, position, normal, uv } typed arrays of one primitive
  * @param maps raw RGB images: [base colour, metallic-roughness?]
+ * @param options.normalMap the source's own normal map, a raw RGB image, if it has one
  * @returns the light geometry, and raw RGB images: baked maps in the same order, then the normal map
  */
-export async function bake(source, maps, { triangles, size }) {
+export async function bake(source, maps, { triangles, size, normalMap }) {
   await MeshoptSimplifier.ready;
   await watlas.Initialize();
 
@@ -178,7 +195,7 @@ export async function bake(source, maps, { triangles, size }) {
   atlas.delete();
 
   // 3. Bake.
-  const samples = scatter(source, maps);
+  const samples = scatter(source, maps, normalMap);
   const around = buildGrid(samples, Math.sqrt(samples.area / (size * size)) * 0.7);
   const images = [...maps, null].map(() => Buffer.alloc(3 * size * size, 128)), filled = new Uint8Array(size * size);
   for (let t = 0; t < out.indices.length; t += 3) {

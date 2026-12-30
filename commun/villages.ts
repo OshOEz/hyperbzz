@@ -18,12 +18,22 @@ function readyAt(line: Line, f: Flight, cost: number, t: number): number {
   return hasCoffee(line, f, rested) ? sunTimes(lon, lat, rested).sunrise : rested; // the sun rises between the two
 }
 
+/** Whether this much energy pays the way to a village. */
+const reaches = (f: Flight, village: Village, energy: number): boolean => costOf(f.s, village.s) <= energy;
+
+/** Whether a bee can leave at `t`: she rests, and `stopsFrom` would give a halt in reach. */
+export function canLeave(line: Line, villages: Village[], f: Flight, t: number): boolean {
+  if (f.phase !== 'resting') return false;
+  const energy = energyToLeave(line, f, t);
+  return villagesAhead(villages, f.s).some(village => reaches(f, village, energy));
+}
+
 /** All the halts ahead of a bee at rest, in order; none for one who flies or has arrived. Past `horizon` the wind is not known: calm air. */
 export function stopsFrom(line: Line, villages: Village[], f: Flight, t: number, weather: WeatherLookup, horizon: number): Omit<Stop, 'visited'>[] {
   if (f.phase !== 'resting') return [];
   const ahead = villagesAhead(villages, f.s), times = arrivals(line, f, ahead.map(v => v.s), t, weather, horizon), energy = energyToLeave(line, f, t);
   return ahead.map((village, i) => {
-    const cost = costOf(f.s, village.s), inReach = cost <= energy;
+    const cost = costOf(f.s, village.s), inReach = reaches(f, village, energy);
     return { ...village, km: (village.s - f.s) / 1000, cost, lasts: times[i] - t, inReach, readyAt: inReach || cost > GAUGE ? null : readyAt(line, f, cost, t) };
   });
 }
