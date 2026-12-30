@@ -19,7 +19,7 @@ const FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="disc" c
  * The row reads from the right: the button of the view, then the bag, at the same place in both views; what is proper to one view comes before them (OshOEz, 2026-12-27).
  * style.css reads `data-view` on the body to show what goes with each view.
  */
-export function createButtons(texts: Texts, openCredits: () => void, openLogbook?: () => void, openTrunk?: () => void, openPlateau?: () => void, openProfile?: () => void): { readonly view: View; readonly ground?: HTMLElement; toggle(): void; plateau(open: boolean): void } {
+export function createButtons(texts: Texts, openLogbook?: () => void, openTrunk?: () => void, openPlateau?: () => void, openProfile?: () => void): { readonly view: View; readonly ground?: HTMLElement; toggle(): void; plateau(open: boolean): void } {
   const nav = document.body.appendChild(document.createElement('nav'));
   const add = (id: string, act: () => void) => {
     const button = nav.appendChild(document.createElement('button'));
@@ -28,10 +28,10 @@ export function createButtons(texts: Texts, openCredits: () => void, openLogbook
   };
   let outside = false, tube = remembered(), landed = false;
   nav.setAttribute('aria-label', t(texts, 'buttons.label'));
-  const credits = add('credits', openCredits), ground = openPlateau && add('plateau', openPlateau);
+  const ground = openPlateau && add('plateau', openPlateau);
   const profile = openProfile && add('profile', openProfile);
   if (profile) Object.assign(profile, { ariaLabel: profile.textContent, className: 'gear', innerHTML: FACE });
-  const tunnelOnly = [credits, profile, openLogbook && add('logbook', openLogbook), nav.appendChild(Object.assign(settingsButton(texts, { shown: () => tube, show(shown) { tube = shown; remember(tube); } }), { id: 'settings' }))];
+  const tunnelOnly = [profile, openLogbook && add('logbook', openLogbook), nav.appendChild(Object.assign(settingsButton(texts, { shown: () => tube, show(shown) { tube = shown; remember(tube); } }), { id: 'settings' }))];
   const toggle = () => { outside = !outside; draw(); };
   if (openTrunk) { // in both views (OshOEz, 2026-12-27)
     const bag = add('trunk', openTrunk);
