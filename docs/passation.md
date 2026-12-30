@@ -224,8 +224,8 @@ part seule, un 21 juin au lever du soleil, de Cavaillon, au kilomètre 224, la j
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
 carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, au même endroit dans les deux vues, « Tube dans le paysage », dans « Paramètres », y montre la paroi
 translucide et ses anneaux, « Crédits » ouvre les sources et les licences. **Décidé par OshOEz le 2026-12-27** : le lien « Météo : Open-Meteo.com » a
-disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Sac à dos » est dans les deux vues. La
-mention d'Open-Meteo et de sa licence n'est donc plus que dans les crédits, à un toucher de la carte, et un test l'y garde. E4, section 10,
+disparu de tous les écrans ; « Sac à dos » est dans les deux vues. **Depuis le 2026-12-30 (OshOEz)**, « Crédits » est un lien en bas de « Paramètres », y compris
+avant la naissance et en vol libre ; il reste aussi dans le profil. La mention d'Open-Meteo et de sa licence est donc à deux touchers de la carte, et un test l'y garde. E4, section 10,
 lisait la règle plus strictement : un lien à côté de toute météo affichée.
 
 | Fichier, dans `moteur/src/` | Ce qu'il fait |
@@ -256,8 +256,6 @@ rectangles sur onze tailles d'écran, en français et en anglais, en dix seconde
 recouvre, la petite carte, « Recentrer », le bouton du moment et la proposition de Poly comprises. Choix de l'agent :
 
 - le bouton de la vue a la largeur de « Tableau de vol » dans les deux vues ; sur un téléphone, le sac est une icône seule, avec son nom pour un lecteur d'écran ;
-- **un écart à « une seule rangée »** : jusqu'à 400 px de large, et sur un téléphone couché, « Plateau », une fois ouvert, monte d'une ligne avec « Crédits ». À
-  390 px il manque 8 px pour six boutons de 44 px. La rangée du bas ne bouge pas ;
 - sur un ordinateur, la rangée est en bas à droite de l'écran, sur l'image, et non plus sur la carte : c'est le prix du même endroit dans les deux vues ;
 - « Sac à dos » et l'accessoire « Sac à dos de randonnée » se rencontrent sur le tampon et dans le panneau du sac. Le code dit toujours `trunk`.
 
@@ -279,9 +277,9 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   revient en douceur (camera easing, départ lent : `pace` dans `camera.ts`), d'un coup pour qui demande moins d'animations. Choix de l'agent : tout geste sur la vue
   remet la jauge à zéro, y compris un doigt posé sans bouger ; elle s'arrête sous un dialogue ou page cachée ; un appui recentre tout de suite, comme avant. Le Sac à
   dos ouvert ne suit pas la vue tournée, puis la rend.
-- **La place du bouton** (choix de l'agent) : sur le paysage et en vol libre, dans le coin, à gauche de la rangée. Sur le tableau de vol d'un téléphone droit, juste au-dessus
-  du bouton du moment ou du papier ; sur un ordinateur, à droite de la colonne, au-dessus de la rangée. Sur un petit téléphone couché (moins de 704 px de large), il n'est pas montré à
-  l'auberge ni à l'arrivée : la carte y couvre toute l'image, et la vue revient quand même seule.
+- **La place du bouton** (OshOEz, le 2026-12-30 : partout en bas à gauche) : le même rectangle dans toutes les vues, dans le coin, à la hauteur de la rangée, qui ne bouge pas ; `--page rangee` le
+  vérifie. Choix de l'agent : dans un rejeu, le bouton du retour raccourcit de 56 px tant que « Recentrer » est là ; sur un téléphone couché, le bouton du moment commence à sa droite ; sous
+  352 px de large, le profil s'efface tant que « Recentrer » est là : à 320 px il manque 31 px pour les deux.
 - **Un objet la reprend, une fois** : dans le paysage, dès qu'un objet se touche, la vue revient d'elle-même à celle qui le montre, en douceur, ou d'un
   coup pour qui demande moins d'animations. « Une lueur au bord du chemin » y ramène toujours. Si le joueur tourne encore et cache la lueur, la vue
   lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.

@@ -120,7 +120,6 @@ body[data-view] :is(button, a):focus-visible { outline: 3px solid var(--ink); ou
 nav { position: fixed !important; right: var(--right); bottom: var(--bottom); display: flex; gap: 0.5rem; white-space: nowrap; }
 nav button, #demo button, dialog.paper button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.8rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
 [data-view=tunnel] nav { left: var(--left); justify-content: flex-end; }
-nav #credits { margin-right: auto; padding: 0; text-align: left; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; } /* at the bottom left of the card, quieter than the others */
 nav #vision { display: grid; place-items: center; background: var(--honey); }
 nav #vision span { grid-area: 1 / 1; }
 [data-view=tunnel] #vision span + span, [data-view=vision] #vision span:first-child { visibility: hidden; }
@@ -135,21 +134,16 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
   #trunk span { display: none; }
 }
 @media (max-width: 27.5rem), (min-width: 44rem) and (max-height: 30rem) { nav #vision { width: min-content; white-space: normal; line-height: 1.1; } } /* a phone: its name takes two lines */
-@media (max-width: 22rem), (min-width: 44rem) and (max-height: 30rem) { body:not([data-game=none], [data-game=birth]) nav:has(#profile) #credits { display: none; } } /* the narrowest rows: they open from the profile */
 :is(nav, #free) button.gear { width: 2.75rem; padding: 0.35rem; }
 .gear svg { display: block; width: 100%; fill: var(--lavender); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .gear circle { fill: var(--paper); }
 
-/* The way back to the usual view (main.ts), at the bottom left of the picture. On the card of a phone it stands on what the page has at the bottom, and moves nothing. */
-#recentre { position: fixed; z-index: 1; left: var(--left); bottom: var(--bottom); width: 2.75rem; height: 2.75rem; padding: 0.5rem; border: var(--line); border-radius: 50%; background: #e6e1f1b3; touch-action: manipulation; }
+/* The way back to the usual view (main.ts), in the bottom left corner of every view, at the height of the buttons (OshOEz, 2026-12-30). */
+#recentre { position: fixed; z-index: 3; left: var(--left); bottom: var(--bottom); width: 2.75rem; height: 2.75rem; padding: 0.5rem; border: var(--line); border-radius: 50%; background: var(--paper); touch-action: manipulation; }
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 #recentre::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(var(--honey) calc(var(--gauge, 0) * 1turn), var(--ink) 0); mask: radial-gradient(closest-side, #0000 calc(100% - 4.5px), #000 calc(100% - 4px)); pointer-events: none; } /* the seconds without a gesture */
-@media (max-width: 43.99rem) {
-  body:is([data-view=tunnel]:not([data-free]), [data-replay]) #recentre { position: relative; left: 0; bottom: 0; align-self: flex-start; flex: none; margin: auto 0 -2.75rem var(--left); translate: 0 calc(-100% - 0.5rem); }
-  body:is([data-view=tunnel]:not([data-free]), [data-replay]) #recentre:not([hidden]) ~ :is(#moment, .sheet, #replay) { margin-top: 0; } /* it takes the free room in their place */
-}
-@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:not([data-replay]):has(#moment:not([hidden])) #recentre { translate: none; } } /* on its side: no room over the button of the moment, but beside it */
-@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]):not([data-replay], [data-free]) #recentre { display: none; } } /* there the card covers the whole picture */
+body:has(#recentre:not([hidden])) #replay button { width: calc(100% - 3.5rem); margin-left: 3.5rem; }
+@media (max-width: 22rem) { body:has(#recentre:not([hidden])) nav #profile { visibility: hidden; } } /* the narrowest rows have no room for both: the profile gives its place until the view is back (choix de l'agent) */
 
 /* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28). Its player is wanted for the sound only, so it is kept full-size but invisible (see #player below). */
 .radio { position: fixed; z-index: 2; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); height: 0; }
@@ -195,7 +189,7 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 @media (max-width: 22.49rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 1rem; } } /* there the longest name of a station would run over « Above » */
 @media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
 @media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
-  [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: var(--right); } /* clear of the way back */
+  [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: var(--right); }
 }
 @media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:not([data-replay], [data-free]) #player { right: calc(0.3rem + env(safe-area-inset-right)); } } /* clear of the button of the moment */
 
@@ -244,7 +238,7 @@ dialog.paper dd { margin: 0; font-weight: 700; text-align: right; }
 
 /* An instant drawn again: the picture, and the way back to the present. */
 body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, .radio, #minimap, dialog.map) { display: none !important; }
-#replay { position: relative; z-index: 1; flex: none; margin-top: auto; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
+#replay { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
 #replay p { margin: 0 0 0.5rem; font-size: 1.1875rem; line-height: 1.25; }
 #replay p:empty { display: none; }
 #replay button { width: 100%; min-height: 3.25rem; border: var(--line); border-radius: 4px; background: var(--honey); font-size: 1.375rem; font-weight: 700; }
@@ -536,8 +530,6 @@ dialog.scene .reel li { overflow: hidden; border: 0; font: italic 700 1.75rem/3.
 @media (max-width: 43.99rem) and (orientation: portrait) { /* under the portraits, the picture keeps a third of the screen: the bulletin gives way, and scrolls above the buttons, which stand on its border */
   [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ .bulletin { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; margin-top: 34dvh; padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + 4.45rem) solid transparent; }
   [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #news { margin-bottom: auto; }
-  body[data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #recentre { margin-top: 34dvh; }
-  body[data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #recentre:not([hidden]) ~ .bulletin { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #fade { transition: none; } #moment.hail::before, .reel ul { animation: none; } }
 
@@ -581,7 +573,7 @@ dialog.profile { width: min(34rem, 100vw - 2rem); }
 .profile h2:focus { outline: none; }
 dialog.profile .back { margin: -0.6rem 0 0.2rem; padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 dialog.profile .back::before { content: "← " / ""; }
-dialog.profile .plain { margin: 0.6rem 0 0; padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+dialog:is(.profile, .settings) .plain { margin: 0.6rem 0 0; padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .profile fieldset { margin-top: 0.8rem; }
 dialog.profile fieldset button { display: block; margin: 0 0 0.4rem; }
 dialog.profile fieldset .plain { margin-top: 0.4rem; }
@@ -645,7 +637,6 @@ dialog.profile div > button.go { width: 100%; min-height: 3.25rem; font-size: 1.
 @media (min-width: 44rem) {
   .band, .sheet, #demo div, #news, #replay, #portraits { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=vision] #portraits { border: 0; }
-  body:is([data-view=tunnel]:not([data-free]), [data-replay]) #recentre { left: calc(min(26rem, 40vw) + 0.8rem); bottom: calc(var(--bottom) + var(--row) + 0.7rem); } /* beside the column, over the row */
   [data-view=tunnel]:not([data-free]) #notice { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=tunnel] #moment { align-self: flex-start; margin-left: var(--left); }
   dialog.map[open] { grid-template: auto 1fr / min(26rem, 40vw) 1fr; padding-right: env(safe-area-inset-right); }
@@ -662,10 +653,8 @@ dialog.profile div > button.go { width: 100%; min-height: 3.25rem; font-size: 1.
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
-  body[data-view=tunnel]:not([data-free], [data-replay]) #recentre { left: var(--left); bottom: var(--bottom); }
-  [data-view=tunnel][data-game=deck]:not([data-replay]):has(#moment:not([hidden])) #recentre { bottom: calc(0.7rem + env(safe-area-inset-bottom) + 3.25rem + 0.7rem); } /* over the button of the moment */
   [data-view=tunnel]:not([data-free]) .radio { right: calc(44vw + 3.75rem); }
-  [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } /* no sheet under it */
+  [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); margin-left: calc(var(--left) + 3.5rem); } /* no sheet under it, and the way back on its left */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }
   .panel h3 { margin-top: 0; }
 }
