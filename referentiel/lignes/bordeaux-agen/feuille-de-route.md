@@ -144,7 +144,7 @@ terrasse appelle les toits.
 | 0 | Cannelé-de-Cire | Bordeaux | `clearing` | | Sur le quai, devant la place de la Bourse. Le cannelé est le gâteau de la ville, et son moule se graisse à la cire d'abeille |
 | 23,8 | Vieux-Fort-aux-Essaims | Langoiran | `roofs` | `clearing`, `canopy` | Sur les toits du pied du coteau, 900 m avant le château en ruine |
 | 45 | Liquoreux-de-Miel | Sauternes | `canopy` | `clearing` | Dans les arbres au milieu des vignes, 300 m après Lafaurie-Peyraguey et 600 m avant Yquem |
-| 65,6 | Écluse-au-Nectar | Castets et Castillon | `barge` | `clearing`, `stilts` | Sur la Garonne, au pied du château du Hamel, là où le canal latéral commence |
+| 65,5 | Écluse-au-Nectar | Castets et Castillon | `barge` | `stilts`, `air` | Sur la Garonne, au pied du château du Hamel, là où le canal latéral commence. À 65,6, l'eau est en pente dans les données et noyait la moitié du pont |
 | 85,6 | Terrasse-de-Cire | Meilhan-sur-Garonne | `roofs` | `clearing` | Sur les toits du bourg, au bord de sa terrasse, le canal et le fleuve en bas |
 | 109,5 | Mas-des-Alvéoles | Le Mas-d'Agenais | `stilts` | `barge` | Au milieu de la Garonne, 200 m avant la collégiale |
 | 128,4 | Pech-du-Dard | Nicole | `air` | `clearing`, `canopy`, `ledge` | Suspendu 100 m après la table d'orientation : le sol tombe de 108 m autour, le Lot et la Garonne se rejoignent en bas |
@@ -152,7 +152,7 @@ terrasse appelle les toits.
 | 164,3 | Auvignon-en-Cire | Montesquieu | `canopy` | `clearing` | Dans les arbres de l'Auvignon, 150 m après le moulin de Berguefave |
 | 184,6 | Pruneau-au-Miel | Agen | arrivée | | Le pont-canal ; premier village de `agen-toulouse` |
 
-Les écarts entre deux villages : 23,8 ; 21,2 ; 20,6 ; 20 ; 23,9 ; 18,9 ; 17 ; 18,9 ; 20,4 km.
+Les écarts entre deux villages : 23,8 ; 21,2 ; 20,5 ; 20,1 ; 23,9 ; 18,9 ; 17 ; 18,9 ; 20,4 km.
 
 | | Obtenu | Fourchette, pour 8 villages et plus |
 |---|---|---|
