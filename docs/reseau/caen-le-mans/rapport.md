@@ -163,7 +163,7 @@ Cinquante-cinq images prises au moteur le 2026-12-30 et toutes regardées, dont 
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- **Le dernier kilomètre n'a aucune image**, la page de mesure ne part pas de si près du bout : sauf la gare d'arrivée : ni l'approche, ni la muraille. Seuls les toits, les arbres et le budget y ont été calculés.
+- **Le dernier kilomètre n'a aucune image de vol**, sauf la gare d'arrivée : la page de mesure ne part pas de si près du bout. Ni l'approche du pont, ni la muraille n'ont été vues. Seuls les toits, les arbres et le budget y ont été calculés.
 - La recherche des arbres gênants ne vaut que pour la vue habituelle, pas pour une vue tournée ou éloignée par le joueur.
 - Le budget est compté tous les 100 m, et tous les 20 m du km 75 au km 77 et du km 209 au bout. Les vues tournées n'ont pas été comptées.
 - Les deux flèches de l'Abbaye aux Hommes, le Pain de Sucre et l'église de Saint-Céneri ne se reconnaissent pas à coup sûr dans les images.
