@@ -127,6 +127,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `tuft` | une touffe d'herbe sèche | 12 |
 | `scrub`, `hay` | une broussaille à tiges écartées, dans les verts du style ; une touffe d'herbe jaune | 30 à 48 ; 10 |
 | `ropeway`, `mast` | `line` : un câble qui pend entre deux points, `rows` lanternes ; `spots` : des mâts à feu rouge, de la hauteur dite | 520 pour onze lanternes ; 70 |
+| `rampart`, `garrigue`, `brush`, `carob` | rempart de brique et ses contreforts ; buissons de garrigue, un par point ou semés sur une pente ; arbre des jardins : voir la fiche 18 | 45 par mètre ; 65 à 190 ; 12 par buisson ; 280 |
 | `gleam` avec `rows` | chaque reflet de lampe brisé en `rows` traînées inégales | 2 par traînée |
 | `ledge` | `line` et `size` : une file de longs rochers bas, qui se touchent | selon la longueur |
 | `paving` | avec `size` : des dalles le long de `line`, sur un lit de la couleur `track` ; sans `size` : dans le contour | selon la surface |

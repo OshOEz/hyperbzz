@@ -432,6 +432,8 @@ l'agent :
 | Voronoi cell displacement | Les falaises d'un village de calanque : le bord de chaque niveau du relief avance ou recule par blocs verticaux, fendus entre eux | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Caustics | Le filet de lumière sur le fond clair d'une crique, tiré des contours du bruit des vagues, sans calcul de réfraction | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Marching squares shoreline foam | Un ruban d'écume le long du rivage, posé sur la ligne où le relief coupe l'eau | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Procedural splatting | Le sol de garrigue d'un village : herbe sèche, touffes et roche claire mêlées par des seuils de bruit, avec des normales courbées sur les touffes (procedural normal mapping), sans image de plus | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Procedural brick courses | Les briques d'un rempart : rangs et joints calculés dans le shader sur des faces plates ; seuls le socle et le couronnement sont en vraies pierres | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Tidal band | Une bande brune, au bord irrégulier, sur la roche au ras de l'eau, dans le shader | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Alpha-tested cone tiers | Les sapins des vrais bois, autour d'un village de montagne : des cônes fermés dont le bord est découpé par le bruit des feuilles | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 

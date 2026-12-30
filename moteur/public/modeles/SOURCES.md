@@ -18,7 +18,7 @@
 | `village-calanque-*.glb`, 6 fichiers | Images de la tour et de l'atelier fournies par OshOEz, faites avec une IA, la seconde reprise à la main ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, texture et relief recuits, jour du parapet de la terrasse bouché. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-vosges-*.glb`, 6 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; le replat de la tour est ajouté sur l'image ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-occitanie-*.glb`, 5 fichiers | Images de la tour, de la maison et de la porte fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison longue refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-occitanie-*.glb`, 5 fichiers | Images de la tour, de la maison et de la porte fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison longue refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, 2 600 pour la maison longue, mise en mètres, tuiles recolorées, texture et relief recuits. | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-estuaire-*.glb`, 5 fichiers | Images de l'auberge, de la tour et de la maison basse fournies par OshOEz, faites avec une IA ; celle des deux autres maisons refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles et volets recolorés, lanterne de la tour rétrécie, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-craie-*.glb`, 5 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles de la tour, du pressoir, de la chaumière et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, chaumes recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-bocage-*.glb`, 6 fichiers | Images de l'auberge, de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de la maison longue, de la maison d'angle et du pont refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, ardoises recolorées, balcon de la tour étiré, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -266,19 +266,20 @@ node batiment.mjs tour-ardoise.glb        village-vosges-tour.glb         --tria
 node batiment.mjs cave.glb                village-vosges-cave.glb         --triangles 1600 --height 3.2
 ```
 
-Ceux de la Porte des Étangs, avec les mêmes réglages ; `--brick` recolore les murs de brique de la maison :
+Ceux de la Porte des Étangs, avec les mêmes réglages ; `--brick` recolore les murs de brique de la maison et de la porte :
 
 ```
-node tuiles.mjs auberge.glb      auberge-tuiles.glb      182,106,60,0,1,1.4
-node tuiles.mjs tour.glb         tour-tuiles.glb         178,102,58,0,1,1.3
-node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 182,106,60,0,1,1.4
-node tuiles.mjs maison.glb       maison-tuiles.glb       182,106,60,0,1,1.4
+node tuiles.mjs auberge.glb      auberge-tuiles.glb      128,68,38,0,1,1.5
+node tuiles.mjs tour.glb         tour-tuiles.glb         128,78,50,0,1,1.2
+node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 138,80,47,0,1,1.5
+node tuiles.mjs maison.glb       maison-tuiles.glb       119,69,41,0,1,1.5
 node tuiles.mjs --brick maison-tuiles.glb maison-brique.glb 176,112,86,0,1,1.2
+node tuiles.mjs --brick porte.glb porte-brique.glb       200,150,120,0,1,0.8
 node batiment.mjs auberge-tuiles.glb       village-occitanie-auberge.glb       --triangles 8000 --height 10
 node batiment.mjs tour-tuiles.glb          village-occitanie-tour.glb          --triangles 6000 --height 29.3
-node batiment.mjs maison-longue-tuiles.glb village-occitanie-maison-longue.glb --triangles 3000 --height 4.5
+node batiment.mjs maison-longue-tuiles.glb village-occitanie-maison-longue.glb --triangles 2600 --height 4.5
 node batiment.mjs maison-brique.glb        village-occitanie-maison.glb        --triangles 3000 --height 5.2
-node batiment.mjs porte.glb                village-occitanie-porte.glb         --triangles 4000 --height 8
+node batiment.mjs porte-brique.glb         village-occitanie-porte.glb         --triangles 4000 --height 8
 ```
 
 Ceux des Marches de l'Estuaire, avec les mêmes réglages. `tuiles.mjs --paint` éclaircit les volets rouges, après les toits, avec la même valeur
