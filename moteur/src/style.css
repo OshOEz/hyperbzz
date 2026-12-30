@@ -145,10 +145,16 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 [role=switch][aria-checked=true] i { background: var(--honey); }
 [role=switch][aria-checked=true] i::after { left: auto; right: 0.15rem; }
 
-/* The way back to the usual view (main.ts), at the top right. On a phone it comes under the strips that the page has there, and moves nothing. */
-#recentre { position: fixed; z-index: 1; top: calc(0.5rem + env(safe-area-inset-top)); right: var(--right); width: 2.75rem; height: 2.75rem; padding: 0.5rem; border: var(--line); border-radius: 50%; background: #e6e1f1b3; touch-action: manipulation; }
+/* The way back to the usual view (main.ts), at the bottom left of the picture. On the card of a phone it stands on what the page has at the bottom, and moves nothing. */
+#recentre { position: fixed; z-index: 1; left: var(--left); bottom: var(--bottom); width: 2.75rem; height: 2.75rem; padding: 0.5rem; border: var(--line); border-radius: 50%; background: #e6e1f1b3; touch-action: manipulation; }
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
-@media (max-width: 43.99rem) { body[data-view] #recentre { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) var(--right) calc(-3.25rem - env(safe-area-inset-top)) 0; } }
+#recentre::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(var(--honey) calc(var(--gauge, 0) * 1turn), var(--ink) 0); mask: radial-gradient(closest-side, #0000 calc(100% - 4.5px), #000 calc(100% - 4px)); pointer-events: none; } /* the seconds without a gesture */
+@media (max-width: 43.99rem) {
+  body:is([data-view=tunnel]:not([data-free]), [data-replay]) #recentre { position: relative; left: 0; bottom: 0; align-self: flex-start; flex: none; margin: auto 0 -2.75rem var(--left); translate: 0 calc(-100% - 0.5rem); }
+  body:is([data-view=tunnel]:not([data-free]), [data-replay]) #recentre:not([hidden]) ~ :is(#moment, .sheet, #replay) { margin-top: 0; } /* it takes the free room in their place */
+}
+@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:not([data-replay]):has(#moment:not([hidden])) #recentre { translate: none; } } /* on its side: no room over the button of the moment, but beside it */
+@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]):not([data-replay], [data-free]) #recentre { display: none; } } /* there the card covers the whole picture */
 
 /* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28). Its player is wanted for the sound only, so it is kept full-size but invisible (see #player below). */
 .radio { position: fixed; z-index: 2; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); height: 0; }
@@ -194,9 +200,9 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 @media (max-width: 22.49rem) and (max-height: 47rem) { body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay])::before { height: 1rem; } } /* there the longest name of a station would run over « Above » */
 @media (max-width: 43.99rem) and (max-height: 36rem) { body[data-view=tunnel]:has(#notice:not([hidden]))::before { height: 1rem; } } /* no room to spare under a notice: the line goes between « Above » and the compass */
 @media (max-width: 43.99rem) and (max-height: 36rem) { /* the card of the smallest phones has room for the player over its band only */
-  [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); }
+  [data-view=tunnel]:not([data-replay], [data-free]) #player { position: fixed; top: calc(2.85rem + env(safe-area-inset-top)); right: var(--right); } /* clear of the way back */
 }
-@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:not([data-replay], [data-free]) #player { right: auto; left: calc(0.3rem + env(safe-area-inset-left)); } } /* clear of the button of the moment */
+@media (max-width: 43.99rem) and (max-height: 30rem) { [data-view=tunnel]:not([data-replay], [data-free]) #player { right: calc(0.3rem + env(safe-area-inset-right)); } } /* clear of the button of the moment */
 
 /* What the page has to say about itself (ui/notice.ts): a strip on the card, and over the landscape a slip of paper above the buttons, under the bee. */
 #notice { position: relative; z-index: 1; box-sizing: border-box; padding: 0.5rem var(--right) 0.5rem var(--left); border-bottom: var(--line); color: var(--ink); background: var(--paper); font: 500 1.0625rem/1.25 var(--labels); }
@@ -243,14 +249,14 @@ dialog.paper dd { margin: 0; font-weight: 700; text-align: right; }
 
 /* An instant drawn again: the picture, and the way back to the present. */
 body[data-replay] > :not(canvas, #loading, #engine, #replay, #recentre, .radio, #minimap, dialog.map) { display: none !important; }
-#replay { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
+#replay { position: relative; z-index: 1; flex: none; margin-top: auto; box-sizing: border-box; padding: 0.6rem var(--right) var(--bottom) var(--left); border-top: var(--line); color: var(--ink); background: var(--paper) url("./ui/contours.svg") center / cover; }
 #replay p { margin: 0 0 0.5rem; font-size: 1.1875rem; line-height: 1.25; }
 #replay p:empty { display: none; }
 #replay button { width: 100%; min-height: 3.25rem; border: var(--line); border-radius: 4px; background: var(--honey); font-size: 1.375rem; font-weight: 700; }
 
 /* The map of her journey (ui/map.ts): the small one in the top left corner of the landscape, under the news, and the one that guides, over the whole screen. */
 #minimap { position: relative; z-index: 1; flex: none; align-self: flex-start; box-sizing: border-box; width: 7rem; height: 7rem; margin: calc(0.7rem + env(safe-area-inset-top)) 0 0 var(--left); padding: 0; border: var(--line); border-radius: 4px; background: var(--paper); overflow: hidden; cursor: pointer; }
-#news:not(:empty) ~ #minimap { margin-top: 0.6rem; } /* #recentre may stand between them */
+#news:not(:empty) ~ #minimap { margin-top: 0.6rem; } /* others may stand between them */
 [data-view=tunnel]:not([data-replay]) #minimap, body:is([data-game=none], [data-game=birth]) #minimap { display: none; }
 .chart { display: block; pointer-events: none; width: 100%; height: 100%; font: italic 700 16px var(--places); }
 #minimap .chart { font-size: 12px; }
@@ -361,7 +367,6 @@ body[data-free] > :not(canvas, #loading, #engine, #free, #notice, #recentre, .ra
 #free > details { padding-top: 0; padding-bottom: 0; }
 #free :is(.flown, details) p { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 #free summary { min-height: 2.75rem; line-height: 2.75rem; font-weight: 700; touch-action: manipulation; }
-body[data-free] #recentre { position: fixed; top: auto; right: var(--right); bottom: var(--bottom); margin: 0; } /* the strip has the top */
 body[data-free] .radio { position: fixed; top: calc(12rem + env(safe-area-inset-top)); right: var(--right); margin: 0; }
 @media (max-width: 73rem) { /* the strip reaches the middle: the line of the radio is on its paper */
   #free > div:first-child { padding-top: calc(var(--radio) + 0.2rem + env(safe-area-inset-top)); }
@@ -536,6 +541,8 @@ dialog.scene .reel li { overflow: hidden; border: 0; font: italic 700 1.75rem/3.
 @media (max-width: 43.99rem) and (orientation: portrait) { /* under the portraits, the picture keeps a third of the screen: the bulletin gives way, and scrolls above the buttons, which stand on its border */
   [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ .bulletin { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; margin-top: 34dvh; padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + 4.45rem) solid transparent; }
   [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #news { margin-bottom: auto; }
+  body[data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #recentre { margin-top: 34dvh; }
+  body[data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #recentre:not([hidden]) ~ .bulletin { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #fade { transition: none; } #moment.hail::before, .reel ul { animation: none; } }
 
@@ -643,6 +650,7 @@ dialog.profile div > button.go { width: 100%; min-height: 3.25rem; font-size: 1.
 @media (min-width: 44rem) {
   .band, .sheet, #demo div, #news, #replay, #portraits { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=vision] #portraits { border: 0; }
+  body:is([data-view=tunnel]:not([data-free]), [data-replay]) #recentre { left: calc(min(26rem, 40vw) + 0.8rem); bottom: calc(var(--bottom) + var(--row) + 0.7rem); } /* beside the column, over the row */
   [data-view=tunnel]:not([data-free]) #notice { width: min(26rem, 40vw); border-right: var(--line); }
   [data-view=tunnel] #moment { align-self: flex-start; margin-left: var(--left); }
   dialog.map[open] { grid-template: auto 1fr / min(26rem, 40vw) 1fr; padding-right: env(safe-area-inset-right); }
@@ -659,7 +667,8 @@ dialog.profile div > button.go { width: 100%; min-height: 3.25rem; font-size: 1.
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
   [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
-  [data-view=tunnel]:not([data-free]) #recentre { top: calc(2.85rem + env(safe-area-inset-top)); right: calc(44vw + 0.5rem); } /* under the line of the radio */
+  body[data-view=tunnel]:not([data-free], [data-replay]) #recentre { left: var(--left); bottom: var(--bottom); }
+  [data-view=tunnel][data-game=deck]:not([data-replay]):has(#moment:not([hidden])) #recentre { bottom: calc(0.7rem + env(safe-area-inset-bottom) + 3.25rem + 0.7rem); } /* over the button of the moment */
   [data-view=tunnel]:not([data-free]) .radio { right: calc(44vw + 3.75rem); }
   [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } /* no sheet under it */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }

@@ -104,6 +104,11 @@ test('the way back is smooth, the shortest, and leaves nothing of the drag', () 
   assert.ok(most < 1e-9, 'it never moves away');
   go(8); assert.ok(gap() < 1e-3);
 });
+test('the way back that nobody pressed starts slowly', () => {
+  const left = (softly: boolean) => { const { orbit, go, gap } = orbiting(); orbit.drag(300, 0); go(1); const away = gap(); orbit.centre(undefined, softly); go(0.25); const soon = gap() / away; go(4); return [soon, gap() / away]; };
+  const [pressed, alone] = [left(false), left(true)];
+  assert.ok(pressed[0] < 0.7 && alone[0] > 0.9, `${pressed} ${alone}`); assert.ok(alone[1] < 0.01);
+});
 test('the way back is a cut for who asked for less motion, and nothing happens to a view that did not move', () => {
   const { orbit, go, gap } = orbiting(true);
   orbit.drag(300, 60); go(1); assert.ok(gap() > 1);
