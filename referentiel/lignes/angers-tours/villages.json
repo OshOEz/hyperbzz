@@ -6,7 +6,7 @@
   { "id": "fontevraud", "s": 63540, "name": "Écailles-de-Miel", "place": "Fontevraud-l'Abbaye", "kind": "canopy" },
   { "id": "chinon", "s": 81860, "name": "Cabernet-au-Miel", "place": "Chinon", "kind": "ledge" },
   { "id": "usse", "s": 96860, "name": "Fuseau-de-Cire", "place": "Rigny-Ussé", "kind": "canopy" },
-  { "id": "azay-le-rideau", "s": 112000, "name": "Reflets-de-Nectar", "place": "Azay-le-Rideau", "kind": "clearing" },
-  { "id": "villandry", "s": 127180, "name": "Potager-au-Pollen", "place": "Villandry", "kind": "ledge" },
-  { "id": "tours", "s": 145855, "name": "Tuffeau-au-Miel", "place": "Tours", "end": true }
+  { "id": "azay-le-rideau", "s": 112004, "name": "Reflets-de-Nectar", "place": "Azay-le-Rideau", "kind": "clearing" },
+  { "id": "villandry", "s": 127184, "name": "Potager-au-Pollen", "place": "Villandry", "kind": "ledge" },
+  { "id": "tours", "s": 145851.6, "name": "Tuffeau-au-Miel", "place": "Tours", "end": true }
 ]
