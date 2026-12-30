@@ -3,9 +3,9 @@
 La route est faite : ligne, 378 carreaux, 82 carrés lointains, six villages, documents. `make.py trace` ne reproche rien, les deux nœuds sont bien pris et aucun toit n'est traversé. Ce que l'agent
 principal doit savoir :
 
-1. **Le budget est dépassé d'un appel, sur 8 m** : 151 appels de dessin pour 150, au km 36,45, dans la forêt de Bercé. Les triangles restent sous la limite partout : 409 448 au plus pour 450 000.
-2. **L'abeille traverse des cimes** sur 80 m en tout, en six endroits, de 1,9 m au plus. Au km 110,75, deux gros arbres couvrent la moitié droite de l'écran, sans cacher ni l'abeille ni l'horizon. Rien
-   n'a été déplacé : le décalage exact est plus bas.
+1. **Le budget tient partout** : 145 appels de dessin au plus pour 150, 421 098 triangles au plus pour 450 000. La ligne a été écartée de 45 m dans la forêt de Bercé pour cela : le km 36,45 en
+   demandait 151.
+2. **L'abeille traverse encore des cimes** sur 46 m en tout, en quatre endroits, de 1,9 m au plus. Les deux arbres qui gênaient le plus, aux km 91,67 et 110,75, sont maintenant contournés.
 3. **Deux croisements de câbles sont bas**, aux km 115,1 et 115,3 : l'abeille y vole de 7 à 19 m du sol, entre des pylônes de 25 à 30 m. La hauteur des câbles n'est pas dans les données : on ne sait pas
    si elle passe dessous ou à travers.
 
@@ -16,7 +16,7 @@ L'idée : aller d'une vallée à l'autre par les petites rivières, de la ville 
 | Mesure | Valeur | Limite |
 |---|---|---|
 | Longueur | 120,8 km, 1,57 fois le vol d'oiseau | 1,15 à 1,6 |
-| Plus long passage tout droit | 1 800 m | 2 000 m |
+| Plus long passage tout droit | 1 750 m | 2 000 m |
 | Part qui suit un fil | 64 % ; 65 % avec les villes | 60 % au moins |
 | Traversées de ville | 2,5 km, soit 2 % : Le Mans (km 0,1 à 2,6) | 20 % |
 | Lieux remarquables | 49, en 45 endroits : un tous les 2,7 km | un tous les 15 km |
@@ -50,9 +50,27 @@ Ces deux voisines ne sont que dessinées : la marche en hauteur aux nœuds ne se
 
 **Les virages** les plus forts, sur 100 m : 40 degrés au km 117,9, 39 au km 70,6, 31 au km 102,6, 30 au km 68,3.
 
+## La correction du tracé
+
+Faite le 2026-12-30, après `relecture.md`. Trois écarts, chacun rattrapé par un plus petit, tout près : la ligne garde sa longueur, 120 796,3 m, et aucun point ne bouge hors des trois passages. Les six
+villages, leurs kilomètres et leurs places sont les mêmes. Aucun carreau n'est ajouté ni modifié.
+
+| Passage | Écart au plus | Rattrapé par | Pourquoi | Avant | Après |
+|---|---|---|---|---|---|
+| km 34,1 à 37 | 45 m vers la droite au km 36,55 | 15 m vers la droite au km 34,4 | la forêt de Bercé, avant le Dinan | 151 appels de dessin, au km 36,447 | 145, au km 36,483 |
+| km 91,2 à 93,1 | 28 m vers la gauche au km 91,67 | 10 m vers la gauche au km 92,7 | deux arbres sur la ligne | 6 m dans les cimes, 0,9 m au plus | aucun ; 2,3 m au moins au-dessus des cimes, 3 m de chaque côté compris |
+| km 110,4 à 114,1 | 20 m vers la droite au km 110,76 | 1,5 m vers la gauche au km 113,8 | deux gros arbres sur la ligne | 28 m dans les cimes, 1,9 m au plus | aucun ; 6,3 m au moins, de même |
+
+- **Le choix du km 36,45** : 300 écarts calculés, de 10 à 60 m, des deux côtés, le milieu entre les km 36,25 et 36,75. Vers la gauche, aucun ne passe sous 150, et 60 m montent jusqu'à 157. Vers la
+  droite, 10 à 35 m ne donnent jamais mieux que 147. Le palier est entre 40 et 55 m, le milieu vers le km 36,5 ou 36,6 : 142 à 147 selon la forme. Les 45 m retenus donnent 145, et 145 aussi à 5 m près
+  de chaque côté ; l'abeille y reste à 8 m au moins au-dessus des cimes. Le minimum trouvé, 141, demande 60 m. L'écart finit au km 36,9, avant que la ligne n'entre dans la trouée du Dinan : là, rien ne bouge.
+- **Les km 91,67 et 110,75** : les 24 et 16 m proposés d'abord supposaient la hauteur de vol d'avant. La ligne refaite vole jusqu'à 9 m plus bas, une fois sortie des arbres, et une cime la dépassait encore
+  à 3 m sur le côté dans un cas, à 5 m dans l'autre. Quatre mètres de plus suffisent.
+- **Les lieux** : le château du Ronceray passe de 297 à 298 m, le dolmen de Marcilly de 251 à 250 m. Tous les autres gardent leur distance.
+
 ## Le profil du vol
 
-Regardé sur `controle.jpg`, puis relu sur les carreaux. Le vol va de 53 m, au km 120,4 sur la Loire, à 201 m, au km 30,7, avec 1 503 m de montée en tout. La hauteur médiane au-dessus du sol est de 31 m,
+Regardé sur `controle.jpg`, puis relu sur les carreaux. Le vol va de 53 m, au km 120,4 sur la Loire, à 201 m, au km 30,7, avec 1 508 m de montée en tout. La hauteur médiane au-dessus du sol est de 31 m,
 la plus petite de 5,9 m, la plus grande de 67 m.
 
 - **Le haut pays**, du km 28 au km 50 : quatre sommets entre 172 et 201 m, tous du vrai relief boisé.
@@ -64,16 +82,14 @@ la plus petite de 5,9 m, la plus grande de 67 m.
   5,9 m, le blé passe juste sous l'abeille.
 - **Aucun toit traversé** (`toits.mjs`), les toits du vieux Mans et de Saint-Cosme compris, qu'elle frôle.
 
-**Dans les arbres**, au pas de 2 m, 80 m en tout :
+**Dans les arbres**, au pas de 2 m, 46 m en tout. Les images sont celles d'avant la correction, qui ne déplace pas ces quatre endroits de plus de deux mètres :
 
 | Km | Longueur | Sous la cime, au plus | À l'image |
 |---|---|---|---|
 | 37,36 | 10 m | 0,5 m | Deux cimes l'encadrent, le passage est ouvert devant |
 | 37,56 | 14 m | 1,9 m | Un gros arbre à droite, qui prend un quart de l'écran |
-| 91,67 | 6 m | 0,9 m | Deux arbres couvrent le bas de l'écran, l'horizon est libre |
 | 106,45 | 8 m | 0,2 m | Un arbre couvre le bas à droite, l'horizon est libre |
-| 110,76 | 28 m | 1,9 m | Le pire : deux arbres couvrent la moitié droite, jusqu'à l'horizon |
-| 112,92 | 14 m | 0,5 m | Des cimes tout autour, rien ne remplit l'écran |
+| 112,93 | 14 m | 0,4 m | Des cimes tout autour, rien ne remplit l'écran |
 
 Les endroits que l'agent principal avait demandé de regarder, là où la ligne a été écartée :
 
@@ -83,15 +99,7 @@ Les endroits que l'agent principal avait demandé de regarder, là où la ligne 
 - **Km 54,2** : un grand arbre passe à droite, plus haut qu'elle, au bord de l'écran. Il ne gêne pas.
 - **Km 112** : un arbre en bas à droite, la vue est ouverte sur la Membrolle.
 
-Le décalage à faire, si l'agent principal le veut, avec l'outil d'atelier `bosse.py` (une bosse douce, nulle aux deux bouts). Le calcul garde la hauteur de vol d'aujourd'hui, et prend 3 m de chaque côté :
-
-| Km | Commande, depuis l'arbre de la route | Ensuite |
-|---|---|---|
-| 110,41 à 111,11 | `python3 ../bosse.py le-mans-tours 110410 111110 -16`, soit 16 m vers la droite au km 110,76 | plus rien dans les arbres, 7,5 m au moins au-dessus des cimes |
-| 91,32 à 92,02 | `python3 ../bosse.py le-mans-tours 91318 92018 24`, soit 24 m vers la gauche au km 91,67 | plus rien dans les arbres, 3,3 m au moins |
-
-Seul le premier vaut la peine. Les deux points du km 37,4 demandent chacun un côté différent, à 200 m l'un de l'autre : aucun décalage simple ne les règle ensemble. La ligne serait à refaire, puis les villages
-à recontrôler.
+Les deux points du km 37,4 demandent chacun un côté différent, à 200 m l'un de l'autre : aucun décalage simple ne les règle ensemble. Ils restent, comme les deux autres, où rien ne gêne la vue.
 
 **Les câbles.** L'abeille en croise douze (lignes électriques et pylônes de la BD TOPO, relus sur la ligne d'aujourd'hui). Sa hauteur, à 60 m près de chaque croisement :
 
@@ -121,7 +129,7 @@ sous la ligne du km 111,4 au km 112,5. La feuille de route le dit maintenant.
 | | |
 |---|---|
 | Ligne | 91 communes, 121 reliefs, 184 bâtiments, 55 eaux |
-| Emplacements d'objets | 424 (101 berges, 41 toits, 282 arbres). Plus grand écart : 2 641 m, à partir du km 34,8 |
+| Emplacements d'objets | 423 (102 berges, 41 toits, 280 arbres). Plus grand écart : 2 647 m, à partir du km 34,8 |
 | Carreaux | 378, 24,6 Mo : 360 nouveaux, 18 partagés avec `dev`, autour de Tours |
 | Carrés lointains | 82, 0,9 Mo : 28 nouveaux, 54 partagés avec `dev` |
 | Poids ajouté à `dev` | 22,3 Mo (22,0 de carreaux, 0,3 de lointain), soit **0,18 Mo par km** |
@@ -132,19 +140,21 @@ Le LiDAR HD couvre toute la route. **Un point du relief a été corrigé à la m
 
 ## Le budget du moteur
 
-Mesuré le 2026-12-30 par `budget-ligne.mjs` au pas de 100 m, villages posés, avec le moteur de `dev` du jour : 1 406 lieux sur cinq tailles d'écran, puis 379 lieux pendant qu'un niveau de détail en remplace
-un autre. **14 vues au-dessus**, toutes au même endroit, toutes d'un seul appel.
+Mesuré le 2026-12-30 par `budget-ligne.mjs`, après la correction du tracé, villages posés, avec le moteur de `dev` du jour : toute la route au pas de 100 m, 1 208 lieux sur cinq tailles d'écran, puis 289
+lieux pendant qu'un niveau de détail en remplace un autre ; au pas de 5 m, les trois passages corrigés ; au pas de 1 m, du km 36,2 au km 36,9 et autour des autres pires vues. Celles-ci ont été cherchées
+sur toute la route au pas de 4 m, sur ordinateur. **Aucune vue au-dessus.**
 
 | Pire vue | Valeur | Où |
 |---|---|---|
-| Triangles | 409 448 pour 450 000 | km 118,1, carreau `523_6701`, ordinateur : Saint-Cosme et la levée, Tours au fond |
-| Appels de dessin | **151 pour 150** | km 36,447 à 36,454, carreau `503_6747`, ordinateur et téléphone couché : la forêt de Bercé |
-| Appels, téléphone debout | 137 | km 36,45, même carreau |
-| Triangles, pendant un changement de niveau | 387 768 | km 0,9, carreau `490_6770`, au Mans |
-| Appels, pendant un changement de niveau | 141 | km 36,45 |
+| Triangles | 421 098 pour 450 000 | km 118,098, carreau `523_6701`, ordinateur : Saint-Cosme et la levée, Tours au fond. La première mesure, au pas de 100 m, disait 409 448 |
+| Appels de dessin | **145 pour 150** | km 36,483, carreau `503_6747`, ordinateur : la forêt de Bercé ; et km 56,004, carreau `515_6742`, ordinateur et téléphone couché : la Veuve |
+| Appels, téléphone debout | 131 | km 35,865 et 36,482, la forêt de Bercé |
+| Triangles, pendant un changement de niveau | 405 600 | km 0,879, carreau `490_6770`, au Mans |
+| Appels, pendant un changement de niveau | 135 | km 36,483 |
 
-Ce n'est pas un village : le plus proche est à 8,4 km. Rien n'a été enlevé pour passer. La page de mesure, au même endroit, compte 98 à 105 appels sur ordinateur ; la cause de l'écart
-entre les deux n'a pas été cherchée, et c'est le chiffre le plus sévère qui est gardé ici. La mesure regarde vers l'avant : les vues tournées par le joueur n'ont pas été comptées.
+Un bois se dessine par cases de 250 m, et les arbres d'une case arrivent tous ensemble : l'image gagne alors une quinzaine d'appels en un mètre. En passant 45 m plus à droite, la ligne change l'ordre
+d'arrivée des cases. Rien n'a été enlevé pour passer. La page de mesure, au même endroit, compte 98 à 101 appels sur ordinateur ; la cause de l'écart entre les deux n'a pas été cherchée, et c'est le
+chiffre le plus sévère qui est gardé ici. La mesure regarde vers l'avant : les vues tournées par le joueur n'ont pas été comptées.
 
 ## Les gares
 
@@ -178,18 +188,20 @@ Les six vues de dessus (`--image`) ont été regardées : rien de mal posé. Auc
 
 ## Ce qui se voit dans le jeu
 
-Quarante-six images prises au moteur le 2026-12-30, regardées une à une. Aucun arbre dans l'eau, aucun trou dans le sol sous l'abeille, aucun bâtiment flottant, aucune erreur de console sur les dix dernières.
+Quarante-six images prises au moteur le 2026-12-30, regardées une à une, puis sept autres après la correction du tracé, aux km 34,4, 36,45, 91,67, 92,7 et 110,71 à 110,75 : l'abeille y est entière et visible,
+et plus aucun arbre ne la touche. Aucun trou dans le sol sous l'abeille, aucun bâtiment flottant, aucune erreur de console sur les dernières. **Un arbre est planté dans la Loire**, au km 119,6, à 4,5 m de la rive et
+à 16 m à gauche de la ligne (carreau `524_6702`) : le moteur garde exprès les arbres jusqu'à 4 m de la rive, au carré près.
 
 | Image | Ce qu'on voit |
 |---|---|
 | `km-000.jpg` (km 0,15) | Le départ : les toits serrés du vieux Mans |
-| `km-036.jpg` (km 36,45) | L'endroit qui demande le plus d'appels : la forêt de Bercé vue d'en haut |
+| `km-036.jpg` (km 36,45, après la correction) | Un des deux endroits qui demandent le plus d'appels : la forêt de Bercé vue d'en haut |
 | `km-061.jpg` (km 61,6) | La Chartre-sur-le-Loir, serrée contre son coteau |
 | `km-070.jpg` (km 70,7) | L'éperon de Sainte-Cécile, le Loir et le lac des Varennes |
 | `km-088.jpg` (km 88,6) | L'arrivée au château de la Roche-Racan, au-dessus de l'Escotais |
 | `km-118.jpg` (km 118,1) | L'endroit le plus lourd en triangles : Saint-Cosme, la levée et la Loire |
 
-La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
+La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`. La carte date d'avant la correction : à son échelle, 45 m font un point de l'image.
 
 Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 
@@ -202,22 +214,25 @@ Les défauts qui se voient, hors de ce qu'une route a le droit de modifier :
 
 - Tout le tracé, et d'abord le détour par Bercé et le Loir.
 - Les quatre villages du milieu, leurs places, leurs sortes et leurs noms. Ceux des deux bouts sont fixés pour tout le réseau.
-- Laisser les 80 m sous les cimes et dire le décalage, plutôt que de redessiner une fois de plus.
-- Laisser les 151 appels.
+- Écarter la ligne de 45 m dans Bercé pour les appels de dessin, plutôt que d'alléger la forêt.
+- Rattraper chaque écart sur place, pour que rien d'autre ne bouge.
+- 28 et 20 m aux km 91,67 et 110,76, au lieu des 24 et 16 m calculés d'abord.
+- Laisser les 46 m qui restent sous les cimes.
 - Les six images.
 
 ## Doutes
 
-- **Le km 110,75** : à juger en volant. C'est le seul endroit où un arbre se voit de trop près.
-- **Le km 36,45** : un appel de trop. Un allègement du moteur l'effacerait ; la route n'y peut rien sans quitter Bercé.
+- **Le km 37,56** : un gros arbre prend un quart de l'écran, à droite. À juger en volant : c'est le plus gros de ceux qui restent.
+- **Les km 36,48 et 56,0** : 145 appels, donc cinq de marge. Un moteur plus lourd les ferait passer au-dessus, et la ligne n'a pas d'autre côté à offrir dans Bercé.
+- **Le château du Ronceray** : à 298 m, pour 300 au plus. Un écart de plus au km 34 le ferait sortir des lieux comptés.
 - **La longueur**, 1,57 fois le vol d'oiseau pour 1,6 : il reste 2,6 km de marge.
 - **Les dents de scie du vol** : à juger en volant, elles peuvent lasser.
 - **Semblançay** : le village est à 1,5 km du bourg et du château, qu'on a déjà passés. Plus près, l'écart tombe sous 15 km.
 
 ## Les contrôles
 
-`make.py trace` ne reproche rien ; `villages.mjs --controle` : « 6 villages, every check holds » ; `node outils/check.mjs` est vert, après la reprise de `dev`. Le budget et dix images datent d'après cette reprise ; les
-autres images, dont les six gardées, d'avant : elle n'a changé ni le moteur ni la fabrique.
+Tous refaits après la correction du tracé : `make.py trace` ne reproche rien ; `villages.mjs --controle` : « 6 villages, every check holds » ; `planchers.mjs` : « free » partout ; aucun toit traversé ; les virages aux
+nœuds n'ont pas changé, 10 et 1 degrés ; `node outils/check.mjs` est vert. Cinq des six images gardées datent d'avant la correction, à des endroits qu'elle ne touche pas.
 
 ## Ce qui n'est pas vérifié
 
@@ -225,8 +240,7 @@ autres images, dont les six gardées, d'avant : elle n'a changé ni le moteur ni
 - L'arrivée elle-même, du km 119,7 au km 120,8, n'a pas été vue : la page de mesure ne va pas plus loin.
 - La hauteur des câbles.
 - La marche en hauteur aux deux nœuds.
-- Le décalage proposé aux km 110,8 et 91,7 est un calcul sur les carreaux d'aujourd'hui ; il n'a pas été essayé.
-- Les arbres dans l'eau des données brutes n'ont pas été comptés. Le moteur les filtre ; ce qu'il en reste n'a été cherché que sur les images.
+- Les arbres dans l'eau n'ont pas été comptés sur toute la route. Le moteur les filtre ; ce qu'il en reste n'a été cherché que sur les images, et au km 119,6.
 - Les faits dits de mémoire, listés dans la feuille de route : aucun n'a été cherché sur le web.
 - Que les noms de villages ne soient pas déjà ceux de vrais lieux : aucune recherche n'a été faite. Ils sont uniques dans le réseau, routes voisines comprises.
 - Les images sont de jour, sans nuit ni pluie, prises sur une machine chargée : leurs temps d'image ne disent rien d'un téléphone.
@@ -238,5 +252,5 @@ autres images, dont les six gardées, d'avant : elle n'a changé ni le moteur ni
   corrections du relief, la ligne de `sources.md`.
 - `referentiel/reseau.json` : Le Mans → Tours, à passer à l'état fait ; 120,8 km tracés pour 81,7 inscrits.
 - `caen-le-mans` : son dernier village ne doit pas être sur pilotis. `tours-bourges` : son premier ne doit être ni une clairière, ni une pente.
-- `docs/passation.md` : l'état de la route, l'appel de trop au km 36,45, les 80 m sous les cimes, le ciel à travers les bois lointains.
+- `docs/passation.md` : l'état de la route, les 145 appels aux km 36,48 et 56, les 46 m sous les cimes, le ciel à travers les bois lointains.
 - Les traductions : les noms des lieux et des villages, si le jeu les affiche.
