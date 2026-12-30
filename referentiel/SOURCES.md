@@ -824,3 +824,16 @@ y voit un toit à 10 m ou plus, sauf sur des voisins plus bas, relevés avec eux
 | `780_6799` | 780024, 6799640, `troyes-auxerre` km 1,2 | 0 m | 8,5 m |
 | `782_6792` | 782098, 6792064, un bâtiment d’activité, `troyes-auxerre` km 9,5 | 2 m | 12,5 m |
 | `769_6772` | 769767, 6772099, `troyes-auxerre` km 38,3 | 0 m | 10 m |
+
+De même, le 2026-12-30, sur `rennes-angers` et `caen-le-mans` : la BD TOPO donne à ces bâtiments au moins 7 m de trop. Chacun prend la hauteur médiane du toit au LiDAR HD, comptée depuis le sol moyen
+du bâtiment et arrondie au demi-mètre.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `454_6903` | 454764, 6903765, `caen-le-mans` km 0 | 18 m | 8 m |
+| `489_6774` | 489924, 6774705, `caen-le-mans` km 208 | 14 m | 2,5 m |
+| `490_6772` | 490993, 6772282, `caen-le-mans` km 210,6 | 11,5 m | 2,5 m |
+| `386_6788` | 386962, 6788731, `rennes-angers` km 39,3 | 13,5 m | 3 m |
+| `432_6715` | 432084, 6715478, `rennes-angers` km 172,1 | 14 m | 4,5 m |
+| `431_6714` | 431559, 6714259, `rennes-angers` km 173,6 | 21,5 m | 4 m |
+| `431_6714` | 431604, 6714274, `rennes-angers` km 173,6 | 23,5 m | 16 m |

@@ -37,4 +37,6 @@ est à 560 m de la ligne, au km 145,2.
 ## Ce que ces sources ont de douteux
 
 - **Huit petits bâtiments**, de 15 à 128 m², à moins de 300 m de la ligne, sur 19 887, sont donnés par la BD TOPO plus de 8 m plus haut que ce que le LiDAR HD y voit : aux km 0 (18 m contre 9,1 au plus), 0,4 (25,5 contre 11,7), 74,9 (10,5 contre
-  7,0), 94,3 (13, sol nu au LiDAR), 208 (14 contre 3,5), 210,6 (11,5 contre 2,6), 211,5 (11,5 contre 2,3) et 211,7 (10,5 contre 5,0). Le plus proche est à 94 m. Non corrigé, cause non vérifiée.
+  7,0), 94,3 (13, sol nu au LiDAR), 208 (14 contre 3,5), 210,6 (11,5 contre 2,6), 211,5 (11,5 contre 2,3) et 211,7 (10,5 contre 5,0). Le plus proche est à 94 m.
+- **Trois en sont corrigés** le 2026-12-30, ceux des km 0, 208 et 210,6 : tableau dans `referentiel/SOURCES.md`. Les cinq autres restent : aux km 74,9, 94,3, 211,5 et 211,7, le LiDAR voit le sol sur une part ou sur la totalité du contour ;
+  au km 0,4, le contour couvre par moitié un toit à 3,5 m et un autre à 11 m.
