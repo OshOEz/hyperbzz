@@ -1,5 +1,5 @@
 [
-  { "id": "nantes", "s": 0, "name": "Hermine-de-Cire", "place": "Nantes", "kind": "clearing" },
+  { "id": "nantes", "s": 0, "name": "Hermine-de-Cire", "place": "Nantes", "kind": "roofs" },
   { "id": "goulaine", "s": 17360, "name": "Roselière-au-Miel", "place": "Haute-Goulaine", "kind": "barge" },
   { "id": "champtoceaux", "s": 38640, "name": "Vis-à-Vis-de-Miel", "place": "Orée d'Anjou", "kind": "canopy" },
   { "id": "courosse", "s": 61420, "name": "Cirque-aux-Butineuses", "place": "Montrevault-sur-Èvre", "kind": "air" },
