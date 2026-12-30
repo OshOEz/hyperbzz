@@ -379,6 +379,7 @@ prend la hauteur médiane sur son emprise, arrondie au demi-mètre. Les maisons 
 | `650_6976` | 650410, 6976967, `lille-amiens` km 152,7 | 20 m | 8 m |
 | `633_6926` | 633300, 6926305, une église, au pied de la cathédrale de Beauvais, `amiens-paris` km 69,3 | 23 m | 10 m |
 | `633_6926` | 633316, 6926312, la même église, `amiens-paris` km 69,3 | 25 m | 15 m |
+| `633_6926` | 633354, 6926291, la cathédrale de Beauvais, sans hauteur dans la BD TOPO, `amiens-paris` km 69,3 | 0 m | 46 m |
 | `659_6905` | 659677, 6905473, un bâtiment d’activité, `amiens-paris` km 107,7 | 41,5 m | 25,5 m |
 | `660_6904` | 660400, 6904751, un bâtiment d’activité, `amiens-paris` km 108,6 | 24 m | 10 m |
 | `654_6871` | 654941, 6871972, `amiens-paris` km 162,2 | 25,5 m | 14 m |
@@ -396,7 +397,7 @@ prend la hauteur médiane sur son emprise, arrondie au demi-mètre. Les maisons 
 | `567_6913` | 567811, 6913855, un bâtiment d’activité, `rouen-paris` km 19,1 | 20 m | 9,5 m |
 | `572_6914` | 572382, 6914506, `rouen-paris` km 23,8 | 15 m | 4 m |
 | `608_6875` | 608493, 6875361, un bâtiment d’activité, `rouen-paris` km 111,2 | 20,5 m | 9,5 m |
-| `613_6876` | 613729, 6876280, une centrale électrique, sans ses deux cheminées, `rouen-paris` km 117,3 | 66,5 m | 20,5 m |
+| `613_6876` | 613729, 6876280, une cimenterie, sans ses deux cheminées, `rouen-paris` km 117,3 | 66,5 m | 20,5 m |
 | `634_6863` | 634492, 6863700, un bâtiment d’activité, `rouen-paris` km 151,8 | 14,5 m | 7 m |
 | `634_6863` | 634422, 6863686, un bâtiment d’activité, `rouen-paris` km 151,9 | 29,5 m | 14 m |
 | `642_6863` | 642875, 6863697, `rouen-paris` km 162,3 | 18,5 m | 7 m |
@@ -414,6 +415,7 @@ prend la hauteur médiane sur son emprise, arrondie au demi-mètre. Les maisons 
 | `650_6864` | 650313, 6864094, `rouen-paris` km 171 | 27,5 m | 20 m |
 | `650_6864` | 650298, 6864090, `rouen-paris` km 171 | 26 m | 21 m |
 | `650_6864` | 650288, 6864093, `rouen-paris` km 171 | 25,5 m | 21 m |
+| `650_6864` | 650275, 6864089, `rouen-paris` km 171 | 26,5 m | 22 m |
 | `650_6864` | 650621, 6864306, `rouen-paris` km 171,2 | 35,5 m | 25 m |
 | `651_6862` | 651514, 6862791, `rouen-paris` km 172,8 | 25 m | 10,5 m |
 | `654_6859` | 654184, 6859468, le socle de la bibliothèque aux quatre tours, à Paris (les tours, à part, gardent leurs 90 m), `paris-sens` km 2,7 | 90,5 m | 10 m |
