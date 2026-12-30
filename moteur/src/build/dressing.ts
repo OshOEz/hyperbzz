@@ -3,7 +3,7 @@
 import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
-import { EVEN, SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type Ground, type MeshData, type P } from './ground.ts';
+import { EVEN, SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, moorOf, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type Ground, type MeshData, type P } from './ground.ts';
 import { ball, block, boulder, bush, cloth, clump, column, crag, crown, cypress, disc, fir, fruit, knob, melonPlant, oak, patch, rod, rubble, scrub, slab, straw, thicket, tree, trellis, tuft, vine, windswept, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
@@ -747,10 +747,16 @@ const KINDS: Record<string, Draw> = {
   yew: each((at, h, { solid, crowns }, rnd) => { cypress(solid, at, h, LEAVES.box, rnd, 0.19); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
   /** A bed inside its outline, about `size` metres high: lavender, some of it past its flower, and small grey leaves at its feet. */
   bed(item, { low, fine }, place) {
-    const { height, rnd } = place;
+    const { height, rnd, palette } = place, { bloom } = palette;
     for (const [x, z] of strewn(lineOf(item, place), 0.56, rnd)) {
       const at = new Vector3(x, height(x, z), z), h = (item.size ?? 0.7) * lerp(0.7, 1.2, rnd()), kind = rnd();
-      if (kind < 0.44) tuft(low, at, h, h * 1.05, lavender(rnd), rnd, 'lavender', 5, fine);
+      if (bloom) { // heather: spikes and flowers of its two tones, in the grass of the moor
+        const pink = new Color(bloom[0]).lerp(new Color(bloom[1]), rnd());
+        if (kind < 0.5) tuft(low, at, h, h * 1.2, pink, rnd, 'straw', 5, fine);
+        else if (kind < 0.72) tuft(low, at, h * 0.85, h * 1.1, pink, rnd, 'blossom', 4, fine);
+        else if (kind < 0.8) bush(low, at, h * 0.9, greenOf(rnd, palette), rnd);
+        else tuft(low, at, h * 0.8, h, new Color(greenOf(rnd, palette)[1]), rnd, 'leaf', 4, fine);
+      } else if (kind < 0.44) tuft(low, at, h, h * 1.05, lavender(rnd), rnd, 'lavender', 5, fine);
       else if (kind < 0.65) bush(low, at, h * 0.8, LEAVES.bush, rnd);
       else if (kind < 0.86) tuft(low, at, h * 0.8, h, new Color(LEAVES.dusty[1]).multiplyScalar(lerp(0.7, 1, rnd())), rnd, 'leaf', 5, fine);
       else tuft(fine, at, h * 0.75, h, new Color('#fff4e2'), rnd, 'blossom', 4);
@@ -864,7 +870,7 @@ export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes:
     const way = line.map(to), edge = kind === 'yard' ? smooth(way, true) : way, up = kind === 'terrace' ? size : LIFT;
     return { up, under: kind === 'path' || kind === 'alley' ? (p: P) => nearest(p, way).far < size / 2 : ([x, z]: P) => spans([edge], [1, 0], z).some(([a, b]) => x > a && x < b) };
   });
-  soil(ground, sheets.soil, palette.verge, palette.sheer);
+  soil(ground, sheets.soil, palette.verge, palette.sheer, decor.land?.moor && moorOf(palette)());
   const laid = (x: number, z: number) => bare.reduce((most, { up, under }) => (up > most && under([x, z]) ? up : most), 0);
   const drawn = [...new Set([heaps.solid, heaps.low, sheets.glow.at(x0, z0), heaps.fine, heaps.wood, heaps.soil])]; // once each: `few` makes one of two
   items.forEach(({ item, piece, to, yaw, grow, times }, n) => {

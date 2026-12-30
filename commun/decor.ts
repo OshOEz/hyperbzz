@@ -30,6 +30,7 @@ export type Decor = {
    * `conifers`: all its woods are of firs, with the real ones of its tile and its lone trees.
    * `flat`: how many metres its fine ground may be off, 0.3 when left out: less where low steps stand on it.
    * `crowd`: how many real trees of one shape may stand together, within 600 m of it, before they are cut in four groups: the smaller, the fewer keep their near shape, for more draw calls. As everywhere when left out. `crowdWithin`: nearer than those 600 m, in metres, where the calls run short.
+   * `moor`: an outline inside which the bare relief is a moor and no more a meadow, on as many tiles as it covers: grass, heather and dark rock where it is steep.
    * `drained`: the real streams and ponds go from inside `line` too. Left out: they stay. `cleared`: outlines without a hollow, however far, where the real woods alone go, so that what is behind them is seen, as a river from its hillside.
    */
   land?: {
@@ -42,6 +43,7 @@ export type Decor = {
     conifers?: true;
     crowd?: number; crowdWithin?: number;
     flat?: number;
+    moor?: Spot[];
   };
 };
 
