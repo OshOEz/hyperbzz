@@ -1,5 +1,5 @@
 // The trunk of the hive (rules, section 9), « Le Sac à dos » for the player since 2026-12-27: what she can wear, what is still to be found, and the stamp of a find. The shapes are original drawings, made by code.
-import type { Accessory, Find } from '../../../commun/api.ts';
+import type { Accessory, Brief, Find } from '../../../commun/api.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import accessories from '../../../referentiel/accessoires.json' with { type: 'json' };
 import type { Net } from '../net.ts';
@@ -7,6 +7,7 @@ import { postmark } from './arrival.ts';
 import { adder, wrong } from './birth.ts';
 import { createSheet } from './credits.ts';
 import { at, calendarDay, skyOf, type Language } from './format.ts';
+import { TOWNS, nameOf } from './portraits.ts';
 
 const CATALOGUE: Accessory[] = accessories, ANCHORS = new Map(CATALOGUE.map(item => [item.id, item.anchor]));
 
@@ -45,31 +46,58 @@ export function stampWords(texts: Texts, lang: Language, { t: found, place, weat
 }
 
 /** `open`: the trunk. `stamp`: what is shown when an object is found, one touch away from it. */
-export function createTrunk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'finds' | 'wear'>): { readonly on: boolean; open(): void; stamp(find: Find): void } {
+export function createTrunk(texts: Texts, lang: Language, net: Pick<Net, 'state' | 'player' | 'sister' | 'readPlayer' | 'finds' | 'wear'>): { readonly on: boolean; open(): void; stamp(find: Find): void } {
   const sheet = createSheet(texts, 'trunk'), card = createSheet(texts), name = (id: string) => t(texts, `item.${id}`);
-  const open = () => sheet.load(net.finds(), (body, finds) => {
+  const open = () => sheet.load(Promise.all([net.finds(), net.readPlayer()]), (body, [finds, lost]) => {
     const add = adder(body);
     add('h2', t(texts, 'trunk.title'));
-    if (typeof finds === 'string') { add('p', wrong(texts, finds)); return; }
-    add('p', t(texts, 'trunk.hint'));
-    const status = add('p'), list = adder(add('ul')), buttons = new Map<string, HTMLButtonElement>(), found = new Map(finds.map(find => [find.item, find]));
+    const { player } = net; // null when another hive has opened meanwhile
+    if (typeof finds === 'string' || lost || !player) { add('p', wrong(texts, lost ?? (typeof finds === 'string' ? finds : 'server'))); return; }
+    const travelling = () => net.player?.bees.filter(bee => bee.phase !== 'arrived') ?? [], mine = (bee?: Brief) => bee?.sister === net.sister, called = ({ town, nth }: Brief) => nameOf(town, nth);
+    const keepers = new Map(travelling().filter(({ nth }) => nth === 1).map(bee => [TOWNS.get(bee.town)?.item, bee])); // the first bee of a town keeps its object until she arrives, worn or not
+    const shown = player.bees.find(mine), still = shown?.phase === 'arrived' ? wrong(texts, 'arrived') : null;
+    add('p', player.items.length ? still ?? t(texts, 'trunk.hint') : t(texts, 'trunk.empty'));
+    if (shown && !still) add('p', t(texts, 'trunk.for', { name: called(shown) })).className = 'for';
+    const status = add('p'), list = adder(add('ul')), rows = new Map<string, { button: HTMLButtonElement; worn: HTMLElement }>(), found = new Map(finds.map(find => [find.item, find]));
     status.setAttribute('role', 'status');
-    const draw = () => { for (const [id, button] of buttons) button.ariaPressed = String(!!net.state?.outfit.includes(id)); };
+    const tell = (words: string) => { status.textContent = words; if (words) status.scrollIntoView({ block: 'nearest' }); };
+    /** The other bee who has it on her. */
+    const wearer = (id: string) => travelling().find(bee => !mine(bee) && bee.outfit.includes(id));
+    /** Whose it is, or who wears it, in words. */
+    const said = (id: string): string => {
+      const keeper = keepers.get(id), other = wearer(id);
+      return keeper ? t(texts, mine(keeper) ? 'trunk.hers' : 'trunk.kept', { name: called(keeper) }) : other ? t(texts, 'trunk.worn', { name: called(other) }) : '';
+    };
+    const draw = () => { for (const [id, { button, worn }] of rows) { button.ariaPressed = String(!!net.state?.outfit.includes(id)); worn.textContent = said(id); } };
     const put = async (id: string) => {
-      const answer = net.wear(dressed(net.state?.outfit ?? [], id));
+      const taken = !!wearer(id), answer = net.wear(dressed(net.state?.outfit ?? [], id));
       draw(); // at once: the server says later whether it agrees
       const code = await answer;
-      status.textContent = code ? wrong(texts, code) : '';
+      if (taken && !code) await net.readPlayer(); // the other one no longer has it
+      tell(code ? wrong(texts, code) : '');
       draw();
     };
-    const owned = CATALOGUE.filter(item => item.given || found.has(item.id)), missing = CATALOGUE.filter(item => !owned.includes(item));
-    for (const { id, family } of [...finds.map(find => CATALOGUE.find(item => item.id === find.item)!).reverse(), ...owned.filter(item => item.given)]) { // the last find first
-      const button = adder(list('li'))('button'), write = adder(button), find = found.get(id);
+    /** What another bee wears is taken after a yes, and what is hers is not. */
+    const touch = (id: string, row: HTMLElement) => {
+      const keeper = keepers.get(id), other = wearer(id);
+      if (still || keeper && !mine(keeper)) { tell(still ?? said(id)); return; }
+      if (!other) { put(id); return; }
+      if (row.className) return; // it is being asked
+      const box = adder(row)('div'), ask = adder(box), close = () => { box.remove(); row.className = ''; rows.get(id)!.button.focus(); };
+      row.className = 'asking';
+      ask('p', t(texts, 'trunk.sure', { name: called(other) }));
+      ask('button', t(texts, 'trunk.take')).onclick = () => { close(); put(id); };
+      const no = ask('button', t(texts, 'trunk.leave'));
+      no.onclick = close; no.focus();
+    };
+    const owned = [...new Set([...player.items, ...keepers.keys()])].flatMap(id => CATALOGUE.find(item => item.id === id) ?? []).reverse(), missing = CATALOGUE.filter(item => !owned.includes(item));
+    for (const { id, family } of owned) { // the last one first, without those that a page older than the server does not know
+      const row = list('li'), button = adder(row)('button'), write = adder(button), find = found.get(id);
       button.className = 'item'; button.innerHTML = shape(family);
       write('b', name(id));
       if (find) write('small', stampWords(texts, lang, find));
-      button.onclick = () => put(id);
-      buttons.set(id, button);
+      button.onclick = () => touch(id, row);
+      rows.set(id, { button, worn: write('small') });
     }
     draw();
     add('h3', t(texts, 'trunk.missing', { count: missing.length }));

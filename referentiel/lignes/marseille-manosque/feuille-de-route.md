@@ -3,13 +3,14 @@
 **L'idée** : quitter la mer et remonter l'eau que Marseille boit, du Vieux-Port au canal de Marseille, par-dessus l'aqueduc de Roquefavour, puis
 par l'Arc et les deux barrages au pied de la Sainte-Victoire, jusqu'à la Durance d'où cette eau vient.
 
-106,4 km, soit 1,56 fois le vol d'oiseau : 47,9 km de Marseille à Aix-en-Provence, 58,5 km d'Aix à Manosque. Tout ce tracé est un choix de l'agent.
+105,5 km, soit 1,58 fois le vol d'oiseau : 47,9 km de Marseille à Aix-en-Provence, 57,6 km d'Aix à Manosque. Tout ce tracé est un choix de l'agent.
 Les kilomètres se comptent le long de la ligne. Que le canal prenne son eau dans la Durance est un savoir général : l'IGN montre le canal et la
 rivière, pas leur histoire.
 
 - **Départ** : le quai des Belges, au fond du Vieux-Port.
 - **Étape** : Aix-en-Provence, à la tour de l'Horloge (km 47,9).
-- **Arrivée** : le point « Manosque » de la ligne `lyon-valensole`, à côté de l'église Notre-Dame de Romigier.
+- **Arrivée** : la halte de Manosque sur la ligne `lyon-valensole` (son km 301,22). La fin, depuis le km 103,4, a été redessinée le 2026-12-29 (choix de l'agent) : la ligne
+  de Lyon ne passe plus par la vieille ville, et le raccord doit tomber sur la halte pour que Marseille et Aix-en-Provence la gardent.
 
 ## Les tronçons
 
@@ -29,10 +30,10 @@ rivière, pas leur histoire.
 | 65,2 | 78,4 | La montagne de Concors, le plus haut de la route (environ 760 m) : le Montauron, le Grand Sambuc, Concors, puis Jouques. Le plus long passage sans fil |
 | 78,4 | 94,5 | **La Durance**, vers l'amont : le défilé et le pont de Mirabeau, Saint-Paul, le barrage de Cadarache, le confluent du Verdon |
 | 94,5 | 95,4 | La traversée de la plaine, de la rivière au pied des collines |
-| 95,4 | 106,2 | **Le canal de Manosque**, au flanc des collines : Corbières, Sainte-Tulle, Pierrevert |
-| 106,2 | 106,4 | L'entrée dans la vieille ville de Manosque |
+| 95,4 | 103,4 | **Le canal de Manosque**, au flanc des collines : Corbières, Sainte-Tulle, Pierrevert |
+| 103,4 | 105,5 | Un méandre au-dessus des collines, puis l'arrivée dans l'axe de `lyon-valensole` |
 
-Le contrôle compte comme suivis les 74 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. La plus longue
+Le contrôle compte comme suivis les 72 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins. La plus longue
 droite fait 1 800 m, du km 3,45 au km 5,25, le long des quais. La côte se déclare ici par un morceau sans nom de la couche `limite_terre_mer` : elle n'est suivie qu'en ville, où rien n'est
 compté, et la route passe sans elle.
 
@@ -95,7 +96,6 @@ posée sur l'eau : les carreaux ne portent pas ces ouvrages.
 | 90 | Viaduc de la Durance | 45 m | Le viaduc de l'autoroute au travers de la rivière |
 | 90,6 | Barrage de Cadarache | 52 m | Le barrage et sa retenue, juste avant le confluent du Verdon |
 | 96,9 | Chapelle Saint-Brice de Corbières | 194 m | La chapelle au-dessus du canal |
-| 106,4 | Église Notre-Dame de Romigier | 69 m | L'église de la vieille ville de Manosque, au bout de la route |
 
 ## Les villages d'abeilles
 
@@ -110,9 +110,9 @@ Six villages, tous choisis par l'agent. Les noms de Marseille et de Manosque son
 | 48,9 | Calisson-de-Miel | Aix-en-Provence | `roofs` | `clearing`, `canopy` | Sur un toit d'Aix, 300 m après l'église Saint-Jean-de-Malte ; le calisson est la confiserie de la ville (savoir général) |
 | 65,7 | Victoire-des-Essaims | Vauvenargues | `air` | `clearing`, `canopy`, `ledge` | Suspendu à côté du Montauron, le premier sommet de la montée, la Sainte-Victoire à 2,6 km au sud, derrière la vue au repos : le sol tombe de 71 m autour |
 | 90,4 | Digue-de-Propolis | Saint-Paul-lès-Durance | `stilts` | `barge`, `ledge` | Sur la Durance, 200 m avant le barrage de Cadarache, à 7 m de la limite de Beaumont-de-Pertuis, où sont l'auberge et quatre maisons ; la propolis est ce qui bouche les fuites d'une ruche |
-| 106,4 | Mont-Nectar | Manosque | arrivée | | La vieille ville ; c'est le village de `lyon-valensole`, au même endroit |
+| 105,5 | Mont-Nectar | Manosque | arrivée | | C'est le village de `lyon-valensole`, au même endroit |
 
-Les écarts entre deux villages : 18,2 ; 15,7 ; 15 ; 16,8 ; 24,7 ; 16 km. Six villages plutôt que cinq : l'aqueduc, la ville et la montagne ont ainsi chacun le leur.
+Les écarts entre deux villages : 18,2 ; 15,7 ; 15 ; 16,8 ; 24,7 ; 15 km. Six villages plutôt que cinq : l'aqueduc, la ville et la montagne ont ainsi chacun le leur.
 
 | | Obtenu | Règle, de 4 à 7 villages |
 |---|---|---|

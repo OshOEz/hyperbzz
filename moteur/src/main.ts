@@ -11,11 +11,12 @@ import { keepOpen, watchOpening } from './opening.ts';
 import { createActs } from './pages/animations.ts';
 import { SKIES, createSkies } from './pages/ciels.ts';
 import { createDemo } from './pages/demo.ts';
-import { openGame } from './pages/game.ts';
+import { PLATEAU, openGame } from './pages/game.ts';
 import { createTrial } from './pages/plateau.ts';
+import { createVisit } from './pages/village.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type FreeMoment, type Moment, type View } from './scene/scene.ts';
-import { loading } from './start.ts';
+import { key, loading } from './start.ts';
 import { bindTouch } from './touch.ts';
 import { createNotice } from './ui/notice.ts';
 import { createRadio } from './ui/radio.ts';
@@ -35,6 +36,8 @@ const refocus = () => document.querySelector<HTMLElement>('body[data-free] #free
 const notice = createNotice(texts), tooSlow = createFrameWatch();
 onLook(notice.hide);
 
+/** What is flown. The line may change while the page is open: an engine that opens again draws the one of the moment. */
+type Road = { readonly line: Line };
 /** What flies, and the view it chose: the landscape when it has no say. */
 type Player = Director & { view?(): View };
 const viewOf = (director: Player): View => director.view?.() ?? 'vision';
@@ -48,7 +51,7 @@ function wander(line: Line): Director {
 const visible = () => new Promise<void>(done => { if (document.hidden) document.addEventListener('visibilitychange', () => done(), { once: true }); else done(); });
 
 /** Opens an engine and a scene, and keeps them drawing until the graphics card is lost, or the player asks for the other look. False when nothing can be drawn at all. Throws when the scenery cannot open, calls `opened` once it has. */
-async function open(line: Line, director: Player, last: { moment?: Moment | FreeMoment }, opened: () => void): Promise<boolean> {
+async function open({ line }: Road, director: Player, last: { moment?: Moment | FreeMoment }, opened: () => void): Promise<boolean> {
   const old = document.querySelector<HTMLCanvasElement>('#stage')!, canvas = old.cloneNode() as HTMLCanvasElement; // a canvas that lost its card never gets another one
   delete canvas.dataset.tiles;
   canvas.hidden = true; // until everything is compiled
@@ -78,7 +81,7 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
   try {
     resize();
     director.engine?.(backend);
-    const scene = await Promise.race([made = createScene(renderer, line, textured, { station: t(texts, 'station.sign'), platform: t(texts, 'station.platform'), pull: t(texts, 'station.pull'), push: t(texts, 'station.push'), nofly: t(texts, 'station.nofly'), step: t(texts, 'station.step'), floor0: t(texts, 'station.floor.0'), floor1: t(texts, 'station.floor.1'), floor2: t(texts, 'station.floor.2'), floor3: t(texts, 'station.floor.3') }, loading.arrived), opening.failed]);
+    const scene = await Promise.race([made = createScene(renderer, line, textured, { station: t(texts, 'station.sign'), platform: t(texts, 'station.platform'), pull: t(texts, 'station.pull'), push: t(texts, 'station.push'), nofly: t(texts, 'station.nofly'), step: t(texts, 'station.step'), floor0: t(texts, 'station.floor.0'), floor1: t(texts, 'station.floor.1'), floor2: t(texts, 'station.floor.2'), floor3: t(texts, 'station.floor.3'), rucher: t(texts, 'station.rucher') }, loading.arrived), opening.failed]);
     unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
     recentre.onclick = () => { scene.recentre(); refocus(); };
     let before = 0;
@@ -116,10 +119,10 @@ async function open(line: Line, director: Player, last: { moment?: Moment | Free
 }
 
 /** A phone takes the graphics card back when the page sleeps, and another look is another set of shaders: then everything opens again, where she is now. */
-async function play(line: Line, director: Player): Promise<void> {
+async function play(road: Road, director: Player): Promise<void> {
   const last: { moment?: Moment | FreeMoment } = {}, strip = document.querySelector('#news, #demo');
   if (strip) strip.after(notice.box, recentre, createRadio(texts)); else document.body.append(recentre); // under what the page says at the top
-  await keepOpen(opened => open(line, director, last, opened), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
+  await keepOpen(opened => open(road, director, last, opened), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
     fell: () => notice.show(['look.fell'], [['buttons.close', refocus]]),
     failed: loading.fail,
   });
@@ -135,8 +138,8 @@ try {
   const page = query.get('page') ?? (['#demo', '#ciels'].includes(location.hash) ? location.hash.slice(1) : import.meta.env.MODE === 'page' ? 'mesure' : query.has('depart') || query.has('ligne') ? 'vol' : '');
   const line = page ? await readData<Line>(`lignes/${lineAsked(query.get('ligne'))}/ligne.json`) : null;
   if (line) loading.arrived('line');
-  if (!line) { const game = await openGame(texts, loading.arrived); await play(game.line, game.director); } // the server says which version of the line it wants
-  else await play(line, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>('lignes/lyon-valensole/villages.json'), await readData<Sites>('lignes/lyon-valensole/sites.json'), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>('lignes/lyon-valensole/plateau.json'), Number(query.get('depart') ?? 0)) : wander(line));
+  if (!line) { const game = await openGame(texts, loading.arrived, key); await play(game.road, game.director); } // the server says which bee, and so which line
+  else await play({ line }, page === 'demo' ? createDemo(texts, line, await readData<Place[]>(`lignes/${line.id}/lieux.json`)) : page === 'mesure' ? bench(line) : page === 'ciels' ? createSkies(texts, line, query.get('depart')) : page === 'animations' ? createActs(texts, line, await readData<Village[]>(`lignes/${line.id}/villages.json`), await readData<Sites>(`lignes/${line.id}/sites.json`), query) : page === 'plateau' ? createTrial(texts, await readData<Plateau>(PLATEAU), Number(query.get('depart') ?? 0)) : page === 'village' ? await createVisit(query.get('nom'), query.get('ciel'), query.get('place'), readData) : wander(line));
 } catch (error) {
   console.error(error);
   loading.fail();

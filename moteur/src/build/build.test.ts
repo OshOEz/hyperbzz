@@ -19,13 +19,14 @@ import { buildings, shapeOf } from './buildings.ts';
 import { Ground, SIDE, Sheet, alongHilbert, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
+import { groundOf } from './land.ts';
 import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 import { EXTRAS, LEFT_BEHIND, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
 
-const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping } = openViews('lyon-valensole');
+const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping, raiseVillages } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
-const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6520', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
+const TOWNS = ['849_6427', '849_6428', '844_6339', '842_6519', '901_6291', '923_6307']; // the heaviest: Valence, Orange, Lyon, Pertuis, Manosque
 
 const weight = (meshes: BuiltTile['meshes']) => meshes.reduce((sum, m) => sum + m.count / 3, 0); // triangles
 const cornersOf = ({ position, first, count }: BuiltTile['meshes'][number]) => position.subarray(3 * first, 3 * (first + count));
@@ -84,7 +85,7 @@ test('rows line up across an edge', () => assert.ok(rowGapAcross(builtOf('938_63
 
 test('objects stand on the ground at both steps of the relief', () => {
   for (const key of ['939_6308', '935_6310']) {
-    const ground = new Ground(tileOf(key).ground);
+    const ground = groundOf(tileOf(key));
     for (const { shape, matrices: m } of builtOf(key, 0).instances) if (shape !== 'shade') for (let k = 0; k < m.length; k += 160) {
       assert.ok(Math.abs(m[k + 13] - ground.height(m[k + 12], m[k + 14])) < 0.15, `${key} ${shape}`);
     }
@@ -297,9 +298,9 @@ test('a mesh is left out by its box, more often than by its sphere, and never wh
 /* ---------- the budget ---------- */
 const START = line.length - 6000, everyHundredMetres = () => Array.from({ length: 61 }, (_, i) => START + i * 100);
 const SCREENS = [...VIEWS.phone, ...VIEWS.desktop];
-// Towns, and dense woods (km 25.2, 76.4, 231.4), for their triangles; km 220.5, 232.8 and 234.2, where a full tile leaves, for their draw calls; orchards and pines (km 217.81, 220.46, 231.39), heavier between two hundreds of metres than on them.
-// Km 232.756, and 234.211 to 234.214 while a level leaves: one metre and four of the line, that no even step finds.
-const HEAVIEST = [0, 5.9, 25.2, 76.4, 93, 93.4, 185.3, 217.81, 220.46, 220.5, 223.6, 231.39, 231.4, 232.756, 232.8, 234.2, 234.211, 234.212, 234.214, 266, 300.5];
+// Towns, and dense woods (km 25.2, 71.94, 138.88, 232.662), for their triangles; km 148.16, 221.762, 234.062, 235.462 and 286.92 for their draw calls; orchards and pines (km 219.072, 221.722, 232.652), heavier between two hundreds of metres than on them.
+// Km 234.018, and 235.473 to 235.476 while a level leaves: one metre and four of the line, that no even step finds.
+const HEAVIEST = [0, 5.9, 25.2, 71.94, 93.984, 94.384, 138.88, 148.16, 186.497, 219.072, 221.722, 221.762, 224.862, 232.652, 232.662, 234.018, 234.062, 235.462, 235.473, 235.474, 235.476, 267.262, 286.92, 301.778];
 test('the heaviest places of the line stay in budget, on a phone and on a desktop, as near and as far as a zoom goes, also while a level takes the place of another', () => {
   const over = HEAVIEST.flatMap(km => { const held = swapping(km * 1000, 100); return SCREENS.flatMap(screen => [drawn(km * 1000, screen), ...(held ? [drawn(km * 1000, screen, held)] : [])].map(view => ({ km, screen: screen.join(' × '), ...view }))); }).filter(overBudget);
   assert.deepEqual(over, []);
@@ -310,13 +311,13 @@ test('and where she leaves a village, with its station still in the picture', ()
 });
 const AROUND = [...TURNED, { turn: 175 * Math.PI / 180, tilt: 0 }];
 test('and when the view is turned around her, where it is the heaviest', () => {
-  const over = [95.4, 167.5, 169.05, 169.25, 169.45, 185.3, 187.5, 218.1, 218.2, 234.2, 267.715, 223.58, 235.13, 302.6, 302.8, 302.94, 302.96, 303.48].flatMap(km => [undefined, swapping(km * 1000, 100)].flatMap(held => (held === null ? [] :
+  const over = [96.384, 168.697, 170.247, 170.447, 170.647, 186.497, 188.697, 219.362, 219.462, 235.462, 268.977, 224.842, 236.392, 303.878, 304.078, 304.218, 304.238, 304.758].flatMap(km => [undefined, swapping(km * 1000, 100)].flatMap(held => (held === null ? [] :
     [VIEWS.desktop[0], VIEWS.phone[2]].map(screen => ({ km, screen: screen.join(' × '), ...drawnZoomed(poseAt(line, km * 1000), screen, { held, aims: AROUND }) }))))).filter(overBudget);
   assert.deepEqual(over, []);
 });
 test('and in the free flight, over the heaviest places of the plateau', () => {
-  const top = joinTops(940_000, 6_307_000, 2000, 3000, [0, 1].flatMap(i => [0, 1, 2].map(j => buildTop(tileOf(`${940 + i}_${6307 + j}`))))), screen = VIEWS.desktop[0];
-  const over = [[941_875, 6_308_125, 285], [941_625, 6_308_125, 285], [941_650, 6_308_250, 290], [941_750, 6_308_250, 290]].map(([x, y, heading]) => { const pose = { x, y, z: top.height(x, y) + 8, heading, pitch: 0, bank: 0 }; return { x, y, ...heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT }) }; }).filter(overBudget);
+  const top = joinTops(936_000, 6_309_000, 1000, 2000, [0, 1].map(j => buildTop(tileOf(`936_${6309 + j}`)))), screen = VIEWS.desktop[0];
+  const over = [[936_875, 6_309_875, 300], [936_875, 6_310_125, 285]].map(([x, y, heading]) => { const pose = { x, y, z: top.height(x, y) + 8, heading, pitch: 0, bank: 0 }; return { x, y, ...heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT }) }; }).filter(overBudget);
   assert.deepEqual(over, []);
 });
 test('the count looks from as near and as far as a zoom goes', () => {
@@ -357,6 +358,15 @@ test('the heaviest view of the six kilometres stays in budget', () => {
 test('and so do its draw calls', () => {
   const views = mostOf('calls');
   assert.ok(Math.max(...views) <= BUDGET.drawCalls, String(Math.max(...views)));
+});
+test('and so do the heaviest views around the village, found by outils/budget-villages.mjs: triangles, then draw calls', () => {
+  const west = 935_000, south = 6_309_000, keys = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${935 + i}_${6309 + j}`)), top = raiseVillages(joinTops(west, south, 3000, 3000, keys.map(key => buildTop(tileOf(key)))));
+  const views = [[936_989, 6_310_486, 240, 3], [936_509, 6_310_246, 80, 3], [936_619, 6_310_006, 60, 3], [936_499, 6_310_496, 170, 3], [936_985, 6_310_440, 258, 3], [936_739, 6_310_496, 260, 3]].map(([x, y, heading, up]) => {
+    const pose = { x, y, z: top.height(x, y) + up, heading, pitch: 0, bank: 0 }, screen = [1280, 800];
+    return heaviest(pose, screen, ZOOMS.map(by => flown(pose, screen, top, by)), { extras: OUTFIT });
+  });
+  assert.ok(Math.max(...views.map(({ triangles }) => triangles)) > 420_000, 'the village is counted');
+  assert.deepEqual(views.filter(overBudget), []);
 });
 test('every view stays in budget at 25 km/h with the tiles really on show, while one level takes the place of another', async () => {
   const PREPARED = 2000; // milliseconds from an order to its tile

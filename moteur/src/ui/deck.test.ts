@@ -18,14 +18,14 @@ const reading: Reading = { serverNow, receivedAt, flight, speed: 36, landsAt: se
 const words = (r: Reading, halt: string | null, later = 0) => journeyWords(fr, 'fr', line, r, halt, receivedAt + later);
 
 test('the deck names the commune she is over, from the edge where she enters it', () => {
-  assert.deepEqual(placeWords(fr, 'fr', places as Place[], 307_900), { over: 'Au-dessus de', commune: 'Valensole', department: '(Alpes-de-Haute-Provence)' });
-  assert.equal(placeWords(en, 'en', places as Place[], 307_800).commune, 'Volx');
+  assert.deepEqual(placeWords(fr, 'fr', places as Place[], 309_200), { over: 'Au-dessus de', commune: 'Valensole', department: '(Alpes-de-Haute-Provence)' });
+  assert.equal(placeWords(en, 'en', places as Place[], 309_100).commune, 'Volx');
 });
 test('in flight, the deck counts from the hour of the server, not from the one of the phone', () => {
-  const sent: Reading = { ...reading, flight: { ...flight, destination: 203_600 } };
-  assert.deepEqual(words(sent, 'Arc-en-Cire'), { sum: '25 + 11 =', total: '36 km/h', left: '200', halt: 'Vers ⌂Arc-en-Cire', sun: 'Elle se pose dans 3\u00a0h\u00a012', energy: '100\u00a0¤' });
+  const sent: Reading = { ...reading, flight: { ...flight, destination: 201_423 } };
+  assert.deepEqual(words(sent, 'Arc-en-Cire'), { sum: '25 + 11 =', total: '36 km/h', left: '198', halt: 'Vers ⌂Arc-en-Cire', sun: 'Elle se pose dans 3\u00a0h\u00a012', energy: '100\u00a0¤' });
   const last: Reading = { ...reading, flight: { ...flight, destination: line.length, free: true } };
-  assert.deepEqual(words(last, 'Valensole', HOUR), { sum: '25 + 11 =', total: '36 km/h', left: '164', halt: 'Vers ⌂Valensole', sun: 'Elle arrive dans 2\u00a0h\u00a012', energy: '100\u00a0¤' });
+  assert.deepEqual(words(last, 'Valensole', HOUR), { sum: '25 + 11 =', total: '36 km/h', left: '162', halt: 'Vers ⌂Valensole', sun: 'Elle arrive dans 2\u00a0h\u00a012', energy: '100\u00a0¤' });
   assert.equal(words(sent, null).halt, ''); // her village has moved since: the hour still says when she lands
 });
 test('over her halt, until the server says that she has landed, she has no speed, and no wind explains it', () => {
@@ -33,7 +33,7 @@ test('over her halt, until the server says that she has landed, she has no speed
 });
 test('at rest she has no speed, and the deck says at which inn', () => {
   const resting: Reading = { ...reading, speed: 0, flight: { ...flight, phase: 'resting' } };
-  assert.deepEqual(words(resting, 'Arc-en-Cire', HOUR), { sum: '', total: '0 km/h', left: '200', halt: 'À l’auberge : ⌂Arc-en-Cire', sun: 'Elle se repose', energy: '100\u00a0¤' });
+  assert.deepEqual(words(resting, 'Arc-en-Cire', HOUR), { sum: '', total: '0 km/h', left: '198', halt: 'À l’auberge\u00a0: ⌂Arc-en-Cire', sun: 'Elle se repose', energy: '100\u00a0¤' });
   assert.equal(words(resting, null).halt, 'Auberge de fortune');
 });
 test('arrived, the deck says when, in French time', () => {
@@ -46,14 +46,14 @@ test('the gauge lives: it climbs at rest, goes down by the kilometre, and never 
   assert.equal(energy({ phase: 'resting', t: serverNow - 2 * HOUR, energy: 44 }), '64\u00a0¤');
   assert.equal(energy({ phase: 'resting', t: serverNow - HOUR, energy: 44 }, HOUR), '64\u00a0¤');
   assert.equal(energy({ phase: 'resting', energy: 63.9 }), '63\u00a0¤');
-  assert.equal(energy({ destination: 203_600, energy: 80 }, 20 * MINUTE), '68\u00a0¤'); // 12 km at 36 km/h
+  assert.equal(energy({ destination: 201_423, energy: 80 }, 20 * MINUTE), '68\u00a0¤'); // 12 km at 36 km/h
 });
 test('the comb of the deck holds what its figure says', () => {
   const { page } = fakePage(), create = page.createElement, parts = new Map<string, FakeNode>();
   const part = (selector: string) => { if (!parts.has(selector)) parts.set(selector, Object.assign(create('i'), { getAttribute: () => null })); return parts.get(selector)!; }; // the fake page does not read `innerHTML`
   page.createElement = tag => { const node = create(tag); if (tag === 'header') node.querySelector = () => null; if (tag === 'section') node.querySelector = part; if (/header|section/.test(tag)) node.querySelectorAll = selector => (selector === '.value' ? [] : ['N', 'E', 'S', 'W'].map(part)); return node; };
   try {
-    createDeck(fr, 'fr', line, places as Place[]).show({ ...reading, flight: { ...flight, energy: 64 } }, { weather: CALM, halt: null }, receivedAt);
+    createDeck(fr, 'fr', { line, places: places as Place[] }).show({ ...reading, flight: { ...flight, energy: 64 } }, { weather: CALM, halt: null }, receivedAt);
     assert.deepEqual([part('.energy-now').textContent, part('.energy').all('svg')[0].innerHTML.split('class="honey"').length - 1], ['64\u00a0', 7]);
   } finally { page.createElement = create; }
 });

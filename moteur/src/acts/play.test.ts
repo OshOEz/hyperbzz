@@ -156,7 +156,7 @@ test('each beat is said once', () => {
   const { player } = under({ cues: EXIT.long }), words = wordsOf(player), said = [words.textContent];
   Object.defineProperty(words, 'textContent', { set: (text: string) => { said.push(text); }, get: () => said.at(-1) });
   while (player.next(0.1));
-  assert.deepEqual(said, ['Elle s’arrête dans le tube.', 'Elle pousse. La plaque dit : tirez.', 'Elle ouvre la porte.', 'Elle est dehors, sous Traboule-Miel.']);
+  assert.deepEqual(said, ['Elle s’arrête dans le tube.', 'Elle pousse. La plaque dit\u00a0: tirez.', 'Elle ouvre la porte.', 'Elle est dehors, sous Traboule-Miel.']);
 });
 test('skipped, or after a sleep, it still says where she is', () => {
   for (const leave of [(player: Player) => { player.skip(); while (player.next(0.1)); }, (player: Player) => { player.next(1.2); }]) {

@@ -384,9 +384,12 @@
 {"s":121000.0,"at":122000.0,"kind":"relief","name":null,"drop":18.1},
 {"s":122000.0,"at":123000.0,"kind":"relief","name":null,"drop":19.5},
 {"s":122300.9,"at":122300.9,"kind":"building","name":null,"height":8.2,"nature":"Tour, donjon"},
-{"s":123000.0,"at":124000.0,"kind":"relief","name":null,"drop":74.3},
-{"s":123774.1,"at":123774.1,"kind":"building","name":null,"height":3.1,"nature":"Chapelle"},
+{"s":123000.0,"at":124000.0,"kind":"relief","name":null,"drop":74.5},
+{"s":123773.4,"at":123773.4,"kind":"building","name":null,"height":3.1,"nature":"Chapelle"},
 {"s":123900,"at":123900,"kind":"building","name":null,"height":5.8,"nature":"Chapelle"},
-{"s":123907.5,"at":123907.5,"kind":"building","name":null,"height":8.1,"nature":"Eglise"},
-{"s":124000.0,"at":124050.0,"kind":"relief","name":null,"drop":8.2}
+{"s":123918.9,"at":123918.9,"kind":"building","name":null,"height":8.1,"nature":"Eglise"},
+{"s":124000.0,"at":125000.0,"kind":"relief","name":null,"drop":15.8},
+{"s":125000.0,"at":125040.0,"kind":"relief","name":null,"drop":15.4},
+{"s":126000.0,"at":126030.0,"kind":"relief","name":null,"drop":40.1},
+{"s":127000.0,"at":127000.0,"kind":"relief","name":null,"drop":1.9}
 ]

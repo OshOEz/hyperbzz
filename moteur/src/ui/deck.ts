@@ -54,9 +54,9 @@ export function journeyWords(texts: Texts, lang: Language, line: Line, reading: 
   };
 }
 
-/** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. `sheet`: what a value means, to close when the deck goes. */
-export function createDeck(texts: Texts, lang: Language, line: Line, places: Place[]): { band: HTMLElement; sheet: { close(): void }; show(reading: Reading, outlook: Outlook, localNow: number): void } {
-  const communes = places.filter(place => place.kind === 'commune'), whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
+/** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. `sheet`: what a value means, to close when the deck goes. `road`: read at each picture, another bee flies another one. */
+export function createDeck(texts: Texts, lang: Language, road: { line: Line; places: Place[] }): { band: HTMLElement; sheet: { close(): void }; show(reading: Reading, outlook: Outlook, localNow: number): void } {
+  const whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   const said = say('nectar.said'), band = document.createElement('header'), sheet = document.createElement('section');
   band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
   band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
@@ -84,8 +84,8 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
   return {
     band, sheet: why,
     show(reading, { weather, halt, windUnknown = false }, localNow) {
-      const s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
-      const where = placeWords(texts, lang, communes, s), words = journeyWords(texts, lang, line, reading, halt, localNow);
+      const { line, places } = road, s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
+      const where = placeWords(texts, lang, places, s), words = journeyWords(texts, lang, line, reading, halt, localNow);
       setOver(where.over); setCommune(where.commune); setDepartment(where.department);
       band.dataset.name = where.commune.length > 17 ? 'long' : 'short'; // a long one takes two lines, and at the inn a small phone has no room for them
       setWest(say('deck.latitude', { at: coordinates(lat) })); setEast(say('deck.longitude', { at: coordinates(lon) }));

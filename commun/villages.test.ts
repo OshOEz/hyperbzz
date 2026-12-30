@@ -7,7 +7,7 @@ import { depart, type Flight } from './flight.ts';
 import type { Line, Village } from './line.ts';
 import { HOUR, MINUTE, sunTimes } from './sun.ts';
 import { villagesEvery } from './villages.fake.ts';
-import { stopsFrom, villageAt, villagesAhead } from './villages.ts';
+import { canLeave, stopsFrom, villageAt, villagesAhead } from './villages.ts';
 import { CALM } from './weather.ts';
 
 const villages = known as Village[]; // JSON gives plain strings: kinds.test.ts holds them
@@ -25,8 +25,8 @@ test('each one has a name of its own, and stands on a commune of the line, less 
 });
 
 test('where she is, and what is ahead', () => {
-  assert.equal(villageAt(villages, 185_900)!.id, 'orange'); assert.equal(villageAt(villages, 185_901), null);
-  assert.deepEqual(villagesAhead(villages, 281_000).map(v => v.id), ['manosque', 'valensole']); // not the one she is at
+  assert.equal(villageAt(villages, 186_400)!.id, 'orange'); assert.equal(villageAt(villages, 186_401), null);
+  assert.deepEqual(villagesAhead(villages, 282_901).map(v => v.id), ['manosque', 'valensole']); // not the one she is at
   assert.deepEqual(villagesAhead(villages, line.length), []);
 });
 
@@ -68,9 +68,11 @@ test('a halt in reach is one she can leave for, and the instant it says is the f
   for (const wokenAt of [T - 2 * HOUR, YESTERDAY]) for (const energy of [0, 19.9, 20, 50, 100]) for (const stop of stopsAt(inn({ energy, wokenAt }))) {
     const leaves = (t: number) => 'flight' in depart(straight, inn({ energy, wokenAt }), stop.s, t), said = `${stop.id} with ${energy}`;
     assert.equal(leaves(T), stop.inReach, said);
+    assert.equal(canLeave(straight, [stop], inn({ energy, wokenAt }), T), stop.inReach, said);
     if (stop.readyAt !== null) assert.deepEqual([leaves(stop.readyAt - 1000), leaves(stop.readyAt + 1)], [false, true], said);
   }
 });
 test('in flight, or at the end, no halt is offered', () => {
+  assert.ok(!canLeave(straight, made, inn({ phase: 'flying', destination: 60_000 }), T) && !canLeave(straight, made, inn({ phase: 'arrived', s: straight.length }), T));
   assert.deepEqual([stopsAt(inn({ phase: 'flying', destination: 60_000 })), stopsAt(inn({ phase: 'arrived', s: straight.length }))], [[], []]);
 });

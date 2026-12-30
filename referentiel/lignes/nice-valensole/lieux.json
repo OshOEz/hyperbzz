@@ -701,8 +701,11 @@
 {"s":160000.0,"at":160000.0,"kind":"relief","name":null,"drop":58.5},
 {"s":161000.0,"at":161660.0,"kind":"relief","name":null,"drop":49.8},
 {"s":162000.0,"at":162000.0,"kind":"relief","name":null,"drop":60.5},
-{"s":163000.0,"at":163470.0,"kind":"relief","name":null,"drop":47.0},
+{"s":163000.0,"at":163880.0,"kind":"relief","name":null,"drop":48.2},
 {"s":163168.1,"at":163168.1,"kind":"building","name":null,"height":3.1,"nature":"Chapelle"},
 {"s":163187.2,"at":163187.2,"kind":"building","name":null,"height":5.8,"nature":"Chapelle"},
-{"s":163297.3,"at":163297.3,"kind":"building","name":null,"height":8.1,"nature":"Eglise"}
+{"s":163297.3,"at":163297.3,"kind":"building","name":null,"height":8.1,"nature":"Eglise"},
+{"s":164000.0,"at":164440.0,"kind":"relief","name":null,"drop":12.9},
+{"s":165000.0,"at":165020.0,"kind":"relief","name":null,"drop":44.0},
+{"s":166000.0,"at":166210.0,"kind":"relief","name":null,"drop":31.7}
 ]
