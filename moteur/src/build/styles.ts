@@ -148,8 +148,8 @@ export const STYLES: Record<string, Style> = {
     },
   },
   vosges: {
-    palette: { earth: '#8a6448', track: '#b08a62', stone: ['#7d4a38', '#d2a688'], tile: '#a65a35', shutter: '#6a4028', door: '#5f3c24', planks: '#854e2d', rock: ['#5c4538', '#a48a76'], leaf: ['#2c3416', '#8e8c3e'], grass: '#575a2a', verge: '#565928', sheer: 6, setts: ['#80594a', '#c09a80'] },
-    light: { ...LIGHT, moon: { pieces: [1.5, 3.7, 6.2], plants: [2.7, 3.9, 6], soil: [2.4, 3.4, 5.4] }, walls: 0.7, grey: 0.55, embers: 0.12, lamp: '#ff9436', woods: [0.8, 0.56, 0.34], reach: [700, 1800] },
+    palette: { earth: '#8a6448', track: '#b08a62', stone: ['#80564a', '#ceaa96'], tile: '#a65a35', shutter: '#6a4028', door: '#5f3c24', planks: '#854e2d', rock: ['#554438', '#8e7a68'], leaf: ['#2c3416', '#8e8c3e'], grass: '#575a2a', verge: '#4c5126', sheer: 6, setts: ['#80594a', '#c09a80'] },
+    light: { ...LIGHT, moon: { pieces: [1.7, 3.6, 7], plants: [3.2, 3.8, 4.8], soil: [3.4, 4.4, 6.2] }, walls: 0.75, grey: 0.5, embers: 0.12, lamp: '#ff9436', woods: [0.8, 0.56, 0.34], reach: [700, 1800] },
     few: true,
     pieces: {
       auberge: { file: 'village-vosges-auberge.glb', most: 8000, rubble: 0, lamps: [[-7.2, 4.2, 3.8, 2.4], [-2.4, 4.2, 3.8, 2.4], [2.4, 4.2, 3.8, 2.4], [7.2, 4.2, 3.8, 2.4], [-6.4, 1.9, 3.8, 1.7], [-2.2, 1.9, 3.8, 1.7], [1.4, 1.7, 3.8, 1.7], [5.4, 1.9, 3.8, 1.7]] },

@@ -235,7 +235,7 @@ const KINDS: Record<string, Draw> = {
   wall(item, heaps, place) { const line = lineOf(item, place); if (item.size! >= 0.4 && item.size! < 1.4) strip(place.ground, line, [-0.6, 0, 0.6], 0, k => [k % 2], LIFT, dim(heaps)); stones(heaps, place, line, item.size ?? 0.6, item.size! >= 1.4 ? 0.36 : undefined); },
   /** The same of blocks twice as large, for a long wall that is seen from afar only. */
   dyke(item, heaps, place) { stones(heaps, place, lineOf(item, place), item.size ?? 1.5, 0.95); },
-  /** A wall of small squared sandstones in courses, `size` metres high, under a thick coping: two triangles a stone, over the dark face that shows in its joints. It holds what is on its left as one walks: there, only its last metre is faced. Tufts here and there at its foot. */
+  /** A wall of small squared sandstones in courses, `size` metres high, under a thick coping: two triangles a stone, over the dark face that shows in its joints. It holds what is on its left as one walks: there, only its last two courses are faced. Tufts here and there at its foot. */
   sandstone(item, { low }, place) {
     const { height, rnd, palette } = place, { size: high = 1 } = item, line = lineOf(item, place), half = 0.27, cap = 0.2, courses = Math.max(1, Math.round((high - cap) / 0.33)), each = (high - cap) / courses, beds = Array.from({ length: courses + 1 }, (_, c) => each * (c + (c % courses ? (rnd() - 0.5) * 0.45 : 0))), dark = new Color(palette.stone[0]).multiplyScalar(0.5);
     const tone = () => new Color(palette.stone[0]).lerp(new Color(palette.stone[1]), rnd() ** 0.7).multiplyScalar(lerp(0.78, 1.12, rnd()));
@@ -243,13 +243,14 @@ const KINDS: Record<string, Draw> = {
       const p = line[i], yaw = Math.atan2(p[1] - q[1], q[0] - p[0]), long = lengthOf([p, q]), along = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), right = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
       const at = (u: number, up: number, out: number) => { const t = clamp(u / long, 0, 1), x = lerp(p[0], q[0], t), z = lerp(p[1], q[1], t); return new Vector3(x, height(x, z) + up, z).addScaledVector(along, u - t * long).addScaledVector(right, out); };
       for (const way of [1, -1]) {
-        const out = right.clone().multiplyScalar(way), first = way > 0 ? 0 : Math.max(0, courses - 3), face = (a: number, b: number, from: number, to: number, off: number) => { const rim = [at(a, from, way * off), at(b, from, way * off), at(b, to, way * off), at(a, to, way * off)]; return way > 0 ? rim : [rim[1], rim[0], rim[3], rim[2]]; };
+        const out = right.clone().multiplyScalar(way), first = way > 0 ? 0 : Math.max(0, courses - 2), face = (a: number, b: number, from: number, to: number, off: number) => { const rim = [at(a, from, way * off), at(b, from, way * off), at(b, to, way * off), at(a, to, way * off)]; return way > 0 ? rim : [rim[1], rim[0], rim[3], rim[2]]; };
         slab(low, face(-0.1, long + 0.1, first * each - (first ? 0 : 0.3), high - 0.05, half - 0.05), dark, out);
         for (let c = first; c < courses; c++) for (let u = -0.12 + (c % 2 ? -0.2 * rnd() : 0), wide = 0; u < long + 0.05; u += wide) {
           wide = lerp(0.38, 0.86, rnd()); const end = Math.min(u + wide, long + 0.14); if (end - u < 0.1) break;
           stoneFace(low, face(u + 0.02, end - 0.02, beds[c] + 0.015, beds[c + 1] - 0.02, half + (rnd() - 0.4) * 0.05).map(v => v.add(new Vector3(0, (rnd() - 0.5) * 0.03, 0))), tone(), out);
         }
       }
+      for (const [u, way] of [[-0.12, -1], [long + 0.12, 1]]) if (way < 0 ? i === 0 : i === line.length - 2) for (let c = 0; c < courses; c++) stoneFace(low, [at(u, beds[c] - (c ? 0 : 0.3), -way * half), at(u, beds[c] - (c ? 0 : 0.3), way * half), at(u, beds[c + 1], way * half), at(u, beds[c + 1], -way * half)], tone(), along.clone().multiplyScalar(way)); // its two ends
     });
     walk(line, () => lerp(0.5, 1, rnd()), (x, z, yaw, long) => block(low, new Vector3(x, height(x, z) + high - cap - 0.02, z), [long * 0.98, cap + rnd() * 0.07, half * 2 + 0.1 + rnd() * 0.08], tone().multiplyScalar(1.06), rnd, { yaw: yaw + (rnd() - 0.5) * 0.06, rough: 0.14, foot: 0.7 }));
     walk(line, () => lerp(1.6, 4.5, rnd()), (x, z, yaw) => { const a = x + Math.sin(yaw) * (half + 0.2), b = z + Math.cos(yaw) * (half + 0.2); if (rnd() < 0.7) tuft(low, new Vector3(a, height(a, b) - 0.1, b), lerp(0.35, 0.8, rnd()), 0.6, new Color(greenOf(rnd, palette)[1]), rnd, 'leaf', 3); });
@@ -345,10 +346,10 @@ const KINDS: Record<string, Draw> = {
   steps(item, { low }, { to, height, rnd, palette }) {
     const { size = 1.6 } = item, line = (item.line ?? []).map(to), tone = (k: number) => new Color(palette.stone[0]).lerp(new Color(palette.stone[1]), lerp(0.55, 0.95, rnd())).multiplyScalar(k);
     line.slice(1).forEach((b, i) => {
-      const a = line[i], long = lengthOf([a, b]), base = height(a[0], a[1]), rise = height(b[0], b[1]) - base, n = Math.max(1, Math.round(rise / 0.19)), yaw = Math.atan2(a[1] - b[1], b[0] - a[0]);
-      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; block(low, new Vector3(lerp(a[0], b[0], t), base + rise * k / n - 0.35, lerp(a[1], b[1], t)), [long / n * 1.1, rise / n + 0.35, size], tone(k % 2 ? 0.86 : 1.04), rnd, { yaw, rough: 0.03, foot: 0.45 }); }
-      const m = Math.max(1, Math.round(long / 1.1));
-      for (const side of [-1, 1]) for (let k = 0; k < m; k++) { const t = (k + 0.5) / m, off = side * (size / 2 + 0.18); block(low, new Vector3(lerp(a[0], b[0], t) + Math.sin(yaw) * off, base + rise * t - 0.7, lerp(a[1], b[1], t) + Math.cos(yaw) * off), [long / m * 1.02, 1.15 + rnd() * 0.12, 0.36], tone(1.03), rnd, { yaw, rough: 0.08, foot: 0.5 }); }
+      const a = line[i], long = lengthOf([a, b]), base = height(a[0], a[1]), rise = height(b[0], b[1]) - base, n = Math.max(1, Math.round(rise / 0.15)), yaw = Math.atan2(a[1] - b[1], b[0] - a[0]);
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; block(low, new Vector3(lerp(a[0], b[0], t), base + rise * k / n - 0.27, lerp(a[1], b[1], t)), [long / n * 1.1, rise / n + 0.35, size], tone(k % 2 ? 0.86 : 1.04), rnd, { yaw, rough: 0.03, foot: 0.45 }); }
+      const m = Math.max(1, Math.round(long / 0.8));
+      for (const side of [-1, 1]) for (let k = 0; k < m; k++) { const t = (k + 0.5) / m, off = side * (size / 2 + 0.14); block(low, new Vector3(lerp(a[0], b[0], t) + Math.sin(yaw) * off, base + rise * t - 0.7, lerp(a[1], b[1], t) + Math.cos(yaw) * off), [long / m * 1.02, 0.96 + rnd() * 0.14, 0.32], tone(lerp(0.85, 1.05, rnd())), rnd, { yaw, rough: 0.08, foot: 0.5 }); }
     });
   },
   stairs: flight(false),
@@ -622,7 +623,7 @@ const KINDS: Record<string, Draw> = {
   /** A close row of vines along its line, `size` metres high: the leaves of each stock meet those of the next one. */
   vinerow(item, { low }, place) {
     const { height, rnd } = place, { size = 1.4 } = item;
-    walk(lineOf(item, place), () => lerp(0.95, 1.25, rnd()), (x, z, yaw, long) => stock(low, new Vector3(x, height(x, z), z), size * lerp(0.86, 1.14, rnd()), long, yaw, LEAVES.goldVine, rnd));
+    walk(lineOf(item, place), () => lerp(1.1, 1.45, rnd()), (x, z, yaw, long) => stock(low, new Vector3(x, height(x, z), z), size * lerp(0.86, 1.14, rnd()), long, yaw, LEAVES.goldVine, rnd));
   },
   /** The same on a whole slope, inside its outline: rows `size` metres apart, `rows` degrees to the right of the front, that climb with the ground. Every other one goes with the distance. */
   vineslope(item, { wood, low }, place) {
@@ -658,7 +659,7 @@ const KINDS: Record<string, Draw> = {
   /** The firs of a far slope, too far to be drawn one by one by the land, and only from the village: along its line, whose points carry their heights, about `size` metres high, their tips over the crowns of the real wood. */
   firs(item, { low }, place) {
     const { height, rnd } = place, { size = 14 } = item, [dark, light] = LEAVES.farFir;
-    walk(lineOf(item, place), () => size * lerp(0.2, 0.34, rnd()), (x, z, yaw) => { const off = (rnd() - 0.5) * size * 1.4, tone = lerp(0.7, 1.2, rnd()); farFir(low, new Vector3(x + Math.sin(yaw) * off, height(x, z) + (rnd() - 0.5) * 2, z + Math.cos(yaw) * off), size * lerp(0.72, 1.2, rnd()), [dark, light].map(c => `#${new Color(c).multiplyScalar(tone).getHexString()}`) as [string, string], rnd); });
+    walk(lineOf(item, place), () => size * lerp(0.22, 0.38, rnd()), (x, z, yaw) => { const off = (rnd() - 0.5) * size * 1.4, tone = lerp(0.7, 1.2, rnd()); farFir(low, new Vector3(x + Math.sin(yaw) * off, height(x, z) + (rnd() - 0.5) * 2, z + Math.cos(yaw) * off), size * lerp(0.72, 1.2, rnd()), [dark, light].map(c => `#${new Color(c).multiplyScalar(tone).getHexString()}`) as [string, string], rnd); });
   },
   /** A yew cut in a cone. */
   yew: each((at, h, { solid, crowns }, rnd) => { cypress(solid, at, h, LEAVES.box, rnd, 0.19); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
