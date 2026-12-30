@@ -13,7 +13,7 @@ import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
-import { STYLES, type Model } from './styles.ts';
+import { STYLES, sharing, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
 
@@ -60,6 +60,12 @@ for (const decor of DECORS) {
     const joined = decor.style === 'confluence' ? [3, 4, 5, 6, 7, 8] : []; // the houses around the passage of Lyon stand wall against wall, as on the picture
     for (const [i, one] of pieces.entries()) for (const [k, other] of pieces.entries()) if (one !== other && !apart(one) && !apart(other) && !(joined.includes(i) && joined.includes(k)) && Math.abs(one.y - other.y) < 3) for (const p of one.foot) for (const q of other.foot) assert.ok(away(p, q) > 0.3, // between their boxes: that of the mill holds its balcony, ten metres up. One may stand on another: a tower on its rock
       `${one.name} and ${other.name}: ${away(p, q)} m`);
+  });
+
+  test(`${decor.style}: pieces of one file are drawn together, so that only their tints may differ`, () => {
+    const names = sharing(decor.pieces, style);
+    assert.equal(new Set(names.map(([name]) => style.pieces[name].file)).size, names.length);
+    for (const [first, ...others] of names) for (const name of others) assert.deepEqual({ ...style.pieces[name], tint: null }, { ...style.pieces[first], tint: null }, name);
   });
 
   test(`${decor.style}: its models are light, stand on their feet, and their lamps are on them`, () => {
