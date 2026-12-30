@@ -3,6 +3,6 @@
   { "id": "torreilles", "s": 15030, "name": "Salanque-au-Nectar", "place": "Claira", "kind": "stilts" },
   { "id": "salses", "s": 30040, "name": "Moulin-à-Pollen", "place": "Salses-le-Château", "kind": "ledge" },
   { "id": "leucate", "s": 45060, "name": "Cap-des-Essaims", "place": "Leucate", "kind": "air" },
-  { "id": "port-la-nouvelle", "s": 62840, "name": "Passerelle-de-Propolis", "place": "Port-la-Nouvelle", "kind": "barge" },
+  { "id": "port-la-nouvelle", "s": 64900, "name": "Passerelle-de-Propolis", "place": "Port-la-Nouvelle", "kind": "barge" },
   { "id": "narbonne", "s": 82131.7, "name": "Miel-de-Robine", "place": "Narbonne", "end": true }
 ]

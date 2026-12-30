@@ -103,6 +103,13 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     far: (c: Vec3): Vec3 => calm(c).mul(broad),
     /** Fields and roads. */
     floor: (c: Vec3): Vec3 => floorOf(c, 0),
+    /** Garrigue: over its dry grass, low tufts that gather in patches, olive or grey, and pale rock between them, both lit by the slopes of their noise (procedural splatting by noise thresholds). */
+    wild: (c: Vec3): Vec3 => {
+      const near = texture(noise, here.div(12.5)), small = texture(noise, here.div(4)), wide = texture(noise, turned.div(40)).r, chips = texture(noise, turned.div(10)).r, towards = sunDir.xz;
+      const tuft = smoothstep(0.47, 0.55, near.r.mul(0.62).add(small.r.mul(0.38)).add(wide.sub(0.5).mul(0.7))), rock = smoothstep(0.55, 0.6, chips.mul(0.6).add(small.r.mul(0.4)).add(wide.sub(0.5).mul(-0.5))).mul(tuft.oneMinus());
+      const green = mix(flat('#4d4a1c'), flat('#86804e'), smoothstep(0.44, 0.58, texture(noise, here.div(25)).r)), relief = dot(near.yz.add(small.yz).sub(1), towards).mul(-0.55).add(1);
+      return mix(mix(c.mul(strewn.g), green.mul(strewn.b), tuft.mul(0.85)), flat('#dcbf94').mul(strewn.g), rock.mul(0.8)).mul(max(relief, 0.45)).mul(broad);
+    },
     /** Darker towards the foot of the row, 0 to 1 from the middle of the bare strip: the plants hide the sky there. */
     foot: (from: Float): Float => smoothstep(0.02, 0.24, from).mul(-0.55).add(1),
     /** Baked ambient occlusion at the foot, flower heads above. */

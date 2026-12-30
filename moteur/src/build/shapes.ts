@@ -15,6 +15,8 @@ export const FULL = 2 / 512;
 const CUT = 1;
 /** Added to `v`: the stones of a wall of rubble, so many for a width of one metre (scene/materials.ts). */
 export const RUBBLE = 20;
+/** Added to `v`: a face of thin bricks, that the material lays in courses (scene/materials.ts). */
+export const BRICK = 200;
 type Palette = readonly [dark: string, light: string];
 
 const mixed = (a: string, b: string, t: number) => new Color(a).lerp(new Color(b), Math.min(1, Math.max(0, t)));
@@ -52,6 +54,10 @@ export function rod(heap: Heap, a: Vector3, b: Vector3, ra: number, rb: number, 
 /** A stretch of a wall of rubble, from its corners in turn, that looks `out`: the material draws its stones, `stone` metres wide each (`dressed` in scene/materials.ts). `low` and `high`: how light it is at its foot and at its top. */
 export function rubble(heap: Heap, corners: Vector3[], out: Vector3, colour: Color, stone: number, low: number, high: number): void {
   for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, corners[k], out, FULL, FULL + Math.max(1, Math.round(stone * RUBBLE)), colour, k < 2 ? low : high);
+}
+/** A stretch of a wall of thin bricks, from its corners in turn, that looks `out`: the material draws its courses. `low` and `high`: how light it is at its foot and at its top. */
+export function brick(heap: Heap, corners: Vector3[], out: Vector3, colour: Color, low: number, high: number): void {
+  for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, corners[k], out, FULL, FULL + BRICK, colour, k < 2 ? low : high);
 }
 const BOULDERS = [0, 1, 2].map(detail => new IcosahedronGeometry(1, detail)); // 20, 80 and 180 triangles
 /** A boulder for the heap of the ground, whose material makes it rock (`soil` in scene/materials.ts): a rounded block cut by a few planes, that goes straight down into the ground, `size` its half sides. What it has under its foot is left out. `taper`: how much wider it is at its foot, and narrower at its top, for one that no plane slices from top to bottom. */

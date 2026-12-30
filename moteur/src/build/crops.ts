@@ -13,6 +13,8 @@ const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: fine
 const THIN = { usual: 800, arrival: 450 }; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent). A full cell holds 470: only those around the village of an arrival, or one seen in flight, stay fine
 
 export const ROW_STEP = 2.3, SEGMENT = 3.6; // metres
+/** The `contrast` of a ground that nobody tills: no stripes, but tufts and bare rock strewn by the material (`wild` in scene/surfaces.ts). */
+export const WILD = 2;
 type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour: string; width: number; height: number } };
 // RPG codes, by the look they get. `contrast`: how much bare soil shows between the stripes of the floor. `rows` are drawn as geometry.
 const CROPS: Crop[] = [
@@ -23,6 +25,7 @@ const CROPS: Crop[] = [
   { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },
   { codes: ['OLI', 'VRG', 'PVT', 'PFR', 'TRU', 'PEV'], floor: '#c2b06c', contrast: 0.25 },
   { codes: ['JAC', 'SNE'], floor: '#d6c27c', contrast: 0 },
+  { codes: ['GAR'], floor: '#b58d4a', contrast: WILD }, // garrigue: no code of the RPG, only villages of ours lay it, over their whole land
 ];
 const MEADOW: Crop = { codes: [], floor: '#a9bd5a', contrast: 0 }; // meadows, field edges, and every code not listed: green rather than a hole
 const SOIL = new Color('#c98d5a');
