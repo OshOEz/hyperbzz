@@ -102,7 +102,7 @@ test('from an empty database to the last version, once, even when two start toge
   assert.deepEqual([await versionOf(db), await db.query('SELECT id, colour FROM hive')], [next.length, [{ id: hive, colour: 'gold' }]]);
   assert.deepEqual(log.mock.calls.map(call => call.arguments), [[`the database goes from version ${VERSIONS.length} to version ${next.length}`]]);
   log.mock.restore();
-  await assert.rejects(openStore(db), /version 4.*exploitation\.md/); // the version of the game before this one
+  await assert.rejects(openStore(db), /version 5.*exploitation\.md/); // the version of the game before this one
 });
 test('a migration that fails changes nothing: the version of the game before can go on', async () => {
   const db = await freshDatabase(), store = await openStore(db);
@@ -111,6 +111,16 @@ test('a migration that fails changes nothing: the version of the game before can
   assert.equal(await versionOf(db), VERSIONS.length);
   assert.equal((await beeOf(await openStore(db), 1)).pseudo, 'Miellette');
   assert.deepEqual(await db.query("SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND column_name = 'colour'"), []);
+});
+test('the lines drawn again: every hive goes with all it had, the weather stays, and a new one is born', async () => {
+  const db = await freshDatabase(), old = await openStore(db, VERSIONS.slice(0, 3)), hive = await old.addHive('hash', 'Miellette', lyon, 1, newborn), { id } = await beeOf(old, hive);
+  await old.save(id, { flight: flying, samples: [sample], events: [wake] }); await old.addItem(hive, 'hat', 'pet', T);
+  await db.query("INSERT INTO weather (cell, fetched_at, start, hours) VALUES ('45.8,4.8', $1, $1, '[]')", [T]);
+  const store = await openStore(db), count = async (table: string) => (await db.query(`SELECT 1 FROM ${table}`)).length;
+  assert.deepEqual([await versionOf(db), await store.linesFlown()], [4, []]);
+  assert.deepEqual(await Promise.all(['hive', 'bee', 'sample', 'event', 'owned', 'card', 'weather'].map(count)), [0, 0, 0, 0, 0, 0, 1]);
+  assert.notEqual(await store.addHive('hash', 'Butineuse', lyon, 2, newborn), hive); // no old number comes back
+  await openStore(db); assert.equal(await count('hive'), 1); // once only
 });
 
 test('a hive is held by one request at a time: its row is locked first, by a statement of its own', async () => {
@@ -160,7 +170,7 @@ test('a hive of before the collection keeps everything', async () => {
     'SELECT id, secret_hash, pseudo FROM hive ORDER BY id', 'SELECT id, hive, sister, line_version, phase, s, t, stage, woken_at, energy, out_at, destination, free FROM bee ORDER BY id',
     ...['sample', 'event', 'stage', 'encounter', 'find', 'weather'].map(table => `SELECT * FROM ${table} ORDER BY 1, 2, 3`),
   ].map(text => db.query(text)));
-  const was = await kept(), store = await openStore(db);
+  const was = await kept(), store = await openStore(db, VERSIONS.slice(0, 3));
   log.mock.restore();
   assert.deepEqual(was.map(rows => rows.length), [2, 3, 1, 5, 1, 2, 1, 1]);
   assert.deepEqual(await kept(), was);
