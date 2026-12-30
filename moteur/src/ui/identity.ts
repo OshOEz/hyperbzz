@@ -5,7 +5,7 @@ import type { Town } from '../../../commun/towns.ts';
 import { daysFrom } from '../journeys.ts';
 import { adder, wrong } from './birth.ts';
 import { calendarDay, type Language } from './format.ts';
-import { medal, nameOf } from './portraits.ts';
+import { medal } from './portraits.ts';
 
 export const SEA = 'ajaccio'; // she waits for the jet-ski (section 5.13)
 export type Standing = 'unknown' | 'card' | 'away' | 'arrived' | 'sister';
@@ -31,7 +31,7 @@ export function writeIdentity(texts: Texts, lang: Language, body: HTMLElement, t
   const standing = standingOf(player, town), known = standing !== 'unknown', refusal = refusalOf(player, town), count = new Intl.NumberFormat(lang);
   const add = adder(body), card = add('div'), put = adder(card);
   card.className = `identity ${standingClass(standing)}`; card.innerHTML = medal(known ? town.bee : '?');
-  put('b', known ? town.bee : t(texts, 'identity.nobody')); put('i', known ? [town.name, daysFrom(texts, town.id)].filter(Boolean).join(', ') : t(texts, `region.${town.region}`));
+  put('b', known ? town.bee : t(texts, 'identity.nobody')); put('i', known ? [town.name, refusal !== 'on-her-way' && daysFrom(texts, town.id)].filter(Boolean).join(', ') : t(texts, `region.${town.region}`));
   put('small', standingWords(texts, town, standing));
   if (known) {
     for (const part of ['job', 'age', 'words']) if (Object.hasOwn(texts, `bee.${town.id}.${part}`)) put('p', t(texts, `bee.${town.id}.${part}`)); // written one bee after the other
@@ -41,10 +41,10 @@ export function writeIdentity(texts: Texts, lang: Language, body: HTMLElement, t
     if (!hers.length) add('p', t(texts, 'identity.none'));
     else {
       const list = adder(add('ul'));
-      for (const { nth, phase, km, arrivedAt } of hers) list('li', t(texts, `identity.${phase}`, { name: nameOf(town.id, nth), km: count.format(Math.floor(km)), ...(arrivedAt !== null && { day: calendarDay(arrivedAt, lang) }) }));
+      for (const { phase, km, arrivedAt } of hers) list('li', t(texts, `identity.${phase}`, { km: count.format(Math.floor(km)), ...(arrivedAt !== null && { day: calendarDay(arrivedAt, lang) }) }));
     }
   }
-  const said = add('p', refusal && standingWords(texts, town, standing) !== t(texts, 'album.sea') ? wrong(texts, refusal) : ''); // that one has said why
+  const said = add('p', refusal && refusal !== 'on-her-way' && standingWords(texts, town, standing) !== t(texts, 'album.sea') ? wrong(texts, refusal) : ''); // those two have said why
   said.className = 'said'; said.setAttribute('role', 'status');
   if (refusal) return;
   const go = add('button', t(texts, standing === 'arrived' ? 'moment.sister' : 'identity.send'));

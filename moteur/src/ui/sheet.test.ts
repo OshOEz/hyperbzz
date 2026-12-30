@@ -21,12 +21,12 @@ const sheet: StageSheet = {
 const say = (m: ChosenMoment) => momentWords(fr, m, 2, 300_000);
 
 test('each moment says why it was chosen', () => {
-  assert.equal(say(moment('wake')), 'Elle part');
+  assert.equal(say(moment('wake')), 'Départ');
   assert.equal(momentWords(fr, moment('wake'), 1, 300_000), 'L’Envol'); // her very first one
   assert.equal(say(moment('peak', { speed: 48.4 })), 'Une pointe\u00a0: 48 km/h');
   assert.equal(say(moment('sky')), 'Rare ces jours-ci\u00a0: averses');
-  assert.equal(say(moment('landing')), 'Elle arrive à l’auberge');
-  assert.equal(say(moment('landing', { s: 300_000 })), 'Elle arrive au bout de la ligne');
+  assert.equal(say(moment('landing')), 'Arrivée à l’auberge');
+  assert.equal(say(moment('landing', { s: 300_000 })), 'Arrivée au bout de la ligne');
 });
 test('a place says what it is, a remarkable building by its nature', () => {
   const place = (kind: ChosenMoment['kind'], nature: string | null = null) => say(moment('place', { kind, nature }));
@@ -48,7 +48,7 @@ function written(texts: Texts, changes: Partial<StageSheet> = {}) {
 }
 test('the sheet writes the title, the numbers and the moments', () => {
   const { text, page } = written(fr);
-  for (const part of ['Lucie 2, étape 3', 'Valence – Montélimar', '21 juin', '47 km, 9 h 12 de vol', 'Départ6 h 04', 'Vitesse moyenne5 km/h', 'Vitesse maximale19 km/h', '20 km/h de face', '11 h 04', 'Rare ces jours-ci : averses', '21 °C, averses']) assert.ok(text.includes(part), `${part} in ${text}`);
+  for (const part of ['Lucie 2, étape 3', 'Valence – Montélimar', '21 juin', '47 km · 9 h 12', 'Départ6 h 04', 'Vitesse moyenne5 km/h', 'Vitesse maximale19 km/h', '20 km/h de face', '11 h 04', 'Rare ces jours-ci : averses', '21 °C, averses']) assert.ok(text.includes(part), `${part} in ${text}`);
   assert.equal(page.body.all('button').length, 3);
   assert.ok(written(fr, { wind: 14 }).text.includes('14 km/h dans le dos') && written(fr, { wind: -0.3 }).text.includes('aucun'));
   assert.ok(written(en).text.includes('Lucie 2, stage 3') && written(en).text.includes('21 June'));
