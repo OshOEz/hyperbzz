@@ -428,3 +428,120 @@ prend la hauteur médiane sur son emprise, arrondie au demi-mètre. Les maisons 
 | `742_6744` | 742483, 6744072, `troyes-auxerre` km 106,3 | 22 m | 7 m |
 | `742_6744` | 742481, 6744077, `troyes-auxerre` km 106,3 | 22,5 m | 1,5 m |
 | `742_6744` | 742513, 6744077, `troyes-auxerre` km 106,4 | 17,5 m | 11 m |
+
+De même, le 2026-12-30, sur les routes de l'est et du centre : la BD TOPO donne à ces bâtiments bien plus que ce que mesure le LiDAR HD, 8 m de trop au moins pour un bâtiment de chaque
+pâté. Chacun prend la hauteur médiane du toit sur son emprise, comptée depuis le sol moyen du bâtiment et arrondie au demi-mètre ; les maisons mitoyennes trop hautes sont corrigées avec lui.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `943_6841` | 943205, 6841766, `nancy-dijon` km 12,4 | 12 m | 3,5 m |
+| `919_6812` | 919027, 6812875, `nancy-dijon` km 62,4 | 14,5 m | 5 m |
+| `905_6812` | 905529, 6812929, `nancy-dijon` km 81,3 | 18 m | 5,5 m |
+| `858_6694` | 858264, 6694804, un bâtiment d’activité, `nancy-dijon` km 271,5 | 25 m | 6 m |
+| `856_6693` | 856131, 6693225, `nancy-dijon` km 274,3 | 24 m | 11 m |
+| `852_6693` | 852988, 6693221, `dijon-chalon` km 1 | 26,5 m | 13,5 m |
+| `851_6690` | 851491, 6690204, `dijon-chalon` km 4,8 | 20,5 m | 4,5 m |
+| `840_6661` | 840353, 6661329, une halle de 6 m ; une aile, un dixième du contour, monte en vrai à 16 m, `dijon-chalon` km 42,5 | 17,5 m | 6 m |
+| `840_6660` | 840626, 6660933, `dijon-chalon` km 42,7 | 16 m | 4 m |
+| `1022_6742` | 1022238, 6742152, `mulhouse-besancon` km 6,8 | 18 m | 4 m |
+| `1022_6742` | 1022282, 6742174, `mulhouse-besancon` km 6,8 | 19 m | 6 m |
+| `1022_6742` | 1022215, 6742129, `mulhouse-besancon` km 6,9 | 17,5 m | 4 m |
+| `1020_6735` | 1020084, 6735148, `mulhouse-besancon` km 15,8 | 22,5 m | 5,5 m |
+| `1019_6733` | 1019317, 6733510, `mulhouse-besancon` km 17,9 | 15,5 m | 4,5 m |
+| `1019_6733` | 1019329, 6733474, `mulhouse-besancon` km 17,9 | 14 m | 4 m |
+| `1018_6733` | 1018583, 6733480, un bâtiment d’activité, `mulhouse-besancon` km 18,6 | 12,5 m | 3 m |
+| `1002_6731` | 1002338, 6731126, `mulhouse-besancon` km 45,8 | 15,5 m | 3 m |
+| `989_6734` | 989476, 6734083, un bâtiment d’activité, `mulhouse-besancon` km 64,7 | 15 m | 2,5 m |
+| `986_6719` | 986151, 6719123, `mulhouse-besancon` km 82,9 | 11 m | 2,5 m |
+| `986_6719` | 986101, 6719083, `mulhouse-besancon` km 83 | 20 m | 7,5 m |
+| `986_6719` | 986116, 6719102, `mulhouse-besancon` km 83 | 22,5 m | 13 m |
+| `986_6719` | 986095, 6719120, `mulhouse-besancon` km 83 | 17 m | 9 m |
+| `985_6719` | 985456, 6719189, `mulhouse-besancon` km 84 | 17,5 m | 6 m |
+| `984_6718` | 984798, 6718327, `mulhouse-besancon` km 84,8 | 15 m | 6 m |
+| `936_6691` | 936847, 6691699, un bâtiment d’activité, `mulhouse-besancon` km 158 | 16 m | 5,5 m |
+| `928_6686` | 928504, 6686041, `besancon-chalon` km 0,9 | 14,5 m | 5 m |
+| `928_6686` | 928892, 6686086, `besancon-chalon` km 1,3 | 13,5 m | 5 m |
+| `929_6685` | 929503, 6685527, `besancon-chalon` km 2,1 | 17 m | 5,5 m |
+| `929_6685` | 929487, 6685510, `besancon-chalon` km 2,1 | 15 m | 6 m |
+| `929_6685` | 929596, 6685359, `besancon-chalon` km 2,2 | 26 m | 11 m |
+| `889_6669` | 889084, 6669176, `besancon-chalon` km 71,3 | 12 m | 3 m |
+| `887_6667` | 887532, 6667688, `besancon-chalon` km 73 | 16,5 m | 4,5 m |
+| `828_6600` | 828370, 6600222, une église, `chalon-lyon` km 58,5 | 20 m | 11 m |
+| `835_6543` | 835144, 6543857, un bâtiment d’activité, `chalon-lyon` km 144,8 | 27,5 m | 10,5 m |
+| `842_6530` | 842144, 6530775, `chalon-lyon` km 165,5 | 20 m | 9,5 m |
+| `842_6523` | 842248, 6523745, `chalon-lyon` km 173,8 | 14 m | 3,5 m |
+| `840_6522` | 840936, 6522770, `chalon-lyon` km 175,4 | 14 m | 4 m |
+| `840_6522` | 840863, 6522645, `chalon-lyon` km 175,5 | 12,5 m | 3,5 m |
+| `840_6520` | 840816, 6520550, `chalon-lyon` km 177,6 | 18 m | 6 m |
+| `840_6520` | 840806, 6520548, `chalon-lyon` km 177,6 | 16,5 m | 6,5 m |
+| `842_6518` | 842277, 6518999, `chalon-lyon` km 180,1 | 27 m | 6,5 m |
+| `842_6519` | 842655, 6519164, `chalon-lyon` km 180,4 | 16,5 m | 6 m |
+| `799_6651` | 799599, 6651097, les gradins du théâtre antique d’Autun, `auxerre-chalon` km 155,8 | 17,5 m | 3 m |
+| `805_6533` | 805679, 6533506, `roanne-lyon` km 52 | 14 m | 2,5 m |
+| `809_6533` | 809841, 6533446, `roanne-lyon` km 56,3 | 13 m | 3,5 m |
+| `810_6533` | 810907, 6533742, `roanne-lyon` km 57,5 | 15,5 m | 5,5 m |
+| `825_6527` | 825285, 6527318, `roanne-lyon` km 75 | 22,5 m | 9 m |
+| `825_6527` | 825178, 6527015, `roanne-lyon` km 75,3 | 11,5 m | 2,5 m |
+| `841_6519` | 841425, 6519426, les gradins du théâtre antique de Lyon, `roanne-lyon` km 101,7 | 19 m | 3,5 m |
+| `707_6519` | 707202, 6519373, `clermont-saint-etienne` km 0,5 | 16 m | 7,5 m |
+| `707_6519` | 707128, 6519147, `clermont-saint-etienne` km 0,8 | 16 m | 4 m |
+| `798_6483` | 798537, 6483155, `clermont-saint-etienne` km 153,1 | 16,5 m | 7,5 m |
+| `808_6483` | 808348, 6483472, `clermont-saint-etienne` km 165,3 | 18 m | 5,5 m |
+| `585_6523` | 585731, 6523804, `limoges-clermont` km 27,6 | 17 m | 5,5 m |
+| `585_6523` | 585743, 6523784, `limoges-clermont` km 27,6 | 14 m | 5,5 m |
+| `585_6523` | 585740, 6523792, `limoges-clermont` km 27,6 | 13,5 m | 5,5 m |
+| `585_6523` | 585751, 6523783, `limoges-clermont` km 27,6 | 9,5 m | 5 m |
+| `585_6524` | 585651, 6524088, `limoges-clermont` km 27,8 | 17,5 m | 3,5 m |
+| `704_6518` | 704342, 6518756, `limoges-clermont` km 215,4 | 18,5 m | 7,5 m |
+| `706_6519` | 706266, 6519603, `limoges-clermont` km 218 | 27,5 m | 6,5 m |
+
+À l'inverse, sur les mêmes routes, la BD TOPO publie ces grands bâtiments sans hauteur, ou à 3 m au plus, et le jeu les dessinait à 3 m. Le LiDAR HD y voit un toit à 10 m ou plus, sauf sur un
+petit voisin mitoyen, relevé avec eux. Ils prennent sa hauteur médiane, comptée de la même façon.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `934_6847` | 934192, 6847499, `nancy-dijon` km 0,4 | 0 m | 22 m |
+| `934_6848` | 934450, 6848096, `nancy-dijon` km 0,4 | 0 m | 11 m |
+| `934_6847` | 934670, 6847565, `nancy-dijon` km 0,7 | 0 m | 13,5 m |
+| `935_6847` | 935102, 6847956, `nancy-dijon` km 1,1 | 0 m | 17 m |
+| `935_6848` | 935310, 6848763, `nancy-dijon` km 1,1 | 0 m | 11,5 m |
+| `935_6847` | 935257, 6847887, `nancy-dijon` km 1,2 | 0 m | 14,5 m |
+| `935_6848` | 935484, 6848009, `nancy-dijon` km 1,4 | 0 m | 17 m |
+| `935_6847` | 935473, 6847706, `nancy-dijon` km 1,5 | 0 m | 14,5 m |
+| `935_6847` | 935478, 6847675, `nancy-dijon` km 1,5 | 0 m | 11,5 m |
+| `935_6846` | 935996, 6846042, `nancy-dijon` km 3,2 | 0 m | 13,5 m |
+| `935_6846` | 935993, 6846067, `nancy-dijon` km 3,2 | 0 m | 15,5 m |
+| `936_6846` | 936017, 6846012, `nancy-dijon` km 3,2 | 0 m | 10 m |
+| `936_6845` | 936027, 6846000, `nancy-dijon` km 3,2 | 0 m | 12 m |
+| `937_6844` | 937654, 6844927, `nancy-dijon` km 5,4 | 0 m | 14,5 m |
+| `937_6844` | 937627, 6844944, `nancy-dijon` km 5,4 | 0 m | 16,5 m |
+| `899_6809` | 899190, 6809554, `nancy-dijon` km 108,6 | 0 m | 12,5 m |
+| `874_6752` | 874359, 6752441, `nancy-dijon` km 189,4 | 0 m | 10 m |
+| `856_6693` | 856393, 6693666, `nancy-dijon` km 273,8 | 0 m | 17 m |
+| `856_6693` | 856361, 6693614, `nancy-dijon` km 273,9 | 0 m | 17 m |
+| `855_6693` | 855638, 6693706, `nancy-dijon` km 274,4 | 0 m | 12,5 m |
+| `853_6692` | 853082, 6692936, `dijon-chalon` km 1,2 | 2 m | 12,5 m |
+| `840_6660` | 840075, 6660625, `dijon-chalon` km 43,3 | 0 m | 14 m |
+| `1023_6744` | 1023603, 6744394, `mulhouse-besancon` km 3,3 | 3 m | 10 m |
+| `1018_6733` | 1018084, 6733404, `mulhouse-besancon` km 19 | 0 m | 17,5 m |
+| `1018_6733` | 1018231, 6733094, `mulhouse-besancon` km 19,2 | 0 m | 11 m |
+| `989_6732` | 989649, 6732786, `mulhouse-besancon` km 65,8 | 0 m | 14 m |
+| `927_6686` | 927740, 6686995, `besancon-chalon` km 0 | 0 m | 11,5 m |
+| `927_6686` | 927716, 6686965, `besancon-chalon` km 0 | 0 m | 11,5 m |
+| `848_6618` | 848451, 6618856, un château, `chalon-lyon` km 18,7 | 0 m | 12 m |
+| `782_6548` | 782699, 6548473, `roanne-lyon` km 0,5 | 2,5 m | 24,5 m |
+| `828_6525` | 828984, 6525229, `roanne-lyon` km 80 | 0 m | 11 m |
+| `839_6516` | 839620, 6516654, `roanne-lyon` km 98,4 | 0 m | 10,5 m |
+| `840_6517` | 840099, 6517902, `roanne-lyon` km 99,9 | 0 m | 16 m |
+| `707_6518` | 707203, 6518728, `clermont-saint-etienne` km 1,1 | 0 m | 14 m |
+| `706_6518` | 706843, 6518103, `clermont-saint-etienne` km 1,8 | 0 m | 14 m |
+| `706_6518` | 706850, 6518110, `clermont-saint-etienne` km 1,8 | 0 m | 8,5 m |
+| `706_6517` | 706959, 6517599, `clermont-saint-etienne` km 2,3 | 2 m | 21 m |
+| `796_6489` | 796981, 6489153, `clermont-saint-etienne` km 142,5 | 0 m | 12 m |
+| `807_6483` | 807684, 6483632, `clermont-saint-etienne` km 164,8 | 0 m | 15 m |
+| `807_6483` | 807664, 6483568, `clermont-saint-etienne` km 164,8 | 0 m | 15 m |
+| `705_6519` | 705894, 6519525, `limoges-clermont` km 217,3 | 0 m | 19 m |
+| `705_6520` | 705891, 6520105, `limoges-clermont` km 217,5 | 0 m | 19 m |
+| `705_6520` | 705918, 6520091, `limoges-clermont` km 217,5 | 0 m | 19,5 m |
+| `705_6520` | 705904, 6520103, `limoges-clermont` km 217,5 | 0 m | 18 m |
+| `706_6520` | 706831, 6520572, `limoges-clermont` km 218,1 | 0 m | 11 m |
