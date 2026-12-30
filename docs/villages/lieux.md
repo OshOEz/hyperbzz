@@ -71,7 +71,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 04 Comtat | champ de melons de Bédarrides (853 463 ; 6 327 912) | `lyon-valensole` 200,2 | 545 m | 217° | **forte** | Entraigues −3,4 km ; Orange −0,7 km | l'enceinte, l'étang et le rocher du fond |
 | 02 Coteaux | vignes de Gervans (844 340 ; 6 447 020) | `lyon-valensole` 74,3 | 869 m | 15° | **forte** | Tain −4 km ; Sarras −4,1 km | les terrasses, un Rhône plus large |
 | 03 Montélimar | coteau de Malataverne (837 820 ; 6 376 780) | `lyon-valensole` 147,1 | 1 058 m | 285° | moyenne à forte | Montélimar +9,2 ; Loriol +8 ; Valence +1 km | la garrigue ouverte à gauche, les cyprès |
-| 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
+| 10 Beffroi | langue de terre du canal de la Deûle (692 421 ; 7 048 070), posé | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
 | 17 Alpes | Roc de Chère, lac d'Annecy (947 625 ; 6 531 975) | Annecy–Chambéry, à construire | | | forte, mesuré sans carreau | | la neige des sommets, les terrasses |
@@ -161,7 +161,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 **La photo exige** : 1. deux canaux au moins qui se rejoignent, avec une écluse ; 2. de l'eau devant, à gauche, et une longue ligne droite à droite ; 3. un pays plat et vert jusqu'à l'horizon.
 
 - **A. (692 430 ; 7 048 030)**, km 19,6, voie à 41 m, façade 195°, regard 15°. Une langue de terre entre le canal de la Deûle, à 15 m, large de 50 à 90 m, et un étang, à 16 m : de l'eau sur les quatre côtés. Dénivelé 2,9 m dans 17 m, horizon à 0°. Aucun
-  bâtiment à moins de 426 m. Halte Don : de 17,5 à 19,6 (19,6 km après Lille, 16,7 avant Harnes) ; rien d'autre ne bouge.
+  bâtiment à moins de 426 m. Halte Don : de 17,5 à 19,6 (19,6 km après Lille, 16,7 avant Harnes) ; rien d'autre ne bouge. **Retenu et posé** le 2026-12-29 en (692 421 ; 7 048 070), regard 6° (choix de l'agent).
 - **B. (696 510 ; 7 051 230)**, km 14,2, voie à 40 m, façade 195°. Canal large de 60 m à droite, second bras de 20 m à gauche, blé et prés au fond. Un bâtiment dans le champ. Mais 14,2 km après Lille : sous les 15 km, à rouvrir ou à écarter.
 - **Manque** : l'écluse entre les deux eaux, les quais de pierre, le bief étroit de gauche ; un tiers du champ est boisé.
 

@@ -7,7 +7,7 @@ import { Grid, decodeTile, type Point, type Tile } from '../../../commun/tile.ts
 import { DECORS, NEAR, localAt, placed } from './decor.ts';
 import { dress } from './dressing.ts';
 import { DURANCE } from './durance.fake.ts';
-import { Cover, Ground, SIDE, Sheet, area, soil, spans, type P } from './ground.ts';
+import { Cover, EVEN, Ground, SIDE, Sheet, area, pen, soil, spans, strip, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
 
@@ -153,6 +153,21 @@ test('water lies flat over its bed, around its islands, cut at the edge of each 
     for (let i = 1; i < p.length; i += 3) near(p[i], 94.4, 1e-3);
   }
   near(size, 706 * 66 - 40 * 20, 1);
+});
+test('still water is a few flat triangles on a level bed, and follows a slope; what flows into it stops at its edge', () => {
+  const pond = { kind: 'Lac', permanent: true, rings: [[[500_200, 6_500_200], [500_600, 6_500_200], [500_600, 6_500_600], [500_200, 6_500_600]]] as Point[][] }, stream = { permanent: true, line: [[500_100, 6_500_400], [500_300, 6_500_410], [500_500, 6_500_390], [500_700, 6_500_400]] as Point[] };
+  const wet = (slope: number, more: Partial<Tile>) => buildTile({ ...plain(slope), ...more } as Tile, 0).meshes.filter(({ layer }) => layer === 'water').flatMap(({ position }) => Array.from({ length: position.length / 9 }, (_, i) => position.subarray(i * 9, i * 9 + 9)));
+  const flat = wet(0, { basins: [pond] }), both = wet(0, { basins: [pond], streams: [stream as Tile['streams'][number]] });
+  assert.equal(flat.length, 2); for (const t of flat) for (const i of [1, 4, 7]) near(t[i], 100.2, 1e-3);
+  assert.ok(wet(0.05, { basins: [pond] }).length > 1000);
+  const middles = both.slice().map(t => (t[0] + t[3] + t[6]) / 3).filter(x => x > 202 && x < 598);
+  assert.equal(middles.length, 2); assert.ok(both.length > 5); // the pond alone is left there, with a bank of stream on each side
+});
+test('a path is laid from end to end on even ground, and follows the relief where it bends', () => {
+  const count = (ground: Ground) => { const sheet = new Sheet('sheet', SIDE); strip(ground, [[100, -500], [400, -480]], [-1, 1], 0, () => [0], 0.12, pen(sheet, '#ffffff', 0), EVEN); return sheet; };
+  const flat = count(new Ground(plain(0.05).ground)), bumps = new Ground(plain().ground), over = ([...bumps.grid.z.keys()].forEach(k => { bumps.grid.z[k] += k % 3 ? 0 : 2; }), count(bumps));
+  assert.ok(flat.triangles <= 2 * 64, `${flat.triangles}`); assert.ok(over.triangles > 2 * flat.triangles);
+  for (const { position: p } of over.meshes()) for (let i = 0; i < p.length; i += 9) for (const t of [0.25, 0.5, 0.75]) { const at = (c: number) => p[i + c] * t + p[i + 3 + c] * (1 - t); assert.ok(at(1) > bumps.height(at(0), at(2)) + 0.1); } // over the fields, that lie at 0.1
 });
 test('woods are planted where the picture shows them, shared between the tiles, and nothing real is left in the outline', () => {
   const decor = village({ woods: [{ line: box(450, 0, 200, 100), height: 12, trees: 300 }] }), mine = [500_000, 501_000].map(west => landed({ ...plain(0, west), trees: [{ x: 500_503, y: 6_500_497, height: 5 }, { x: west + 900, y: 6_500_900, height: 5 }] }, [decor]));

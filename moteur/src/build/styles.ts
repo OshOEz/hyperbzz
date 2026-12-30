@@ -85,6 +85,19 @@ export const STYLES: Record<string, Style> = {
       pavillon: { file: 'village-zinc-pavillon.glb', most: 3000, rubble: 0, tint: [1.55, 1.42, 1.2, 0], metal: [1.8, 2, 2.4, 0], lamps: [[0, 0.5, 1.2, 1.2], [1.1, 0.5, -0.6, 1.2], [-1.1, 0.5, -0.6, 1.2], [0, 1.15, 1.2, 0.9]] },
     },
   },
+  beffroi: {
+    palette: { earth: '#b3a08f', track: '#8a7a68', stone: ['#998c78', '#e2d5bf'], tile: '#a0634a', shutter: '#39556a', door: '#335576', planks: '#5f5040', leaf: ['#55602e', '#c4cc6c'], grass: '#8a8440', verge: '#87823c' },
+    light: { ...LIGHT, moon: { pieces: [3.2, 3.8, 5.6], plants: [2.2, 2.6, 3.6], soil: [2.6, 3, 4.6] }, walls: 0.55, grey: 0.35, lamp: '#ffa845', woods: [0.72, 0.64, 0.42], reach: [420, 1100] },
+    pieces: {
+      auberge: { file: 'village-beffroi-auberge.glb', most: 8000, rubble: 0, tint: [1.85, 1.85, 1.65, 0.08], metal: [2.8, 2.7, 2.4, 0.35], lamps: [[-6.1, 2.2, 3, 3], [-3.7, 2.2, 3, 3], [-1.2, 2.2, 3, 3], [1.2, 2.2, 3, 3], [3.7, 2.2, 3, 3], [6.1, 2.2, 3, 3], [8.3, 3.2, 4.6, 1.4], [0, 3, 6.6, 1.6]] },
+      tour: { file: 'village-beffroi-tour.glb', most: 4000, rubble: 0, tint: [1.75, 1.78, 1.6, 0.06], metal: [2.8, 2.6, 2.3, 0.35], lamps: [[0, 14.2, 1.3, 1.7], [1.3, 14.2, 0, 1.7], [0, 14.2, -1.3, 1.7], [-1.3, 14.2, 0, 1.7], [0, 10.2, 2.2, 1.4], [2.2, 10.2, 0, 1.4], [0, 10.2, -2.2, 1.4], [-2.2, 10.2, 0, 1.4]] },
+      maison: { file: 'village-beffroi-maison.glb', most: 2000, rubble: 0, tint: [1.45, 1.38, 1.18, 0.06], metal: [1.9, 1.8, 1.55, 0.4], lamps: [[-1.8, 2.2, 2.5, 1.3], [1, 1.6, 2.2, 0.8]] },
+      'maison-longue': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, tint: [1.45, 1.4, 1.2, 0.08], metal: [1.9, 1.8, 1.55, 0.4], lamps: [[1.2, 2.3, 3.5, 1.3], [-2, 2.3, 2.6, 1.3], [4.6, 2.3, 3.4, 1.1]] },
+      // the same under tiles: its metal, the slates, turned to their orange
+      'maison-tuiles': { file: 'village-beffroi-maison-longue.glb', most: 2000, rubble: 0, tint: [1.45, 1.4, 1.2, 0.08], metal: [7, 2.4, 1, 0.1], lamps: [[1.2, 2.3, 3.5, 1.3], [-2, 2.3, 2.6, 1.3], [4.6, 2.3, 3.4, 1.1]] },
+      ecluse: { file: 'village-beffroi-ecluse.glb', most: 3000, rubble: 0, tint: [1.5, 1.5, 1.5, 0.1], metal: [1.5, 1.5, 1.5, 0.1], lamps: [[-2.4, 3.6, 1.6, 1.3], [2.1, 3.6, 1.5, 1.3]] },
+    },
+  },
   tuffeau: {
     palette: { earth: '#cdb494', track: '#b08f68', stone: ['#d8b78c', '#fbe6c8'], tile: '#4b4d55', shutter: '#af6e37', door: '#9a5d29', planks: '#6f4c30', leaf: ['#4a5530', '#a9ad5e'], grass: '#666c38', verge: '#968a2a', wheat: ['#f6fae0', '#cfae66'] },
     light: { earth: 0.8, glow: [0.3, 0.22, 0.16], moon: { pieces: [3.2, 4, 5.5], plants: [2, 1.9, 2.2], soil: [1.8, 1.9, 2.5] }, walls: 0.3, grey: 0.5, lamp: '#ffa040', woods: [1, 0.72, 0.74], wheat: [0.95, 0.74, 0.5] },
