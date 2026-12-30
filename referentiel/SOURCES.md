@@ -360,3 +360,69 @@ sur son emprise, arrondie au demi-mètre. Ne sont corrigés que les plus visible
 | `722_6246` | 722280, 6246796, `narbonne-montpellier` km 46,6 | 24,5 m | 2,5 m |
 | `754_6256` | 754957, 6256655, `narbonne-montpellier` km 94,8 | 26,5 m | 16,5 m |
 | `755_6256` | 755558, 6256103, `narbonne-montpellier` km 95,6 | 21 m | 3 m |
+
+De même, le 2026-12-30, sur les routes du nord : la BD TOPO donne à ces bâtiments bien plus que ce que mesure le LiDAR HD, 8 m de trop au moins pour un bâtiment de chaque pâté. Chacun
+prend la hauteur médiane sur son emprise, arrondie au demi-mètre. Les maisons mitoyennes trop hautes elles aussi sont corrigées avec lui, pour ne pas laisser de trou entre deux murs.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `702_7060` | 702538, 7060090, `lille-amiens` km 2 | 18 m | 3 m |
+| `702_7060` | 702549, 7060068, `lille-amiens` km 2 | 20,5 m | 15 m |
+| `702_7060` | 702525, 7060106, `lille-amiens` km 2,1 | 20,5 m | 16 m |
+| `700_7058` | 700730, 7058506, un bâtiment d’activité, `lille-amiens` km 4,6 | 17,5 m | 6,5 m |
+| `688_7037` | 688732, 7037043, un bâtiment d’activité, `lille-amiens` km 39,6 | 13 m | 2,5 m |
+| `688_7037` | 688214, 7037112, `lille-amiens` km 40 | 15,5 m | 4 m |
+| `684_7035` | 684585, 7035509, `lille-amiens` km 45,6 | 20 m | 7 m |
+| `683_7034` | 683244, 7034957, `lille-amiens` km 47,1 | 24 m | 9 m |
+| `684_7021` | 684047, 7021109, `lille-amiens` km 73,4 | 18 m | 4,5 m |
+| `650_6977` | 650352, 6977043, les abris des quais de la gare d’Amiens, `lille-amiens` km 152,7 | 22 m | 4,5 m |
+| `650_6976` | 650410, 6976967, `lille-amiens` km 152,7 | 20 m | 8 m |
+| `633_6926` | 633300, 6926305, une église, au pied de la cathédrale de Beauvais, `amiens-paris` km 69,3 | 23 m | 10 m |
+| `633_6926` | 633316, 6926312, la même église, `amiens-paris` km 69,3 | 25 m | 15 m |
+| `659_6905` | 659677, 6905473, un bâtiment d’activité, `amiens-paris` km 107,7 | 41,5 m | 25,5 m |
+| `660_6904` | 660400, 6904751, un bâtiment d’activité, `amiens-paris` km 108,6 | 24 m | 10 m |
+| `654_6871` | 654941, 6871972, `amiens-paris` km 162,2 | 25,5 m | 14 m |
+| `654_6871` | 654930, 6871950, `amiens-paris` km 162,3 | 25,5 m | 3,5 m |
+| `654_6866` | 654625, 6866768, `amiens-paris` km 169,1 | 32 m | 16 m |
+| `655_6866` | 655663, 6866523, `amiens-paris` km 169,8 | 19,5 m | 5,5 m |
+| `655_6866` | 655669, 6866483, `amiens-paris` km 169,8 | 15,5 m | 5 m |
+| `655_6866` | 655876, 6866487, `amiens-paris` km 169,8 | 41 m | 24 m |
+| `655_6866` | 655842, 6866556, `amiens-paris` km 169,8 | 23,5 m | 16 m |
+| `653_6865` | 653766, 6865012, l’anneau bas d’une rotonde, `amiens-paris` km 171,8 | 18 m | 7 m |
+| `653_6863` | 653987, 6863518, `amiens-paris` km 173,4 | 20,5 m | 4,5 m |
+| `562_6928` | 562577, 6928332, `rouen-paris` km 0,9 | 18 m | 4 m |
+| `562_6928` | 562621, 6928307, `rouen-paris` km 1 | 28,5 m | 7 m |
+| `562_6928` | 562825, 6928346, `rouen-paris` km 1 | 23,5 m | 4 m |
+| `567_6913` | 567811, 6913855, un bâtiment d’activité, `rouen-paris` km 19,1 | 20 m | 9,5 m |
+| `572_6914` | 572382, 6914506, `rouen-paris` km 23,8 | 15 m | 4 m |
+| `608_6875` | 608493, 6875361, un bâtiment d’activité, `rouen-paris` km 111,2 | 20,5 m | 9,5 m |
+| `613_6876` | 613729, 6876280, une centrale électrique, sans ses deux cheminées, `rouen-paris` km 117,3 | 66,5 m | 20,5 m |
+| `634_6863` | 634492, 6863700, un bâtiment d’activité, `rouen-paris` km 151,8 | 14,5 m | 7 m |
+| `634_6863` | 634422, 6863686, un bâtiment d’activité, `rouen-paris` km 151,9 | 29,5 m | 14 m |
+| `642_6863` | 642875, 6863697, `rouen-paris` km 162,3 | 18,5 m | 7 m |
+| `643_6863` | 643126, 6863505, `rouen-paris` km 162,6 | 45,5 m | 37 m |
+| `643_6863` | 643112, 6863571, `rouen-paris` km 162,6 | 28 m | 12,5 m |
+| `643_6863` | 643161, 6863499, `rouen-paris` km 162,7 | 35 m | 11 m |
+| `643_6863` | 643191, 6863472, `rouen-paris` km 162,7 | 41 m | 33,5 m |
+| `643_6863` | 643138, 6863489, `rouen-paris` km 162,7 | 45 m | 23,5 m |
+| `649_6864` | 649550, 6864446, `rouen-paris` km 170,2 | 19 m | 8 m |
+| `649_6864` | 649654, 6864479, `rouen-paris` km 170,2 | 15,5 m | 7,5 m |
+| `649_6864` | 649662, 6864482, `rouen-paris` km 170,3 | 18 m | 3 m |
+| `649_6864` | 649694, 6864547, `rouen-paris` km 170,3 | 23,5 m | 7,5 m |
+| `649_6864` | 649696, 6864535, `rouen-paris` km 170,3 | 23,5 m | 7,5 m |
+| `650_6864` | 650314, 6864086, `rouen-paris` km 171 | 28 m | 18,5 m |
+| `650_6864` | 650313, 6864094, `rouen-paris` km 171 | 27,5 m | 20 m |
+| `650_6864` | 650298, 6864090, `rouen-paris` km 171 | 26 m | 21 m |
+| `650_6864` | 650288, 6864093, `rouen-paris` km 171 | 25,5 m | 21 m |
+| `650_6864` | 650621, 6864306, `rouen-paris` km 171,2 | 35,5 m | 25 m |
+| `651_6862` | 651514, 6862791, `rouen-paris` km 172,8 | 25 m | 10,5 m |
+| `654_6859` | 654184, 6859468, le socle de la bibliothèque aux quatre tours, à Paris (les tours, à part, gardent leurs 90 m), `paris-sens` km 2,7 | 90,5 m | 10 m |
+| `780_6799` | 780071, 6799267, `troyes-auxerre` km 1,5 | 15 m | 3 m |
+| `780_6798` | 780430, 6798909, un bâtiment d’activité, `troyes-auxerre` km 2 | 15 m | 4 m |
+| `742_6744` | 742493, 6744084, `troyes-auxerre` km 106,3 | 25 m | 7 m |
+| `742_6744` | 742503, 6744074, `troyes-auxerre` km 106,3 | 18,5 m | 10 m |
+| `742_6744` | 742510, 6744072, `troyes-auxerre` km 106,3 | 20 m | 15 m |
+| `742_6744` | 742507, 6744087, `troyes-auxerre` km 106,3 | 18 m | 10,5 m |
+| `742_6744` | 742483, 6744072, `troyes-auxerre` km 106,3 | 22 m | 7 m |
+| `742_6744` | 742481, 6744077, `troyes-auxerre` km 106,3 | 22,5 m | 1,5 m |
+| `742_6744` | 742513, 6744077, `troyes-auxerre` km 106,4 | 17,5 m | 11 m |
