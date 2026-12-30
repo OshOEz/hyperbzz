@@ -91,7 +91,7 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
       if (sail) casters.push({ mesh: sails.at(-1)!.mesh, ...casts });
     }
     turnSails();
-    const ground = dressed.soil ? keep(built.soil(land, style.palette.rock)) : land;
+    const ground = dressed.soil ? keep(built.soil(land, style.palette.rock, style.palette.foot && decor.land?.water ? { foot: style.palette.foot, level: decor.land.z + decor.land.water[0].up } : undefined)) : land;
     for (const name of Object.keys(dressed) as (keyof typeof dressed)[]) group.add(Object.assign(DRESSED[name](keep(geometryOf(dressed[name]!)), built, ground), { name }));
     if (dressed.solid) casters.push({ mesh: group.getObjectByName('solid') as Mesh, data: ball(dressed.solid.sphere), near: NEAR.shade });
     await prepare(group);

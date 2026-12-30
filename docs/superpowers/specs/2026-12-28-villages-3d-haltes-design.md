@@ -69,7 +69,7 @@ document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés 
 ```ts
 land?: { z: number; line: Spot[]; crops: […];                                          // z : l'altitude du 0 du plan ; line : ce qui est vidé
   drained?: true;                                                                       // l'eau vraie part aussi de `line`
-  levels?: { up: number; line: Spot[]; fade: number }                                   // un étage : plat dans son contour, creux permis
+  levels?: { up: number; line: Spot[]; fade: number; crags?: number }                   // un étage : plat dans son contour, creux permis
          | { way: [droite, devant, haut][]; size: number; fade: number }[];             // un sentier ou une rampe
   water?: { up: number; line: Spot[]; dry?: Spot[][]; shore?: Spot[] }[];               // une eau plate, sa hauteur, ses îles et sa rive
   conifers?: true;                                                                      // tous les arbres du carreau sont des sapins
@@ -81,6 +81,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 |---|---|
 | **Étages** | Avec `levels`, `z` n'aplanit plus tout `line` : chaque étage pose sa hauteur, **le dernier de la liste gagne**. On écrit donc du plus large au plus précis : le versant, la butte, les bancs, les terrasses |
 | **Raccord, falaise** | `fade` : les mètres où l'étage rejoint ce qui est déjà là. 0,3 fait une falaise, 2 un talus, 25 une colline. Linéaire sous 6 m, `smoothstep` au-delà |
+| **Falaise en blocs** | **`crags`** : le bord de l'étage est fait de blocs verticaux (Voronoi cells), chacun avancé ou reculé de tant de mètres au plus, avec des fentes entre eux (Les Terrasses du Parfum, choix de l'agent) |
 | **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur. **`drained: true`** retire de `line` les ruisseaux et les plans d'eau réels, coupés au bord : pour un ruisseau que la photo ne montre pas |
 | **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
 | **Vue ouverte** | **`cleared`** : loin de `line` aussi, les vrais bois partent de ces contours, et eux seuls : le vrai fleuve se voit alors depuis le coteau (Les Trois Restanques, choix de l'agent) |
