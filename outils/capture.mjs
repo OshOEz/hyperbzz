@@ -49,7 +49,7 @@
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out in the cold, then the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and by night, then at an inn of fortune and in the village with the longest name, with the coffee of the morning, then with no halt in reach, then on a desktop. It says which sentences of the bulletin take two lines.
-// --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
+// --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the bottom left bring it back, or ten seconds without a gesture. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
 // --parcours carte puts her at rest in Orange, with 64 points: the big map is then the choice of her next halt, on each size of screen, by day and by night, a halt touched on the picture is picked, and she leaves by the keyboard alone. Then it puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
@@ -295,7 +295,7 @@ const colours = async (page, png) => {
 };
 
 if (options.page === 'rangee') {
-  const ROOM = { '320 × 568': {}, '360 × 740': {}, '390 × 844': { top: 47, bottom: 34 }, '402 × 874': {}, '430 × 932': {}, '768 × 1024': {}, '667 × 375': {}, '740 × 360': {}, '844 × 390': { left: 47, right: 47, bottom: 21 }, '1280 × 800': {} }; // what the phone keeps for itself
+  const ROOM = { '320 × 568': {}, '360 × 640': {}, '360 × 740': {}, '390 × 844': { top: 47, bottom: 34 }, '402 × 874': {}, '430 × 932': {}, '768 × 1024': {}, '667 × 375': {}, '740 × 360': {}, '844 × 390': { left: 47, right: 47, bottom: 21 }, '1280 × 800': {} }; // what the phone keeps for itself
   for (const locale of ['fr-FR', 'en-GB']) for (const [size, insets] of Object.entries(ROOM)) {
     const [width, height] = size.split(' × ').map(Number), page = await (await browser.newContext({ viewport: { width, height }, locale })).newPage(), texts = JSON.parse(readFileSync(path(`../traductions/${locale.slice(0, 2)}.json`), 'utf8'));
     await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; Object.defineProperty(navigator, 'gpu', { value: undefined }); }); // no engine: the page stays as it is put
@@ -935,7 +935,7 @@ if (options.page === 'rangee') {
       const button = document.querySelector('#recentre'), box = button?.getBoundingClientRect();
       if (!box?.width) return null;
       const x = box.x + box.width / 2, y = box.y + box.height / 2;
-      return { x, y, right: innerWidth - box.right, top: box.top, name: button.ariaLabel, free: button.contains(document.elementFromPoint(x, y)) };
+      return { x, y, left: box.left, bottom: innerHeight - box.bottom, name: button.ariaLabel, free: button.contains(document.elementFromPoint(x, y)) };
     });
     /** From the usual view and back: `press` takes the way back. `soon`: in how many pictures the usual view must be there again, when it does not ease. */
     const round = async (name, when, touch, press, soon) => {
@@ -949,7 +949,7 @@ if (options.page === 'rangee') {
       if (turned < 0.2) report(`${name}: the drag does not turn the view`);
       await picture(`${name}-tournee`, when, 'Tableau de vol');
       if (!back) return report(`${name}: no way back to the usual view`);
-      if (back.name !== 'Recentrer' || !back.free || back.right > 40 || back.top > 80) report(`${name}: the way back is not a free button at the top right`);
+      if (back.name !== 'Recentrer' || !back.free || back.left > 40 || back.bottom > 80) report(`${name}: the way back is not a free button at the bottom left`);
       await press(back);
       if (soon) await pictures(soon); else await page.waitForTimeout(12_000);
       const [, left] = await apart(usual, await landscape());
@@ -986,7 +986,11 @@ if (options.page === 'rangee') {
     await picture('telephone-credits', 'deck', 'Open-Meteo\\.com');
     await page.evaluate(() => document.querySelector('dialog[open] > button').click());
     await click('#vision');
-    await round('telephone-vole', 'deck', touch, tap);
+    await round('telephone-vole', 'deck', touch, async () => { // nobody presses it
+      await page.waitForFunction(() => globalThis.asleep = document.querySelector('#recentre').style.getPropertyValue('--gauge') > 0.45, null, { polling: 50, timeout: 120_000 }).catch(() => report('the gauge of the way back does not fill'));
+      await picture('telephone-jauge', 'deck', 'Tableau de vol');
+      await page.waitForFunction(() => document.querySelector('#recentre').hidden, null, { polling: 50, timeout: 120_000 }).catch(() => report('the view does not go back by itself'));
+    });
     await rowFits('vue, the landscape');
     await checkShaders(page, 'vue, telephone');
     await page.context().close();
@@ -1116,7 +1120,7 @@ if (options.page === 'rangee') {
     const size = (width, height) => page.setViewportSize({ width, height });
     /** A finger that starts on the small map leaves the view as it is. One on the picture turns it: « Recentrer » comes, clear of the map, and the map does not move. */
     const steer = async (name) => {
-      const touch = await fingers(page), look = () => page.evaluate(() => { const { x, y, right, width } = document.querySelector('#minimap').getBoundingClientRect(), back = document.querySelector('#recentre'), box = back.getBoundingClientRect(); return { map: { x, y, right, width }, open: document.querySelector('dialog.map').open, turned: back.checkVisibility(), back: { x: box.x, y: box.y } }; });
+      const touch = await fingers(page), look = () => page.evaluate(() => { const { x, y, right, bottom, width } = document.querySelector('#minimap').getBoundingClientRect(), back = document.querySelector('#recentre'), box = back.getBoundingClientRect(); return { map: { x, y, right, bottom, width }, open: document.querySelector('dialog.map').open, turned: back.checkVisibility(), back: { x: box.x, y: box.y } }; });
       const before = await look(), x = before.map.x + before.map.width / 2, y = before.map.y + before.map.width / 2;
       await touch('touchStart', x, y); for (const k of [40, 90, 140]) await touch('touchMove', x + k, y + k / 4); await touch('touchEnd');
       await page.waitForTimeout(3000);
@@ -1124,8 +1128,8 @@ if (options.page === 'rangee') {
       if (slid.turned || slid.open) report(`${name}: a drag from the small map ${slid.open ? 'opened it' : 'turned the view'}`);
       await drag(touch, 110, 20); await page.waitForTimeout(3000);
       const after = await look();
-      console.log(`${name}: the small map ends at ${after.map.right} px, « Recentrer » starts at ${after.back.x} px, ${after.back.y} px down`);
-      if (!after.turned || after.back.x - after.map.right < 8) report(`${name}: « Recentrer » does not show, or touches the small map`);
+      console.log(`${name}: the small map ends ${after.map.bottom} px down, « Recentrer » starts at ${after.back.x} px, ${after.back.y} px down`);
+      if (!after.turned || after.back.y - after.map.bottom < 8) report(`${name}: « Recentrer » does not show, or touches the small map`);
       if (after.map.y !== before.map.y) report(`${name}: the small map moved from ${before.map.y} to ${after.map.y} px when « Recentrer » came`);
     };
     /** The choice on the screen: no name over another, or over a halt, and the departure seen without scrolling. */
@@ -1544,7 +1548,7 @@ if (options.page === 'rangee') {
     const took = await page.evaluate(async (view) => {
       const press = (id, when) => { if (when) document.querySelector(id).click(); }, began = performance.now();
       press('#vision', (document.body.dataset.view === 'tunnel') !== (view === 'tunnel'));
-      press('#tube', view !== 'tunnel' && (document.querySelector('#tube').ariaChecked === 'true') !== (view === 'vision-tube'));
+      press('#settings', true); press('.settings [role=switch]', document.querySelector('.settings [role=switch]').checked !== (view === 'vision-tube')); press('dialog[open] > button', true);
       globalThis.asleep = false;
       await new Promise(requestAnimationFrame); // served after the picture of the same frame
       globalThis.asleep = true;
