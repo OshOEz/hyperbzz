@@ -77,7 +77,7 @@ Val sans Retour.
 
 | | |
 |---|---|
-| Ligne | 423 passages de commune, 330 reliefs, 197 bâtiments, 205 eaux |
+| Ligne | 419 passages de commune, 330 reliefs, 197 bâtiments, 205 eaux |
 | Emplacements d'objets | 1 159 (608 berges, 61 toits, 490 arbres) ; plus grand écart 7 095 m, à partir du km 7,7, sur la rade et l'estuaire |
 | Carreaux | 1 047 : 1 040 faits, 7 partagés, tous à Rennes |
 | Carrés lointains | 149 : 108 faits, 41 partagés |
