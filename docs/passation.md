@@ -563,7 +563,7 @@ redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ram�
 
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole une étape, ouvre la feuille et le carnet, rejoue un
   moment et le compare à l'image du direct au même instant. Le 2026-12-27, les deux étaient identiques au pixel près, à une image
-  arrêtée, en WebGL 2 et en rendu logiciel.
+  arrêtée, en WebGL 2 et en rendu logiciel. **Ce n'est plus vrai le 2026-12-30** : cette comparaison échoue (« Petits défauts connus » de [à faire](a-faire.md)).
 - **Les routes** : `GET /api/bees/<rang>/log` et `GET /api/bees/<rang>/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
   ruchées le montrent.
 - **La base passe en version 2** (3 depuis le lot 14, 4 depuis le lot 13) : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
@@ -1210,7 +1210,9 @@ Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre
 
 - elle traverse la gare et les maisons en bois des haltes sans village en 3D : la carte des hauteurs ne les connaît pas ;
 - les villages modelés et pas encore posés n'ont pas de replat noté : `perch.test.ts` échouera le jour où on les pose sans `ledge`. L'étape à ajouter au skill `creer-village` attend l'accord d'OshOEz ;
-- sur un téléphone droit, au repos, l'horizon ne se voit pas : le bandeau du haut le couvre.
+- sur un téléphone droit, au repos, l'horizon ne se voit pas : le bandeau du haut le couvre ;
+- sur un téléphone droit, la coupure du bulletin au bord du bouton est **adoucie, pas supprimée** : un bulletin plus haut que sa place est encore coupé, sous un fondu, et se lit en le faisant défiler ;
+- après un rejeu ou un saut, elle peut se voir quelques secondes sans sa tour, le temps que les carreaux du lieu arrivent. Vu dans `--parcours soir`, en rendu logiciel ; la durée sur un vrai téléphone n'est pas connue.
 
 **À voir sur un vrai téléphone** : le premier geste (part-elle quand on le veut, et seulement là ?), les trois façons de voler près des murs, les images par seconde au-dessus de Lyon et de Mirabeau, la lecture de la flèche en plein soleil, le retour sur la tour. Pas vérifiés non plus : WebGPU, un lecteur d'écran.
 
@@ -1332,7 +1334,9 @@ d'appels plus haut pour ce mode.
   reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
 - **avec les villes allégées**, vu à Orange, à Valence, en forêt et en vallée : tuiles et enduit suivent aussi les bâtiments simplifiés du lointain, qui gardent leurs toits en pente et leurs
   fenêtres ;
-- un moment rejoué rend l'image du direct dans les deux rendus (`--parcours soir`) ; le filet a été vu avec une carte qui refuse tout programme ;
+- un moment rejoué **rendait** l'image du direct dans les deux rendus. Le 2026-12-30, `--parcours soir` échoue là-dessus, en Texture (Poly pas relancé) : 28,10 % des points diffèrent. Il échouait déjà
+  sans le vol libre (27,88 % sur `190240d8`). Cause pas cherchée : c'est dans [à faire](a-faire.md) ;
+- le filet a été vu avec une carte qui refuse tout programme ;
 - **pas vérifiés** : le temps d'image des deux rendus et les seuils de la veille sur un vrai appareil, le filet en WebGPU, et Texture sur une vraie carte en WebGPU.
 
 Choix de l'agent, à corriger au besoin :
