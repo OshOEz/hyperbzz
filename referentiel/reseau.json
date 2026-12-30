@@ -145,7 +145,7 @@
  {"number":17,"name":"Le Poitou","legs":[
   {"from":"Poitiers","to":"Tours","km":98.6,"state":"todo"}]},
  {"number":18,"name":"L’Orléanais","legs":[
-  {"from":"Orléans","to":"Bourges","km":103.5,"state":"todo"}]},
+  {"from":"Orléans","to":"Bourges","km":151.4,"state":"reviewed"}]},
  {"number":19,"name":"L’Auvergne","legs":[
   {"from":"Limoges","to":"Clermont-Ferrand","km":218.3,"state":"reviewed"},
   {"from":"Clermont-Ferrand","to":"Saint-Étienne","km":165.4,"state":"reviewed"},

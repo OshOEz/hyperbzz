@@ -66,7 +66,7 @@ au km 39,3, la plus grande de 47 m, au km 101,7.
 du km 149,1 au km 149,3 : avant, de grandes cimes couvrent le tiers droit de l'écran ; après, la vue est libre sur Bourges. L'instant exact n'a pas été saisi.
 De 4 à 8 m à gauche, il reste 2,7 m au-dessus de toutes les cimes, du km 149,05 au km 149,2. Le décalage exact, avec l'outil d'atelier : `python3 ../bosse.py orleans-bourges 148900 149350 6`, soit 6 m à gauche au km 149,13. **Il n'est pas
 fait** : l'abeille reste visible, et il faudrait refaire la ligne. Il ne touche aucune gare, mais change un peu la longueur, à recopier dans la dernière entrée de `villages.json`.
-Trois autres cimes passent juste dessous, à 0,6 m (km 34,9) et à 1,8 m (km 1,56 et 101,16).
+Trois autres cimes passent juste dessous, à 0,6 m (km 34,9) et à 1,8 m (km 1,56 et 101,16). Au km 32,17, l'axe est libre, mais à 1 m à gauche une cime dépasse l'abeille de 0,9 m, sur 2 à 4 m.
 
 **Les câbles.** Neuf croisements de lignes électriques. Le jeu ne dessine ni pylône ni câble, et la donnée ne dit pas la hauteur des câbles.
 

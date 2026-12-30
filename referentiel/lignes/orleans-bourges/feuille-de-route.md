@@ -114,7 +114,8 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 - Blancafort, son château et la suite du canal de la Sauldre, à 4,9 km du km 87 : il aurait fallu choisir entre Blancafort et Aubigny, et la Nère mène d'Aubigny droit à la Verrerie ;
 - Henrichemont et sa place carrée, à 3 km du km 123 : la route est déjà à 1,55 fois le vol d'oiseau, pour 1,6 permis ;
 - le Temple de l'Amour, dans le parc de Châteauneuf, à 222 m du km 30,6 : les arbres du parc le cachent à la ligne d'un bout à l'autre ;
-- les marais de Bourges, à l'est de la ville : l'arrivée doit se faire au cap 130°, donc par le nord-ouest.
+- les marais de Bourges, à l'est de la ville : l'arrivée doit se faire vers le cap 130° (126° tracés), donc par le nord-ouest ;
+- l'abbaye de Loroy, à 2,9 km à l'ouest du km 117,5.
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : le Loiret comme résurgence d'eau perdue par la Loire, la rotonde de Châteauneuf, la tour-porche
 de Saint-Benoît, les cinq portails de Bourges, la place carrée d'Henrichemont, et tout ce que la colonne « ce qu'on voit » dit de l'allure d'un bâtiment.
