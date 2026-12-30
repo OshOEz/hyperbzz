@@ -2,7 +2,7 @@
 // Nearly all of it multiplies by a grey, whose mean is 1: from afar a surface melts into its own colour, and what is violet, green or russet stays so.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, type Node } from 'three/webgpu';
 import {
-  attribute, cameraPosition, cos, dot, float, floor, fract, fwidth, max, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, positionWorld, sin, smoothstep, step, texture, transformNormalToView,
+  attribute, cameraPosition, cos, dot, float, floor, fract, fwidth, max, min, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, positionWorld, sin, smoothstep, step, texture, transformNormalToView,
   uv, varying, vec2, vec3,
 } from 'three/tsl';
 import { SEGMENT } from '../build/crops.ts';
@@ -105,11 +105,12 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     far: (c: Vec3): Vec3 => calm(c).mul(broad),
     /** Fields and roads. */
     floor: (c: Vec3): Vec3 => floorOf(c, 0),
-    /** Garrigue: over its dry grass, low tufts that gather in patches, olive or grey, and pale rock between them (procedural splatting by noise thresholds). */
+    /** Garrigue: over its golden dry grass, low tufts, olive, grey or yellow, each darker on the side away from the sun, and a little pale rock between them (procedural splatting by noise thresholds). */
     wild: (c: Vec3): Vec3 => {
-      const tuft = smoothstep(0.41, 0.49, tufts.x.mul(0.62).add(crumbs.x.mul(0.38)).add(patches.sub(0.5).mul(0.7))), rock = smoothstep(0.55, 0.6, texture(noise, turned.div(10)).r.mul(0.6).add(crumbs.x.mul(0.4)).add(patches.sub(0.5).mul(-0.5))).mul(tuft.oneMinus());
-      const green = mix(flat('#4a4722'), flat('#736e45'), smoothstep(0.44, 0.58, texture(noise, here.div(25)).r));
-      return mix(mix(c.mul(strewn.g), green.mul(strewn.b), tuft.mul(0.85)), flat('#d9bb8e').mul(strewn.g), rock.mul(0.75)).mul(broad);
+      const high = tufts.x.mul(0.5).add(crumbs.x.mul(0.5)), away = here.add(sunDir.xz.mul(0.35)), dark = max(min(texture(noise, away.div(12.5)).r.mul(0.5).add(texture(noise, away.div(4)).r.mul(0.5)).sub(high).mul(5), 0.45), -0.35);
+      const tuft = smoothstep(0.43, 0.5, high.add(patches.sub(0.5).mul(0.3))), rock = smoothstep(0.6, 0.65, texture(noise, turned.div(10)).r.mul(0.6).add(crumbs.x.mul(0.4)).add(patches.sub(0.5).mul(-0.4))).mul(tuft.oneMinus());
+      const sort = texture(noise, here.div(19)).r, green = mix(mix(flat('#625936'), flat('#8b8262'), smoothstep(0.44, 0.49, sort)), flat('#a98446'), smoothstep(0.54, 0.58, sort));
+      return mix(mix(c.mul(strewn.g), green.mul(strewn.b), tuft.mul(0.9)).mul(dark.oneMinus()), flat('#d2b083').mul(strewn.g), rock.mul(0.7)).mul(broad);
     },
     /** Its normals: halfway to the sky, so that a slope is not seen facet by facet, then bent by the slopes of the noise of its tufts (procedural normal mapping). `share`: 0 for any other field. */
     wildNormal: (share: Float): Vec3 => transformNormalToView(normalize(mix(facet, up, share.mul(0.5)).sub(vec3(tufts.y.add(crumbs.y).sub(1), 0, tufts.z.add(crumbs.z).sub(1)).mul(share).mul(0.7)))),
