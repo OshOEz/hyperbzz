@@ -43,6 +43,8 @@ Aucun trou vu. Ce qui s'écarte encore de la photo :
 | Pont | chaussée plate ; sur la photo elle monte vers la cour | moyen |
 | Les quatre toits | tuiles redessinées une à une, au mètre, par `retuiler.mjs` (procedural texture baking) : 40 cm de large, 32 de pureau, rouge sombre, brique, brun noir, vert et or. Le losange se lit moins que sur la photo | faible |
 
+**Outil ajouté** (choix de l'agent) : `explorations/e6-atelier/retuiler.mjs` redessine une à une, à la taille voulue, les tuiles vernissées d'un modèle fini, quand Meshy les sort trop grosses. Commandes dans `moteur/public/modeles/SOURCES.md`. Pas encore cité dans le skill `creer-village` : cet ajout attend l'accord d'OshOEz.
+
 ## Le lieu
 
 La photo exige : 1. un grand méandre loin en bas à droite, qui passe derrière la tour et file au fond ; 2. un sommet plat au bord du vide ; 3. des vignes et une falaise claire sur l'autre rive ; 4. des collines boisées partout ; 5. aucune maison étrangère de près.
