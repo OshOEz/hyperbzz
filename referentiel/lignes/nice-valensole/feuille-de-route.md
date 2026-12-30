@@ -150,11 +150,11 @@ Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des
 | 72,4 | Haute-Plaine-au-Miel | Séranon | clairière (`clearing`) | `air` | Un pré de la plaine perchée, 200 m après Notre-Dame de Gratemoine, sous la montagne de Lachens |
 | 94,1 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 150 m avant le Roc : on voit la chapelle là-haut |
 | 113,2 | Canyon-au-Nectar | Rougon | en l'air (`air`) | `canopy`, `ledge` | Le Grand Canyon, juste après le couloir Samson, sous le belvédère de Trescaire : le plus grand vide de la route |
-| 135 | Turquoise-au-Miel | Aiguines | pilotis (`stilts`) | aucune à ce mètre | Le lac de Sainte-Croix, presqu'île du Galetas, 1,7 km après le pont : la halte des Terrasses du Parfum, à 285 m du quai |
+| 135,2 | Turquoise-au-Miel | Aiguines | pilotis (`stilts`) | `barge` | Le lac de Sainte-Croix, presqu'île du Galetas, 1,9 km après le pont : la halte des Terrasses du Parfum, à 410 m du quai |
 | 150,3 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
 | 166,6 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
 
-Les écarts : 18,1 ; 22 ; 16,1 ; 16,2 ; 21,7 ; 19 ; 21,8 ; 15,3 et 16,3 km, tous entre 15 et 25.
+Les écarts : 18,1 ; 22 ; 16,1 ; 16,2 ; 21,7 ; 19 ; 22 ; 15,1 et 16,3 km, tous entre 15 et 25.
 
 | | Cette route | Fourchette pour 9 villages |
 |---|---|---|

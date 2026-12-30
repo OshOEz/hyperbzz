@@ -75,7 +75,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
 | 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
-| 19 Calanque | lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928), retenu par l'Architecte | `nice-valensole` 135 | 267 m | 203° | moyenne à forte | Aiguines +1,58 km ; Roumoules +1,86 km | le versant blanc, le cap, les terrasses : presque tout est du remblai |
+| 19 Calanque | lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928), retenu par l'Architecte | `nice-valensole` 135,2 | 267 m | 203° | moyenne à forte | Aiguines +1,78 km ; Roumoules +1,86 km | **posé** le 2026-12-30 ; le versant blanc, le cap, les terrasses : presque tout est du remblai |
 | 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
@@ -198,7 +198,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 - **A. (937 375 ; 6 297 675)**, km 104,2, voie à 271 m, façade 262°, regard 82°. Falaise claire de 41 m à droite, à 10 m du village ; lac de 430 à 650 m de large, 28 m plus bas ; versant de +52 m à gauche ; aucun bâtiment à moins de 354 m. L'autre rive ferme la vue à 2,5 km.
 - **B. (936 585 ; 6 298 135)**, km 105,3, voie à 247 m, façade 165°, regard 345°. Lac de 440 m, 17 m plus bas, falaise de 28 m, versant de +74 m à gauche.
 - **C. Lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928)**, `nice-valensole` km 135, voie à 267 m, façade 23°, regard 203°, mesuré sur les carreaux le 2026-12-30. Lac au pied, 8 km d'eau libre à droite, colline à gauche, aucun bâtiment dans le champ à moins de 870 m.
-  **C'est le lieu retenu** (choix de l'agent) : les haltes `aiguines` et `roumoules` avancent aux km 135 et 150,3. Il manque la mer et la roche blanche ; le versant et le cap sont à modeler.
+  **C'est le lieu retenu** (choix de l'agent) : les haltes `aiguines` et `roumoules` avancent aux km 135,2 et 150,3. **Posé** le 2026-12-30. Il manque la mer ; le versant blanc et le cap sont modelés.
 - **D. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)** : **écarté**, aucune ligne n'y passe. C'est la roche et la mer de la photo, à 10 km environ au sud de Marseille.
 - **E. La vraie côte, à Marseille (891 770 ; 6 246 990) ou à Nice (1 044 870 ; 6 297 630)** : plus ressemblante, mais à 1 003 et 756 m de haltes fixées au km 0, et la suivante ne peut venir avant le km 15. Le détour possible et la comparaison complète sont dans la fiche [19-calanque](19-calanque.md).
 
