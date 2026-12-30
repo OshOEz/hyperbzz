@@ -1,23 +1,25 @@
 // Counts what the free flight over the plateau draws, against the budget of a picture: node outils/budget-plateau.mjs (a few minutes).
-// Three minutes of flight over the densest houses, one view a second, then 9,600 views or more all over the plateau; each on a phone and on a desktop.
-// Calculated, nothing is drawn, at the heaviest hour, in the rain and with a whole outfit: there is no tube, terrace or object there. Fails when a view goes over.
+// Three minutes of flight over the densest houses, one view a second, then 9,600 views or more all over the plateau; each on a phone and on a desktop. Then a fine grid around the villages of ours: outils/budget-villages.mjs.
+// Calculated, nothing is drawn, at the heaviest hour, in the rain and with a whole outfit: there is no tube, terrace or object there. The little hive counts where it is drawn, with five bees and their objects. Fails when a view goes over.
 // The count is that of the line, for another view: moteur/src/build/views.ts.
 import { readFileSync } from 'node:fs';
 import { tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
-import { OUTFIT, ZOOMS, flown, openViews, overBudget } from '../moteur/src/build/views.ts';
+import { RUCHER, seesRucher } from '../moteur/src/scene/rucher.ts';
+import { OUTFIT, ZOOMS, flown, openViews, overBudget, withRucher } from '../moteur/src/build/views.ts';
 import { startOf } from '../moteur/src/free/free.ts';
 import { pilot, poseOf } from '../moteur/src/free/pilot.ts';
+import { countVillages } from './budget-villages.mjs';
 
-const { tileOf, heaviest } = openViews('lyon-valensole');
+const { tileOf, heaviest, raiseVillages } = openViews('lyon-valensole');
 /** The heaviest view, from as near and as far as a zoom goes. */
-const wanted = (pose, width, height) => heaviest(pose, [width, height], ZOOMS.map((by) => flown(pose, [width, height], top, by)), { extras: OUTFIT });
+const wanted = (pose, width, height) => heaviest(pose, [width, height], ZOOMS.map((by) => flown(pose, [width, height], top, by)), { extras: withRucher(pose, OUTFIT) });
 
 const plateau = JSON.parse(readFileSync(new URL('../referentiel/lignes/lyon-valensole/plateau.json', import.meta.url), 'utf8')), west = plateau.x - 2500, south = plateau.y - 2500, keys = [];
 for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));
-const top = joinTops(west, south, 5000, 5000, keys.map(k => buildTop(tileOf(k))));
+const top = raiseVillages(joinTops(west, south, 5000, 5000, keys.map(k => buildTop(tileOf(k)))));
 
 // The densest 200 m of houses.
 const cells = new Map();
@@ -45,10 +47,14 @@ const look = (x, z) => {
 };
 for (let x = -2375; x < 2500; x += 250) for (let z = -2375; z < 2500; z += 250) if (look(x, z)) for (let a = -100; a <= 100; a += 50) for (let b = -100; b <= 100; b += 50) if (a || b) look(x + a, z + b);
 
-for (const [title, list] of [['village', views], ['whole plateau', all]]) for (const screen of ['phone', 'desktop']) {
+// Every 40 m around the little hive, as far as it is drawn.
+const near = all.length;
+for (let a = -160; a <= 160; a += 40) for (let b = -160; b <= 160; b += 40) if (seesRucher({ x: RUCHER.x + a, y: RUCHER.y + b })) look(RUCHER.x + a - plateau.x, plateau.y - RUCHER.y - b);
+
+for (const [title, list] of [['village', views], ['whole plateau', all], ['little hive', all.slice(near)]]) for (const screen of ['phone', 'desktop']) {
   const mine = list.filter(v => v.name === screen), count = (what, limit) => { const n = mine.map(v => v[what]).sort((a, b) => a - b); return `${what} median ${n[n.length >> 1]}, max ${n.at(-1)}, over ${n.filter(v => v > limit).length}`; };
   const { at } = mine.reduce((a, b) => (b.triangles > a.triangles ? b : a));
   console.log(`${title}, ${screen}, ${mine.length} views: ${count('triangles', BUDGET.triangles)}; ${count('calls', BUDGET.drawCalls)}; heaviest at ${at}`);
 }
-const wrong = [...views, ...all].filter(overBudget).length;
+const wrong = [...views, ...all, ...await countVillages('lyon-valensole')].filter(overBudget).length;
 if (wrong) { console.error(`budget: ${wrong} view(s) over ${BUDGET.triangles} triangles or ${BUDGET.drawCalls} draw calls`); process.exitCode = 1; } else console.log('budget: every view counted holds');

@@ -14,12 +14,14 @@ Les kilomètres sont ceux de la ligne refaite le 2026-12-28 pour passer par-dess
 
 Les deux bouts sont les nœuds `marseille` et `manosque` de `noeuds.json`, recopiés tels quels.
 
+La fin, depuis le km 103,4, a été redessinée le 2026-12-29 (choix de l'agent), pour tomber sur la halte de Manosque de `lyon-valensole`. Aucun carreau n'a été fabriqué pour elle.
+
 ## Éditions et dates
 
-- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 339 carreaux.
-- **RGE ALTI**, par département : 13, le 2022-12-16 (272 carreaux) ; 84, le 2024-01-15 (41) ; 04, le 2024-02-02 (46) ; 83, le 2024-02-02 (9). La
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 335 carreaux.
+- **RGE ALTI**, par département : 13, le 2022-12-16 (272 carreaux) ; 84, le 2024-01-15 (41) ; 04, le 2024-02-02 (42) ; 83, le 2024-02-02 (9). La
   Durance fait la limite des départements : des carreaux en portent deux ou trois. Deux n'en portent aucun, `887_6252` et `890_6248`, tout entiers en mer.
-- **MNH LiDAR HD** : le 2025-03-14, de Marseille au km 72,4 (188 carreaux) ; le 2025-04-02, du km 72,4 à Manosque (114) ; le 2025-03-12 (9) et le 2026-03-27
+- **MNH LiDAR HD** : le 2025-03-14, de Marseille au km 72,4 (188 carreaux) ; le 2025-04-02, du km 72,4 à Manosque (110) ; le 2025-03-12 (9) et le 2026-03-27
   (26), dans quelques carreaux du km 13 au km 54.
 - **MNS corrélé**, là où le LiDAR HD manque, dans 6 carreaux : `887_6252`, `888_6253` et `890_6250`, sur la rade ; `921_6293`, `922_6295` et `923_6295`, sur
   la Durance, du km 90 au km 92. Pour la hauteur de vol, il ne sert qu'aux km 89,1 et 92,1.
@@ -34,7 +36,7 @@ Dix-sept carreaux portent la surface `Mer`, à 0 m, faite par la fabrique selon 
 
 ## Carreaux
 
-339 carreaux, dont 258 nouveaux ; les 81 autres, du km 76,6 à Manosque, sont ceux de `lyon-valensole`, inchangés. 77 carrés lointains, dont 8 nouveaux : les 69
+335 carreaux, dont 258 fabriqués pour cette route ; les 77 autres, du km 76,6 à Manosque, sont ceux de `lyon-valensole`, inchangés. 77 carrés lointains, dont 8 nouveaux : les 69
 autres sont déjà dans `dev`, avec les lignes voisines.
 
 ## Corrections

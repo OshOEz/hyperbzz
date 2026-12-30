@@ -156,6 +156,8 @@ neige l'hiver ; une dune ; une écluse, où tout le village monte et descend ; u
 
 ## 3. Les seize villages
 
+> **Dépassé le 2026-12-29** : la ligne passe par les vrais lieux des photos, et huit sortes ont changé, dont **Mirabeau, qui perd le grand mât** au profit de Cavaillon. Le tableau à jour est dans [lieux.md](../../villages/lieux.md), « Fait » ; les raisons dans `referentiel/lignes/lyon-valensole/feuille-de-route.md`.
+
 Gares à leur place d'aujourd'hui. « Trajet » : hauteur que l'engin descend. « Passerelle » : du quai au départ de l'engin. « Aussi possibles » : les autres sortes permises, avec leur passerelle. Mesures de l'outil construit : `node outils/villages.mjs lyon-valensole --options`.
 
 | # | Village | Sorte | Trajet | Passerelle | Aussi possibles | Pourquoi, selon la règle de la section 4 |

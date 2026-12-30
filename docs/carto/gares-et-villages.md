@@ -106,7 +106,7 @@ sorte existante. L'agent principal tranche.
 - `id` : lettres minuscules et tirets. `s` : mètres le long de la ligne ; `0` pour la première, et pour la dernière le `length` de `ligne.json`, au chiffre près. `place` : la commune, telle que l'IGN l'écrit.
 - **La dernière entrée est le bout de la route** (`"end": true`, sans `kind` ni `emblem`) : on y arrive, on n'y dort pas. Elle recopie `id`, `name` et `place` du premier village de la route suivante. Elle seule échappe à la règle « unique sur le réseau », et le contrôle vérifie qu'elle est identique à ce premier village dès qu'il existe. Si
   la route suivante n'est pas encore faite, invente ces trois valeurs : elle les reprendra.
-- `sites.json`, à côté, est écrit par `node outils/villages.mjs <id>`. Il porte les places des planchers et, là où un arbre bouche la vue au repos derrière elle, `turn` : de combien de degrés le joueur peut la tourner. Ne le modifie jamais à la main. Relance la commande dès que tu changes une gare, une sorte, la ligne ou un carreau.
+- `sites.json`, à côté, est écrit par `node outils/villages.mjs <id>`. Il porte les places des planchers et, là où un arbre bouche la vue au repos derrière elle, `turn` : de combien de degrés le joueur peut la tourner. À une halte qui a un village dans `decor.json`, `faces` tourne cette vue vers lui. Ne le modifie jamais à la main. Relance la commande dès que tu changes une gare, une sorte, la ligne, un carreau ou une pièce de `decor.json`.
 - Dans `feuille-de-route.md`, un tableau : km, nom, commune, sorte, autres sortes possibles, pourquoi. Et la répartition obtenue, en face de la fourchette.
 
 ### 7.5 Les contrôles

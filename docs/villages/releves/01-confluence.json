@@ -1,0 +1,503 @@
+{ "picture": "../../../explorations/e6-atelier/bruts/villages/01-confluence/ambiance/01-confluence-jour.png", "horizon": 25, "middle": [ 720, 470 ], "buildings": [
+  
+{ "name": "auberge", "model": "village-confluence-auberge", "marks": { "foot-front-left": [ 504, 451 ], "foot-front-right": [ 777, 422 ], "roof-front-left": [ 501, 329 ], "roof-front-right": [ 788, 302 ], "roof-back-left": [ 401, 302 ] }, "checks": { "top-front-left": [ 527, 267 ], "top-front-right": [ 686, 256 ] }, "points": [
+    { "at": [ 1.4, 0, 1.9 ], "px": [ 681, 436 ], "check": true } ] },
+  
+{ "name": "tour", "model": "village-confluence-tour", "marks": { "foot-back-left": [ 876, 408 ], "top-back-left": [ 887, 41 ], "top-front-left": [ 927, 40 ] }, "checks": { "top-front-right": [ 949, 41 ] }, "points": [
+    { "at": [ -1.3, 12.48, 2.5 ], "px": [ 971, 74 ] },
+    { "at": [ 1.3, 12.48, 2.5 ], "px": [ 1005, 73 ] },
+    { "at": [ 1.3, 11.54, 2.5 ], "px": [ 1005, 94 ], "check": true } ] },
+  
+{ "name": "maison de droite", "model": "village-confluence-maison", "marks": { "foot-front-left": [ 957, 496 ], "foot-front-right": [ 1060, 522 ], "roof-front-left": [ 953, 396 ], "roof-front-right": [ 1068, 415 ], "roof-back-right": [ 1154, 394 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 1009, 366 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 1092, 348 ], "check": true } ] },
+  
+{ "name": "maison de façade", "model": "village-confluence-maison", "marks": { "foot-front-left": [ 421, 643 ], "foot-front-right": [ 561, 635 ], "roof-front-left": [ 417, 506 ], "roof-front-right": [ 569, 485 ] }, "checks": { "roof-back-left": [ 392, 488 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 494, 455 ], "check": true } ] },
+  
+{ "name": "maison étroite", "model": "village-confluence-maison", "marks": { "foot-front-left": [ 386, 621 ], "roof-front-left": [ 380, 468 ], "roof-back-left": [ 364, 458 ] }, "checks": { "roof-front-right": [ 488, 445 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 439, 427 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 398, 407 ], "check": true } ] },
+  
+{ "name": "maison blanche", "model": "village-confluence-maison", "marks": { "roof-front-left": [ 357, 402 ], "roof-front-right": [ 461, 397 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 399, 370 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 364, 354 ], "check": true } ] },
+  
+{ "name": "maison gauche du passage", "model": "village-confluence-maison", "marks": { "roof-front-left": [ 185, 464 ], "roof-front-right": [ 295, 446 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 240, 422 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 210, 402 ], "check": true } ] },
+  
+{ "name": "maison basse à cheminée", "model": "village-confluence-maison", "marks": { "roof-front-left": [ 181, 393 ], "roof-back-left": [ 105, 376 ] }, "points": [
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 165, 330 ] } ] },
+  
+{ "name": "maison à appentis", "model": "village-confluence-maison", "marks": { "foot-front-right": [ 361, 346 ], "roof-front-left": [ 262, 324 ], "roof-front-right": [ 371, 318 ] }, "checks": { "roof-back-left": [ 229, 311 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 315, 291 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 289, 281 ], "check": true } ] },
+  
+{ "name": "haute maison", "model": "village-confluence-maison", "marks": { "roof-front-left": [ 200, 231 ], "roof-front-right": [ 351, 230 ], "roof-back-right": [ 401, 216 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 281, 192 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 323, 183 ], "check": true } ] },
+  
+{ "name": "maison du fond gauche", "model": "village-confluence-maison", "marks": { "roof-front-left": [ 509, 241 ], "roof-front-right": [ 598, 233 ], "roof-back-left": [ 443, 234 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 553, 211 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 497, 207 ], "check": true } ] },
+  
+{ "name": "maison du fond droit", "model": "village-confluence-maison", "marks": { "roof-front-left": [ 659, 241 ], "roof-front-right": [ 787, 256 ], "roof-back-right": [ 850, 247 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 724, 219 ] },
+    { "at": [ 0, 4.6, -1.26 ], "px": [ 778, 209 ], "check": true } ] },
+  
+{ "name": "maison derrière la tour", "model": "village-confluence-maison", "marks": { "roof-front-left": [ 1010, 322 ], "roof-front-right": [ 1067, 316 ] }, "points": [
+    { "at": [ 0, 4.6, 1.26 ], "px": [ 1040, 293 ] } ] },
+  
+{ "name": "passage", "model": "village-confluence-traboule", "points": [
+    { "at": [ -0.92, 0, 1.6 ], "px": [ 304, 594 ] },
+    { "at": [ 0.9, 0, 1.6 ], "px": [ 361, 595 ] },
+    { "at": [ 0, 2.53, 1.6 ], "px": [ 333, 526 ] } ], "note": "face avant seule : le modèle est bien plus profond que la photo" },
+  
+{ "name": "arche gauche", "model": "village-confluence-traboule", "points": [
+    { "at": [ -1.31, 0, 1.6 ], "px": [ 1155, 680 ] },
+    { "at": [ 0.9, 0, 1.6 ], "px": [ 1221, 671 ] },
+    { "at": [ -1.28, 3.19, 1.56 ], "px": [ 1155, 581 ] },
+    { "at": [ 1.28, 3.19, 1.56 ], "px": [ 1246, 565 ] },
+    { "at": [ 0, 2.53, 1.6 ], "px": [ 1204, 591 ], "check": true } ], "note": "face avant seule : le modèle est bien plus profond que la photo" },
+  
+{ "name": "arche droite", "model": "village-confluence-traboule", "points": [
+    { "at": [ -1.31, 0, 1.6 ], "px": [ 1257, 721 ] },
+    { "at": [ 1.31, 0, 1.6 ], "px": [ 1345, 702 ] },
+    { "at": [ -1.28, 3.19, 1.56 ], "px": [ 1261, 618 ] },
+    { "at": [ 1.28, 3.19, 1.56 ], "px": [ 1352, 588 ] },
+    { "at": [ 0.9, 0, 1.6 ], "px": [ 1325, 712 ], "check": true },
+    { "at": [ 0, 2.53, 1.6 ], "px": [ 1310, 623 ], "check": true } ], "note": "face avant seule : le modèle est bien plus profond que la photo" } ], "ground": [
+  
+{ "kind": "yard", "note": "1 place", "line": [
+    [ 512, 453 ],
+    [ 590, 447 ],
+    [ 681, 437 ],
+    [ 777, 424 ],
+    [ 800, 404 ],
+    [ 838, 390 ],
+    [ 874, 396 ],
+    [ 868, 414 ],
+    [ 836, 428 ],
+    [ 828, 455 ],
+    [ 850, 488 ],
+    [ 884, 500 ],
+    [ 878, 520 ],
+    [ 832, 530 ],
+    [ 776, 516 ],
+    [ 755, 510 ],
+    [ 690, 506 ],
+    [ 655, 545 ],
+    [ 620, 562 ],
+    [ 575, 535 ],
+    [ 545, 490 ] ] },
+  
+{ "kind": "paving", "note": "2 ruelle", "line": [
+    [ 322, 548 ],
+    [ 333, 600 ],
+    [ 343, 640 ],
+    [ 355, 680 ],
+    [ 378, 712 ] ], "wide": [
+    [ 312, 640 ],
+    [ 371, 640 ] ] },
+  
+{ "kind": "wall", "note": "2 muret gauche de la ruelle", "line": [
+    [ 297, 604 ],
+    [ 305, 625 ],
+    [ 312, 650 ],
+    [ 317, 672 ] ], "size": 0.6 },
+  
+{ "kind": "paving", "note": "3 chemin devant la maison de façade", "line": [
+    [ 385, 688 ],
+    [ 480, 668 ],
+    [ 560, 655 ],
+    [ 630, 643 ] ], "wide": [
+    [ 545, 640 ],
+    [ 552, 672 ] ] },
+  
+{ "kind": "path", "note": "4 sentier", "line": [
+    [ 862, 518 ],
+    [ 900, 545 ],
+    [ 935, 578 ],
+    [ 975, 612 ],
+    [ 1005, 642 ],
+    [ 1040, 665 ],
+    [ 1070, 690 ],
+    [ 1105, 722 ],
+    [ 1145, 752 ],
+    [ 1200, 790 ],
+    [ 1262, 830 ] ], "wide": [
+    [ 1040, 685 ],
+    [ 1080, 668 ] ] },
+  
+{ "kind": "wall", "note": "5 muret en arc", "line": [
+    [ 632, 600 ],
+    [ 645, 614 ],
+    [ 700, 608 ],
+    [ 760, 596 ],
+    [ 800, 586 ],
+    [ 817, 574 ],
+    [ 798, 554 ],
+    [ 752, 546 ] ], "tall": [ 720, 603, 572 ] },
+  
+{ "kind": "wall", "note": "5 bout haut du muret, côté place", "line": [
+    [ 752, 546 ],
+    [ 798, 554 ] ], "tall": [ 757, 547, 512 ] },
+  
+{ "kind": "wall", "note": "6 mur bas en ruine", "line": [
+    [ 835, 458 ],
+    [ 870, 470 ],
+    [ 905, 482 ] ], "tall": [ 860, 467, 432 ] },
+  
+{ "kind": "wall", "note": "6 mur haut en ruine", "sure": "guessed", "line": [
+    [ 870, 436 ],
+    [ 912, 446 ] ], "tall": [ 895, 441, 414 ] },
+  
+{ "kind": "arch", "note": "7 épaisseur de l’arche gauche", "line": [
+    [ 1125, 661 ],
+    [ 1155, 680 ] ], "wide": [
+    [ 1125, 661 ],
+    [ 1155, 680 ] ] },
+  
+{ "kind": "arch", "note": "7 épaisseur de l’arche droite", "line": [
+    [ 1230, 696 ],
+    [ 1257, 721 ] ], "wide": [
+    [ 1230, 696 ],
+    [ 1257, 721 ] ] },
+  
+{ "kind": "chamber", "note": "9 mur de la chambre au-dessus du passage, sol à gouttière", "line": [
+    [ 296, 594 ],
+    [ 369, 594 ] ], "tall": [ 332, 594, 440 ] },
+  
+{ "kind": "house", "note": "16 bâtiment bas, pied de façade et gouttière", "line": [
+    [ 796, 379 ],
+    [ 834, 386 ],
+    [ 874, 393 ] ], "tall": [ 832, 386, 330 ] },
+  
+{ "kind": "pot", "note": "24 pots", "spots": [
+    [ 1030, 533, 519 ],
+    [ 977, 516, 507 ],
+    [ 858, 395, 379 ] ] },
+  
+{ "kind": "jar", "note": "25 jarre", "spots": [
+    [ 815, 381, 366 ] ] },
+  
+{ "kind": "tree", "note": "26 arbres verts vus jusqu’au pied", "spots": [
+    [ 593, 545, 445 ],
+    [ 590, 611, 525 ],
+    [ 941, 512, 440 ],
+    [ 972, 381, 305 ] ] },
+  
+{ "kind": "tree", "note": "26 arbres verts, pied caché", "sure": "guessed", "spots": [
+    [ 930, 455, 395 ],
+    [ 1168, 455, 357 ],
+    [ 1160, 500, 430 ],
+    [ 1232, 480, 412 ] ] },
+  
+{ "kind": "olive", "note": "27 oliviers", "spots": [
+    [ 708, 575, 505 ],
+    [ 688, 732, 612 ],
+    [ 1051, 590, 522 ],
+    [ 1083, 650, 585 ],
+    [ 438, 716, 640 ] ] },
+  
+{ "kind": "olive", "note": "27 oliviers, pied caché", "sure": "guessed", "spots": [
+    [ 1238, 552, 468 ],
+    [ 1362, 700, 608 ] ] },
+  
+{ "kind": "cypress", "note": "28 cyprès", "sure": "guessed", "spots": [
+    [ 356, 262, 107 ],
+    [ 1076, 356, 290 ] ] },
+  
+{ "kind": "tree", "note": "29 grands arbres clairs", "spots": [
+    [ 174, 262, 155 ] ] },
+  
+{ "kind": "tree", "note": "29 grands arbres clairs, pied caché", "sure": "guessed", "spots": [
+    [ 408, 262, 180 ],
+    [ 383, 365, 290 ],
+    [ 617, 250, 157 ] ] },
+  
+{ "kind": "bush", "note": "30 buissons", "spots": [
+    [ 850, 606, 572 ],
+    [ 932, 642, 590 ],
+    [ 545, 706, 662 ],
+    [ 535, 470, 441 ],
+    [ 765, 421, 411 ],
+    [ 790, 412, 398 ],
+    [ 1190, 690, 662 ],
+    [ 1300, 748, 720 ],
+    [ 270, 642, 565 ],
+    [ 600, 700, 672 ] ] },
+  
+{ "kind": "meadow", "note": "31 herbes et fleurs du talus", "line": [
+    [ 830, 535 ],
+    [ 880, 530 ],
+    [ 990, 535 ],
+    [ 1060, 565 ],
+    [ 1120, 605 ],
+    [ 1130, 690 ],
+    [ 1220, 740 ],
+    [ 1240, 810 ],
+    [ 1140, 790 ],
+    [ 1080, 720 ],
+    [ 1000, 662 ],
+    [ 885, 652 ],
+    [ 862, 612 ],
+    [ 825, 582 ] ] },
+  
+{ "kind": "bush", "note": "32 buissons à fleurs jaunes", "spots": [
+    [ 790, 705, 672 ],
+    [ 950, 795, 745 ] ] },
+  
+{ "kind": "rock", "note": "33 échine de rochers", "sure": "guessed", "line": [
+    [ 385, 775 ],
+    [ 480, 785 ],
+    [ 600, 790 ],
+    [ 700, 800 ],
+    [ 790, 820 ],
+    [ 960, 850 ] ], "tall": [ 600, 790, 711 ] },
+  
+{ "kind": "rock", "note": "34 rocher sous le muret", "line": [
+    [ 755, 650 ],
+    [ 800, 680 ],
+    [ 862, 684 ] ], "tall": [ 800, 680, 592 ] },
+  
+{ "kind": "rock", "note": "34 rochers le long du sentier", "line": [
+    [ 870, 692 ],
+    [ 935, 712 ],
+    [ 1010, 738 ],
+    [ 1060, 762 ],
+    [ 1105, 800 ] ], "tall": [ 1010, 738, 678 ] },
+  
+{ "kind": "yard", "note": "37 grève", "line": [
+    [ 1275, 845 ],
+    [ 1245, 800 ],
+    [ 1300, 745 ],
+    [ 1335, 705 ],
+    [ 1400, 690 ],
+    [ 1390, 745 ],
+    [ 1420, 765 ],
+    [ 1440, 800 ],
+    [ 1430, 860 ],
+    [ 1330, 860 ] ] },
+  
+{ "kind": "rock", "note": "37 blocs ronds", "spots": [
+    [ 1425, 679, 648 ],
+    [ 1410, 756, 691 ],
+    [ 1370, 812, 783 ] ] },
+  
+{ "kind": "rubble", "note": "38 pierres éparses", "line": [
+    [ 845, 472 ],
+    [ 890, 488 ],
+    [ 930, 500 ] ] },
+  
+{ "kind": "lantern", "note": "47 grand lampadaire", "spots": [
+    [ 812, 458, 378 ] ] },
+  
+{ "kind": "lantern", "note": "48 lanternes du sentier", "spots": [
+    [ 795, 484, 463 ],
+    [ 851, 522, 502 ],
+    [ 891, 552, 531 ],
+    [ 927, 587, 555 ],
+    [ 988, 631, 602 ],
+    [ 999, 655, 638 ],
+    [ 1055, 672, 656 ],
+    [ 1083, 707, 676 ],
+    [ 1143, 760, 722 ],
+    [ 1263, 842, 800 ] ] },
+  
+{ "kind": "lamp", "note": "56 et 58 lampes au sol", "spots": [
+    [ 393, 665, 644 ],
+    [ 549, 646, 633 ],
+    [ 652, 616, 602 ],
+    [ 1003, 530, 522 ] ] },
+  
+{ "kind": "lamp", "note": "52 lampe au pied de l’arche droite", "spots": [
+    [ 1292, 714, 704 ] ] } ], "colours": [
+  
+{ "name": "auberge, façade au soleil", "zone": [
+    [ 556, 350 ],
+    [ 573, 348 ],
+    [ 573, 390 ],
+    [ 556, 392 ] ] },
+  
+{ "name": "auberge, côté à l’ombre", "zone": [
+    [ 448, 340 ],
+    [ 462, 342 ],
+    [ 462, 372 ],
+    [ 448, 370 ] ] },
+  
+{ "name": "auberge, tuiles", "zone": [
+    [ 560, 292 ],
+    [ 640, 287 ],
+    [ 655, 306 ],
+    [ 560, 316 ] ] },
+  
+{ "name": "maison de façade, enduit rose", "zone": [
+    [ 434, 520 ],
+    [ 447, 520 ],
+    [ 447, 600 ],
+    [ 434, 600 ] ] },
+  
+{ "name": "maison de droite, enduit au soleil", "zone": [
+    [ 1070, 425 ],
+    [ 1087, 421 ],
+    [ 1086, 480 ],
+    [ 1070, 485 ] ] },
+  
+{ "name": "maison de droite, enduit à l’ombre", "zone": [
+    [ 970, 455 ],
+    [ 1040, 465 ],
+    [ 1040, 480 ],
+    [ 970, 465 ] ] },
+  
+{ "name": "maison de droite, tuiles", "zone": [
+    [ 1050, 370 ],
+    [ 1095, 358 ],
+    [ 1125, 385 ],
+    [ 1065, 400 ] ] },
+  
+{ "name": "maison basse, vieilles tuiles", "zone": [
+    [ 130, 370 ],
+    [ 165, 345 ],
+    [ 220, 360 ],
+    [ 180, 385 ] ] },
+  
+{ "name": "chaînes d’angle", "zone": [
+    [ 422, 560 ],
+    [ 430, 560 ],
+    [ 430, 630 ],
+    [ 422, 630 ] ] },
+  
+{ "name": "mur jaune au-dessus du passage", "zone": [
+    [ 300, 500 ],
+    [ 350, 497 ],
+    [ 350, 506 ],
+    [ 300, 510 ] ] },
+  
+{ "name": "maison blanche, enduit", "zone": [
+    [ 385, 392 ],
+    [ 430, 390 ],
+    [ 445, 412 ],
+    [ 390, 408 ] ] },
+  
+{ "name": "haute maison, pierre au soleil", "zone": [
+    [ 272, 255 ],
+    [ 330, 250 ],
+    [ 330, 275 ],
+    [ 272, 275 ] ] },
+  
+{ "name": "tour, face au soleil", "zone": [
+    [ 932, 180 ],
+    [ 955, 180 ],
+    [ 955, 240 ],
+    [ 932, 240 ] ] },
+  
+{ "name": "tour, face à l’ombre", "zone": [
+    [ 885, 180 ],
+    [ 920, 180 ],
+    [ 920, 245 ],
+    [ 885, 245 ] ] },
+  
+{ "name": "tour, cordon de brique", "zone": [
+    [ 886, 253 ],
+    [ 920, 255 ],
+    [ 920, 259 ],
+    [ 886, 257 ] ] },
+  
+{ "name": "bois des portes", "zone": [
+    [ 474, 590 ],
+    [ 502, 588 ],
+    [ 502, 635 ],
+    [ 476, 638 ] ] },
+  
+{ "name": "place, sol", "zone": [
+    [ 640, 470 ],
+    [ 720, 450 ],
+    [ 780, 480 ],
+    [ 720, 500 ] ] },
+  
+{ "name": "ruelle, pavés à l’ombre", "zone": [
+    [ 318, 600 ],
+    [ 352, 600 ],
+    [ 362, 645 ],
+    [ 322, 645 ] ] },
+  
+{ "name": "ruelle, pavés au soleil", "zone": [
+    [ 325, 665 ],
+    [ 385, 665 ],
+    [ 385, 678 ],
+    [ 330, 678 ] ] },
+  
+{ "name": "chemin devant la maison de façade", "zone": [
+    [ 500, 662 ],
+    [ 560, 653 ],
+    [ 560, 664 ],
+    [ 505, 674 ] ] },
+  
+{ "name": "sentier, terre", "zone": [
+    [ 1040, 672 ],
+    [ 1062, 680 ],
+    [ 1100, 718 ],
+    [ 1085, 712 ] ] },
+  
+{ "name": "muret en arc", "zone": [
+    [ 690, 595 ],
+    [ 790, 572 ],
+    [ 790, 584 ],
+    [ 690, 605 ] ] },
+  
+{ "name": "mur en ruine", "zone": [
+    [ 855, 440 ],
+    [ 888, 450 ],
+    [ 888, 472 ],
+    [ 858, 462 ] ] },
+  
+{ "name": "arche, pierre", "zone": [
+    [ 1262, 680 ],
+    [ 1274, 678 ],
+    [ 1274, 708 ],
+    [ 1260, 710 ] ] },
+  
+{ "name": "arche, claveaux de brique", "zone": [
+    [ 1288, 618 ],
+    [ 1300, 610 ],
+    [ 1306, 620 ],
+    [ 1294, 630 ] ] },
+  
+{ "name": "rochers au soleil", "zone": [
+    [ 770, 605 ],
+    [ 840, 610 ],
+    [ 860, 655 ],
+    [ 800, 630 ] ] },
+  
+{ "name": "rochers à l’ombre", "zone": [
+    [ 960, 700 ],
+    [ 1010, 715 ],
+    [ 1005, 735 ],
+    [ 965, 725 ] ] },
+  
+{ "name": "grève", "zone": [
+    [ 1345, 745 ],
+    [ 1380, 755 ],
+    [ 1380, 768 ],
+    [ 1345, 768 ] ] },
+  
+{ "name": "arbres verts", "zone": [
+    [ 570, 470 ],
+    [ 620, 460 ],
+    [ 630, 490 ],
+    [ 580, 505 ] ] },
+  
+{ "name": "oliviers", "zone": [
+    [ 690, 530 ],
+    [ 730, 520 ],
+    [ 740, 545 ],
+    [ 700, 560 ] ] },
+  
+{ "name": "herbes hautes", "zone": [
+    [ 840, 700 ],
+    [ 890, 735 ],
+    [ 850, 760 ],
+    [ 810, 730 ] ] } ]
+}

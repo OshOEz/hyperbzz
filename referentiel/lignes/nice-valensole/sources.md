@@ -13,11 +13,13 @@ Données téléchargées le 2026-12-28, par la même fabrique, avec les mêmes f
 
 Les deux bouts sont les nœuds `nice` et `valensole` de `noeuds.json`, recopiés tels quels.
 
+La fin, depuis le km 163,7, a été redessinée le 2026-12-29 (choix de l'agent), pour rejoindre le nouveau bout de `lyon-valensole`. Aucun carreau n'a été fabriqué pour elle.
+
 ## Éditions et dates
 
-- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 507 carreaux.
-- **RGE ALTI**, par département, tous du 2024-02-02 : 04 dans 229 carreaux, 06 dans 226, 83 dans 125. Un carreau à cheval en cite plusieurs.
-- **MNH LiDAR HD**, par dalle, dans 503 carreaux : 2025-03-06 (173), 2025-03-13 (66), 2025-04-02 (226), 2025-06-20 (33), 2026-03-27 (5). Les quatre
+- **BD TOPO**, 2026-09-15, et **RPG 2025**, publié le 2026-09-29, dans les 516 carreaux.
+- **RGE ALTI**, par département, tous du 2024-02-02 : 04 dans 238 carreaux, 06 dans 226, 83 dans 125. Un carreau à cheval en cite plusieurs.
+- **MNH LiDAR HD**, par dalle, dans 512 carreaux : 2025-03-06 (173), 2025-03-13 (66), 2025-04-02 (235), 2025-06-20 (33), 2026-03-27 (5). Les quatre
   autres, `1042_6295`, `1043_6296`, `1044_6296` et `1045_6296`, sont presque tout entiers dans la mer, au large de Nice, et n'en citent aucun.
 - **Relief lointain**, RGE ALTI. En plus du 04, du 06 et du 83 : 13, le 2022-12-16 ; 05, 26 et 84, le 2024-01-15.
 
@@ -44,7 +46,7 @@ Nulle part les deux modèles ne manquent ensemble. La fabrique n'a pas cherché 
 
 ## Carreaux
 
-507 carreaux, dont 492 nouveaux, et 93 carrés lointains, dont 40 nouveaux. Les autres, inchangés, étaient déjà dans `dev` : les 15 carreaux partagés sont
+516 carreaux, dont 492 fabriqués pour cette route, et 94 carrés lointains, dont 40. Les autres sont inchangés : les 24 carreaux partagés sont
 autour de Valensole, avec `lyon-valensole`, `sisteron-valensole` et `toulon-valensole`.
 
 ## Corrections
