@@ -295,7 +295,10 @@ node tuiles.mjs village-vosges-auberge.glb      village-vosges-auberge.glb      
 node tuiles.mjs village-vosges-manoir.glb       village-vosges-manoir.glb       104,72,56,0,1,1.15
 node tuiles.mjs village-vosges-maison-haute.glb village-vosges-maison-haute.glb 112,80,58,0,1,1.1
 node tuiles.mjs village-vosges-maison.glb       village-vosges-maison.glb       74,58,50,0,1,1.2
+node tuiles.mjs --thatch village-vosges-tour.glb village-vosges-tour.glb 84,95,109,0,1,1.15,0.66
 ```
+
+La dernière rend à la tour son ardoise gris-bleu : elle sortait brune. `0.66` ne prend que ce qui est au-dessus des deux tiers de la hauteur, pour laisser le grès.
 
 Ceux de la Porte des Étangs, avec les mêmes réglages ; `--brick` recolore les murs de brique de la maison :
 
