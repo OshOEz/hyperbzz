@@ -1,5 +1,5 @@
 [
-  { "id": "le-mans", "s": 0, "name": "Plantagenêt-de-Cire", "place": "Le Mans", "kind": "stilts" },
+  { "id": "le-mans", "s": 0, "name": "Plantagenêt-de-Cire", "place": "Le Mans", "kind": "air" },
   { "id": "teloche", "s": 23560, "name": "Rhonne-au-Miel", "place": "Teloché", "kind": "clearing" },
   { "id": "saint-vincent-du-lorouer", "s": 44880, "name": "Chênes-au-Nectar", "place": "Saint-Vincent-du-Lorouër", "kind": "canopy" },
   { "id": "marcon", "s": 69480, "name": "Varennes-aux-Essaims", "place": "Marçon", "kind": "barge" },

@@ -92,21 +92,24 @@ autre. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 | Pire vue | Valeur | Où |
 |---|---|---|
 | Triangles | 390 924 | km 126,1, carreau `431_6714`, ordinateur : Angers, vers la Doutre |
-| Appels de dessin | 134 | km 0, carreau `355_6689`, ordinateur et téléphone couché : le départ, avec le village de Nantes. Ensuite 126, au km 26,4 |
+| Appels de dessin | 133 | km 0, carreau `355_6689`, ordinateur et téléphone couché : le départ, avec le village de Nantes sur les toits, recompté de 50 m en 50 m jusqu'au km 1,5. Ensuite 126, au km 26,4 |
 | Triangles, pendant un changement de niveau | 364 306 | km 125,9, carreau `431_6714`, téléphone couché |
 
 ## Les gares
 
 Six villages pour 127 km, tous les 17,0 à 24,9 km ; le tableau est dans la feuille de route. `node outils/villages.mjs nantes-angers --controle` : « 6 villages, every check holds », sans aucune
-note. `planchers.mjs` : « free » partout ; de 158 à 271 boîtes, sous les 280 voulues.
+note. `planchers.mjs` : « free » partout ; de 158 à 271 boîtes, sous les 280 voulues, sauf Nantes : 302, pour 320 permises.
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
-| Obtenu | 3 (50 %) | 2 (33 %) | 1 (17 %) | deux fois | 5 |
+| Obtenu | 2 (33 %) | 3 (50 %) | 1 (17 %) | deux fois | 5 |
 | Fourchette, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | trois au moins |
 
-- **Dans l'ordre** : clairière, barge, dans les arbres, en l'air, sur pilotis, dans les arbres. Jamais de grand mât.
-- **Un seul écart** à la proposition de l'outil : dans les arbres au lieu d'une clairière, à la corniche angevine.
+- **Dans l'ordre** : sur les toits, barge, dans les arbres, en l'air, sur pilotis, dans les arbres. Jamais de grand mât.
+- **Deux écarts** à la proposition de l'outil, un de plus que le cahier ne le permet : dans les arbres au lieu d'une clairière, à la corniche angevine ; sur les toits au lieu d'une clairière, à Nantes.
+- **À Nantes, le village est passé de la clairière aux toits.** Vu dans le jeu, à l'arrêt la caméra était dans le tablier d'une passerelle pour piétons : on ne voyait ni l'abeille ni une maison. C'est un
+  nœud, sa place est fixe. En corniche des maisons entrent dans les toits ; sur pilotis il reste 11 m sans passerelle entre la tour et le quai. Sur les toits, la vue est dégagée ; revu dans le jeu.
+  Un défaut reste, celui du dessin des passerelles dans le moteur : elle fait 30 m, et un vide d'environ 7 m la sépare du quai au départ.
 - **Ce qui n'a pas tenu** : un village en corniche sur la corniche angevine. Dix-sept places essayées, du km 102,58 au km 103,76 : à chacune, l'auberge ou des maisons entrent dans les arbres. Le contrôle du
   dépôt ne le voit pas, `planchers.mjs` si. Même résultat au cirque de Courossé, à sept places.
 - **Les nœuds de Nantes et d'Angers n'étaient pas dans `noeuds-villages.json`** le 2026-12-30. Leurs `id`, noms et communes sont donc inventés ici, comme le cahier le demande (7.4) : `nantes`,
@@ -115,8 +118,8 @@ note. `planchers.mjs` : « free » partout ; de 158 à 271 boîtes, sous les 280
 - **Les grandes routes** : aucune gare à moins de 300 m d'une route à deux chaussées, sauf le bout, à Angers. Le nœud d'Angers est à 83 m d'une voie « de type autoroutier », sur la berge de la Maine.
   On n'y dort pas ici, mais `angers-tours` y aura sa première gare, contre la règle des 100 m : à trancher par l'agent principal.
 - **Les noms** : aucun n'est déjà pris dans les arbres des routes voisines ni dans le fichier des nœuds. L'absence d'un lieu réel du même nom n'a pas été cherchée.
-- **Vues de dessus, toutes regardées** : rien de mal posé. À Nantes, les maisons tiennent entre la rue et les douves, et l'emplacement de l'emblème touche le bord de la rue. À la corniche, la
-  passerelle fait 16 m et deux maisons sont à l'écart.
+- **Vus dans le jeu**, à la descente, à l'arrêt et de dehors : les six villages et la gare d'arrivée, à Angers.
+- **Vues de dessus, toutes regardées** : rien de mal posé. À la corniche, la passerelle fait 16 m et deux maisons sont à l'écart.
 - **La ligne pour `SOURCES.md`** : « `nantes-angers/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - **Aucune sorte neuve** proposée, aucun emblème.
 
@@ -160,7 +163,6 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
 - Le budget ne compte que la vue habituelle, tous les 100 m : une pointe entre deux points peut échapper, et les vues tournées n'ont pas été comptées.
-- Les villages n'ont été vus que de dessus, pas dans le jeu.
 - Deux séries d'images de recherche ont signalé un problème dont le message n'a pas été relu ; une image incomplète a été reprise. Les six images gardées sont sans erreur de console.
 - Le rocher de Saint-Offange, la tour d'Oudon et l'abbatiale de Saint-Florent ne se reconnaissent pas à coup sûr dans les images.
 - Les images sont en rendu logiciel, de jour : ni nuit, ni pluie.

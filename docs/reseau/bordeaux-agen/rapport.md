@@ -150,12 +150,13 @@ Neuf villages d'abeilles et l'arrivée à Agen, dans `villages.json` ; leurs pla
 
 - **Répartition** : quatre villages en bas (44 %), quatre entre deux (44 %), un en l'air (11 %) ; six sortes différentes, aucune plus de deux fois (22 %). Tout est dans la
   fourchette, sans phrase d'écart. Aucun `mast`. Avec cette ligne, le réseau de cet arbre est à 47 %, 40 % et 13 %.
-- **Écarts** : 23,8 ; 21,2 ; 20,6 ; 20,0 ; 23,9 ; 18,9 ; 17,0 ; 18,9 ; 20,4 km.
+- **Écarts** : 23,8 ; 21,2 ; 20,5 ; 20,1 ; 23,9 ; 18,9 ; 17,0 ; 18,9 ; 20,4 km.
 - **Un écart à la proposition de l'outil** : `roofs` à Meilhan au lieu de `clearing`. L'outil arrivait à trois `clearing` sur neuf, au-delà de la règle, et Meilhan est un bourg serré.
 - **Les planchers** (`planchers.mjs`) : « free » partout, aucun dans un arbre ni dans un toit. De 158 à 278 boîtes par village, toujours sous 280 ; le plus chargé est
   Mas-des-Alvéoles. Pech-du-Dard, en l'air, n'a que trois maisons, et Auvignon-en-Cire six ; les autres en ont sept.
-- **Les neuf vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Écluse-au-Nectar, le quai est sur la berge et le village sur la Garonne : la passerelle fait 18 m et enjambe
-  un filet d'eau et une langue de terre. À Vieux-Fort-aux-Essaims, la route du fleuve passe à 5 m du quai, et le tube la croise.
+- **Les neuf vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Vieux-Fort-aux-Essaims, la route du fleuve passe à 5 m du quai, et le tube la croise.
+- **Vus dans le jeu** le 2026-12-30, les neuf et l'arrivée : à la descente, à l'arrêt et du dehors. À Écluse-au-Nectar, l'eau des carreaux montait de 2,4 m sous la barge : la moitié du pont était noyée, et la potence tenait seule, à 18 m du quai. Le
+  village a reculé de 80 m, du mètre 65 560 au mètre 65 480 : l'eau y est plate, le pont est sec et la potence touche le quai.
 - **Les grandes routes** : aucune gare à moins de 100 m d'une autoroute. Une seule est à moins de 100 m d'une route à deux chaussées : **Bordeaux**, à 48 m du quai. C'est le nœud, qui ne bouge
   pas. L'arrivée à Agen est à plus de 600 m.
 - **Pour les routes voisines** : le dernier village est un `canopy` et `agen-toulouse` commence par un `barge` : jamais deux fois la même sorte. Une route qui arrivera à Bordeaux ne devra
@@ -187,7 +188,6 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- Les villages n'ont pas été vus dans le jeu, à l'arrêt : seulement de dessus, et par `planchers.mjs`.
 - Le pont-canal d'Agen n'a pas été vu : la dernière image part du km 183,6.
 - Les images sont de jour, sans nuit ni pluie, prises sur une machine chargée : leurs temps d'image ne disent rien d'un téléphone.
 - Les détails de monuments dits de mémoire sont listés à la fin de la feuille de route.

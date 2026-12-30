@@ -127,7 +127,7 @@ Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées p
 | 18,4 | Garonne-en-Essaim | Saint-Nicolas-de-la-Balerme | `stilts` | `barge` | Sur le fleuve, juste avant le château Saint-Philippe |
 | 34,1 | À-Pic-au-Miel | Auvillar | `air` | `stilts`, `barge`, `canopy`, `ledge` | Suspendu devant l'à-pic du village perché, le fleuve à gauche |
 | 51,2 | Chasselas-au-Nectar | Moissac | `roofs` | `clearing` | Sur les toits de la vieille ville, 300 m avant l'abbatiale |
-| 66,3 | Tarn-en-Propolis | Lafrançaise | `barge` | `stilts` | Sur le Tarn, au pied de la hauteur de Lafrançaise |
+| 66,7 | Tarn-en-Propolis | Lafrançaise | `barge` | `stilts`, `air` | Sur le Tarn, au pied de la hauteur de Lafrançaise. À 66,3, la potence tenait seule, à 6 m du quai |
 | 82,2 | Pont-Vieux-au-Pollen | Montauban | `canopy` | `roofs` | Dans les arbres sous la vieille ville, entre le pont Vieux et la cathédrale |
 | 97,5 | Pente-d’Eau-au-Miel | Montech | `roofs` | `clearing` | Sur un grand toit isolé de la plaine, 2 km après la pente d'eau |
 | 112,5 | Ramier-aux-Butineuses | Verdun-sur-Garonne | `stilts` | `barge`, `canopy` | Au bord du fleuve et de ses bois, après le bourg |
@@ -139,7 +139,8 @@ Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées p
 | Obtenu | 44 % (4) | 44 % (4) | 11 % (1) | deux fois, 22 % | 5 |
 | Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
 
-- **Un seul écart à la proposition de l'outil** : à Montech, `roofs` au lieu de `clearing`. Avec la clairière, la route aurait 56 % de villages en bas et 33 % entre deux, hors de la fourchette.
+- **Deux écarts à la proposition de l'outil**, un de plus que le cahier ne le permet : à Montech, `roofs` au lieu de `clearing` ; à Merville, `canopy` au lieu de `clearing`. Avec les deux clairières, la route
+  aurait 67 % de villages en bas et 22 % entre deux, hors de la fourchette. L'écart de Merville est apparu quand la barge de Lafrançaise a avancé ; le village, lui, n'a pas changé.
 - **Neuf villages, pour six au moins** : un de plus à chaque ville de brique et au bord du fleuve. Les écarts vont de 15,0 à 20,2 km.
 - **Les voisins** : `toulouse-carcassonne` commence par des pilotis, et cette route finit dans les arbres. `bordeaux-agen`, pas encore pourvue, ne doit pas finir par une barge.
 

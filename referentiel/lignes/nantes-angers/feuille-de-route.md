@@ -47,11 +47,11 @@ qui tourne ainsi. Aucun demi-tour, aucune épingle.
 
 ## Les gares et les villages d'abeilles
 
-Six villages, donc six écarts, de 17,0 à 24,9 km. Cinq sortes différentes, celles que propose `outils/villages.mjs`, sauf une. Les places et les noms sont un choix de l'agent.
+Six villages, donc six écarts, de 17,0 à 24,9 km. Cinq sortes différentes, celles que propose `outils/villages.mjs`, sauf deux. Les places et les noms sont un choix de l'agent.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
-| 0 | Hermine-de-Cire | Nantes | clairière | sur pilotis, sur les toits, en corniche, en l'air | Le nœud : au pied du château des ducs de Bretagne, au bord des douves. L'hermine est l'emblème de la Bretagne |
+| 0 | Hermine-de-Cire | Nantes | sur les toits | clairière, sur pilotis, en corniche, en l'air | Le nœud : sur les toits, face au château des ducs de Bretagne et à ses douves. L'hermine est l'emblème de la Bretagne |
 | 17,4 | Roselière-au-Miel | Haute-Goulaine | barge | sur pilotis, en l'air | Sur le marais de Goulaine, 500 m après le château |
 | 38,6 | Vis-à-Vis-de-Miel | Orée d'Anjou | dans les arbres | en l'air | Dans les bois de l'éperon de Champtoceaux, 72 m de dénivelé à 150 m à la ronde, face à la tour d'Oudon |
 | 61,4 | Cirque-aux-Butineuses | Montrevault-sur-Èvre | en l'air | clairière, dans les arbres, en corniche | Suspendu au-dessus de l'Èvre, 200 m après le cirque de Courossé. La rivière sépare deux communes : Montrevault-sur-Èvre et Mauges-sur-Loire |
@@ -61,11 +61,12 @@ Six villages, donc six écarts, de 17,0 à 24,9 km. Cinq sortes différentes, ce
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
-| Obtenu | 3, soit 50 % | 2, soit 33 % | 1, soit 17 % | deux fois | 5 |
+| Obtenu | 2, soit 33 % | 3, soit 50 % | 1, soit 17 % | deux fois | 5 |
 | Fourchette, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | trois au moins |
 
-**Le seul écart à la proposition de l'outil** : à la corniche, il propose une clairière. Le village est dans les arbres, pour rester un village de hauteur sur le plus beau balcon
-de la route, et pour ne pas mettre quatre villages sur six au ras du sol. La corniche elle-même, essayée à dix-sept endroits, ne tient nulle part : l'auberge ou des maisons entrent dans les arbres.
+**Deux écarts à la proposition de l'outil**, un de plus que le cahier ne le permet. À Nantes, il propose une clairière, mais à l'arrêt une passerelle pour piétons passait devant l'abeille et cachait tout
+le village ; le nœud ne bouge pas, seule la sorte pouvait changer. À la corniche, il propose aussi une clairière. Le village est dans les arbres, pour rester un village de hauteur sur le plus beau balcon
+de la route, et pour garder trois villages entre sol et ciel. La corniche elle-même, essayée à dix-sept endroits, ne tient nulle part : l'auberge ou des maisons entrent dans les arbres.
 
 Saint-Florent-le-Vieil (km 71,8) et Béhuard (km 109,9) n'ont pas de village : ils sont à moins de 15 km de Courossé et de la corniche.
 
