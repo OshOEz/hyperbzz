@@ -127,7 +127,7 @@ Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées p
 | 18,4 | Garonne-en-Essaim | Saint-Nicolas-de-la-Balerme | `stilts` | `barge` | Sur le fleuve, juste avant le château Saint-Philippe |
 | 34,1 | À-Pic-au-Miel | Auvillar | `air` | `stilts`, `barge`, `canopy`, `ledge` | Suspendu devant l'à-pic du village perché, le fleuve à gauche |
 | 51,2 | Chasselas-au-Nectar | Moissac | `roofs` | `clearing` | Sur les toits de la vieille ville, 300 m avant l'abbatiale |
-| 66,3 | Tarn-en-Propolis | Lafrançaise | `barge` | `stilts` | Sur le Tarn, au pied de la hauteur de Lafrançaise |
+| 66,7 | Tarn-en-Propolis | Lafrançaise | `barge` | `stilts`, `air` | Sur le Tarn, au pied de la hauteur de Lafrançaise. À 66,3, la potence tenait seule, à 6 m du quai |
 | 82,2 | Pont-Vieux-au-Pollen | Montauban | `canopy` | `roofs` | Dans les arbres sous la vieille ville, entre le pont Vieux et la cathédrale |
 | 97,5 | Pente-d’Eau-au-Miel | Montech | `roofs` | `clearing` | Sur un grand toit isolé de la plaine, 2 km après la pente d'eau |
 | 112,5 | Ramier-aux-Butineuses | Verdun-sur-Garonne | `stilts` | `barge`, `canopy` | Au bord du fleuve et de ses bois, après le bourg |

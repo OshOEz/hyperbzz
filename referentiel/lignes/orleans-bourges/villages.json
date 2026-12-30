@@ -2,7 +2,7 @@
   { "id": "orleans", "s": 0, "name": "Vinaigre-au-Miel", "place": "Orléans", "kind": "barge" },
   { "id": "sandillon", "s": 16360, "name": "Levée-des-Butineuses", "place": "Sandillon", "kind": "clearing" },
   { "id": "chateauneuf-sur-loire", "s": 31380, "name": "Mariniers-de-Propolis", "place": "Châteauneuf-sur-Loire", "kind": "roofs" },
-  { "id": "sully", "s": 49640, "name": "Charpente-de-Cire", "place": "Sully-sur-Loire", "kind": "stilts" },
+  { "id": "sully", "s": 49480, "name": "Charpente-de-Cire", "place": "Sully-sur-Loire", "kind": "stilts" },
   { "id": "cerdon", "s": 73820, "name": "Abeille-en-Sologne", "place": "Cerdon", "kind": "canopy" },
   { "id": "aubigny", "s": 92820, "name": "Chardon-au-Nectar", "place": "Aubigny-sur-Nère", "kind": "roofs" },
   { "id": "la-chapelle-d-angillon", "s": 113320, "name": "Angillon-sur-Nectar", "place": "La Chapelle-d'Angillon", "kind": "barge" },

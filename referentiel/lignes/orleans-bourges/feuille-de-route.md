@@ -130,14 +130,14 @@ Huit villages d'abeilles, puis l'arrivée. Ce sont des choix de l'agent, noms co
 | 0 | Vinaigre-au-Miel | Orléans | `barge` | `stilts`, `air` | Sur la Loire, au départ du pont Royal. Un pont à deux chaussées passe à 4 m de la ligne : le nœud est imposé |
 | 16,4 | Levée-des-Butineuses | Sandillon | `clearing` | `canopy`, `air` | Dans un pré du Val, 400 m avant la Loire et la boucle de Bou ; le nom vient des digues du fleuve, qu'on appelle des levées |
 | 31,4 | Mariniers-de-Propolis | Châteauneuf-sur-Loire | `roofs` | `clearing`, `canopy`, `air` | Sur les toits voisins du château, 80 m après lui ; le nom vient des bateliers de la Loire |
-| 49,6 | Charpente-de-Cire | Sully-sur-Loire | `stilts` | `clearing`, `ledge`, `air` | Sur pilotis dans les douves, 60 m avant le château ; le nom vient de sa grande charpente |
+| 49,5 | Charpente-de-Cire | Sully-sur-Loire | `stilts` | `barge`, `air` | Sur pilotis dans la Loire, 220 m avant le château. À 49,6, dans les douves, une passerelle pour piétons traversait l'auberge et la tour ; le nom vient de sa grande charpente |
 | 73,8 | Abeille-en-Sologne | Cerdon | `canopy` | `air` | Dans les arbres du Surget, 200 m avant le château de l'Abeille |
 | 92,8 | Chardon-au-Nectar | Aubigny-sur-Nère | `roofs` | `clearing`, `canopy`, `air` | Sur les toits, 200 m après le château des Stuarts ; le chardon est la fleur de l'Écosse, et les abeilles l'aiment |
 | 113,3 | Angillon-sur-Nectar | La Chapelle-d'Angillon | `barge` | `stilts`, `air` | Sur l'étang, 100 m avant le château de Béthune |
 | 129,2 | Salon-des-Essaims | Menetou-Salon | `air` | `clearing`, `canopy` | Suspendu à 30 m au-dessus du parc, 100 m avant le château ; le nom joue sur celui de Menetou-Salon |
 | 151,4 | Vitrail-de-Miel | Bourges | arrivée | | La place Étienne-Dolet ; premier village de `bourges-moulins` |
 
-Les écarts entre deux villages : 16,4 ; 15 ; 18,3 ; 24,2 ; 19 ; 20,5 ; 15,9 ; 22,2 km. La règle permet de sept à dix villages : avec huit, chacun a son lieu, et l'Abeille aussi.
+Les écarts entre deux villages : 16,4 ; 15 ; 18,1 ; 24,3 ; 19 ; 20,5 ; 15,9 ; 22,2 km. La règle permet de sept à dix villages : avec huit, chacun a son lieu, et l'Abeille aussi.
 
 | | Obtenu | Fourchette, pour 8 villages et plus |
 |---|---|---|
