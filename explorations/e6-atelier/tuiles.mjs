@@ -4,14 +4,15 @@
 // --slate, first: the slates instead, what looks up and is no warmer than grey; Meshy brings them out almost black.
 // --brick, first: the brick walls instead, what stands upright and is redder than stone.
 // --slate-walls: the slates of the walls as well, but not their pale stones. --thatch: grey-brown thatch. --paint: red woodwork, shutters and doors, whichever way it looks; after the tiles, or it takes them too.
-import { NodeIO } from '@gltf-transform/core';
+// --glazed: the yellow tiles of a glazed roof alone, that the sun of the game turns to salmon. It also takes a building already lightened: its texture then stays in WebP.
+import { NodeIO, VertexLayout } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import sharp from 'sharp';
 
 const mode = process.argv[2].startsWith('--') ? process.argv[2] : '', [input, output, ...roofs] = process.argv.slice(mode ? 3 : 2);
-const wanted = { '': (r, g) => r > 1.3 * g, '--slate': (r, g, b) => r <= 1.05 * b, '--slate-walls': (r, g, b) => r <= 1.05 * b && g < 100, '--thatch': (r, g) => r > 1.08 * g, '--paint': (r, g) => r > 2.2 * g, '--brick': (r, g) => r > 1.3 * g }[mode], anyWay = mode === '--slate-walls' || mode === '--paint';
+const wanted = { '': (r, g) => r > 1.3 * g, '--slate': (r, g, b) => r <= 1.05 * b, '--slate-walls': (r, g, b) => r <= 1.05 * b && g < 100, '--thatch': (r, g) => r > 1.08 * g, '--paint': (r, g) => r > 2.2 * g, '--brick': (r, g) => r > 1.3 * g, '--glazed': (r, g, b) => g > 0.55 * r && r > 2 * b && r > 90 }[mode], anyWay = mode === '--slate-walls' || mode === '--paint';
 if (!wanted || !roofs.length || roofs.some((roof) => ![5, 6].includes(roof.split(',').length) || roof.split(',').some((v) => v === '' || Number.isNaN(Number(v))))) throw new Error('arguments : voir le début du fichier');
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], texture = prim.getMaterial().getBaseColorTexture();
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE), doc = await io.read(input), prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], texture = prim.getMaterial().getBaseColorTexture();
 const p = prim.getAttribute('POSITION'), uv = prim.getAttribute('TEXCOORD_0'), ids = prim.getIndices().getArray(), { data, info: { width: w, height: h } } = await sharp(texture.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const left = p.getMin([])[0], wide = p.getMax([])[0] - left;
 for (const roof of roofs) {
@@ -32,6 +33,6 @@ for (const roof of roofs) {
   tiles.forEach((on, i) => { if (on) gain.forEach((k, j) => { data[i * 3 + j] = Math.max(0, Math.min(255, want[j] + (data[i * 3 + j] * k - want[j]) * contrast)); }); });
   console.log(`${input} : tuiles ${sum.map((v) => Math.round(v / n))} -> ${want}, ${(n / w / h * 100).toFixed(1)} % de la texture`);
 }
-const { xmp } = await sharp(texture.getImage()).metadata(); let image = sharp(data, { raw: { width: w, height: h, channels: 3 } }).png(); if (xmp) image = image.withXmp(xmp.toString('utf8'));
-texture.setImage(await image.toBuffer()).setMimeType('image/png');
+const { xmp } = await sharp(texture.getImage()).metadata(), webp = texture.getMimeType() === 'image/webp'; let image = sharp(data, { raw: { width: w, height: h, channels: 3 } }); image = webp ? image.webp({ quality: 88, smartSubsample: true }) : image.png(); if (xmp) image = image.withXmp(xmp.toString('utf8'));
+texture.setImage(await image.toBuffer()).setMimeType(webp ? 'image/webp' : 'image/png');
 await io.write(output, doc);

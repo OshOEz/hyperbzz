@@ -127,15 +127,16 @@ et les raisons sont dans `feuille-de-route.md`.
 | 72,4 | Haute-Plaine-au-Miel | Séranon | `clearing` |
 | 94,1 | Roc-aux-Essaims | Castellane | `canopy` |
 | 113,2 | Canyon-au-Nectar | Rougon | `air` |
-| 133,4 | Turquoise-au-Miel | Aiguines | `barge` |
-| 148,4 | Colostre-en-Cire | Roumoules | `clearing` |
+| 135,2 | Turquoise-au-Miel | Aiguines | `stilts` |
+| 150,3 | Colostre-en-Cire | Roumoules | `clearing` |
 
-- **Répartition** : en bas 44 %, entre deux 44 %, en l'air 11 %, six sortes différentes. **Un seul écart à la règle** : trois villages dans les arbres (Nice, Saint-Cézaire, Castellane), pour
+- **Répartition** : en bas 44 %, entre deux 44 %, en l'air 11 %, cinq sortes différentes. **Un seul écart à la règle** : trois villages dans les arbres (Nice, Saint-Cézaire, Castellane), pour
   deux au plus. La phrase « Écart canopy » de la feuille de route dit pourquoi. Le réseau avec cette ligne : 47, 40 et 14 %.
 - **Pourquoi pas une corniche** à Saint-Cézaire ou à Castellane, où le sol la permet : aux treize endroits essayés près des deux gares, elle met de trois maisons à tout le village dans des arbres qui les
   dépassent de 8 à 25 m. L'outil ne le voit pas, car la sorte `ledge` ne regarde pas les arbres.
 - **Deux écarts avec la proposition de l'outil**, un de plus que le cahier ne le permet : les toits à Grasse au lieu de la corniche, les arbres à Nice au lieu de la clairière. Sa proposition entière
   sortait de la règle en trois points ; celle-ci, en un seul. Les raisons sont dans la feuille de route.
+- **À Turquoise-au-Miel et à Colostre-en-Cire, les gares ont avancé** de 1,78 et 1,86 km le 2026-12-30, pour Les Terrasses du Parfum ([fiche](../../villages/19-calanque.md)) ; le radeau est devenu des pilotis.
 - **Plus aucun plancher dans un arbre ni dans un toit**, vérifié place par place aux neuf villages. À Séranon, la corniche du km 73,7 en avait ; la gare est passée dans un pré du km 72,4, 200 m après
   Notre-Dame de Gratemoine. Moustiers n'a pas de gare, à 6 km du lac ; Gourdon non plus, trop près de Grasse.
 - **Les neuf vues de dessus ont été regardées** : aucun plancher mal posé. Les moins fournis sont Essence-de-Pollen (3 maisons, avec une passerelle de 30 m), Canyon-au-Nectar (3) et

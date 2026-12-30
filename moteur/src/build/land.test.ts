@@ -68,6 +68,11 @@ test('levels: each one is flat, the last of the list wins, and its fade makes a 
   near(at(0, 20), 3, 0.15); near(at(0, 15), 6 * 0.84375, 0.15); // a hill is round
   near(at(0, 31), 0); near(at(60, 60), 0);
 });
+test('`crags`: the edge of a level is cut in upright blocks, that go no further than they say, and the level itself stays flat', () => {
+  const level = { up: 8, line: box(0, 0, 40, 40), fade: 2 }, at = heights(village({ levels: [{ ...level, crags: 2 }] })), plainly = heights(village({ levels: [level] })), along = Array.from({ length: 60 }, (_, i) => i / 2 - 15);
+  for (const v of along) { near(at(v, 0), 8); near(at(24.6, v), 0); } // 1.8 times what they stand back from the line, then at most their own 2 m and the fade before it
+  const face = along.map(v => at(21, v)); assert.ok(along.every(v => Math.abs(plainly(21, v) - plainly(21, 0)) < 0.6)); assert.ok(Math.max(...face) - Math.min(...face) > 5, `${face}`);
+});
 test('a way climbs from point to point, as wide as it is said to be', () => {
   const at = heights(village({ levels: [{ way: [[0, 10, 0], [0, 0, 4], [10, 0, 4]], size: 3, fade: 0.5 }] }));
   near(at(0, 5), 2); near(at(1.2, 5), 2); near(at(0, 0), 4); near(at(8, 1), 4); near(at(3, 5), 0); near(at(8, -3), 0);
@@ -223,4 +228,15 @@ test('`cleared` takes the real woods from inside its outlines, however far from 
   const wood: P[] = [[0, 0], [1000, 0], [1000, 1000], [0, 1000]].map(([x, y]) => [500_000 + x, 6_500_000 + y]), tile: Tile = { ...plain(), woods: [{ kind: 'Forêt', rings: [wood], trees: 1000 }] as unknown as Tile['woods'] };
   const size = (land: Partial<NonNullable<Decor['land']>>) => landed(tile, [village({ line: box(0, 0, 20, 20), ...land })]).woods.reduce((sum, { rings }) => sum + rings.reduce((all, ring) => all + Math.abs(ShapeUtils.area(ring.map(([x, y]) => new Vector2(x, y)))), 0), 0);
   near(size({}) - size({ cleared: [box(200, 200, 100, 50)] }), 5000, 1); near(size({ cleared: [] }), size({}), 1);
+});
+test('foam runs where the ground of a village comes out of its water, on the water and nowhere else', () => {
+  const decor = village({ levels: [{ up: -3, line: box(0, 0, 40, 40), fade: 2 }] }, { dressing: [{ kind: 'foam', up: -1, size: 1, line: box(0, 0, 60, 60) }] }), ground = groundOf(plain(), [decor]), { position: p, uv } = dress(decor, ground, []).meshes.earth!, [x0, z0] = localAt(decor, ground, [0, 0]);
+  assert.ok(p.length / 9 > 200);
+  for (let i = 0; i < p.length / 3; i++) { near(p[3 * i + 1], 99.05, 0.01); const far = Math.max(Math.abs(p[3 * i] - x0), Math.abs(p[3 * i + 2] - z0)); assert.ok(far > 19.5 && far < 22, `${far} m`); if (uv![2 * i]) assert.ok(far > 21, `${far} m, on the rock side`); } // the water meets the bank 21.3 m from the middle
+  for (let i = 0; i < p.length; i += 9) assert.ok((p[i + 5] - p[i + 2]) * (p[i + 6] - p[i]) - (p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) > 0, 'seen from above');
+});
+test('an upright block stands as high as it says, about as wide as its `size`, and goes down into the water', () => {
+  const decor = village({ levels: [{ up: -4, line: box(0, 0, 40, 40), fade: 1 }] }, { dressing: [{ kind: 'crag', up: -1, size: 3, spots: [[0, 0, 6]] }] }), ground = groundOf(plain(), [decor]), { position: p, uv } = dress(decor, ground, []).meshes.soil!, rock = Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => uv![2 * i] < 0);
+  const range = (k: number) => { const all = rock.map(i => p[3 * i + k]); return [Math.min(...all), Math.max(...all)]; }, [low, high] = range(1);
+  near(high, 105, 0.8); assert.ok(low < 96, `${low} m`); for (const k of [0, 2]) { const [a, b] = range(k); assert.ok(b - a > 1.8 && b - a < 5, `${b - a} m`); }
 });
