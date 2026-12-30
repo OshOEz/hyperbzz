@@ -72,7 +72,7 @@ La route a environ 7 km de reste avant la longueur permise.
 
 ## Les gares et les villages d'abeilles
 
-Seize villages, donc seize écarts, de 16,1 à 24,7 km. Sept sortes différentes. Les places et les noms sont un choix de l'agent, sauf les deux noms des nœuds, fixés pour tout le réseau.
+Seize villages, donc seize écarts, de 16,2 à 24,7 km. Sept sortes différentes. Les places et les noms sont un choix de l'agent, sauf les deux noms des nœuds, fixés pour tout le réseau.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
@@ -86,12 +86,12 @@ Seize villages, donc seize écarts, de 16,1 à 24,7 km. Sept sortes différentes
 | 143,3 | Menhir-de-Miel | Mellionnec | en l'air | clairière, sur pilotis, dans les arbres, en corniche | Suspendu au flanc de la vallée du Doré, 100 m après le menhir d'Hacadour ; le sol tombe de 46 m tout près |
 | 161,8 | Vallée-Noyée-de-Miel | Saint-Aignan | sur pilotis | barge, en l'air | Au milieu du lac de Guerlédan, entre ses deux versants de forêt |
 | 185,2 | Grosses-Tours-au-Pollen | Pontivy | sur les toits | clairière, en l'air | Sur les toits de Pontivy, devant les tours rondes du château des Rohan |
-| 208,5 | Bonne-Rencontre-des-Essaims | Rohan | sur pilotis | dans les arbres, en l'air | Sur l'Oust, juste après la chapelle Notre-Dame de Bonne-Encontre |
+| 208,5 | Bonne-Rencontre-des-Essaims | Rohan | sur pilotis | en l'air | Sur l'Oust, juste après la chapelle Notre-Dame de Bonne-Encontre |
 | 231,4 | Roncier-de-Miel | Josselin | sur les toits | clairière, sur pilotis, en l'air | Sur un toit de la rive droite, 100 m avant le château. Le nom vient de la basilique, Notre-Dame du Roncier |
 | 248,6 | Étang-Ducal-au-Nectar | Ploërmel | barge | sur pilotis, en l'air | Sur l'étang au Duc |
 | 272,7 | Brocéliande-au-Miel | Paimpont | dans les arbres | clairière, en l'air | Dans les arbres de la rive, avec l'étang et l'abbaye de Paimpont 300 m devant soi |
 | 294,8 | Schiste-Rouge-au-Miel | Iffendic | en l'air | clairière, dans les arbres | Au bord du plateau, 2 km après l'étang de Trémelin, là où le sol tombe de 40 m vers le Meu |
-| 311 | Bourdon-sur-Meu | Mordelles | sur pilotis | clairière, en l'air | Sur le Meu, 150 m après le château d'Artois |
+| 311 | Bourdon-sur-Meu | Mordelles | sur pilotis | clairière, sur les toits, dans les arbres, en l'air | Sur le Meu, 200 m après le château d'Artois |
 | 329,8 | Pans-de-Bois-au-Pollen | Rennes | le bout : on n'y dort pas | — | Le nœud : la place du Parlement |
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
