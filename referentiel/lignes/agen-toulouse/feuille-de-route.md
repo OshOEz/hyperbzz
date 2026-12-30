@@ -79,8 +79,8 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 88,4 | Château de Scorbiac | 296 m | Le château, au sud du canal |
 | 91,4 | Église de Lacourt-Saint-Pierre | 139 m | Le village au bord du canal, avant l'autoroute et la forêt |
 | 102,2 | Île Saint-Cassian | 243 m | L'île, à l'arrivée sur la Garonne |
-| 106 | Église de Mas-Grenier | 117 m | Le village entre le coteau et les bois du fleuve |
-| 106,8 | Abbaye Saint-Pierre de Mas-Grenier | 275 m | L'abbaye, au bord du vallon du Lambon |
+| 106 | Église de Mas-Grenier | 129 m | Le village entre le coteau et les bois du fleuve |
+| 106,8 | Abbaye Saint-Pierre de Mas-Grenier | 289 m | L'abbaye, au bord du vallon du Lambon |
 | 109,8 | Île de Labreille | 124 m | L'île et ses bois, qu'on survole |
 | 111,3 | Église de Verdun-sur-Garonne | 197 m | Le bourg au-dessus du fleuve |
 | 116,5 | Pont de Mauvers | 184 m | Le pont, entre deux boucles de la Garonne |
