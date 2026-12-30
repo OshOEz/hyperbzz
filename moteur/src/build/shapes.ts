@@ -77,6 +77,20 @@ export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number,
     heap.uv.push(-1, lerp(0.45, 1, clamp((at.y / size.y + 0.8) / 1.1, 0, 1))); heap.flow.push(normal.x, normal.y, normal.z, 0);
   }
 }
+/** An upright block of a cliff for the same heap: a prism of seven uneven sides, `high` metres over its foot and about `wide` across, whose top is worn and leans. It goes on straight down, `under` metres: it stands in the water, or in the slope behind it. About 50 triangles, half as many as show of a boulder. */
+export function crag(heap: Heap, foot: Vector3, wide: number, high: number, under: number, rnd: Rnd): Vector3[] {
+  const sides = 7, turn = rnd() * 7, long = lerp(0.85, 1.25, rnd()), lean = [rnd() - 0.5, rnd() - 0.5].map(v => v * 0.7), rim = Array.from({ length: sides }, (_, i) => { const a = (i + (rnd() - 0.5) * 0.7) / sides * 2 * Math.PI, r = wide / 2 * lerp(0.78, 1.18, rnd()); return [Math.cos(a) * r * long, Math.sin(a) * r / long]; });
+  const rings = [[-under, 1.12], [high * lerp(0.3, 0.6, rnd()), lerp(0.96, 1.1, rnd())], [high * lerp(0.74, 0.9, rnd()), lerp(0.86, 1, rnd())], [high, lerp(0.5, 0.78, rnd())]].map(([up, share], ring) => rim.map(([x, z]) => {
+    const s = share * lerp(0.9, 1.1, rnd()), [u, v] = [x * s, z * s]; return new Vector3(u, 0, v).applyAxisAngle(UP, turn).setY(up + (ring > 1 ? u * lean[0] + v * lean[1] + (rnd() - 0.5) * 0.2 * wide : 0)).add(foot);
+  }));
+  const top = foot.clone().setY(foot.y + high * 1.03), face = (all: Vector3[]) => {
+    const flat = all[1].clone().sub(all[0]).cross(all[2].clone().sub(all[0])).normalize();
+    for (const p of all) { const n = new Vector3(p.x - foot.x, (p.y - foot.y - high * 0.6) * 0.9, p.z - foot.z).normalize().multiplyScalar(0.35).add(flat).normalize(); put(heap, p.x, p.y, p.z, WHITE); heap.uv.push(-1, lerp(0.5, 1, clamp((p.y - foot.y) / high, 0, 1))); heap.flow.push(n.x, n.y, n.z, 0); }
+  };
+  for (let r = 0; r < 3; r++) for (let i = 0; i < sides; i++) { const k = (i + 1) % sides, [a, b, c, d] = [rings[r][i], rings[r][k], rings[r + 1][k], rings[r + 1][i]]; if (rnd() < 0.5) { face([a, d, c]); face([a, c, b]); } else { face([a, d, b]); face([b, d, c]); } }
+  for (let i = 0; i < sides; i++) face([rings[3][i], top, rings[3][(i + 1) % sides]]);
+  return rings[0].map((p, i) => p.clone().lerp(rings[1][i], (foot.y - p.y) / (rings[1][i].y - p.y)));
+}
 const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
 /** A flat stone, from its rim in turn, seen from above, or from where `way` points. */
 export function slab(heap: Heap, rim: Vector3[], colour: Color, way = UP): void { for (let k = 1; k + 1 < rim.length; k++) for (const p of [rim[0], rim[k], rim[k + 1]]) corner(heap, p, way, FULL, FULL, colour, 1); }
