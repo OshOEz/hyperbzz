@@ -105,7 +105,7 @@ Regardé sur `controle.jpg`, puis relu tous les 10 m sur le relief des carreaux.
 
 - **En commun avec `agen-toulouse`**, pas encore dans `dev` : 9 carreaux et 41 carrés lointains, de même empreinte. La seconde des deux routes à entrer pèsera donc un peu moins.
 - **LiDAR HD** : quelques points comblés par le MNS corrélé dans quatre carreaux. Aucun carreau sans arbre connu. Le détail est dans `referentiel/lignes/bordeaux-agen/sources.md`.
-- **Aucune correction à la main** dans un carreau.
+- **Une correction à la main** : un point du bord nord de `488_6340`, 80,9 m porté à 80,6 m, l'altitude de son voisin, pour que les deux carreaux se joignent.
 - **La ligne a été refaite une fois**, pour s'écarter des trois bois disparus et des cimes : 26 m sous des cimes au lieu de 280.
 
 ## Le budget du moteur
@@ -124,7 +124,7 @@ La marge au km 98 est de trois appels. Le pas de 100 m laisse passer des pointes
 
 ## Ce qui se voit dans le jeu
 
-Trente images prises au moteur, toutes regardées ; six sont ici. Aucun trou dans le relief, aucun bâtiment flottant, aucun arbre dans l'eau, aucune erreur de console.
+Trente et une images prises au moteur, toutes regardées ; six sont ici. Aucun trou dans le relief, aucun bâtiment flottant, aucun arbre dans l'eau, aucune erreur de console.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -192,7 +192,7 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 ## À reporter dans les fichiers communs
 
 - `referentiel/SOURCES.md` : le paragraphe `bordeaux-agen/`, depuis `referentiel/lignes/bordeaux-agen/sources.md` ; les totaux de `carreaux/` (+ 597) et de `lointain/` (+ 98), moins 9
-  et 41 si `agen-toulouse` entre avant.
+  et 41 si `agen-toulouse` entre avant ; la ligne de `488_6340` dans le tableau des corrections.
 - `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Bordeaux → Agen, à passer à l'état fait ; 184,6 km tracés pour 124,1 inscrits.
 - Le fichier des nœuds du réseau : `bordeaux`, « Cannelé-de-Cire », Bordeaux.

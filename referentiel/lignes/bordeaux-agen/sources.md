@@ -36,7 +36,14 @@ La fabrique a comblé des points sans hauteur par le **MNS corrélé** (édition
 
 ## Corrections
 
-Aucun carreau n'a été corrigé à la main. La fabrique n'a annoncé aucun trou du relief.
+Une, à la main, le 2026-12-30 : pour un point partagé par deux carreaux, à 290 m de la ligne, au km 156,8, le service de l'IGN a donné deux altitudes. Le carreau du sud prend celle de
+son voisin, `488_6341`, pour que les bords se joignent, comme dans `referentiel/SOURCES.md`. Les deux carreaux sont de cette route.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `488_6340` | bord nord, 140 m à l'est du coin | 80,9 m | 80,6 m |
+
+La fabrique n'a annoncé aucun trou du relief.
 
 Trois passages du tracé ont été déplacés, de 367 m au plus (km 89,4 à 90,4, 102,5 à 104,2 et 145,3 à 146) : la BD TOPO y garde des bois là où la photo aérienne de l'IGN et le LiDAR
 montrent des champs. La donnée n'est pas changée ; la ligne passe à côté.
