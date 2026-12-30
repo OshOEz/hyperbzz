@@ -3,13 +3,13 @@
 **L'idée** : le chemin des rois. On va de château en château en changeant de rivière à chaque fois : la Loire à Amboise, le Cher à Chenonceau, l'Indre à Loches,
 l'Indrois à Montrésor, le Nahon à Valençay, l'Yèvre à Mehun, jusqu'à la cathédrale de Bourges.
 
-208,4 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
+208,5 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne.
 
 - **Départ** : le pont Wilson à Tours, au cap 110°. `angers-tours` y arrive au cap 105° et `le-mans-tours` au cap 109° : les virages sont de 5° et de 1°.
 - **Arrivée** : la place Étienne-Dolet à Bourges, au pied de la cathédrale, au cap 123°. `bourges-moulins` repart au cap 134° : le virage est de 11°. On arrive
   du nord-ouest par l'Yèvre, dans le sens où l'on repart : rien n'est ajouté pour tourner.
 
-Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 décembre 2026.
+Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 30 décembre 2026.
 
 ## Les tronçons
 
@@ -28,30 +28,33 @@ Ces caps sont mesurés à 100 m du nœud, sur les tracés des voisines du 29 dé
 | 61 | 71 | **L'Indre**, vers l'amont : l'Isle Thimé, les prés de Chambourg |
 | 71 | 74,3 | Loches, le long du rocher, puis Beaulieu en face |
 | 74,3 | 81 | **Le ruisseau de Boutineau**, vers l'amont |
-| 81 | 87,6 | Le bout de la forêt de Loches : l'étang du Pas aux Ânes et les trois maisons du Liget |
-| 87,6 | 95 | **L'Indrois** de nouveau, vers l'amont : le lac de Chemillé, Montrésor, Villeloin |
+| 81 | 87,7 | Le bout de la forêt de Loches : l'étang du Pas aux Ânes et les trois maisons du Liget |
+| 87,7 | 95 | **L'Indrois** de nouveau, vers l'amont : le lac de Chemillé, Montrésor, Villeloin |
 | 95 | 99,9 | **La Tourmente**, vers l'amont, jusqu'à Nouans-les-Fontaines |
 | 99,9 | 121 | Le plateau, d'étang en étang, puis Luçay-le-Mâle et Veuil. Le plus long passage sans rivière |
-| 121 | 137 | **Le Nahon**, vers l'aval, au pied du château de Valençay, jusqu'au Fouzon |
-| 137 | 140,4 | Chabris |
-| 140,4 | 182,5 | **Le Cher**, vers l'amont, doublé par le canal de Berry : Saint-Loup, Mennetou, Châtres, Thénioux, Vierzon |
-| 182,5 | 187,6 | Brinay et Foëcy : on passe du Cher à l'Yèvre, par-dessus l'autoroute A71 |
-| 187,6 | 207 | **L'Yèvre**, vers l'amont, avec le canal : Mehun, Marmagne, Berry-Bouy |
-| 207 | 208,4 | Bourges : le palais Jacques-Cœur, puis la cathédrale |
+| 121 | 137,1 | **Le Nahon**, vers l'aval, au pied du château de Valençay, jusqu'au Fouzon |
+| 137,1 | 140,5 | Chabris |
+| 140,5 | 182,6 | **Le Cher**, vers l'amont, doublé par le canal de Berry : Saint-Loup, Mennetou, Châtres, Thénioux, Vierzon |
+| 182,6 | 187,7 | Brinay et Foëcy : on passe du Cher à l'Yèvre, par-dessus l'autoroute A71 |
+| 187,7 | 207,1 | **L'Yèvre**, vers l'amont, avec le canal : Mehun, Marmagne, Berry-Bouy |
+| 207,1 | 208,5 | Bourges : le palais Jacques-Cœur, puis la cathédrale |
 
 Le contrôle compte comme suivis 76 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins (le minimum est de 60 %). Le ruisseau
-de Mesvres est coupé, pas suivi : il n'est pas déclaré. Aucun tronçon ne dépasse 2 km tout droit ; le plus long en fait 1,85. Aucun virage ne dépasse 30°.
+de Mesvres est coupé, pas suivi : il n'est pas déclaré. Aucun tronçon ne dépasse 2 km tout droit ; le plus long en fait 1,85. Le virage le plus fort, sur 100 m, est de 40°, au km 73,5, entre Loches et
+Beaulieu ; cinq autres passent 30°, aux km 46,7, 68,5, 73,4, 90,8 et 94,4.
 
-Deux traversées de ville sont déclarées, 2,8 km en tout : Tours (km 0,7 à 2,7) et Bourges (km 207,5 à 208,3). Vierzon, longé par le Cher (km 173 à 179), n'en a pas besoin.
+Deux traversées de ville sont déclarées, 2,8 km en tout : Tours (km 0,7 à 2,7) et Bourges (km 207,6 à 208,4). Vierzon, longé par le Cher (km 173 à 179), n'en a pas besoin.
 
 ## Ce que le tracé évite
 
 - **Les clochers et les tours** : la cathédrale de Tours (à plus de 100 m), la tour Saint-Antoine de Loches, le donjon de Loches (vu du côté de la vallée), l'abbatiale de Beaulieu,
   les tours de Bourges (35 m de la plus proche : l'arrivée est à leur pied, le nœud est fixé). Le clocher de Chemillé est à 41 m, celui de Saint-Ours à 38 m.
-- **Le poste électrique de Marmagne**, d'où partent cinq grandes lignes. Du km 195,5 au km 197,3, on les coupe en travers, entre deux pylônes, à plus de 60 m de chacun. On ne peut
+- **Le poste électrique de Marmagne**, d'où partent cinq grandes lignes. Du km 195,6 au km 197,4, on les coupe huit fois, en travers, entre deux pylônes, à 92 m du plus proche au moins. On ne peut
   pas les éviter : elles barrent toute la vallée de l'Yèvre.
 - **Les voies ferrées de Saint-Pierre-des-Corps**, en restant sur la Loire, et **les zones industrielles** de Chabris, de Vierzon et de Bourges.
-- **Les autoroutes** : elles sont croisées, jamais suivies. A10 (km 2,3), A85 (km 44,3), A20 (km 173,9), A71 (km 186,8).
+- **Les autoroutes** : elles sont croisées, jamais suivies. A10 (km 2,3), A85 (km 44,3), A20 (km 174), A71 (km 186,9).
+- **Les arbres** : la ligne a été écartée de quelques mètres, à neuf endroits, pour ne plus traverser une seule cime. Du km 82 au km 85, l'écart va jusqu'à 170 m et fait passer au-dessus de
+  l'étang du Pas aux Ânes.
 - **La forêt** : 4 km dans celle d'Amboise et 3 km dans celle de Loches, par les étangs et la clairière du Liget.
 
 ## Les lieux remarquables
@@ -87,41 +90,42 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus.
 | 71,6 | Logis royal de Loches | 54 m | Le logis des rois au bord du rocher, le donjon au bout |
 | 71,7 | Collégiale Saint-Ours de Loches | 50 m | Ses pyramides de pierre, entre les deux clochers |
 | 73,4 | Abbatiale de Beaulieu-lès-Loches | 218 m | Le haut clocher de l'abbaye, de l'autre côté de l'Indre |
-| 83,6 | Étang du Pas aux Ânes | 147 m | L'étang dans la forêt de Loches |
-| 84,5 | Chapelle Saint-Jean du Liget | 102 m | La chapelle ronde, seule dans les bois |
-| 85,3 | Chartreuse du Liget | 88 m | Les murs et les ruines de la chartreuse, dans sa clairière |
-| 86,4 | La Corroirie du Liget | 97 m | La maison fortifiée de la chartreuse, au fond du vallon |
-| 88,5 | Lac de Chemillé-sur-Indrois | 112 m | Le lac, suivi dans sa longueur |
-| 92,1 | Château de Montrésor | 150 m | Le château et les vieux murs sur le rocher, au-dessus de l'Indrois |
-| 94,7 | Abbaye de Villeloin | 65 m | Les restes de l'abbaye, au bord de l'Indrois |
+| 83,6 | Étang du Pas aux Ânes | 17 m | On survole l'étang d'un bout à l'autre, au cœur de la forêt de Loches |
+| 84,5 | Chapelle Saint-Jean du Liget | 111 m | La chapelle ronde, seule dans les bois |
+| 85,4 | Chartreuse du Liget | 89 m | Les murs et les ruines de la chartreuse, dans sa clairière |
+| 86,5 | La Corroirie du Liget | 98 m | La maison fortifiée de la chartreuse, au fond du vallon |
+| 88,5 | Lac de Chemillé-sur-Indrois | 111 m | Le lac, suivi dans sa longueur |
+| 92,1 | Château de Montrésor | 155 m | Le château et les vieux murs sur le rocher, au-dessus de l'Indrois |
+| 94,8 | Abbaye de Villeloin | 63 m | Les restes de l'abbaye, au bord de l'Indrois |
 | 100,9 | Église Saint-Martin de Nouans-les-Fontaines | 146 m | Le village au carrefour du plateau |
-| 104,2 | Étang du Plessis | 74 m | Le premier des étangs du plateau |
-| 107,1 | Étang Billot | 111 m | Un étang, à la lisière d'un bois |
-| 113,1 | Château de Luçay-le-Mâle | 48 m | Le château au-dessus du vallon du Modon |
-| 119,7 | Château de Veuil | 105 m | Les tours en ruine du château, dans le village |
-| 121,9 | Château de la Tour du Breuil | 3 m | Le château au bord du Nahon |
-| 125,1 | Château de Valençay | 146 m | Le grand donjon et les dômes, sur la terrasse au-dessus du Nahon |
-| 131,2 | Moulin de Préblame | 74 m | Le moulin sur le Nahon |
-| 139,2 | Église de Chabris | 152 m | Le bourg, avant de retrouver le Cher |
-| 149,8 | Église Saint-Julien de Saint-Julien-sur-Cher | 265 m | Le village au bord d'un méandre du Cher |
-| 155,2 | Église de Saint-Loup-sur-Cher | 279 m | L'église au bord de la rivière |
-| 157,6 | Église Saint-Urbain de Mennetou-sur-Cher | 208 m | La petite ville close, contre le canal de Berry |
-| 160,5 | Église Saint-Martin de Châtres-sur-Cher | 222 m | Le bourg sur la rive droite ; le canal de Berry le sépare du Cher |
-| 166,4 | Château de Rozay | 154 m | Le château, au bord des bois |
-| 168 | Île du Prieuré | 234 m | Une île du Cher |
-| 174 | Pont Charles-Cliquet, à Vierzon | 27 m | Le pont de l'autoroute A20 sur le Cher, à l'entrée de Vierzon |
+| 104,2 | Étang du Plessis | 72 m | Le premier des étangs du plateau |
+| 107,1 | Étang Billot | 110 m | Un étang, à la lisière d'un bois |
+| 113,1 | Château de Luçay-le-Mâle | 50 m | Le château au-dessus du vallon du Modon |
+| 119,8 | Château de Veuil | 103 m | Les tours en ruine du château, dans le village |
+| 122 | Château de la Tour du Breuil | 3 m | Le château au bord du Nahon |
+| 125,2 | Château de Valençay | 148 m | Le grand donjon et les dômes, sur la terrasse au-dessus du Nahon |
+| 131,3 | Moulin de Préblame | 74 m | Le moulin sur le Nahon |
+| 139,3 | Église de Chabris | 152 m | Le bourg, avant de retrouver le Cher |
+| 149,9 | Église Saint-Julien de Saint-Julien-sur-Cher | 265 m | Le village au bord d'un méandre du Cher |
+| 155,3 | Église de Saint-Loup-sur-Cher | 279 m | L'église au bord de la rivière |
+| 157,7 | Église Saint-Urbain de Mennetou-sur-Cher | 208 m | La petite ville close, contre le canal de Berry |
+| 160,6 | Église Saint-Martin de Châtres-sur-Cher | 222 m | Le bourg sur la rive droite ; le canal de Berry le sépare du Cher |
+| 166,5 | Château de Rozay | 155 m | Le château, au bord des bois |
+| 168,1 | Île du Prieuré | 234 m | Une île du Cher |
+| 174,1 | Pont Charles-Cliquet, à Vierzon | 27 m | Le pont de l'autoroute A20 sur le Cher, à l'entrée de Vierzon |
 | 175,9 | Île du Saint-Esprit, à Vierzon | 8 m | L'île, au milieu des ponts de Vierzon |
-| 178,7 | Château de Chaillot | 165 m | Le château, à la sortie de la ville |
-| 183,1 | Église Saint-Aignan de Brinay | 241 m | La petite église de Brinay, connue pour ses fresques |
-| 185,7 | Église de Foëcy | 71 m | Le bourg, entre le Cher et l'Yèvre |
-| 191,2 | Château Charles VII, à Mehun-sur-Yèvre | 171 m | La tour en ruine d'un château de conte, au bord de l'Yèvre |
-| 191,3 | Collégiale Notre-Dame de Mehun-sur-Yèvre | 103 m | La collégiale, à côté du château |
-| 198,8 | Église de Marmagne | 231 m | Le village au bord du canal de Berry |
-| 207,5 | Chapelle de l'Hôtel-Dieu de Bourges | 72 m | Les premières rues de Bourges |
-| 207,9 | Palais Jacques-Cœur | 33 m | Les tourelles et les toits du palais : la ligne survole son côté nord-est |
-| 208,3 | Cathédrale Saint-Étienne de Bourges | 69 m | Les cinq portails et les deux tours : l'arrivée est à leur pied |
+| 178,8 | Château de Chaillot | 165 m | Le château, à la sortie de la ville |
+| 183,2 | Église Saint-Aignan de Brinay | 239 m | La petite église de Brinay, connue pour ses fresques |
+| 185,8 | Église de Foëcy | 71 m | Le bourg, entre le Cher et l'Yèvre |
+| 191,3 | Château Charles VII, à Mehun-sur-Yèvre | 171 m | La tour en ruine d'un château de conte, au bord de l'Yèvre |
+| 191,4 | Collégiale Notre-Dame de Mehun-sur-Yèvre | 103 m | La collégiale, à côté du château |
+| 198,9 | Église de Marmagne | 231 m | Le village au bord du canal de Berry |
+| 207,6 | Chapelle de l'Hôtel-Dieu de Bourges | 72 m | Les premières rues de Bourges |
+| 208 | Palais Jacques-Cœur | 33 m | Les tourelles et les toits du palais : la ligne survole son côté nord-est |
+| 208,4 | Cathédrale Saint-Étienne de Bourges | 69 m | Les cinq portails et les deux tours : l'arrivée est à leur pied |
 
-Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les fresques de Brinay, le château disparu de Chanteloup, les pyramides de Saint-Ours, le passé de la Corroirie.
+Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les fresques de Brinay, le château disparu de Chanteloup, les pyramides de Saint-Ours, le passé de la Corroirie, et ce que
+disent les noms des villages : les rosiers de Chédigny, les portes de Mennetou, la porcelaine de Vierzon, le château de conte de Mehun.
 
 ## Les grands lieux laissés de côté
 
@@ -131,3 +135,33 @@ Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les fresq
 - **Montpoupon** : le château est à 6 km du tracé, sur une autre route vers Loches, sans rivière à suivre.
 - **Villandry, Azay-le-Rideau et le bas de la Loire** : de l'autre côté de Tours.
 - **Les marais de Bourges** : ils sont à l'est de la cathédrale, donc après l'arrivée.
+
+## Les villages d'abeilles
+
+Douze villages, plus l'arrivée. Les noms sont inventés, les places calculées par `outils/villages.mjs` (choix de l'agent). Le premier et l'arrivée sont fixés pour tout le réseau.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Tuffeau-au-Miel | Tours | `barge` | `stilts` | Le nœud : sur la Loire, au pont Wilson |
+| 24,2 | Tour-Royale-au-Nectar | Amboise | `stilts` | `barge` | Dans la Loire, le château d'Amboise 400 m devant soi |
+| 39,3 | Château-Pont-au-Miel | Chenonceaux | `barge` | `clearing`, `stilts`, `canopy` | Sur le Cher, 200 m avant la galerie de Chenonceau |
+| 56,6 | Rosiers-de-Miel | Chédigny | `roofs` | `clearing` | Sur les toits du village, à côté de l'église |
+| 71,6 | Logis-de-Cire | Loches | `air` | `clearing`, `roofs`, `canopy`, `ledge` | Suspendu au-dessus de la vallée, à la hauteur du logis royal et de Saint-Ours |
+| 91,9 | Trésor-de-Miel | Montrésor | `clearing` | `canopy` | Dans le pré au bord de l'Indrois, le château 150 m plus loin |
+| 107,1 | Étang-aux-Butineuses | Villentrois-Faverolles-en-Berry | `canopy` | `stilts` | Dans les arbres qui bordent l'étang Billot |
+| 125,5 | Dômes-de-Cire | Valençay | `clearing` | aucune, sinon l'air | Dans le val du Nahon, 350 m après le château |
+| 141 | Cher-Essaim | Chabris | `stilts` | `barge` | Au milieu du Cher, qu'on vient de retrouver |
+| 157,5 | Porte-de-Propolis | Mennetou-sur-Cher | `roofs` | `clearing` | Sur les toits, entre la petite ville close et le Cher |
+| 176 | Porcelaine-de-Miel | Vierzon | `ledge` | `clearing`, `stilts`, `roofs` | À la pointe de l'île du Saint-Esprit, sur le talus au-dessus de l'eau |
+| 191,4 | Conte-de-Miel | Mehun-sur-Yèvre | `roofs` | `clearing` | Sur les toits de la vieille ville, 100 m après le château Charles VII |
+| 208,5 | Vitrail-de-Miel | Bourges | arrivée | | Le pied de la cathédrale ; premier village de `bourges-moulins` |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 6, soit 50 % | 5, soit 42 % | 1, soit 8 % | trois fois, soit 25 % | 7 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
+
+- **La proposition de l'outil est suivie partout** : aucun écart.
+- **Les écarts** entre deux villages : 24,2 ; 15,1 ; 17,3 ; 15 ; 20,4 ; 15,2 ; 18,4 ; 15,5 ; 16,5 ; 18,5 ; 15,4 ; 17,1 km.
+- **Les voisins** : `angers-tours` finit par une pente et `le-mans-tours` par une clairière, cette route commence par une barge. Elle finit sur des toits ; `orleans-bourges` finit en l'air, et
+  `bourges-moulins` commence par une clairière.
