@@ -18,7 +18,7 @@ test('the gear says its name and opens the panel on the look that is worn', () =
   assert.equal(button.ariaLabel, 'Paramètres');
   assert.equal(dialog.open, true);
   assert.match(dialog.textContent, /^ParamètresAffichage/);
-  assert.deepEqual(said(), [['Texture\u00a0: herbe, tuiles et feuillages dessinés', true], ['Poly\u00a0: facettes, plus léger', false]]);
+  assert.deepEqual(said(), [['Texture', true], ['Poly (plus léger)', false]]);
 });
 test('a choice is the look of the game at once, and the panel stays open on it', () => {
   const { dialog, said, choose } = opened();

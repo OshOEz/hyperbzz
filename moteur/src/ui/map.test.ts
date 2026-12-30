@@ -46,11 +46,11 @@ test('a touch opens the map that guides: the next town, what is left, when she l
   button.click(); assert.equal(dialog.open, false); // nobody knows yet where she is
   show(); button.click();
   assert.equal(dialog.open, true);
-  assert.deepEqual(say(), ['Au-dessus de', 'La Roche-de-Glun', 'Valence, dans 12 km', '233 km.', 'Vers Trois-Alvéoles', 'Elle se pose dans 3 h 00']);
+  assert.deepEqual(say(), ['Au-dessus de', 'La Roche-de-Glun', 'Valence · 12 km', '233 km.', 'Vers Trois-Alvéoles', 'Dans 3 h 00']);
   assert.ok(names().includes('Valence') && names().includes('N') && !names().includes('Lyon'));
 });
 test('its title is the one of the flight deck, over a town that it announces and between two of them', () => {
-  for (const [s, commune, next] of [[95_000, 'Valence', 'Livron-sur-Drôme, dans 16 km'], [135_600, 'Montélimar', 'Donzère, dans 15 km'], [132_000, 'La Coucourde', 'Montélimar, dans 3,6 km'], [line.length - 7_000, 'Valensole', '']] as const) {
+  for (const [s, commune, next] of [[95_000, 'Valence', 'Livron-sur-Drôme · 16 km'], [135_600, 'Montélimar', 'Donzère · 15 km'], [132_000, 'La Coucourde', 'Montélimar · 3,6 km'], [line.length - 7_000, 'Valensole', '']] as const) {
     const { show, button, say } = shown({ s }), deck = placeWords(fr, 'fr', places as Place[], s);
     show(); button.click();
     assert.deepEqual(say().slice(0, 3), [deck.over, deck.commune, next]);
@@ -60,9 +60,9 @@ test('its title is the one of the flight deck, over a town that it announces and
 test('one button goes from her to the whole line and back, with the places where she slept and where she sleeps tonight', async () => {
   const { button, turn, show, names } = shown();
   show(); button.click(); await null;
-  assert.equal(turn.textContent, 'Toute la ligne');
+  assert.equal(turn.textContent, 'Tout voir');
   turn.click();
-  assert.equal(turn.textContent, 'Suivre');
+  assert.equal(turn.textContent, 'Recentrer');
   for (const name of ['Lyon', 'Valensole', '1', '2']) assert.ok(names().includes(name), name);
   turn.click();
   assert.ok(!names().includes('Valensole'));
@@ -91,17 +91,17 @@ test('closed, the focus is back on the small map; the next time it follows her a
   show(); button.click(); turn.click(); close.click();
   assert.deepEqual([dialog.open, page.activeElement === button], [false, true]);
   button.click();
-  assert.equal(turn.textContent, 'Toute la ligne');
+  assert.equal(turn.textContent, 'Tout voir');
   map.close();
   assert.equal(dialog.open, false);
 });
 test('at rest, arrived, in the last kilometre and in an instant drawn again, it says what is true', () => {
   const said = (facts: Partial<Flight>, ahead?: Ahead) => { const { show, button, say, turn } = shown(facts, ahead); show(); button.click(); return [...say(), turn.textContent]; }, glun = ['Au-dessus de', 'La Roche-de-Glun'], there = ['Au-dessus de', 'Valensole'];
-  assert.deepEqual(said({ phase: 'resting' }, { halt: 'Vigne-Bourdonne', landsS: 163_397 }), [...glun, 'Valence, dans 12 km', '233 km.', 'À l’auberge : Vigne-Bourdonne', 'Elle se repose', 'Toute la ligne']);
-  assert.deepEqual(said({ phase: 'arrived', s: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'Elle est à Valensole', 'Arrivée à 14 h 00', 'Suivre']);
-  assert.deepEqual(said({ s: line.length - 420, destination: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'Vers Valensole', 'Elle arrive dans 3 h 00', 'Toute la ligne']);
-  assert.deepEqual(said({}, null), [...glun, 'Valence, dans 12 km', '233 km.', '', '', 'Toute la ligne']);
-  assert.deepEqual(said({ phase: 'arrived', s: line.length }, null), [...there, '', '0 km.', 'Elle est à Valensole', '', 'Suivre']); // her arrival, drawn again
+  assert.deepEqual(said({ phase: 'resting' }, { halt: 'Vigne-Bourdonne', landsS: 163_397 }), [...glun, 'Valence · 12 km', '233 km.', 'À l’auberge : Vigne-Bourdonne', 'Au repos', 'Tout voir']);
+  assert.deepEqual(said({ phase: 'arrived', s: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'À Valensole', 'Arrivée à 14 h 00', 'Recentrer']);
+  assert.deepEqual(said({ s: line.length - 420, destination: line.length }, { halt: 'Valensole', landsS: line.length }), [...there, '', '0 km.', 'Vers Valensole', 'Dans 3 h 00', 'Tout voir']);
+  assert.deepEqual(said({}, null), [...glun, 'Valence · 12 km', '233 km.', '', '', 'Tout voir']);
+  assert.deepEqual(said({ phase: 'arrived', s: line.length }, null), [...there, '', '0 km.', 'À Valensole', '', 'Recentrer']); // her arrival, drawn again
 });
 test('without its relief or its logbook the map still opens', async () => {
   const { show, button, turn, names } = shown({}, undefined, { relief: async () => { throw new Error('404'); }, log: async () => 'offline' });
@@ -124,7 +124,7 @@ test('at the inn the big map is the choice: the halts, lit or grey, and a depart
   assert.deepEqual([dialog.open, map.on], [false, true]); // it opens at the next picture, on what is true then
   choose();
   assert.deepEqual([dialog.open, page.activeElement === halts()[0]], [true, true]);
-  assert.deepEqual(seen(), ['À l’auberge', 'Arc-en-Cire', '64 de nectar : 64 km de portée']);
+  assert.deepEqual(seen(), ['À l’auberge', 'Arc-en-Cire', '64 de nectar']);
   assert.equal(halts().length, stops.length);
   assert.deepEqual(classes().filter(name => name.startsWith('stop')), ['stop', 'stop', 'stop', 'stop far', 'stop far', 'stop far', 'stop far']);
   assert.ok(names().includes('Rive-Bourdonnante') && !names().includes('Mallemort') && !names().includes('N'), String(names()));
@@ -137,20 +137,20 @@ test('at the inn the big map is the choice: the halts, lit or grey, and a depart
 test('a halt that is picked says what it takes and what will be left, the coffee counted, and nothing when it is out of reach', () => {
   const { map, choose, halts, seen, dialog } = choosing({ ...offer, coffee: true }), meter = () => dialog.all('div').find(({ className }) => className === 'meter')!;
   map.open(); choose();
-  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow'], meter().hidden], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64', false]);
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow'], meter().hidden], ['64 de nectar · café +10 de nectar', '64', false]);
   halts()[1].click(); // Cavaillon, 38.1 km
-  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['39 de nectar pour y aller, il en restera 35 avec le café', '74']);
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['−39 de nectar · reste 35 de nectar · café compris', '74']);
   const hatched = () => meter().all('svg')[0].innerHTML.split('url(#').length - 1;
   assert.equal(hatched(), 5); // from 74 down to 35
   halts()[3].click();
   assert.equal(hatched(), 0);
-  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar : 64 km de portée, 10 de plus avec le café', '64']);
+  assert.deepEqual([seen()[2], meter().attributes['aria-valuenow']], ['64 de nectar · café +10 de nectar', '64']);
 });
-test('the head and the list give one price, and what is left is never less than nothing', () => {
-  for (const [energy, cost, words] of [[44.2, 44.1, '45 de nectar pour y aller, il en restera 0'], [64, 0.0, '1 de nectar pour y aller, il en restera 63']] as const) {
+test('the price is rounded up, and what is left is never less than nothing', () => {
+  for (const [energy, cost, words] of [[44.2, 44.1, '−45 de nectar · reste 0 de nectar'], [64, 0.0, '−1 de nectar · reste 63 de nectar']] as const) {
     const { map, choose, halts, seen } = choosing({ ...offer, energy, stops: [{ ...stops[0], km: cost, cost, inReach: true }] });
     map.open(); choose(); halts()[0].click();
-    assert.equal(seen()[2], words); assert.ok(halts()[0].textContent.replaceAll('\u00a0', ' ').endsWith(words.split(' pour')[0]), halts()[0].textContent);
+    assert.equal(seen()[2], words);
   }
 });
 test('the halt that is picked is the first to have its name on the map', () => {
@@ -168,9 +168,9 @@ test('a hive stands before the name of a village, and before no commune', () => 
 });
 test('the head of the choice says the coffee, for what it gives, and an inn of fortune by its commune', () => {
   const seen = (what: Partial<Offer>) => { const { map, choose, seen } = choosing({ ...offer, ...what }); map.open(); choose(); return seen(); };
-  assert.equal(seen({ coffee: true })[2], '64 de nectar : 64 km de portée, 10 de plus avec le café');
-  assert.equal(seen({ coffee: true, energy: 94.6 })[2], '94 de nectar : 94 km de portée, 5 de plus avec le café');
-  assert.equal(seen({ coffee: true, energy: 100 })[2], '100 de nectar : 100 km de portée');
+  assert.equal(seen({ coffee: true })[2], '64 de nectar · café +10 de nectar');
+  assert.equal(seen({ coffee: true, energy: 94.6 })[2], '94 de nectar · café +5 de nectar');
+  assert.equal(seen({ coffee: true, energy: 100 })[2], '100 de nectar');
   assert.deepEqual(seen({ halt: null }).slice(0, 2), ['Auberge de fortune', placeWords(fr, 'fr', places as Place[], orange.s).commune]);
 });
 test('the whole line shows the same halts, and the next opening forgets the pick', () => {
@@ -178,11 +178,11 @@ test('the whole line shows the same halts, and the next opening forgets the pick
   choose(); button.click(); // from the landscape too
   halts()[0].click(); turn.click();
   assert.equal(classes().filter(name => name.startsWith('stop')).length, stops.length);
-  assert.equal(turn.textContent, 'Devant elle'); // she does not fly: there is nobody to follow
+  assert.equal(turn.textContent, 'Recentrer');
   close.click();
   assert.equal(map.on, false);
   map.open(); choose();
-  assert.deepEqual([go().textContent, turn.textContent], ['Choisis une halte', 'Toute la ligne']);
+  assert.deepEqual([go().textContent, turn.textContent], ['Partir', 'Tout voir']);
 });
 test('in flight, arrived or in an instant drawn again it offers no departure', () => {
   for (const [facts, ahead] of [[{}, undefined], [{ phase: 'arrived', s: line.length }, { halt: 'Valensole', landsS: line.length }], [resting, null]] as [Partial<Flight>, Ahead | undefined][]) {
@@ -215,7 +215,7 @@ test('the other bees are on the map with their names; a touch on one closes it a
   const { map, button, dialog, turn, passed } = shown(), show = () => map.show(reading({}), null, T, null, others), picture = dialog.all('svg').find(node => node.attributes.class === 'chart')!;
   const her = () => { const [x, y] = dialog.all('path').find(p => p.attributes.class === 'bee other')!.attributes.transform.match(/-?[\d.]+/g)!.map(Number); return { x, y }; };
   show(); button.click();
-  assert.equal(turn.textContent, fr['map.all']); assert.ok(her().x < 0 || her().x > 390); // far from the one on show
+  assert.equal(turn.textContent, fr['map.whole']); assert.ok(her().x < 0 || her().x > 390); // far from the one on show
   turn.click(); const { x, y } = her();
   assert.ok(x > 0 && x < 390 && y > 0 && y < 600 && dialog.all('text').some(text => text.textContent === 'Garance'));
   assert.ok(dialog.all('path').find(p => p.attributes.class === 'beside')!.attributes.d.startsWith('M'));

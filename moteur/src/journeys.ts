@@ -9,7 +9,7 @@ import routes from '../../referentiel/trajets.json' with { type: 'json' };
 export const ROUTES = new Map((routes as Route[]).map(route => [route.id, route]));
 const A_DAY = 100, RETRY = 5000; // kilometres, for a player who comes back each day; milliseconds before a file that failed is asked for again
 
-/** « 4 jours environ », for a bee who leaves from this town. Empty as long as no journey starts there. */
+/** « ≈ 4 jours », for a bee who leaves from this town. Empty as long as no journey starts there. */
 export function daysFrom(texts: Texts, town: string): string {
   const parts = ROUTES.get(town)?.parts;
   if (!parts) return '';
