@@ -100,7 +100,7 @@
   {"from":"Nantes","to":"Angers","km":127.0,"state":"reviewed"},
   {"from":"Angers","to":"Tours","km":98.2,"state":"todo"},
   {"from":"Tours","to":"Bourges","km":140.2,"state":"todo"},
-  {"from":"Bourges","to":"Moulins","km":95.8,"state":"todo"},
+  {"from":"Bourges","to":"Moulins","km":144.6,"state":"reviewed"},
   {"from":"Moulins","to":"Roanne","km":86.1,"state":"todo"},
   {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
  {"number":5,"name":"Le Rhin et le Doubs","legs":[
