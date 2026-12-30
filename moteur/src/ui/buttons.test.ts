@@ -6,46 +6,39 @@ import { fakePage } from './dom.fake.ts';
 import { createFreePanel } from './free.ts';
 
 test('the logbook has its button in the tunnel view, the trunk in both, and neither where there is no server', () => {
-  const { page } = fakePage(), called: string[] = [], { toggle } = createButtons(fr, () => {}, () => { called.push('logbook'); }, () => { called.push('trunk'); });
+  const { page } = fakePage(), called: string[] = [], { toggle } = createButtons(fr, () => { called.push('logbook'); }, () => { called.push('trunk'); });
   const both = ['Carnet', 'Sac à dos'].map(name => page.body.all('button').find(b => b.textContent === name)!), hidden = () => both.map(b => b.hidden);
   both.forEach(b => b.click());
   assert.deepEqual([called, hidden()], [['logbook', 'trunk'], [false, false]]);
   toggle(); assert.deepEqual(hidden(), [true, false]); // the landscape
   toggle(); assert.deepEqual(hidden(), [false, false]);
   const { page: demo } = fakePage();
-  createButtons(fr, () => {});
+  createButtons(fr);
   assert.doesNotMatch(demo.body.textContent, /Carnet|Sac/);
 });
 test('the row ends with the bag and the button of the view, in both views, and that button holds both its names', () => {
-  const { page } = fakePage(), { toggle } = createButtons(fr, () => {}, () => {}, () => {}, () => {}), nav = page.body.all('nav')[0];
+  const { page } = fakePage(), { toggle } = createButtons(fr, () => {}, () => {}, () => {}), nav = page.body.all('nav')[0];
   const row = () => nav.all('button').filter(b => !b.hidden).map(b => b.id);
-  assert.deepEqual(row(), ['credits', 'logbook', 'settings', 'trunk', 'vision']);
+  assert.deepEqual(row(), ['logbook', 'settings', 'trunk', 'vision']);
   toggle(); assert.deepEqual(row(), ['trunk', 'vision']);
   assert.deepEqual(nav.all('button').at(-1)!.all('span').map(name => name.textContent), ['Vision', 'Tableau de vol']);
 });
 test('the profile has its medallion on the card, with its name for a screen reader, and none in the demonstration', () => {
   const { page } = fakePage(); let opened = 0;
-  const { toggle } = createButtons(fr, () => {}, undefined, undefined, undefined, () => { opened++; }), button = page.body.all('button').find(b => b.id === 'profile')!;
+  const { toggle } = createButtons(fr, undefined, undefined, undefined, () => { opened++; }), button = page.body.all('button').find(b => b.id === 'profile')!;
   button.click(); assert.deepEqual([opened, button.ariaLabel, button.hidden], [1, 'Mon profil', false]);
   toggle(); assert.equal(button.hidden, true); // the landscape
-  const { page: demo } = fakePage(); createButtons(fr, () => {});
+  const { page: demo } = fakePage(); createButtons(fr);
   assert.ok(!demo.body.all('button').some(b => b.id === 'profile'));
 });
 test('the bag is drawn, and keeps its name where the row has no room for the word', () => {
-  const { page } = fakePage(); createButtons(fr, () => {}, () => {}, () => {});
+  const { page } = fakePage(); createButtons(fr, () => {}, () => {});
   const bag = page.body.all('button').find(b => b.id === 'trunk')!;
   assert.match(bag.innerHTML, /^<svg [^>]*aria-hidden="true"/);
   assert.equal(bag.ariaLabel, 'Sac à dos');
 });
-test('the credits open from the card, in the game and in the demonstration, and are not over the landscape', () => {
-  const { page } = fakePage(); let opened = 0;
-  const { toggle } = createButtons(fr, () => { opened++; }), button = page.body.all('button').find(b => b.id === 'credits')!;
-  button.click(); assert.deepEqual([opened, button.hidden], [1, false]);
-  toggle(); assert.equal(button.hidden, true);
-  toggle(); assert.equal(button.hidden, false);
-});
 test('the plateau has its button in the tunnel view, once the game says that it is open', () => {
-  const { page } = fakePage(), called: string[] = [], { toggle, plateau } = createButtons(fr, () => {}, () => {}, () => {}, () => { called.push('plateau'); });
+  const { page } = fakePage(), called: string[] = [], { toggle, plateau } = createButtons(fr, () => {}, () => {}, () => { called.push('plateau'); });
   const button = page.body.all('button').find(b => b.id === 'plateau')!;
   assert.equal(button.hidden, true);
   plateau(true); assert.equal(button.hidden, false);
@@ -56,7 +49,7 @@ test('the plateau has its button in the tunnel view, once the game says that it 
   plateau(false); assert.equal(button.hidden, true);
 });
 test('the settings have their gear on the card and in the free flight, not over the landscape', () => {
-  const { page } = fakePage(), { toggle } = createButtons(fr, () => {}); createFreePanel(fr, () => {});
+  const { page } = fakePage(), { toggle } = createButtons(fr); createFreePanel(fr, () => {});
   const [card, free] = page.body.all('button').filter(b => b.ariaLabel === 'Paramètres'), opened = () => page.body.all('dialog').filter(d => d.open).length;
   assert.equal(card.hidden, false);
   card.click(); assert.equal(opened(), 1);
@@ -67,7 +60,7 @@ test('the settings have their gear on the card and in the free flight, not over 
 });
 test('the settings of the card show the tube over the landscape at once, and the device remembers it', () => {
   const { page, storage } = fakePage(), open = () => {
-    const buttons = createButtons(fr, () => {}); page.body.all('button').filter(b => b.id === 'settings').at(-1)!.click();
+    const buttons = createButtons(fr); page.body.all('button').filter(b => b.id === 'settings').at(-1)!.click();
     const box = page.body.all('dialog').at(-1)!.all('input').at(-1)!;
     return { buttons, box, set(on: boolean) { box.checked = on; box.onchange!(); } };
   };

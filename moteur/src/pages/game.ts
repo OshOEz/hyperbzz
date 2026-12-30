@@ -81,7 +81,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   });
   const deck = createDeck(texts, lang, road), trunk = createTrunk(texts, lang, net);
   const outline = () => readData<Outline>('france.json'), credits = createCredits(texts), profile = createProfile(texts, lang, net, towns as Town[], credits, outline);
-  const buttons = createButtons(texts, credits, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, profile.open), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
+  const buttons = createButtons(texts, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) fly(); else goOut(); }, profile.open), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, lang, net, towns as Town[], outline, code => fail(code)), talk = createTalk(texts, lang, net, profile.openCard), scenes = createScenes(texts, lang, net);
   const bulletin = createBulletin(texts, lang, () => sheet.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret]) => {
     if (!secret || !net.player) { sorry(body, 'offline'); return; }

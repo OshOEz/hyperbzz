@@ -21,7 +21,7 @@ export function progressOf(texts: Texts, lang: Language, { level, km, nextAt }: 
   return left <= 0 ? { share: 1, words: t(texts, 'profile.won', { name }) } : { share: km / nextAt, words: t(texts, 'profile.next', { name, left: count.format(Math.ceil(left)) }) };
 }
 
-/** Gives what opens the profile, or its album at once, or the card of a town. `openCredits`: from here too, where the row of the buttons has no room for them. `outline`: of France, as for a birth. */
+/** Gives what opens the profile, or its album at once, or the card of a town. `openCredits`: from here too, as from the settings. `outline`: of France, as for a birth. */
 export function createProfile(texts: Texts, lang: Language, net: Pick<Net, 'player' | 'readPlayer' | 'secret' | 'send' | 'firstTown'>, towns: Town[], openCredits: () => void, outline: () => Promise<Outline>): { open(): void; openAlbum(): void; openCard(town: string): void } {
   const sheet = createSheet(texts, 'profile'), say = (key: string, values?: Record<string, string | number>) => t(texts, `profile.${key}`, values), count = new Intl.NumberFormat(lang);
   /** Starts a page of the sheet: the way back, and its title, which a screen reader reads. */

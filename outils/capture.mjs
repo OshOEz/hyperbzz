@@ -35,7 +35,7 @@
 // --page village looks at a village of ours, named by its style, without the bee: framed as the picture it is made after, by day, at night and under the snow, then from behind and from its yard.
 // --place takes other places: metres to its right, to its front and over its ground, then degrees that the view turns away from its middle, and that it looks down; a sixth number is the angle of the lens, for a picture taken from afar. --ciel: under which skies, by their names in moteur/src/pages/ciels.ts.
 // --page rangee reads the rectangles of the row of buttons, in French and in English, on every size of screen and for each thing to do: the button of the view and the bag must be
-// at the same place on the card and over the landscape, to a pixel, and nothing over the landscape meets another: the row, the small map, « Recentrer », the button of the moment and the offer of Poly. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
+// at the same place on the card and over the landscape, to a pixel, « Recentrer » in the free flight and in a replay too, and nothing over the landscape meets another: the row, the small map, « Recentrer », the button of the moment and the offer of Poly. It draws nothing, so it takes a few seconds. The pictures it leaves have no landscape.
 // --page chargement follows the loading screen: every cell in its turn, then a script, a line and a bee that are missing, and a file that hangs for 20 s. Each time the game must open in the end.
 // --rendu texture, or poly, with any of the others: every page opens with that look of the landscape; Texture when it is absent. The address says it, so a slow machine is offered nothing.
 // --rendu paires takes a few places of the line at one instant, in Poly then in Texture, and puts them on one contact sheet, rendu.png.
@@ -49,7 +49,7 @@
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the way out in the cold, then the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and by night, then at an inn of fortune and in the village with the longest name, with the coffee of the morning, then with no halt in reach, then on a desktop. It says which sentences of the bulletin take two lines.
-// --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the bottom left bring it back, or ten seconds without a gesture. Then it opens the credits from the card.
+// --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the bottom left bring it back, or ten seconds without a gesture. Then it opens the credits from the settings.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
 // --parcours carte puts her at rest in Orange, with 64 points: the big map is then the choice of her next halt, on each size of screen, by day and by night, a halt touched on the picture is picked, and she leaves by the keyboard alone. Then it puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
@@ -305,22 +305,25 @@ if (options.page === 'rangee') {
     await page.goto(site);
     await page.waitForFunction(() => document.querySelector('nav') && /3D/.test(document.querySelector('#engine').textContent), null, { timeout: 180_000 });
     for (const [game, plateau, told] of [['deck'], ['deck', true], ['deck', false, ['moment.glimmer']], ['deck', false, ['moment.glimmer', 'offer.slow', 'offer.later', 'offer.poly', 'offer.keep']], ['deck', false, ['moment.glimmer', 'look.fell', '', 'buttons.close']], ['waiting'], ['arrived', true]]) {
-      const [card, landscape] = await page.evaluate(async ([game, plateau, told]) => {
+      const [card, landscape, free, replay] = await page.evaluate(async ([game, plateau, told]) => {
         await document.fonts.ready;
         document.body.dataset.game = game; document.querySelector('#engine').hidden = true;
         const [moment, notice] = ['#moment', '#notice'].map((id) => document.querySelector(id)), write = (parent, tag, text) => Object.assign(parent.appendChild(document.createElement(tag)), { textContent: text });
         document.querySelector('#recentre').hidden = false; moment.hidden = !told; notice.hidden = !(told?.length > 1);
         if (!document.querySelector('#player') === notice.hidden) { const radio = document.querySelector('#radio'); radio.value = notice.hidden ? 'christmas' : 'off'; radio.dispatchEvent(new Event('change')); } // its longest name, and the player of the radio, but with a notice: small screens have no room for both, and a notice does not stay
         if (told) { moment.querySelector('button').textContent = told[0]; for (const [i, tag] of ['p', 'button'].entries()) { notice.children[i].replaceChildren(); for (const text of told.slice(1 + 2 * i, 3 + 2 * i).filter(Boolean)) write(notice.children[i], tag, text); } } // as ui/notice.ts does
-        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #radio, #player, #moment, #notice, .band')].map((node) => [node.id || node.classList[0], node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
+        const read = () => [...document.querySelectorAll('nav > *, #minimap, #recentre, #radio, #player, #moment, #notice, .band, #replay button')].filter((node) => node.checkVisibility({ visibilityProperty: true })).map((node) => [node.id || node.classList[0] || 'back', node.getBoundingClientRect()]).filter(([, box]) => box.width).map(([id, { left, top, right, bottom }]) => [id, ...[left, top, right, bottom].map((v) => Math.round(v * 10) / 10)]);
         document.querySelector('#plateau').hidden = !plateau;
         const card = read(); document.querySelector('#vision').click();
         const landscape = read(); document.querySelector('#vision').click();
         document.querySelector('#plateau').hidden = !plateau;
-        return [card, landscape];
+        const [free, replay] = ['free', 'replay'].map((id) => { const panel = document.querySelector(`#${id}`); document.body.dataset[id] = ''; panel.hidden = false; const row = read().filter(([id]) => id !== 'radio' && id !== 'player'); panel.hidden = true; delete document.body.dataset[id]; return row; });
+        return [card, landscape, free, replay];
       }, [game, plateau, told?.map((key) => texts[key])]);
       const name = `rangee, ${locale.slice(0, 2)}, ${size}, ${game}${plateau ? ', plateau' : ''}${told ? `, ${told[1] ?? told[0]}` : ''}`, tell = (row) => row.map(([id, ...box]) => `${id} ${box.map(Math.round).join(' ')}`).join(' | ');
-      console.log(`${name}\n  card      ${tell(card)}\n  landscape ${tell(landscape)}`);
+      console.log(`${name}\n  card      ${tell(card)}\n  landscape ${tell(landscape)}\n  free      ${tell(free)}\n  replay    ${tell(replay)}`);
+      const corners = [card, landscape, free, replay].map((row) => row.find(([id]) => id === 'recentre')?.slice(1).join(' '));
+      if (!corners[0] || new Set(corners).size > 1) report(`${name}: « Recentrer » is not at the same place in every view: ${corners.join(' | ')}`);
       for (const id of ['vision', 'trunk']) {
         const [here, there] = [card, landscape].map((row) => row.find(([name]) => name === id));
         if (!here || !there || here.slice(1).some((v, i) => Math.abs(v - there[i + 1]) > 1)) report(`${name}: « ${id} » is not at the same place in both views`);
@@ -328,7 +331,7 @@ if (options.page === 'rangee') {
       const [strip, above] = ['notice', 'band'].map((id) => card.find(([name]) => name === id));
       if (strip && Math.abs(strip[3] - above[3]) > 1) report(`${name}: the strip of the notice ends at ${strip[3]} px, and the band above it at ${above[3]} px`);
       const paper = [strip, above]; // they go to the edge of the screen, under a notch: their padding keeps the words clear of it
-      for (const row of [card, landscape]) for (const [i, [id, left, top, right, bottom]] of row.entries()) {
+      for (const row of [card, landscape, free, replay]) for (const [i, [id, left, top, right, bottom]] of row.entries()) {
         if (!paper.includes(row[i]) && (left < (insets.left ?? 0) || right > width - (insets.right ?? 0) || bottom > height - (insets.bottom ?? 0))) report(`${name}: « ${id} » goes out of the screen`);
         const size = [right - left, bottom - top].map((v) => Math.round(v * 10) / 10); // tenths, as they were read: a difference of two of them is 43.99999999999997
         if (Math.min(...size) < 44) report(`${name}: « ${id} » is ${size.join(' × ')} px`);
@@ -959,7 +962,7 @@ if (options.page === 'rangee') {
       await picture(`${name}-recentree`, when, 'Tableau de vol');
     };
     /** The same in the tube, where the card leaves less of the picture. */
-    const inTube = async (name, when, text = 'Crédits') => {
+    const inTube = async (name, when, text = 'Carnet') => {
       await drag(touch, 190, 0); await pictures(3);
       const back = await wayBack();
       await picture(name, when, text);
@@ -975,16 +978,16 @@ if (options.page === 'rangee') {
     await picture('telephone-tunnel', 'waiting', 'Bulletin', 3000);
     const upright = page.viewportSize();
     await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(2000);
-    await inTube('telephone-couche', 'waiting', 'Vision'); // on its side, the credits open from the profile
+    await inTube('telephone-couche', 'waiting', 'Vision');
     await page.setViewportSize(upright); await page.waitForTimeout(1000);
     await leaveFor('Gradins-Dorés');
     await goTo(game.clock.t + 60_000);
-    await picture('telephone-carte', 'deck', 'Crédits', 2000);
+    await picture('telephone-carte', 'deck', 'Carnet', 2000);
     await rowFits('vue, the card');
     await inTube('telephone-carte-tournee', 'deck');
-    await click('#credits');
+    await click('#settings'); await click('.settings .plain');
     await picture('telephone-credits', 'deck', 'Open-Meteo\\.com');
-    await page.evaluate(() => document.querySelector('dialog[open] > button').click());
+    await page.evaluate(() => document.querySelectorAll('dialog[open] > button').forEach((button) => button.click()));
     await click('#vision');
     await round('telephone-vole', 'deck', touch, async () => { // nobody presses it
       await page.waitForFunction(() => globalThis.asleep = document.querySelector('#recentre').style.getPropertyValue('--gauge') > 0.45, null, { polling: 50, timeout: 120_000 }).catch(() => report('the gauge of the way back does not fill'));
@@ -1003,7 +1006,7 @@ if (options.page === 'rangee') {
       if (focus !== 'vision') report(`after the way back the focus is on ${focus || 'nothing'}, not on vision`);
     }, 2);
     await click('#vision'); await leaveFor('Gradins-Dorés');
-    await picture('bureau-carte', 'deck', 'Crédits', 2000);
+    await picture('bureau-carte', 'deck', 'Carnet', 2000);
     await checkShaders(page, 'vue, bureau');
   } else if (options.parcours === 'reglages') {
     const pictures = (count, on = page) => on.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);

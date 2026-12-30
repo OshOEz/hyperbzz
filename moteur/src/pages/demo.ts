@@ -11,7 +11,6 @@ import { LAST_KILOMETRES, type Director } from '../bench.ts';
 import { liveS, type Reading } from '../live.ts';
 import type { View } from '../scene/scene.ts';
 import { createButtons } from '../ui/buttons.ts';
-import { createCredits } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
 import { clock, type Language } from '../ui/format.ts';
 import { svg } from '../ui/map.ts';
@@ -88,7 +87,7 @@ function drawMap(texts: Texts, line: Line, parent: Element): (s: number) => void
 export function createDemo(texts: Texts, line: Line, places: Place[]): Director & { view(): View } {
   const language = document.documentElement.lang as Language;
   const whole = (v: number) => Math.round(v).toLocaleString(language);
-  const deck = createDeck(texts, language, { line, places }), buttons = createButtons(texts, createCredits(texts));
+  const deck = createDeck(texts, language, { line, places }), buttons = createButtons(texts);
   const page = document.createElement('section'), strip = document.createElement('div');
   const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement = strip) => parent.appendChild(document.createElement(tag));
   page.id = 'demo';

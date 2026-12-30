@@ -127,8 +127,7 @@ async function open({ line }: Road, director: Player, last: { moment?: Moment | 
 async function play(road: Road, director: Player): Promise<void> {
   const last: { moment?: Moment | FreeMoment } = {}, strip = document.querySelector('#news, #demo');
   if (strip) strip.after(notice.box, createRadio(texts)); // under what the page says at the top
-  const below = document.querySelector('#moment, .sheet'); // on the card of a phone it stands on the first of them
-  if (below) below.before(recentre); else document.body.append(recentre);
+  document.body.append(recentre);
   await keepOpen(opened => open(road, director, last, opened), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
     fell: () => notice.show(['look.fell'], [['buttons.close', refocus]]),
     failed: loading.fail,
