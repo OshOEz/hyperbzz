@@ -86,7 +86,7 @@ test('she rests within the budget, whatever she wears, at every station, on ever
   };
   const usually = [{ aim: { turn: 0, tilt: 0 }, back: 5.2 }], turned = Array.from({ length: 8 }, (_, k) => ({ aim: { turn: k * Math.PI / 4, tilt: 0 }, back: FARTHEST })), below = Array.from({ length: 36 }, (_, k) => ({ aim: { turn: k * Math.PI / 18, tilt: 0 }, back: 6 })); // in a village the view goes no further, see scene.ts
   const rests = STATIONS.map((stop): [string, Worst] => [stop.id, at(stop.s, usually, false, stop)]), round = STATIONS.map((stop): [string, Worst] => [stop.id, at(stop.s, stop.site ? below : turned, false, stop)]);
-  const ledges = TOWERS.map((stop): [string, Worst] => [stop.id, at(stop.s, [5.2, FARTHEST].map(back => ({ aim: stop.perch.view, back })), false, stop, stop.perch.pose)]);
+  const ledges = TOWERS.map((stop): [string, Worst] => [stop.id, at(stop.s, [5.2, FARTHEST, stop.perch.view.back].map(back => ({ aim: stop.perch.view, back })), false, stop, stop.perch.pose)]);
   tell(rests, DRESSED.rest); tell(ledges, DRESSED.rest); tell(round.map(([id, worst]) => [`${id}, turned`, worst]), DRESSED.rest);
   assert.deepEqual(overs(rests), {});
   assert.deepEqual(overs(ledges), {});

@@ -16,12 +16,13 @@ import { VIEWS, openViews } from '../build/views.ts';
 import { ALONG, carry, follow, frame, LIFT, origin, rebase, yawOf } from '../camera.ts';
 import { overPerch } from '../free/around.ts';
 import { landing, rising } from '../free/glide.ts';
-import { perchOf } from './perch.ts';
+import { perchOf, standsOn } from './perch.ts';
 import { haltOf, perchOn, placeAt } from './station.ts';
 import { MIDDLE, RADIUS } from './tunnel.ts';
 import { HER, PLATFORM, away, between, spread } from './village.fake.ts';
 import { piecesOf } from './village.ts';
 
+const LINE = 'lyon-valensole', read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/${LINE}/${file}`, import.meta.url), 'utf8'));
 /** The triangles of a model, as its file has them. */
 function shapeOf(file: string): BufferGeometry {
   const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), length = bytes.readUInt32LE(12), { meshes: [{ primitives: [{ attributes, indices }] }], accessors, bufferViews } = JSON.parse(bytes.toString('utf8', 20, 20 + length));
@@ -70,8 +71,24 @@ for (const { decor, name, perch } of perches) if (perch) test(`${name}: she stan
   }
 });
 
+for (const { decor, name, perch: { pose, view } } of perches) test(`${name}: on her ledge she tries things on facing the view, from near, and turns back once the trunk is closed`, () => {
+  const built = builtOf(decor), me = new Vector3(pose.x - origin.x, pose.z, origin.y - pose.y), camera = new PerspectiveCamera(60, 390 / 844, 0.1, 90_000), was = new Vector3(), wrong: string[] = [];
+  /** Radians between her front, turned by `facing` as in scene.ts, and the view. */
+  const aside = (facing: number) => { const angle = yawOf(pose) + facing - Math.atan2(camera.position.x - me.x, camera.position.z - me.z); return Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))); };
+  const settles = (dressing: boolean) => { const to = standsOn(view, dressing); for (let i = 0; i < 240; i++) {
+    was.copy(camera.position); follow(camera, pose, 1 / 60, ALONG, undefined, to.view, to.view.back);
+    const eye = camera.position; if (was.distanceTo(eye) > 0.2) wrong.push(`it jumps by ${was.distanceTo(eye).toFixed(1)} m`);
+    for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { ray.set(eye, new Vector3(x, y, z)); ray.far = 0.4; if (ray.intersectObjects(built, false).length) wrong.push('it is in a wall'); }
+    for (const up of [0.6, 0, -0.5]) { const way = me.clone().setY(me.y + up).sub(eye), far = way.length(); ray.set(eye, way.normalize()); ray.far = far - 0.25; if (ray.intersectObjects(built, false).length) wrong.push('she is hidden'); }
+  } return to; };
+  follow(camera, pose, 0, ALONG, undefined, view, view.back); const usual = camera.position.clone();
+  const { facing } = settles(true); assert.ok(aside(facing) < 0.4, `her front is ${aside(facing).toFixed(2)} rad from the view`); assert.ok(camera.position.distanceTo(me) < 5.5);
+  assert.equal(settles(false).facing, Math.PI); assert.ok(camera.position.distanceTo(usual) < 0.01);
+  assert.deepEqual([...new Set(wrong)], []);
+});
+
 test('in the axes of a station a perch is the same place, the same nose and the same view', () => {
-  const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/lyon-valensole/${file}`, import.meta.url), 'utf8')), line = read<Line>('ligne.json');
+  const line = read<Line>('ligne.json');
   for (const { id, s } of read<Village[]>('villages.json')) for (const { decor, perch } of perches) if (decor.halt === id) {
     const { place, yaw, view } = perchOn(line, s, perch), there = placeAt(line, s, place), same = (a: number, b: number) => assert.ok(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6, `${id}: ${a}, ${b}`);
     assert.ok(Math.hypot(there.x - perch.pose.x, there.y - perch.pose.y, there.z - perch.pose.z) < 0.001, id);
@@ -80,9 +97,8 @@ test('in the axes of a station a perch is the same place, the same nose and the 
 });
 
 test('from an act to the ledge and from the ledge to an act the view goes on: it does not jump', () => {
-  const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/lyon-valensole/${file}`, import.meta.url), 'utf8')), line = read<Line>('ligne.json'), sites = read<Sites>('sites.json');
   for (const village of read<Village[]>('villages.json')) {
-    const { s, site, kind, perch } = haltOf(village, sites); if (!perch) continue;
+    const { s, site, kind, perch } = haltOf(village, sites), { line } = views; if (!perch) continue;
     const ledge = perchOn(line, s, perch), camera = new PerspectiveCamera(60, 390 / 844, 0.1, 9000), was = new Vector3(), turn = new Quaternion(), out = exitOf('quick', site, kind, ledge), back = joinOf('quick', site, kind, ledge);
     rebase(perch.pose.x, perch.pose.y);
     let nose = 0;
@@ -111,7 +127,6 @@ for (const { decor, name, perch: { pose, view } } of perches) test(`${name}: an 
   assert.deepEqual(wrong, []);
 });
 
-const LINE = 'lyon-valensole', read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/${LINE}/${file}`, import.meta.url), 'utf8'));
 const views = openViews(LINE), sites = read<Sites>('sites.json'), halts = read<Village[]>('villages.json').map(village => ({ id: village.id, ...haltOf(village, sites) }));
 test('every village of ours with a halt has its way from the platform checked here', () => {
   assert.deepEqual(DECORS.flatMap(({ halt }) => halt ?? []).sort(), halts.flatMap(({ id, perch }) => (perch ? id : [])).sort());

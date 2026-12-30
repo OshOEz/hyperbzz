@@ -29,6 +29,7 @@ import { AT, createFind, type Waiting } from './find.ts';
 import { LOOKS } from './kinds/index.ts';
 import { U, aerialPerspective, createBuilt, createMaterials, setAir, type Materials } from './materials.ts';
 import { createNeighbours } from './neighbours.ts';
+import { standsOn } from './perch.ts';
 import { createPrecipitation } from './precipitation.ts';
 import { RUCHER, createRucher, seesRucher, type Guest } from './rucher.ts';
 import { seasonOf } from './season.ts';
@@ -293,7 +294,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     standing = stationOf(moment, dt);
     const seated = !staged && atInn(moment) ? standing : null, perched = free ? moment.perched : seated?.perch?.view, chair = perched ? null : seated; // on the ledge of a tower she stands, and sits at no table
     const s = free ? standing?.s ?? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? seated.perch?.pose ?? placeAt(line, seated.s, innOf(seated.site)) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
-    const own = free || !!perched, by = own !== hers && (perched || stood) ? yawOf(pose) - nose : 0, waits = rest === 'coffee' && (perched || (staged && standing?.perch)) ? 'perched' : rest; // on a ledge her nose is her own, in an act it is counted from the line: `by` from one to the other, and the picture is the same
+    const stands = perched && standsOn(perched, dressing), own = free || !!perched, by = own !== hers && (perched || stood) ? yawOf(pose) - nose : 0, waits = rest === 'coffee' && (perched || (staged && standing?.perch)) ? 'perched' : rest; // on a ledge her nose is her own, in an act it is counted from the line: `by` from one to the other, and the picture is the same
     if (by) { facing -= by; carry(camera, by, (perched ?? staged?.view)?.turn ?? 0); }
     hers = own; stood = !!perched; nose = yawOf(pose);
     const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
@@ -309,7 +310,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     here.set(pose.x - origin.x, pose.z, origin.y - pose.y);
     bee.group.position.copy(here); bee.group.visible = !(free && moment.alone);
     const hive = looks && rest === 'arrived' && !staged && !dressing ? aimAt(pose, RUCHER) : undefined; // where she lives now: the view goes there, and she keeps her face to it
-    if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += around((rest && !perched ? SEATED + (hive?.turn ?? 0) : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
+    if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += around((stands ? stands.facing : rest ? SEATED + (hive?.turn ?? 0) : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     const sway = swayOf(!!chair, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : waits, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }, free ? moment.bump : undefined); // the pot of honey goes the other way
@@ -335,7 +336,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     const alone = free && moment.alone;
     if (free && moment.fov) { camera.zoom = Math.tan(camera.fov * Math.PI / 360) / Math.tan(moment.fov * Math.PI / 360); camera.updateProjectionMatrix(); }
     if (alone) { camera.position.copy(here); camera.rotation.set(pose.pitch, yawOf(pose), 0, 'YXZ'); }
-    else if (perched) follow(camera, pose, dt, ALONG, undefined, perched, back ?? perched.back); else if (free) follow(camera, pose, dt, FREELY, moment.under ? undefined : buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
+    else if (stands) follow(camera, pose, dt, ALONG, undefined, stands.view, back ?? stands.view.back); else if (free) follow(camera, pose, dt, FREELY, moment.under ? undefined : buried, undefined, back); else follow(camera, pose, dt, ALONG, undefined, aim, back);
     const raised = lift + ((alone ? 0 : free && !perched ? FREE_LIFT : hive && !upright ? HIVE_LIFT : !upright || (staged && staged.posture.name !== 'rest') ? 0 : dressing ? DRESSING : rest ? !paper ? LIFT : atInn(moment) ? (strip ? UNDER_STRIP.share - UNDER_STRIP.less / innerHeight : UNDER_PAPER.share + UNDER_PAPER.more / innerHeight) : LIFT - (strip ? UNDER_STRIP.end / innerHeight : 0) : 0) - lift) * (dt ? 1 - Math.exp(-dt * 2.4) : 1);
     if ((raised !== lift || resized) && innerHeight) { lift = raised; camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); }
     camera.updateMatrixWorld();
