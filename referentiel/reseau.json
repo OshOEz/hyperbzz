@@ -99,7 +99,7 @@
  {"number":4,"name":"La Loire","legs":[
   {"from":"Nantes","to":"Angers","km":127.0,"state":"reviewed"},
   {"from":"Angers","to":"Tours","km":145.9,"state":"reviewed"},
-  {"from":"Tours","to":"Bourges","km":140.2,"state":"todo"},
+  {"from":"Tours","to":"Bourges","km":208.5,"state":"reviewed"},
   {"from":"Bourges","to":"Moulins","km":144.6,"state":"reviewed"},
   {"from":"Moulins","to":"Roanne","km":132.1,"state":"reviewed"},
   {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
