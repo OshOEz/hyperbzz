@@ -1436,10 +1436,10 @@ Les chiffres de la ligne entière sont corrigés dans le plan : 317,8 km, enviro
 
 ## Prochaine action
 
-**La collection est dans `dev`** depuis le 2026-12-29 : OshOEz l'a essayée (« c'est top ») et a demandé de l'y mettre, pour partir avec la prochaine mise en production. `main` attend toujours son oui explicite et la couche 7.
+**La collection est en production** depuis le 2026-12-29 (PR #122). Son essai sur un vrai téléphone reste à faire.
 Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont dans [À faire](a-faire.md).
 
-**Les villages 3D et la collection sont réunis dans `dev`** depuis le 2026-12-30, à la demande d'OshOEz, qui a joué la réunion. **Avant `main`** : régler le dépassement de Lyon ci-dessous, et recaler les abeilles en chemin s'il y en a. Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
+**Les huit premiers villages 3D sont en production** depuis le 2026-12-30 (PR #125), avec une base vidée (version 4, décision d'OshOEz ; [exploitation](exploitation.md)). **Tout ce qui reste est dans [À faire](a-faire.md)** ; l'agent de la collection a fini. Les 23 villes se chargent. Tout ce qui suit est un choix de l'agent :
 
 - **Lyon** : `chalon-lyon` et `roanne-lyon` finissent au nouveau départ de la ligne, sur le Rhône, par Bellecour et le pont de la Guillotière (écart 0,0 m, virage 49° pour 60° permis). Elles arrivent un mètre plus bas que le départ : la gare de Lyon n'a pas bougé.
 - **Valensole** : `nice-valensole`, `toulon-valensole` et `sisteron-valensole` finissent au nouveau départ du vol libre (écart 0,0 m), avec le Moulin des Lavandes à main droite. Le petit Rucher est 17 m devant ce départ, 5 m plus bas ; le moulin reste à sa droite.
@@ -1455,7 +1455,7 @@ Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont d
   Au Moulin des Lavandes, la nouvelle tenue faisait 151 appels : les rangs des champs s'y regroupent un peu plus tôt (`THIN.arrival`, 450 au lieu de 400).
 **Prochaine action pour les villages 3D : alléger Lyon**, puis réunir à `dev` les nouveaux arbres, le vol libre, le Beffroi et les bâtiments de Granit, Volcan et Corse, mesurés avec la collection.
 
-La migration des abeilles en chemin (« Changer le tracé de la ligne », [exploitation](exploitation.md)) ne sert que s'il y a des joueurs ce jour-là : le demander à OshOEz.
+Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la base. Le prochain changement de tracé reposera la question.
 
 **La partie d'essai** : `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ; les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Les réglages changent dans `commun/dosage.ts` seulement. Ce qui est fait et ce qui reste :
 
@@ -1475,7 +1475,7 @@ La migration des abeilles en chemin (« Changer le tracé de la ligne », [explo
    - **23 villes sont ouvertes.** Les neuf premières : Marseille, Lyon, Nice, Montpellier, Saint-Étienne, Dijon, Clermont-Ferrand, Limoges et Besançon. Les quatorze du 2026-12-29 : Nîmes, Aix-en-Provence, Toulon, Grenoble, Annecy, Toulouse, Perpignan, Paris, Rouen,
      Amiens, Lille, Reims, Nancy et Mulhouse, dont Valdieu tient maintenant sous le plafond. La plus longue route est celle de Lille : 1 294 km et 68 villages avant Valensole, celui du départ compris. Le virage le plus serré à un raccord neuf est de 33°, pour 60° permis.
      Vues dans `node outils/capture.mjs --parcours villes`, sur un téléphone simulé : les 23 premières auberges et les 24 raccords, une fois chacun. Rien n'est vu sur un vrai téléphone, et `holdsTo` n'est pas lancé sur les lignes neuves.
-   - **12 villes attendent une route** : Strasbourg (`strasbourg-mulhouse`), Metz (sa route `metz-nancy` est dans `dev` : elle peut s'ouvrir), Le Havre (`le-havre-rouen`), Bordeaux (`agen-toulouse`, `bordeaux-agen`), Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest
+   - **12 villes attendent une route** : Strasbourg (`strasbourg-mulhouse`), Metz (`metz-nancy`), Le Havre (`le-havre-rouen`), ces trois routes étant dans `dev` : elles peuvent s'ouvrir ; puis Bordeaux (`agen-toulouse`, `bordeaux-agen`), Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest
      ([l'ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md)). Ajaccio vient après le lancement.
    - **Nîmes et Aix-en-Provence partent en cours de ligne** : `from` de leur première partie est le mètre exact de leur village, et rien de ce qui est avant ne compte. Nîmes, 193,3 km et 9 haltes avant Valensole ; Aix-en-Provence, 71,6 km et 3 haltes, la route la plus courte.
      À Nîmes, la poignée de la tyrolienne et une pièce sombre du village couvrent le bord gauche de la vue sur un téléphone, sans toucher l'abeille ; et le départ est dans le passage au-dessus du budget cité à la couche 5.
