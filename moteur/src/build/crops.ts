@@ -5,7 +5,7 @@ import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, boundsOf
 
 /** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, and what the season does to them (see habitOf in trees.ts). */
 /** The last one only casts shadows: see `withShades` in trees.ts. */
-export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'shrub' | 'shade';
+export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'fir' | 'shrub' | 'shade';
 export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; box: Triple; matrices: Float32Array; data: Float32Array };
 export const INSTANCE_CELL = 125; // metres
 const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it

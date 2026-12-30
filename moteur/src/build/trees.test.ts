@@ -3,22 +3,24 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { Vector3 } from 'three';
 import { Grid, decodeTile, type Tile } from '../../../commun/tile.ts';
 import { DECORS } from './decor.ts';
-import { Ground, Sheet, localise, mulberry32, type Local } from './ground.ts';
+import { Ground, SIDE, Sheet, localise, mulberry32, type Local } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
+import { fir } from './shapes.ts';
 import { canopy, realTrees, treeInstances, treeShapes, type Stand } from './trees.ts';
 
 const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300))), stand = (shape: Stand['shape'], x: number): Stand => ({ shape, x, z: -500.3, height: 9 });
 
 test('each tree says what the season does to it, the same near and far: 0 for an evergreen, a share between for what loses its leaves', () => {
-  for (const shape of ['conifer', 'broadleaf', 'fruit'] as const) for (const x of [410, 433.3, 471.7]) {
+  for (const shape of ['conifer', 'fir', 'broadleaf', 'fruit'] as const) for (const x of [410, 433.3, 471.7]) {
     const sheet = new Sheet('ground', 1000), [{ data }] = treeInstances(flat, [stand(shape, x)], () => 0.5);
     canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand(shape, x)], sheet, false);
     const far = new Set(sheet.meshes()[0].color.filter((_, i) => i % 4 === 3));
     assert.equal(far.size, 1);
     assert.ok(Math.abs([...far][0] / 255 - data[3]) < 1 / 255, `${shape}: ${data[3]} near, ${[...far][0] / 255} far`);
-    if (shape === 'conifer') assert.equal(data[3], 0); else assert.ok(data[3] > 0.1 && data[3] < 0.9, `${shape}: ${data[3]}`);
+    if (shape === 'conifer' || shape === 'fir') assert.equal(data[3], 0); else assert.ok(data[3] > 0.1 && data[3] < 0.9, `${shape}: ${data[3]}`);
   }
 });
 test('so do the closed woods and the hedges, seen from afar', () => {
@@ -86,4 +88,13 @@ test('a false tree is planted nowhere, and all the others stand as they did with
   const tile = tileOf('690_6807'), dry = { ...tile, basins: [] }, planted = (of: typeof tile) => buildTile(of, 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shade').flatMap(({ shape, matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => [shape, ...m.subarray(i * 16, i * 16 + 16)].join()));
   const count = (of: typeof tile) => realTrees(localise(of)).filter(Boolean).length, there = planted(tile), all = new Set(planted(dry)), lone = count(dry) - count(tile);
   assert.ok(there.every(one => all.has(one))); assert.ok(lone > 100 && all.size - there.length > lone); // and those of its woods
+});
+
+test('a fir is light, as high as it is said to be, broad at its foot and pointed at its tip', () => {
+  for (const h of [1.6, 12]) {
+    const heap = new Sheet('sheet', SIDE).at(500, -500); fir(heap, new Vector3(500, 100, -500), h, ['#2c3a1c', '#8f9c4c'], mulberry32(3));
+    const { position: p } = heap, wide = (from: number, to: number) => { let most = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] - 100 >= from * h && p[i + 1] - 100 <= to * h) most = Math.max(most, Math.hypot(p[i] - 500, p[i + 2] + 500)); return most / h; }, tops = p.filter((_, i) => i % 3 === 1);
+    assert.ok(p.length / 9 < 260, `${p.length / 9} triangles`); assert.ok(Math.abs(Math.max(...tops) - 100 - 1.02 * h) < 0.05 * h);
+    assert.ok(wide(0, 0.3) > 0.18 && wide(0, 0.3) < 0.4 && wide(0.9, 1.1) < 0.1, `${wide(0, 0.3)}, then ${wide(0.9, 1.1)}`);
+  }
 });

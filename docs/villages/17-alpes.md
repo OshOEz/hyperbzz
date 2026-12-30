@@ -1,11 +1,12 @@
 # Le Départ des Cimes (17-alpes) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) et pose dans le jeu, de jour et de nuit, le 2026-12-30, en cinq tours. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
 
-- **Ligne et lieu** : aucune ligne construite. L'agent propose le pied sud-ouest du **Roc de Chère, lac d'Annecy**, à environ 5 km au sud de la halte d'Annecy (section « Le lieu »)
+- **Ligne et lieu** : `grenoble-sisteron`, rive est du **lac du Sautet, (931 252 ; 6 416 386)**, façade 332°, regard 152°. Halte `sautet`, km 60,6, **qui ne bouge pas** ; ni ligne, ni raccord, ni `version` ne changent (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge et deux chalets refaits d'après la photo, tour et hangar d'après les pièces ; `village-alpes-{auberge,tour,hangar,chalet-bas,chalet-long}.glb`, vus sur leurs quatre côtés. **158 crédits dépensés**
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf. Aucune 3D ne manque
-- **Dernière comparaison** : aucune
+- **Posé** : `referentiel/lignes/grenoble-sisteron/decor.json` fait foi pour le relief et les places ; style `alpes` dans `moteur/src/build/styles.ts`
+- **Dernière comparaison** : 2026-12-30, tour 5, `--place=-0.1,45.8,0.8,-0.1,-0.2,41.8`, ciels `soleil@16` et `nuit`, par l'agent qui a posé le village. `build/decor.test.ts` tient les coins des bâtiments à moins de 22 px en moyenne et 75 au pire sur 1 536
+- **Reste à faire** : la comparaison par un œil neuf, le choix d'OshOEz sur la neige des sommets (n° 18), l'essai sur téléphone
 
 ## Les pièces
 
@@ -40,54 +41,117 @@ Aucun trou vu. Ce qui s'écarte encore de la photo :
 
 ## Le lieu
 
-Ce que la photo exige : un lac au pied des rochers, devant et à droite ; un versant raide de sapins à gauche ; de hauts sommets au fond à droite. Mesuré sur les altitudes et les bâtiments de l'IGN :
+La photo exige : 1. un lac au pied des rochers, devant et à droite ; 2. un versant raide de sapins à gauche, 21° et plus au-dessus de l'horizon ; 3. de hauts sommets au fond à droite, vers 20° ; 4. l'autre rive loin à droite, au ras de l'eau ; 5. aucune maison étrangère. Contrainte d'OshOEz, transmise le 2026-12-30 : toutes les lignes sont en service, aucun tracé ne change, et on bouge le moins de haltes possible.
 
-| | **Roc de Chère, Annecy** | Lac du Chambon | Serre-Ponçon, rive nord |
+Mesuré sur les carreaux, tous les 20 m autour des lacs de `annecy-grenoble` et `grenoble-sisteron`, puis au mètre près :
+
+| | **Sautet, sous Ambel : retenu** | Sautet, km 62,8 | Bourget, km 55,6 | Roc de Chère, Annecy |
+|---|---|---|---|---|
+| Point | **(931 252 ; 6 416 386)** | (931 130 ; 6 414 405) | (925 330 ; 6 510 330) | (947 800 ; 6 531 885) |
+| Regard | 152° | 155° | 195° | 85 à 105° |
+| Distance à la voie | 193 m, km 60,7 | 51 m | 186 m | 1 447 m au moins |
+| Halte | `sautet`, km 60,6, **inchangée** | `sautet` +2,2 km, donc `etroits` +1,3 km au moins | `bon-port` +1,7 km | aucune possible : moins de 10 km d'Annecy |
+| Ligne à courber | non | non | non | oui, 5 km : **écarté** |
+| Versant à gauche | 21 à 24° | 23 à 24° | falaise basse | raide |
+| Sommets au fond à droite | 9 à 15°, l'Obiou et le Dévoluy, 1 700 à 2 180 m à 5 km | 14 à 17°, à 3,5 km | 6,7° | 10,6 à 14,3° |
+| Lac | large, l'autre rive au ras de l'eau, comme sur la photo | un bras de 100 m | large | large |
+| Bois réel | feuillus | conifères | — | non vérifié |
+| Maisons | la première à 323 m, sur le plateau, hors du champ | aucune à 650 m | dans le champ | 1 097 m |
+| Voie sur la photo | un trait de 2 à 4 px, à 980 m et plus, au bord droit | hors du champ | — | hors du champ |
+
+- **Pourquoi le premier** : c'est lui qui rend le mieux la photo dans son ensemble (pente, crête qui descend derrière la tour, lac large), et il ne coûte aucun recalage d'abeille. Ce qu'il perd : des sommets plus bas de moitié que sur la photo, et des feuillus autour.
+- **Le second, en réserve** : sommets plus hauts, vrais sapins, tour à 51 m du quai ; mais deux haltes bougent.
+
+**L'écart de 15 km entre deux haltes est un essai qui bloque**, pas un usage : `LEAST_GAP` dans `outils/villages.mjs`, vérifié pour toutes les lignes par `outils/villages.test.mjs`, que lance `check.mjs`. `commun/villages.test.ts` le redit pour Lyon–Valensole. `etroits` ne peut donc rester au km 76,5 que si `sautet` est au km 61,5 au plus : c'est le cas du lieu retenu.
+
+### Les haltes déplacées
+
+**Aucune.** `ligne.json`, `trajets.json`, les raccords, les `version` et les mètres des haltes ne bougent pas. Mètres sur les deux trajets qui passent là, calculés par `journeyOf` :
+
+| Trajet (`version` 2) | `sautet` avant, après | `etroits` avant, après | Pour mémoire, au lieu en réserve (62 800 et 78 740 sur la ligne) |
 |---|---|---|---|
-| Point (Lambert-93) | (947 625 ; 6 531 975), soit 6,1913 E ; 45,8424 N | (947 700 ; 6 443 300) | (971 500 ; 6 387 950) |
-| Eau | lac à 447 m d'altitude, à 13 m du point, 18 m plus bas | étroite, vallée fermée | large |
-| Versant à gauche | oui, raide | oui, mais des deux côtés, 18 à 23° | doux |
-| Sommets au fond | 2 224 à 2 351 m à 7,7 km, 12,9° au-dessus de l'horizon ; environ 22° sur la photo | hauts, mais cachés par les versants | 2 200 à 2 700 m à 14 à 18 km, 6 à 7° |
-| Bâtiment le plus proche | 1 097 m | — | — |
-| Halte la plus proche | Annecy, 5 km environ | Grenoble, 35 km environ | Gap |
+| `grenoble` | 60 600, 60 600 | 76 500, 76 500 | 62 800 et 78 740 |
+| `annecy` | 189 846,1, 189 846,1 | 205 746,1, 205 746,1 | 192 046,1 et 207 986,1 |
 
-- **Roc de Chère, recommandé** (choix de l'agent) : regard vers 105° depuis le lac, le versant est à gauche, l'eau à droite, et le massif de la Tournette ferme le fond. C'est la composition de la photo.
-- **Manque** : la neige et le glacier ; les sapins, car la forêt réelle n'a pas été vérifiée. Le rocher est une réserve naturelle dans la réalité.
-- L'étape 2 doit encore choisir le point exact, quand la ligne aura un tracé.
+- La sorte reste `barge`. `outils/villages.mjs grenoble-sisteron --controle` passe avec le village posé à l'essai.
+- **Nom** : la halte s'appelle « Retenue-de-Nectar ». Pour porter celui du village, écrire « Départ-des-Cimes » : l'outil refuse un nom qui commence par un article. OshOEz tranche ; sans réponse, garder le nom actuel.
+- **Le lac** : 754,2 m dans les données de l'IGN, une retenue un peu basse ce jour-là. Le plan prend ce niveau.
 
 ## L'organisation
 
-Lu sur la photo, à compléter par l'Architecte. Un sentier part du quai, monte à la terrasse de l'auberge par un escalier, continue derrière le chalet de devant et finit au chalet du haut. L'auberge, à gauche, domine un grand mur de pierre sèche ; le hangar est au ras de l'eau ; la tour, plus haute que tout, se détache sur le ciel au centre. À droite, le lac et les sommets restent vides. Une chaîne de balises relie la tour, par l'œil, au plus haut sommet.
+**Ce que la photo montre**
 
-**Caché** : l'arrière de tout, le pied de la tour, le bas du chalet derrière l'auberge, deux toits dont on ne voit que le haut.
+- L'auberge commande, à gauche, au-dessus d'un grand mur de pierre sèche ; la tour, plus haute que tout, se détache sur le ciel au centre ; le hangar est au ras de l'eau, plus près que tout le reste.
+- Le lac ferme le bas et tout le côté droit ; le versant de sapins ferme la gauche. **Vides à garder** : l'eau devant et à droite, le ciel à droite de la tour, le lointain au-dessus du chalet de droite.
+- L'escalier 1 relie le quai à la terrasse de l'auberge ; à mi-hauteur, un palier part vers la droite.
+- Le sentier du bas relie ce palier au chalet de devant, puis au pied de l'escalier 2, entre le chalet de droite et le chalet du haut.
+- L'escalier 2 monte au chalet du haut ; de là, un sentier longe la tour et le chalet est, et revient derrière l'auberge.
+- L'escalier 3, à gauche de l'auberge, relie la terrasse à ce sentier du haut ; un lacet monte ensuite au chalet de gauche.
+- La file de rochers relie la rive de gauche au quai, puis le quai de droite à la pointe.
+- La chaîne de balises relie la tour, par l'œil, au plus haut sommet.
+
+**Qui cache quoi** : l'auberge cache le bas du chalet est et le sentier du haut ; le chalet est cache le petit toit de derrière ; le chalet de devant cache le pied du rocher de la tour ; le toit du hangar cache le quai de droite ; les sapins cachent le bas du chalet de gauche.
+
+**Supposé** : l'arrière de tout, le sentier du haut derrière l'auberge, le lacet vers le chalet de gauche, le corps des deux petits toits (n° 14).
 
 ## Le plan
 
 - **Relevé** : `docs/villages/releves/17-alpes.json` ; depuis `explorations/e6-atelier` : `node plan.mjs ../../docs/villages/releves/17-alpes.json ../../fabrique/bruts/plans/17-alpes`
 - **Erreur** : 7 px sur les repères, 11,8 px en médiane sur les contrôles. Trois contrôles passent 30 px, tous sur le hangar : le bout de la rampe (71 et 40 px), plus longue sur la photo, et le bout arrière du faîtage
-- **Cadrage de la photo** (`--place`) : `-0.1,45.3,0.7,-0.1,-0.2`, champ 41,8°
+- **Cadrage de la photo** (`--place`) : `-0.1,45.8,0.8,-0.1,-0.2`, champ 41,8° ; superposition : `fabrique/bruts/plans/17-alpes/overlay.png`, non versionnée
 - **Horizon** : retrouvé à 436 px. L'autre rive du lac touche l'eau vers 505 px, et les murs du hangar fuient vers 590 : la photo n'a pas une seule perspective. Le plan suit les bâtiments
-- **Niveau 0** : le sol de l'auberge. L'œil n'est qu'à 0,7 m au-dessus. **Tout ce qui est entre −2 et +2 m se voit presque par la tranche : sa profondeur est peu sûre** (terrasse, sentier du haut, bancs). Le placer d'après les bâtiments, pas d'après ses pixels
+- **Niveau 0** : le sol de l'auberge, à 760,2 m. L'œil n'est qu'à 0,8 m au-dessus. **Tout ce qui est entre −2 et +2 m se voit presque par la tranche : sa profondeur est peu sûre** (terrasse, sentier du haut, bancs). Le placer d'après les bâtiments, pas d'après ses pixels
 - Les hauteurs (`up`) sont calculées en gardant à chaque modèle sa taille en mètres ; l'erreur sur elles n'est pas mesurée
 
-| Bâtiment | Place [droite ; devant] | Sol (`up`) | Angle | Taille du modèle | Taille sur la photo | Hauteur du plan |
-|---|---|---|---|---|---|---|
-| auberge | [−10,2 ; 8,6] | 0 | 54° | 11,9 × 8,9 × 11,5 | 12,7 × 9,6 × 12,5 | 9,6 |
-| hangar | [6,9 ; 10,5] | −6,8, au niveau de l'eau | −51° | 4,9 × 5,6 × 10,3 | 5,3 × 5,7 × 8,3 | 5,4 |
-| tour | [2,8 ; −14,4] | 7,3 | −53° | 7,2 × 12 × 5,8 | 6,7 × 13,1 × 5,3 | 11,7 |
-| chalet de devant (`chalet-bas`) | [3,6 ; −7,7] | −2,1 | 40° | 7,9 × 5,8 × 7 | 7,6 × 5,5 × 6,7 | 5,6 |
-| chalet est, derrière l'auberge (`chalet-bas`) | [−3,8 ; −15,5] | 5,5 | 54° | 7,9 × 5,8 × 7 | 8 × 6,1 × 6,9 | 5,9 |
-| chalet du haut (`chalet-bas`) | [9,7 ; −23,3] | 3,6 | 43° | 7,9 × 5,8 × 7 | 9 × 5,9 × 8 | 6,3 |
-| chalet de droite (`chalet-long`) | [17,5 ; −14,7] | −1,3 | 51° | 9,6 × 6,3 × 6,8 | 8,9 × 5,7 × 6,3 | 5,8 |
-| chalet de gauche (`chalet-long`) | [−45,7 ; −41,9] | 17,8 | 60° | 9,6 × 6,3 × 6,8 | 9,8 × 6,5 × 7,9 | 6,7 |
+- **Niveaux corrigés le 2026-12-30** : eau à −6 au lieu de −6,8, quai à −3,9 au lieu de −4,5, terrasse à −0,4. Avec les anciens, le quai tombait derrière le mur de la terrasse. L'erreur ne change pas ; le quai et sa clôture tombent 10 à 25 px plus bas que sur la photo
 
-**Ce qui ne passe pas**, pour l'Architecte :
+« Relevé » : ce que rend l'outil. « Retenu » : ce qu'il faut poser.
 
-| Constat | Arrangement proposé |
-|---|---|
-| Le village s'étend à 66 m du centre à cause du chalet de gauche, à 30 m sans lui | Pas de `shrink` : les portes deviendraient minuscules. Avancer le chalet de gauche sur sa ligne de vue |
-| Tour et chalet est à 0,3 m l'un de l'autre | Reculer la tour de 1 à 2 m, l'image change peu |
-| Porte du `chalet-bas` de 0,9 m | La garder comme porte de cave ; les maisons ont leur vraie entrée derrière, à l'étage |
+| Bâtiment | Relevé : place, `up`, échelle | **Retenu** : place, `up`, angle, échelle | Porte | Pourquoi l'écart |
+|---|---|---|---|---|
+| auberge | [−10,3 ; 8,7], 0, 1,09 | **[−10,3 ; 8,7], 0, 54°, 1,06** | 1,9 m | porte de 1,9 m au plus |
+| tour | [2,8 ; −13,8], 7,3, 0,98 | **[2,9 ; −16,7], 7,6, −53°, 1,02** | 1,9 m | reculée sur sa ligne de vue |
+| hangar | [6,2 ; 14,6], −6, 0,86 | **[6,2 ; 14,6], −6, −51°, 0,86** | — | — |
+| chalet de devant | [3,6 ; −7,4], −2,1, 0,96 | **[3,6 ; −7,4], −2,1, 40°, 0,96** | 0,9 m, cave | — |
+| chalet est | [−3,8 ; −14,9], 5,5, 1,02 | **[−3,8 ; −13,8], 5,4, 54°, 1** | 0,9 m, cave | avancé : 1,2 m de vide avec la tour |
+| chalet du haut | [9,7 ; −22,7], 3,6, 1,09 | **[9,7 ; −22,7], 3,6, 43°, 1,09** | 1 m, cave | — |
+| chalet de droite | [17,6 ; −14,5], −1,3, 0,92 | **[17,6 ; −14,5], −1,3, 51°, 0,92** | 1,4 m | — |
+| chalet de gauche | [−45,7 ; −41,4], 17,8, 1,07 | **[−34,3 ; −19,6], 16,4, 60°, 0,8** | 1,2 m | avancé sur sa ligne de vue, remonté de 1,8 m vers la vraie pente : 50 px plus haut |
+| toit de gauche (n° 14, `chalet-bas`) | non relevé | **[−26,5 ; −29,2], 16, 54°, 0,95** | cachée | supposé |
+| toit du centre (n° 14, `chalet-bas`) | non relevé | **[−4,3 ; −24,3], 9,7, 50°, 0,85** | cachée | supposé |
+
+Tout tient à 42 m du centre. Deux bâtiments sont à moins de 4 m l'un de l'autre : tour et chalet est, 1,2 m ; chalet est et toit du centre, 3,3 m. Aucun n'est en surplomb.
+
+**Contrôlé par une image** : le plan (relief modelé par `build/land.ts`, modèles, murs, escaliers, vrai lointain) dessiné au cadrage de la photo. Auberge, tour, hangar, les chalets, les deux murs, les escaliers et la pointe tombent sur ceux de la photo à moins de 25 px, sauf le chalet de gauche, 50 px trop haut.
+
+## Le relief
+
+Hauteurs au-dessus de `z` = 760,2 m. `line` a une forme sans creux, et `drained` retire le vrai lac à l'intérieur : sans cela, le quai et la pointe seraient couverts par le lac de l'IGN, que le moteur pose sur le relief. L'eau du village, à −5,8, est au niveau du vrai lac dessiné : pas de marche visible.
+
+| Niveau | Hauteur | Bord | Remarque |
+|---|---|---|---|
+| Lit du lac | −7,5 | 2,5 m | 1,7 m d'eau : le bord clair de la photo |
+| Pointe rocheuse, à droite | −4,6 à −5,4 | 1,5 m | file de rochers dessus |
+| Quai de gauche, quai de droite | −3,9 | 0,3 m, mur de 2,1 m | pied du mur dans l'eau |
+| Talus sous le grand mur | −3 à −2,4 | 2,4 m | porte les gros blocs et les buissons |
+| Devant du chalet de devant, et sentier du bas | −2,1 à −1,8 | 1 à 1,5 m | |
+| Terrasse de l'auberge | −0,4 | 0,3 m, mur de 2,6 m | s'arrête à droite 1,7 : plus loin, elle cache le pied du chalet de devant |
+| Sentier du haut | 2,2 à 5,4, puis 3,5 | 1,8 m | |
+| Tour | 7,6 | 1,6 m | butte de rocher |
+| Chalet de gauche | 16,4 | 4 m | |
+
+**Terrassement** : sous les dix bâtiments, le vrai sol est en moyenne à 3 m du plan ; au plus 6 m, sous la tour (remblai). Le plan garde partout le sens de la vraie pente.
+
+**Escaliers** (les hauteurs sont dans les tracés) : 1, quai à terrasse, 3,5 m, 32 puis 36° ; 2, vers le chalet du haut, 5,3 m, 39° ; 3, à gauche de l'auberge, 2,6 m, 34° ; 4, dernier bout vers le chalet de gauche, 4,4 m, 36° ; et six marches au coin gauche du grand mur. Sentiers : 27° au plus.
+
+**Le relief posé est dans `decor.json`.** Ce qui a changé par rapport au plan, au moment de la pose (choix de l'agent) :
+
+- **`line`** : `[[-49, 10.5], [-28.5, 31.5], [6.5, 38], [29.5, 28], [46.5, 8.5], [47, -17], [34.5, -40], [10, -44], [-31, -44], [-53.5, -38]]`. L'ancien contour coupait mal les trous des vrais bois : 15 500 m² de trop.
+- **Chalet de gauche à 13,2 m** au lieu de 16,4 : il tombe à sa place sur la photo. Le vrai sol y est 7 m plus haut ; le talus devant lui descend avec le regard, sur 6 m de large, et l'escalier 4 finit à 13 m. Derrière, une paroi de rocher : la photo en a une.
+- **`conifers`** : les bois du carreau et ses arbres isolés sont des sapins. **`shore`** : l'eau est peu profonde le long de la rive.
+- **Quai de gauche** : le mur va jusqu'au hangar ([3,4 ; 14,5]) ; il laissait un trou, tout orange la nuit.
+
+Ordre des niveaux, le dernier gagne : lit du lac ; lacet et sentier du haut ; socles du chalet de gauche, du toit de gauche, escalier 4, toit du centre, chalet est, tour, chalet du haut, chalet de droite ; devant du chalet de devant, sentier du bas, son socle ; pointe ; quai de droite ; talus ; quai de gauche ; terrasse ; escaliers 1, 2 et 3 ; socle de l'auberge.
 
 ## Les matières
 
@@ -110,38 +174,109 @@ Relevées sur la photo de jour par `plan.mjs`.
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge en bois sur pierre, galerie couverte, grand pignon | gauche | jour | absent | fort | réutiliser | modèle `auberge` | non | à faire |
-| 2 | Tour carrée à chambre de bois et plateforme en surplomb | centre, en haut | jour | absent | fort | réutiliser | modèle `tour`, plateforme vers la droite | non | à faire |
-| 3 | Lac : turquoise au bord, bleu au large, reflets des murs | bas et droite | jour | partiel : l'eau du moteur | fort | réutiliser | matériau `water`, eau peu profonde claire sur 5 à 8 m le long de la rive | oui | à faire |
-| 4 | Gros blocs gris de la rive, 1 à 4 m, et galets entre eux | bas gauche, et toute la pointe droite | jour | absent | fort | réutiliser | genre `rock`, vingt environ, places du relevé, puis la file jusqu'à la pointe | oui | à faire |
-| 5 | Hangar à bateaux et sa rampe, au ras de l'eau | centre droit, en bas | jour | absent | fort | réutiliser | modèle `hangar` ; rampe prolongée de 2 m sous l'eau en `beam` | non | à faire |
-| 6 | Grand mur de pierre sèche qui porte la terrasse de l'auberge | sous l'auberge | jour | absent | fort | réutiliser | genre `wall`, 2,7 m de haut au coin, retour vers le fond à gauche | non | à faire |
-| 7 | Murs du quai, de part et d'autre du hangar | bas centre et droite | jour | absent | fort | réutiliser | `wall`, 2,1 à 2,3 m, pied dans l'eau | non | à faire |
-| 8 | Deux escaliers de pierre : quai à terrasse, puis montée au chalet du haut ; bouts de marches à gauche de l'auberge | centre | jour | absent | fort | code | genre `stairs`, encore à écrire, le même que pour la Durance | oui | à faire |
-| 9 | Sentiers de terre claire | quai, et entre les chalets | jour | absent | moyen | réutiliser | genre `path`, 1,5 à 2 m | non | à faire |
-| 10 | Clôtures de rondins à deux lisses : terrasse, sentier, escaliers, quai de droite | partout | jour | absent | fort | réutiliser | genre `fence`, 0,9 m | non | à faire |
-| 11 | Deux bancs de bois | sentier du bas ; à droite du chalet de devant | jour | absent | faible | réutiliser | genre `bench` | non | à faire |
-| 12 | Sapins : isolés entre les chalets, serrés à gauche et derrière | partout | jour | partiel : les vrais arbres du versant | fort | réutiliser | arbre `conifer` du moteur, 4 à 14 m, une quarantaine | oui | à faire |
-| 13 | Cinq chalets, deux sortes | dispersés sur la pente | jour | absent | fort | réutiliser | `chalet-bas` trois fois, `chalet-long` deux fois | non | à faire |
-| 14 | Deux petits toits derrière l'auberge, à moitié cachés | haut gauche, et contre la tour | jour | absent | faible | réutiliser | `chalet-bas`, reculé ; on n'en voit que le toit | non | à faire |
-| 15 | Appentis bas contre le chalet de devant | centre | jour | absent | faible | réutiliser | genre `annex` et `awning`, bois sombre | non | à faire |
-| 16 | Buissons, touffes d'herbe jaune, fleurs sauvages | talus, bord des murs | jour | absent | moyen | réutiliser | `bush` et `undergrowth`, teinte jaune à ajouter | non | à faire |
-| 17 | Versant raide à barres de rocher gris | gauche et derrière | jour | partiel : le vrai relief | fort | réutiliser | le vrai versant du Roc de Chère, `rock` en plus près du village | oui | à faire |
-| 18 | Cirque de sommets enneigés et glacier | fond droit | jour | partiel : le vrai relief, sans neige | fort | code | blanc sur les pentes douces au-dessus d'une altitude, dans le lointain | oui | à faire |
-| 19 | Pointe rocheuse claire et versants bleus sur l'autre rive | droite | jour | partiel : le vrai relief | moyen | réutiliser | le lointain du moteur | non | à faire |
-| 20 | Chaîne de balises pendues à un fil, de la montagne au plus haut sommet, mât rouge | fond droit | jour et nuit | absent | moyen | code | un fil et une dizaine de points orange, un point rouge ; loin, donc sans volume | non | à faire |
-| 21 | Phare de la tour : lampe au sommet, faisceau blanc vers la droite, chambre éclairée | tour | nuit | absent | fort | code | cône additif depuis y 12, `lit` dans les ouvertures (y 8 à 10) | non | à faire |
-| 22 | Fenêtres de l'auberge allumées, galerie dorée, quatre appliques au rez-de-chaussée, porte claire | auberge | nuit | absent | fort | réutiliser | `pane`, `lit` au fond de la galerie (z 5,2, y 2,9 à 4,7), `sconces` autour des fenêtres (y 1,4, x ± 2,3), `spill` devant la porte | non | à faire |
-| 23 | Hangar éclairé : deux appliques dedans, deux dehors entre les fenêtres, nappe sur la rampe | hangar | nuit | absent | fort | réutiliser | `sconces`, `lit` au fond (z 1,4), `spill` sur la rampe | non | à faire |
-| 24 | Lanternes basses le long des sentiers, des escaliers et des clôtures, une quinzaine | partout | nuit | absent | fort | réutiliser | genre `lamp` ; les plus lisibles sont dans le relevé | non | à faire |
-| 25 | Fenêtres des chalets allumées | cinq chalets et deux toits | nuit | absent | fort | réutiliser | `pane` ; deux ou trois par façade | non | à faire |
-| 26 | Reflets dorés du hangar et du quai sur l'eau | bas droite | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | le reflet de nuit du moteur | non | à faire |
-| 27 | Petites lumières sur la pointe de l'autre rive | droite | nuit | absent | faible | réutiliser | `bulbs`, quatre ou cinq | non | à faire |
+| 1 | Auberge en bois sur pierre, galerie couverte, grand pignon | gauche | jour | absent | fort | réutiliser | modèle `auberge` | non | fait |
+| 2 | Tour carrée à chambre de bois et plateforme en surplomb | centre, en haut | jour | absent | fort | réutiliser | modèle `tour`, plateforme vers la droite | non | fait |
+| 3 | Lac : turquoise au bord, bleu au large, reflets des murs | bas et droite | jour | partiel : l'eau du moteur | fort | réutiliser | matériau `water`, eau peu profonde claire sur 5 à 8 m le long de la rive | oui | fait ; pas de reflet des murs |
+| 4 | Gros blocs gris de la rive, 1 à 4 m, et galets entre eux | bas gauche, et toute la pointe droite | jour | absent | fort | réutiliser | genre `rock`, vingt environ, places du relevé, puis la file jusqu'à la pointe | oui | fait |
+| 5 | Hangar à bateaux et sa rampe, au ras de l'eau | centre droit, en bas | jour | absent | fort | réutiliser | modèle `hangar` ; le bout de la rampe est sous l'eau | non | fait |
+| 6 | Grand mur de pierre sèche qui porte la terrasse de l'auberge | sous l'auberge | jour | absent | fort | réutiliser | genre `wall`, 2,6 m de haut, retour vers le fond à gauche | non | fait ; pierres plus grosses que sur la photo |
+| 7 | Murs du quai, de part et d'autre du hangar | bas centre et droite | jour | absent | fort | réutiliser | `wall`, 2,1 m, pied dans l'eau | non | fait |
+| 8 | Deux escaliers de pierre : quai à terrasse, puis montée au chalet du haut ; bouts de marches à gauche de l'auberge | centre | jour | absent | fort | réutiliser | genre `stairs`, quatre volées | oui | fait |
+| 9 | Sentiers de terre claire | quai, et entre les chalets | jour | absent | moyen | réutiliser | genre `path`, 1,5 à 2 m | non | fait ; lacet de gauche non dessiné |
+| 10 | Clôtures de rondins à deux lisses : terrasse, sentier, escaliers, quai de droite | partout | jour | absent | fort | réutiliser | genre `fence`, 0,9 m | non | fait |
+| 11 | Deux bancs de bois | sentier du bas ; à droite du chalet de devant | jour | absent | faible | réutiliser | genre `bench` | non | fait |
+| 12 | Sapins : isolés entre les chalets, serrés à gauche et derrière | partout | jour | partiel : les vrais arbres du versant | fort | code | genre `fir` à écrire, sur la forme `conifer` du moteur ; 33 places, 1,6 à 12 m | oui | fait : 32 `fir`, et les vrais bois en sapins |
+| 13 | Cinq chalets, deux sortes | dispersés sur la pente | jour | absent | fort | réutiliser | `chalet-bas` trois fois, `chalet-long` deux fois | non | fait |
+| 14 | Deux petits toits derrière l'auberge, à moitié cachés | haut gauche, et contre la tour | jour | absent | faible | réutiliser | `chalet-bas`, reculé ; on n'en voit que le toit | non | fait |
+| 15 | Appentis bas contre le chalet de devant | centre | jour | absent | faible | réutiliser | genre `annex` et `awning`, bois sombre | non | fait : `annex`, sans auvent |
+| 16 | Buissons, touffes d'herbe jaune, fleurs sauvages | talus, bord des murs | jour | absent | moyen | réutiliser | `bush` et `undergrowth`, teinte jaune à ajouter | non | fait ; sans fleurs |
+| 17 | Versant raide à barres de rocher gris | gauche et derrière | jour | partiel : le vrai relief | fort | réutiliser | le vrai versant de la rive, `rock` en plus près du village | oui | fait près du village ; pas de barres sur le vrai versant |
+| 18 | Cirque de sommets enneigés et glacier | fond droit | jour | partiel : le vrai relief, sans neige | fort | code | blanc sur les pentes douces au-dessus d'une altitude, dans le lointain | oui | à trancher par OshOEz, sur l’image ; rien n’est ajouté |
+| 19 | Pointe rocheuse claire et versants bleus sur l'autre rive | droite | jour | partiel : le vrai relief | moyen | réutiliser | le lointain du moteur | non | fait : le vrai fond, plus bas et plus pâle |
+| 20 | Chaîne de balises pendues à un fil, de la montagne au plus haut sommet, mât rouge | fond droit | jour et nuit | absent | moyen | code | un fil et une dizaine de points orange, un point rouge ; loin, donc sans volume | non | fait en court : `lightway` de 16 m entre deux mâts, sans point rouge ; il s’arrête avant le sommet |
+| 21 | Phare de la tour : lampe au sommet, faisceau blanc vers la droite, chambre éclairée | tour | nuit | absent | fort | code | cône additif depuis y 12, `lit` dans les ouvertures (y 8 à 10) | non | fait : `searchlight` |
+| 22 | Fenêtres de l'auberge allumées, galerie dorée, quatre appliques au rez-de-chaussée, porte claire | auberge | nuit | absent | fort | réutiliser | `pane`, `lit` au fond de la galerie (z 5,2, y 2,9 à 4,7), `sconces` autour des fenêtres (y 1,4, x ± 2,3), `spill` devant la porte | non | fait |
+| 23 | Hangar éclairé : deux appliques dedans, deux dehors entre les fenêtres, nappe sur la rampe | hangar | nuit | absent | fort | réutiliser | `sconces`, `lit` au fond (z 1,4), `spill` sur la rampe | non | fait |
+| 24 | Lanternes basses le long des sentiers, des escaliers et des clôtures, une quinzaine | partout | nuit | absent | fort | réutiliser | genre `lamp` ; les plus lisibles sont dans le relevé | non | fait : 20 `lamp` |
+| 25 | Fenêtres des chalets allumées | cinq chalets et deux toits | nuit | absent | fort | réutiliser | `pane` ; deux ou trois par façade | non | fait |
+| 26 | Reflets dorés du hangar et du quai sur l'eau | bas droite | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | le reflet de nuit du moteur | non | fait : `gleam`, onze reflets, plus réguliers que sur la photo |
+| 27 | Petites lumières sur la pointe de l'autre rive | droite | nuit | absent | faible | réutiliser | `bulbs`, quatre ou cinq | non | plus tard : l’autre rive est hors de `line`, où l’habillage doit tenir |
 | 28 | Pleine lune | haut droit | nuit | absent | faible | écarté | le ciel de nuit du jeu reste commun à toute la ligne, décision d'OshOEz du 2026-12-28 | non | écarté |
 
 ## Les places
 
-À écrire par l'Architecte, avec le relief. Les places mesurables sont déjà dans le plan calculé depuis le relevé.
+```json
+"halt": "sautet", "style": "alpes", "x": 931252, "y": 6416386, "heading": 332
+```
+
+Noms des modèles : `auberge`, `tour`, `hangar`, `chaletBas`, `chaletLong`. **Les places sont dans `decor.json`**, un élément par ligne ; les bâtiments suivent la colonne « Retenu » du plan, sauf le chalet de gauche, à 13,2 m. Le lacet du chalet de gauche n'est pas dessiné : d'en bas, c'était une bande claire sur l'herbe (choix de l'agent).
+
+- **`fir`** (genre d'habillage) : un sapin seul, onze étages de cartes de feuillage à aiguilles, 222 triangles. Il servira aux Vosges.
+- **`fir`** (forme d'arbre de `build/trees.ts`) : les vrais bois, par `conifers`. Six cônes fermés au bord déchiqueté par l'alpha test, 87 triangles de près contre 200 pour `conifer`, dont la couronne ronde ne ressemblait pas à la photo. Les autres lignes gardent `conifer`.
+- **`rock` avec `size` et `spots`** : des blocs `size` fois plus larges, enfoncés dans le sol. Sans cela, leur pied dépassait des talus.
+- **`searchlight`** : le faisceau du phare. **`gleam`** : les reflets étirés des lampes, repris du Beffroi mot pour mot.
+- **Eau** : `Light.water` du style donne la couleur du lit et la hauteur des vagues autour du village.
+
+## Ce qui ne passe pas
+
+| Constat | Solution |
+|---|---|
+| Sommets à 9–15° au lieu de 20 | Garder le vrai fond (décision d'OshOEz). Le lieu en réserve donne 14 à 17° |
+| Ni neige ni glacier | Blanc sur les pentes douces au-dessus de 1 900 m dans le lointain (n° 18), code commun à toute la ligne : à demander à OshOEz |
+| Vrai bois de feuillus, la photo a des sapins | `conifers` : tous les arbres du carreau deviennent des sapins, au même endroit ; 32 `fir` plus fins dans `line` |
+| Le sentier du haut passe 7,5 m au-dessus et 2,4 m derrière le chalet de devant | Paroi de rocher, cachée par le toit ; buissons et un sapin entre l'auberge et ce chalet, comme sur la photo. Garder 1,8 m de `fade` |
+| La tour est sur 6 m de remblai | Butte de rocher, `rock` au pied ; le chalet de devant en cache le bas |
+| Portes de 0,9 à 1,2 m (`chalet-bas`, chalet de gauche) | Portes de cave ; la vraie entrée est à l'étage, derrière. Le chalet de gauche est loin et haut |
+| Tour et chalet est se touchaient | Écartés de 1,2 m sur leurs lignes de vue |
+| Rampe du hangar plus courte que sur la photo | Rien : son bout est déjà 0,2 m sous l'eau |
+| La photo n'a pas une seule perspective (horizon 436 px, autre rive 505 px) | Le plan suit les bâtiments ; le quai tombe 10 à 25 px trop bas |
+| Le quai est à 193 m du village, plus loin que pour les autres | Rien à bouger : le trajet jusqu'à la tour est vérifié, il dure 18 à 23 s au lieu de 9 à 14 (section suivante) |
+
+## Le replat
+
+Mesuré sur `village-alpes-tour.glb`. La plateforme va de x 0,3 à 3,3 et de z −2,7 à 1,5 ; son plancher est à y 6,63, plat ; une rambarde de 1 m en fait tout le tour.
+
+```ts
+ledge: { at: [1.9, 6.63, -0.55], way: 90 } // `tour`, dans build/styles.ts
+```
+
+- **Dans le jeu** : (931 255,3 ; 6 416 370,2), plancher à 774,6 m, 1,3 m de libre au moins tout autour ; elle regarde le lac, cap 297°, et le village est derrière elle.
+- **Vérifié sur une copie du vol libre** (branche `feat/vol-libre-villages`), village posé à l'essai : `perch.test.ts` passe pour ce replat (sol plat, envol et retour sans rien toucher, vue dégagée).
+- **Du quai au replat** : les cinq façons de sortir et les quatre façons de rentrer passent, sans toit, ni mur, ni arbre, ni station, à la rambarde près : le vol libre règle ce point pour tous les villages.
+
+## Le budget
+
+Limites : 450 000 triangles et 150 appels par vue, tenue la plus lourde comprise (21 094 triangles, 18 appels). Village posé à l'essai sur une copie, compté par `outils/budget-vues.mjs` et `outils/budget-villages.mjs` le 2026-12-30.
+
+| Compte | Triangles au plus | Appels au plus | Vues de trop |
+|---|---|---|---|
+| Le long de la voie, km 59 à 62,5, cinq écrans | 410 570 | 119 | 0 |
+| Le même, vue tournée | 416 449 | 119 | 0 |
+| Vol libre, toute la zone, 119 813 vues | 481 084 | 156 | 19 |
+| Les mêmes 19 vues, **sans le village** | 458 292 | 156 | **11** |
+| Les mêmes 19 vues, village de 78 661 triangles | 457 539 | 156 | 11 |
+
+**Mesuré village posé, tour 5**, par `countLine` de `outils/budget-vues.mjs`, tous les 100 m, cinq écrans :
+
+| Compte | Triangles au plus | Appels au plus | Vues de trop |
+|---|---|---|---|
+| Le village seul | 77 624 (limite 78 000) : 38 974 pour les dix bâtiments, 38 650 d'habillage et de sol | — | — |
+| Le long de la voie, km 59 à 62,5 | 377 051 | 119 | 0 |
+| Le même, vue tournée, km 59,6 à 61,8 | 383 037 | 119 | 0 |
+| Autour du village, à 3 et 8 m du sol, 2 989 872 vues (`outils/budget-villages.mjs`) | 440 536 | 135 au plus | 0 |
+
+- Avant la pose : les trois premières lignes du premier tableau comptent un village de 108 875 triangles, plus lourd que les plus lourds déjà posés. Le plan nu en fait 68 143, dont 38 970 pour les dix bâtiments, en 10 appels.
+- **À tenir : 78 000 triangles au plus pour tout le village**, soit 39 000 d'habillage. Alors il n'ajoute aucune vue de trop.
+- **À enlever au paysage** : `thin` à 0,5, la moitié des vrais arbres des bois du carreau. Descendre plus bas ne sert à rien : les arbres qui restent gardent plus longtemps leur forme de près. Ni `crowd` ni `cleared` ne sont nécessaires.
+- **Déjà trop lourd sans le village** : 11 vues du vol libre de la halte `sautet`, à 8 m du sol, de 1,8 à 3,1 km au sud du village, dont 10 pour les appels. C'est le paysage de la ligne, à régler avec le vol libre.
+
+## Ce qui n'est pas vérifié
+
+- Le vol libre loin du village : le compte de toute la zone, 119 813 vues, n'a pas été refait ; près du village, le compte ci-dessus tient. Le village pèse 1 037 triangles de moins que celui de l'essai, et les vrais arbres sont plus légers de près.
+- La vue depuis le quai de la halte, à 193 m ; la neige sur les sapins et sur les toits ; les autres heures du jour.
+- Aucun téléphone.
+- Au loin, à la limite du carreau 931_6416, les bois du carreau voisin gardent leurs vraies essences : la couture n'a pas été regardée.
+- Entre les bois coupés, derrière les chalets, quelques facettes de terre claire se voient depuis le lac, à droite ; pas au cadrage de la photo.
 
 ## Plus tard, par Meshy
 
@@ -154,4 +289,8 @@ Relevées sur la photo de jour par `plan.mjs`.
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| — | rien n'est posé | — | 32 982 triangles prévus, les cinq chalets compris |
+| 1, 2026-12-30 | première pose : vrais arbres en feuillus, eau trop claire, roche brune, bois tout doré la nuit | relief, dix bâtiments, murs, escaliers, `fir`, premières lumières | non noté |
+| 2 | vrais arbres à couronne ronde, champ vert vif derrière, blocs trop hauts, chalet de gauche dans un trou, reflets de nuit épais | `conifers`, `shore`, phare, vitres, buissons et touffes, chalet de gauche à 13,2 m | village 76 972 ; 378 745 et 121 ; vue tournée : 384 639 et 121 |
+| 3 | blocs en piliers au pied visible, vagues hachées, pierre crème, herbe nue à gauche | forme `fir` des vrais bois, roche grise, talus du chalet de gauche ouvert, reflets plus fins | village 75 633 |
+| 4 | eau encore claire, vitres basses de l'auberge faibles | blocs larges et enfoncés, eau calmée, bois et pierre plus gris, buissons du premier plan, mur du quai prolongé | village 77 422 |
+| 5 | sommets sans neige (n° 18) ; pas de reflet des murs dans l'eau | eau plus sombre, vitres basses plus grandes, trois lanternes | village 77 624 ; 377 051 et 119 ; vue tournée : 383 037 et 119 |
