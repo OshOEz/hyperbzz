@@ -3,7 +3,7 @@
 **L'idée** : la Loire des îles et ses quatre détours. On remonte le dernier grand fleuve de sable, d'île en île, et on le quitte quatre fois pour l'eau cachée derrière
 ses coteaux : le marais de Goulaine, les gorges de l'Èvre, les boucles du Layon, puis la Maine jusqu'à Angers.
 
-127 km, soit 1,58 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long du tracé ; la fabrication peut les décaler un peu.
+127 km, soit 1,58 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne ; la fabrication ne les a pas décalés.
 
 - **Départ** : la place Marc-Elder à Nantes, devant le château des ducs de Bretagne, vers le sud-ouest, au cap 236°. Aucune route n'arrive à Nantes.
 - **Arrivée** : le pont de Verdun à Angers, au cap 96°. `angers-tours`, dans son dessin du moment, repart au cap 103° : le virage est de **7°**. Il se prend loin en
@@ -44,6 +44,30 @@ Le contrôle compte comme suivis 65 % de la route, villes à part ; le minimum e
 
 Le virage le plus serré tourne de 95° en 200 m, dans la boucle de l'étang Saint-Nicolas (km 125,2) ; vient ensuite celui du cirque de Courossé, 94° (km 61). C'est l'eau
 qui tourne ainsi. Aucun demi-tour, aucune épingle.
+
+## Les gares et les villages d'abeilles
+
+Six villages, donc six écarts, de 17,0 à 24,9 km. Cinq sortes différentes, celles que propose `outils/villages.mjs`, sauf une. Les places et les noms sont un choix de l'agent.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Hermine-de-Cire | Nantes | clairière | sur pilotis, sur les toits, en corniche, en l'air | Le nœud : au pied du château des ducs de Bretagne, au bord des douves. L'hermine est l'emblème de la Bretagne |
+| 17,4 | Roselière-au-Miel | Haute-Goulaine | barge | sur pilotis, en l'air | Sur le marais de Goulaine, 500 m après le château |
+| 38,6 | Vis-à-Vis-de-Miel | Orée d'Anjou | dans les arbres | en l'air | Dans les bois de l'éperon de Champtoceaux, 72 m de dénivelé à 150 m à la ronde, face à la tour d'Oudon |
+| 61,4 | Cirque-aux-Butineuses | Montrevault-sur-Èvre | en l'air | clairière, dans les arbres, en corniche | Suspendu au-dessus de l'Èvre, 200 m après le cirque de Courossé. La rivière sépare deux communes : Montrevault-sur-Èvre et Mauges-sur-Loire |
+| 86,3 | Gabare-au-Nectar | Mauges-sur-Loire | sur pilotis | barge, en l'air | Sur la Loire, 1 km avant l'église de Montjean. La gabare est le bateau à fond plat du fleuve |
+| 103,3 | Corniche-au-Pollen | Rochefort-sur-Loire | dans les arbres | clairière, en l'air | Sur la crête de la corniche angevine, juste avant la table d'orientation des Malécots et l'ouverture du val |
+| 127 | Ardoise-au-Miel | Angers | le bout : on n'y dort pas | — | Le nœud : le pont de Verdun. L'ardoise couvre les toits de la ville |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 3, soit 50 % | 2, soit 33 % | 1, soit 17 % | deux fois | 5 |
+| Fourchette, 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | trois au moins |
+
+**Le seul écart à la proposition de l'outil** : à la corniche, il propose une clairière. Le village est dans les arbres, pour rester un village de hauteur sur le plus beau balcon
+de la route, et pour ne pas mettre quatre villages sur six au ras du sol. La corniche elle-même, essayée à dix-sept endroits, ne tient nulle part : l'auberge ou des maisons entrent dans les arbres.
+
+Saint-Florent-le-Vieil (km 71,8) et Béhuard (km 109,9) n'ont pas de village : ils sont à moins de 15 km de Courossé et de la corniche.
 
 ## Les lieux remarquables
 
@@ -118,9 +142,6 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 | 126,7 | Église de la Trinité d'Angers | 195 m | Le vieux quartier de la Doutre |
 | 126,9 | Pont de Verdun, à Angers | 13 m | L'arrivée sur la Maine, le château à droite sur son rocher |
 
-Les plus beaux, pour les gares à venir : le château de Goulaine et son marais (16,8), Oudon et Champtoceaux face à face (37 à 39), le cirque de Courossé (61,1),
-Saint-Florent-le-Vieil (71,7), la corniche angevine (103,4), Béhuard (109,9), la Roche aux Moines (111,9), l'étang Saint-Nicolas (124).
-
 ## Ce que le tracé évite
 
 - **Deux carrières sans relief.** L'IGN n'a pas d'altitude au fond de deux carrières au bord de la Loire, face à Ancenis et à Châteaupanne, près de Montjean. La fabrication
@@ -143,7 +164,7 @@ L'Èvre, le Louet et l'étang Saint-Nicolas coulent entre des arbres de 15 à 30
 m au plus : l'arrivée au château de Goulaine (km 16,2 à 16,4), le coteau de Champtoceaux (km 38,4 à 39, par morceaux), la vallée de la Haie d'Allot (km 53,6 à 55,5, par
 morceaux), le col d'Ardenay (km 103,7), le bord de la Loire (km 108 à 108,2), le coteau de Savennières (km 111,3 à 111,5), l'arrivée sur l'étang Saint-Nicolas (km 123,7
 à 123,9) et la sortie (km 125,3 à 125,4). Sur l'eau, la carte des hauteurs de l'IGN invente parfois des arbres de 10 m entre les deux rives : c'est vérifié sur l'étang,
-où elle en voit à plus de 30 m du bord. À regarder sur l'image de contrôle.
+où elle en voit à plus de 30 m du bord.
 
 ## Laissés de côté
 
@@ -155,6 +176,4 @@ où elle en voit à plus de 30 m du bord. À regarder sur l'image de contrôle.
 - **Le château de Serrant** : à l'écart au nord, dans un pays de grandes routes.
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la limite de la Bretagne et de l'Anjou à Ingrandes, l'église de Béhuard sur son rocher, la chapelle et la
-vieille tour de la Bourgonnière, le palais à l'italienne de Varades, l'ancien chemin de fer du Petit Anjou.
-
-Les villages d'abeilles ne sont pas encore posés.
+vieille tour de la Bourgonnière, le palais à l'italienne de Varades, l'ancien chemin de fer du Petit Anjou, l'hermine, la gabare et l'ardoise des noms de villages.
