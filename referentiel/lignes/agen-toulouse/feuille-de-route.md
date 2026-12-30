@@ -16,7 +16,7 @@ Montauban, un canal ramène l'abeille à la Garonne, et le fleuve la porte jusqu
 | 0 | 3,7 | Agen, du pont-canal aux plaines de Boé, à l'est du fleuve |
 | 3,7 | 5,5 | Le bord du lac de Passeligne |
 | 5,5 | 22,8 | **La Garonne**, vers l'amont : la boucle de Boé, l'embouchure du Gers (km 8,3), Sauveterre-Saint-Denis, Saint-Nicolas-de-la-Balerme |
-| 22,8 | 30,4 | Le coteau de la rive gauche : Donzac, puis le plateau d'Agre. La centrale de Golfech reste à 1,2 km environ, de l'autre côté de l'eau |
+| 22,8 | 30,4 | Le coteau de la rive gauche : Donzac, puis le plateau d'Agre. La centrale de Golfech reste à 1,0 km, de l'autre côté de l'eau |
 | 30,4 | 41 | **La Garonne** : le pont de Mondou, le bord du village perché d'Auvillar, les îles boisées |
 | 41 | 46,3 | Les vergers et Saint-Nicolas-de-la-Grave, avec son château |
 | 46,3 | 48,5 | **Le confluent** : le grand lac où le Tarn se jette dans la Garonne |
@@ -36,10 +36,12 @@ Le contrôle compte comme suivis 76 % de la route, villes à part, où un même 
 
 Quatre traversées de ville sont déclarées, 12,3 km en tout : Agen (km 0 à 1,6), Moissac (km 50,8 à 53,5), Montauban (km 79,3 à 82,8) et Toulouse (km 143,4 à 147,9).
 
-**Contournés** : la centrale de Golfech et ses deux tours, le poste électrique de Donzac et ses pylônes, l'aéroport de Toulouse-Blagnac, les immeubles hauts de la Cartoucherie et de
+**Contournés** : la centrale de Golfech et ses deux tours (la ligne passe à 1,0 km de son enceinte, au km 28,4), l'aéroport de Toulouse-Blagnac, les immeubles hauts de la Cartoucherie et de
 Saint-Cyprien, les clochers de Moissac, de Montauban et de Grenade. Aucun pylône, aucune antenne et aucun bâtiment de 25 m ou plus de la BD TOPO n'est à moins de 30 m de la ligne ; les plus
 proches sont deux pylônes du canal de Montech, à 31 m (km 87,4 et 88,9). La ligne croise l'autoroute A62 une fois, au km 92,5, là où elle franchit le canal, puis, au-dessus de la Garonne, la voie rapide
 de Blagnac (vers le km 143) et le périphérique de Toulouse (km 145,4).
+
+**Longé, non contourné** : le poste électrique de Donzac. La ligne passe à 117 m de son enceinte, au km 26,56.
 
 ## Les lieux remarquables
 
@@ -110,6 +112,10 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 - Grisolles : à 3,5 km environ de la Garonne, sur le canal latéral, entre la route nationale et la voie ferrée.
 - Lafrançaise, sur sa hauteur : vue d'en bas, du km 64 au km 67.
 - La basilique Saint-Sernin et le Capitole : au nord-est du pont Neuf, au-delà du bout de la route. Y passer obligerait à revenir en arrière pour finir au bon cap.
+- Les Jacobins de Toulouse, à 475 m du bout de la route : eux aussi au-delà du pont Neuf. À la route suivante de les montrer, si elle le peut.
+- La cathédrale Saint-Caprais d'Agen, à 659 m de la ligne (km 0,9) : la route part au sud-est, par les Jacobins d'Agen. C'est la seule de cette liste qui tenait dans la longueur permise sans rien couper.
+- Le prieuré de Moirax, à 2,3 km (km 6,6), et le château de Clermont, à 3,0 km (km 22,7) : sur les hauteurs, loin du fleuve. L'aller et retour mangerait ce qui reste avant 1,6 fois le vol d'oiseau, environ 3,8 km.
+- Le château de Merville, à 2,6 km (km 127,8), dont le labyrinthe donne son nom à un village, et le château de Pompignan, à 4,1 km (km 117,2) : même raison.
 
 ## Les villages d'abeilles
 
@@ -125,7 +131,7 @@ Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées p
 | 82,2 | Pont-Vieux-au-Pollen | Montauban | `canopy` | `roofs` | Dans les arbres sous la vieille ville, entre le pont Vieux et la cathédrale |
 | 97,5 | Pente-d’Eau-au-Miel | Montech | `roofs` | `clearing` | Sur un grand toit isolé de la plaine, 2 km après la pente d'eau |
 | 112,5 | Ramier-aux-Butineuses | Verdun-sur-Garonne | `stilts` | `barge`, `canopy` | Au bord du fleuve et de ses bois, après le bourg |
-| 127,9 | Labyrinthe-au-Nectar | Merville | `canopy` | `clearing`, `stilts`, `barge` | Dans les bois de la rive gauche, juste après le château Valentine |
+| 127,9 | Labyrinthe-au-Nectar | Merville | `canopy` | `clearing`, `stilts`, `barge` | Dans les bois de la rive droite, à Saint-Jory, en face du château Valentine ; Merville est sur l'autre rive |
 | 148,1 | Violette-Nectar | Toulouse | arrivée | | Le pont Neuf |
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
