@@ -29,7 +29,14 @@ faits pour elle et 58 déjà dans `dev`.
 
 ## Corrections
 
-Aucun carreau n'est corrigé à la main. La fabrique n'a annoncé aucun mètre de la ligne sans hauteur connue.
+Une, à la main, le 2026-12-30 : pour un point partagé par deux carreaux, le service de l'IGN a donné deux altitudes. Le carreau de l'ouest prend celle de son voisin, pour que les bords
+se joignent, comme dans `referentiel/SOURCES.md`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `390_6777` | bord est, 790 m au sud du coin nord-est | 97,5 m | 97,4 m |
+
+La fabrique n'a annoncé aucun mètre de la ligne sans hauteur connue.
 
 ## Ce que ces sources ont de douteux
 

@@ -81,8 +81,9 @@ Le vol va de 22,3 m d'altitude (km 168,2, sur la Sarthe) à 145,4 m (km 41, apr�
 | Poids | 32,5 Mo ajoutés (32,0 de carreaux, 0,5 de lointain), soit 0,19 Mo par km. Avec les partagés : 35,2 Mo |
 | Carreau le plus lourd | `432_6713`, à Angers : 287 Ko, partagé. Le plus lourd fait ici : `386_6788`, à Vitré, 231 Ko |
 
-LiDAR HD : quelques trous le long de la Sarthe, comblés par le MNS corrélé dans 14 carreaux, jamais sous la ligne. Aucun carreau corrigé à la main. Le détail est dans
-`referentiel/lignes/rennes-angers/sources.md`. Pendant la fabrication, le service de l'IGN a répondu deux fois « 400 » ; relancer a suffi.
+LiDAR HD : quelques trous le long de la Sarthe, comblés par le MNS corrélé dans 14 carreaux, jamais sous la ligne. Un point du relief est corrigé à la main, au bord du carreau `390_6777`, de 97,5 à 97,4 m, pour joindre
+son voisin. Le détail est dans
+`referentiel/lignes/rennes-angers/sources.md`. Pendant la fabrication, le service de l'IGN a répondu « 400 » au moins deux fois ; relancer a suffi.
 
 ## Le budget du moteur
 
@@ -110,8 +111,8 @@ partout ; de 161 à 278 boîtes, sous les 280 voulues.
 
 - **Dans l'ordre** : clairière, sur pilotis, sur les toits, clairière, dans les arbres, barge, en l'air, dans les arbres. Ce sont les sortes proposées par l'outil : aucun écart, aucun grand mât.
 - **Aux nœuds** : `angers-tours` commence en barge, et le dernier village d'ici est dans les arbres. À Rennes, le premier village est une clairière : **le dernier village de `brest-rennes`, pas encore posé, ne doit pas en être une.**
-- **Ce qui n'a pas tenu** : un village en corniche sous le château de Vitré. À 38 790, 38 800 et 38 810 m, les planchers sont libres mais la vue au repos touche le relief ou les arbres, de 0,3 m ; à 38 770 m elle ne tourne que de
-  60° ; aux huit autres places essayées, l'auberge ou des maisons entrent dans un toit ou un arbre. À Chenillé-Changé, la corniche échoue aux deux places essayées.
+- **Ce qui n'a pas tenu** : un village en corniche sous le château de Vitré. De 38 790 à 38 820 m, les planchers sont libres mais la vue au repos touche le relief ou les arbres, de 0,3 m ; à 38 770 m elle ne tourne que de
+  60° ; aux dix autres places essayées, l'auberge ou des maisons entrent dans un toit ou un arbre. À Chenillé-Changé, la corniche échoue aux deux places essayées.
 - **Peu de jeu** : trois écarts font de 24,9 à 25,0 km, pour toucher Vitré, La Guerche, Craon et Château-Gontier. Le village de Craon est donc à 2,6 km du bourg, dans une haie.
 - **Les petits villages** : trois maisons seulement à Chenillé-Changé, comme souvent en l'air ; six à Craon ; sept ailleurs.
 - **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées. La plus proche est à 194 m, à Rennes ; ensuite 429 m, à Châteaubourg. Le bout, à Angers, est à 72 m d'une voie « de type autoroutier » : le nœud est
@@ -136,14 +137,14 @@ Quarante-six images prises au moteur le 2026-12-30 et toutes regardées, dont di
 
 La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
-**Les trois points signalés à la relecture du dessin : rien à reprendre.** Km 100,3 : l'abeille longe un bosquet et une mare, au-dessus d'un champ. Km 112,7 : elle passe au-dessus des arbres de la Chardonnière, la vue reste libre. Km 162,3 : elle
-survole les arbres du bord de la Sarthe ; le pylône, à 43 m, n'est pas dessiné.
+**Les trois points signalés à la relecture du dessin : rien à reprendre.** Km 100,3 : l'abeille longe un bosquet et un cours d'eau, au-dessus d'un champ. Km 112,7 : elle passe au-dessus des arbres de la Chardonnière, la vue reste libre. Km 162,3 : elle
+survole les arbres du bord de la Sarthe ; le pylône, à 43 m, ne se voit pas à l'image.
 
 ## Les défauts, et ce qu'il faudrait
 
 | Défaut | Proposition |
 |---|---|
-| **Des éclats blancs en ligne sur l'eau**, sur la Vilaine, l'Ébouel, la Rincerie, et surtout la Mayenne (km 113,4, 132,7, 139,5) et la Maine (km 171) | Déjà signalés sur d'autres routes : sans doute le ruban du cours d'eau qui perce la surface. À régler dans le moteur, pour tout le réseau |
+| **Des éclats blancs en ligne sur l'eau**, sur les lacs de la Valière et de la Rincerie, sur l'Ébouel, et surtout la Mayenne (km 113,4, 132,7, 139,5) et la Maine (km 171) | Déjà signalés sur d'autres routes : sans doute le ruban du cours d'eau qui perce la surface. À régler dans le moteur, pour tout le réseau |
 | **L'eau qui monte un peu sur la berge**, au pied du coteau du Haut Rocher (km 132,7) : trois ou quatre troncs du bord ont le pied mouillé | Là où le contour de l'eau et le relief ne coïncident pas. Mineur ; le tracé n'y est pour rien |
 | **Les châteaux ressemblent à des immeubles** : Craon, le Haut Rocher | Défaut connu du moteur : tout bâtiment y a les mêmes murs et les mêmes fenêtres |
 | **Neuf hauteurs de bâtiments douteuses** à moins de 300 m, sur 24 413 | La BD TOPO y donne plus de 8 m de plus que le LiDAR. La plus visible : 1 155 m², au km 173,6, à 45 m de la ligne, 21,5 m contre 9,9 au plus. La liste est dans `sources.md`. Rien n'a été corrigé : à trancher avec les autres routes |
@@ -173,4 +174,5 @@ survole les arbres du bord de la Sarthe ; le pylône, à 43 m, n'est pas dessin�
 
 - `referentiel/reseau.json` : Rennes → Angers, fabriquée, 174,1 km (il porte encore 116,0 et `todo`).
 - `referentiel/SOURCES.md` : le paragraphe de `sources.md`, et la ligne des villages donnée plus haut.
+- `referentiel/SOURCES.md`, tableau des bords : la ligne du carreau `390_6777`.
 - `docs/passation.md` : la route est faite ; restent la relecture et les défauts du moteur ci-dessus.
