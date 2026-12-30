@@ -143,15 +143,18 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 Huit villages d'abeilles et l'arrivée à Roanne, dans `villages.json` ; leurs places, calculées, dans `sites.json`. Le tableau est dans `referentiel/lignes/moulins-roanne/feuille-de-route.md`.
 `node outils/villages.mjs moulins-roanne --controle` : « 8 villages, every check holds », sans aucune note.
 
-- **Répartition** : quatre villages en bas (50 %), trois entre deux (38 %), un en l'air (13 %) ; cinq sortes différentes, aucune plus de deux fois (25 %). Tout est dans la fourchette, sans phrase d'écart. Aucun `mast`.
+- **Répartition** : trois villages en bas (38 %), quatre entre deux (50 %), un en l'air (13 %) ; six sortes différentes, aucune plus de deux fois (25 %). Tout est dans la fourchette, sans phrase d'écart. Aucun `mast`.
   Avec cette ligne, le réseau de cet arbre est à 47 %, 40 % et 13 %.
-- **Écarts** : 16 ; 15,7 ; 15,4 ; 15,5 ; 17,3 ; 16,8 ; 19,6 ; 15,9 km.
+- **Écarts** : 16 ; 15,7 ; 15,4 ; 15,5 ; 16,1 ; 17,9 ; 19,6 ; 15,9 km.
 - **Une sorte s'écarte de la proposition** : Moulins, `stilts` au lieu de `barge`. La barge entrait par l'arrière dans le tablier du pont Régemortes ; aucun contrôle ne voit les ponts, l'image seule le montre. Sur pilotis,
   le village est dégagé, à moins de 2 m du pont.
 - **Les planchers** (`planchers.mjs`) : « free » partout. De 159 à 286 boîtes par village, sous la limite de 320 ; seul Moulins dépasse 280, de six boîtes. Diou a été glissé de 60 m pour cela, à 47 080 : à 47 020, quatre maisons entraient dans des arbres. Pouilly est à 116 160, 13 m plus loin au sol qu'avant le contournement : au même endroit, à 116 147, un coin de maison entrait dans un arbre.
 - **Deux maisons près du tube**, sans rien toucher : à Barreaux-de-Cire, la maison 7 déborde de près d'un demi-mètre sous le tube, plus de 30 m plus bas ; à Vouzance-au-Nectar, la maison 6 est seule de l'autre côté de la ligne, à 5 m à droite et 9 m plus bas.
 - **Regardés** : les huit vues de dessus, puis chaque village dans le moteur, à l'arrivée, à l'arrêt et du dehors. Aucun plancher n'a l'air mal posé. Pouilly a été regardé de nouveau à sa nouvelle place : vu de dessus, à l'arrivée, à l'arrêt et du dehors.
-- **Les grandes routes** : aucune gare à moins de 100 m d'une autoroute ou d'une route à deux chaussées. La plus proche est Paray, à 175 m ; c'est pour cela que la gare est après la basilique, et non avant. L'arrivée à Roanne est à 293 m.
+- **Paray a changé de place et de sorte** le 2026-12-30, après une nouvelle visite des huit villages et de l'arrivée dans le jeu : du mètre 79 820, sur pilotis dans la Bourbince, au mètre 78 680, sur un long toit de sa rive. La tour était à 27 m
+  du quai sans aucune passerelle, et l'auberge cachait presque toutes les maisons ; sur pilotis, aucune place entre les km 77,6 et 81,6 ne ramène la tour à moins de 6 m. Sur le toit, une courte passerelle mène au quai et toutes les maisons sont en
+  vue. Ce que cela coûte : la gare est 1 km avant la basilique, au lieu de 100 m après. À Moulins, la tour est à 4 m du quai, sans passerelle dessinée : le nœud ne bouge pas.
+- **Les grandes routes** : aucune gare à moins de 100 m d'une autoroute ou d'une route à deux chaussées. La plus proche est Paray, à 261 m. L'arrivée à Roanne est à 293 m.
 - **Pour les routes voisines** : `bourges-moulins` finit par un `canopy`, cette route commence par un `stilts` ; elle finit par un `canopy`, `roanne-lyon` commence par un `air`. Noms et communes de Moulins et de Roanne recopiés de `noeuds-villages.json`.
 - **Ce qui n'a pas tenu** : pas de gare à Digoin, à 12,8 km de la basilique de Paray, ni à Semur. Le pont-canal de la Vouzance remplace celui de Digoin, qu'on survole 4 km plus loin.
 - **Sorte neuve proposée** : aucune. Le contrôle des places gagnerait à connaître les ponts.
