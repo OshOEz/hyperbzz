@@ -39,19 +39,14 @@ jump) »
 - **Sur un vrai iPhone et un vrai Android** : le passeport (l'enregistrer, le rouvrir), la caméra, le partage, et la fluidité autour d'un village 3D. Jamais fait.
 - **Un voyage entier** depuis une ville autre que Lyon, jusqu'à la lavande. Jamais joué. WebGPU non plus n'a pas été essayé.
 
-## 4. Mettre la correction de Lyon dans `dev`, puis en production
-
-L'agent `village-3d-meshy` l'a faite sur la branche locale `feat/villages-3d-lyon-budget` : au pire 443 170 triangles et 148 appels en vue tournée, contre 460 251 et 151 en ligne (sa mesure). Il lui restait à la réunir à `dev` et à la contrôler.
-La production attend le oui d'OshOEz.
-
-## 5. Le lot suivant des villages 3D
+## 4. Le lot suivant des villages 3D
 
 - Les arbres ronds et feuillus (version 4, choisie par OshOEz), le vol libre dans les villages, L'Écluse du Beffroi, les bâtiments de Granit, Volcan et Corse : **à mesurer avec la collection** avant `dev`.
-- **Une base en service ne se vide plus** : toute ligne, tout raccord, toute `version` de trajet ou toute halte qui bouge demande un vrai recalage des abeilles en chemin, ou un choix d'OshOEz. Don (Lille → Amiens) et
-  Le Sautet (Grenoble → Sisteron) déplacent leur halte ; l'agent des villages prépare ce recalage.
+- **Aucun recalage d'abeilles à écrire** : OshOEz est le seul à jouer (sa décision du 2026-12-30). Une halte peut bouger ; une abeille posée à l'ancienne place repart vers la suivante. À revoir le jour où il y aura des joueurs. Un tracé, un raccord
+  ou une `version` de trajet qui bouge reste à part : le serveur refuse de démarrer si une abeille est en chemin.
 - Douze villages dessinés sur vingt ne sont pas posés. Les deux de Chartres → Paris le sont, mais aucun trajet n'y passe encore.
 
-## 6. Ouvrir les autres villes
+## 5. Ouvrir les autres villes
 
 23 villes sur 35 sont ouvertes.
 
@@ -60,9 +55,9 @@ La production attend le oui d'OshOEz.
 - **Neuf attendent leur route** : Bordeaux, Orléans, Tours, Le Mans, Angers, Nantes, Rennes, Caen et Brest ([ordre des routes](superpowers/plans/2026-12-28-ordre-des-routes.md)).
 - **Ajaccio** vient après : il lui manque sa route et son objet fétiche.
 
-## 7. Petits défauts connus
+## 6. Petits défauts connus
 
-- Images trop lourdes ailleurs qu'à Lyon : sept passages en vue droite, neuf lignes en vue tournée, le pire à Lille → Amiens (500 468 triangles). La liste est dans la passation, couche 5.
+- Images trop lourdes ailleurs qu'à Lyon : sept passages en vue droite, neuf lignes en vue tournée, le pire à Lille → Amiens (500 468 triangles). La liste est dans la passation, couche 5. OshOEz les a mis ici le 2026-12-30 : l'agent des villages 3D ne s'occupe que des villages.
 - Des panneaux ou une pièce du décor gênent la vue de l'auberge à Limoges, à Besançon et à Nîmes.
 - La crème solaire de Nice ne se voit pas de dos, et le pansement de Limoges se voit peu.
 - Pour un joueur daltonien, les pelages de Marseille et d'Aix-en-Provence se ressemblent.
