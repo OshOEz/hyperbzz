@@ -6,6 +6,6 @@
   { "id": "molinet", "s": 62560, "name": "Vouzance-au-Nectar", "place": "Molinet", "kind": "canopy" },
   { "id": "paray-le-monial", "s": 79820, "name": "Chevet-de-Cire", "place": "Paray-le-Monial", "kind": "stilts" },
   { "id": "anzy-le-duc", "s": 96600, "name": "Huit-Pans-de-Miel", "place": "Anzy-le-Duc", "kind": "clearing" },
-  { "id": "pouilly-sous-charlieu", "s": 116140, "name": "Sornin-au-Pollen", "place": "Pouilly-sous-Charlieu", "kind": "canopy" },
-  { "id": "roanne", "s": 132088.1, "name": "Port-Nectar", "place": "Roanne", "end": true }
+  { "id": "pouilly-sous-charlieu", "s": 116160, "name": "Sornin-au-Pollen", "place": "Pouilly-sous-Charlieu", "kind": "canopy" },
+  { "id": "roanne", "s": 132095, "name": "Port-Nectar", "place": "Roanne", "end": true }
 ]
