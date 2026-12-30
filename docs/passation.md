@@ -1454,9 +1454,9 @@ Ses demandes d'après l'essai, mieux voler et de vrais champs de lavande, sont d
 - **Les raccords** se comptent avec les carreaux des deux lignes : `node outils/budget-tour.mjs --raccords`, ou `--raccords chalon-lyon` pour ceux d'une ligne. Le 2026-12-30, les 24 raccords des 23 trajets tiennent, un lieu tous les 20 m sur 500 m de chaque côté. Les plus justes : Amiens → Paris → Sens (449 522 triangles) et Lyon (148 appels). Le changement de niveau d'un carreau n'y est pas compté.
 - **Le reste tient**, tous villages 3D compris : au passage, 426 429 triangles et 143 appels en vue droite ; hors de Lyon, 443 113 et 148 en vue tournée, un lieu tous les 20 m ; assise, à toutes les haltes de Lyon–Valensole ; en vol libre, 448 609 et 148 autour de nos villages, 401 976 et 134 autour du petit Rucher.
   Au Moulin des Lavandes, la nouvelle tenue faisait 151 appels : les rangs des champs s'y regroupent un peu plus tôt (`THIN.arrival`, 450 au lieu de 400).
-**Prochaine action pour les villages 3D : mettre `feat/villages-3d-lyon-budget` dans `dev`**, puis y réunir les nouveaux arbres, le vol libre, le Beffroi et les bâtiments de Granit, Volcan et Corse, mesurés avec la collection.
+**Prochaine action pour les villages 3D** : réunir à `dev` les nouveaux arbres, le vol libre, le Beffroi et les bâtiments de Granit, Volcan et Corse, mesurés avec la collection.
 
-Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la base. Le prochain changement de tracé reposera la question.
+Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la base, et ne veut pas de recalage tant qu'il est le seul à jouer (2026-12-30). Le prochain changement de tracé reposera la question.
 
 **La partie d'essai** : `npm run essai` ouvre une partie accélérée 240 fois, gardée en mémoire seulement, avec les 35 villes ; les 12 qui n'ont pas encore de trajet empruntent celui de Lyon. Les réglages changent dans `commun/dosage.ts` seulement. Ce qui est fait et ce qui reste :
 
