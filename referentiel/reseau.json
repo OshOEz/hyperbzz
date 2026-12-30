@@ -141,7 +141,7 @@
   {"from":"Rennes","to":"Angers","km":116.0,"state":"todo"}]},
  {"number":16,"name":"La Normandie","legs":[
   {"from":"Caen","to":"Le Mans","km":143.9,"state":"todo"},
-  {"from":"Le Mans","to":"Tours","km":81.7,"state":"todo"}]},
+  {"from":"Le Mans","to":"Tours","km":120.8,"state":"reviewed"}]},
  {"number":17,"name":"Le Poitou","legs":[
   {"from":"Poitiers","to":"Tours","km":98.6,"state":"todo"}]},
  {"number":18,"name":"L’Orléanais","legs":[
