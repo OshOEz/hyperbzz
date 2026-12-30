@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Suivi des villages 3D</title>
+<meta name="claude:search" content="Tableau de suivi des vingt villages d'abeilles en 3D du jeu Hyperbzz. On clique sur un village pour voir en grand son image dans le jeu s'il est construit, de jour ou de nuit, avec sa photo objectif à côté, ou sa photo objectif seule. Chaque village déplie ses neuf étapes de construction, et un numéro d'ordre trie la liste et choisit ceux à construire ensuite.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15112a);--ink:light-dark(#211a3d,#f1eefb);--soft:light-dark(#5d5480,#b5abd8);--sea:light-dark(#e4def6,#1e1839);--line:light-dark(#d5cdec,#41366f);--lav:light-dark(#6a52c4,#a793f2);--honey:#ffb81c;--done:light-dark(#2d7a4b,#7fd6a0);--stop:light-dark(#b3261e,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px}h2{font-size:26px;line-height:1.15;margin:0}
+p{margin:0}button,input,summary{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+#saved{font-size:15px;margin-top:6px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px max(16px,4vw) 48px;max-width:1900px;margin:auto}
+#panel{display:grid;gap:14px;align-content:start;scroll-margin-top:12px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) minmax(340px,400px)}#panel{position:sticky;top:24px;align-self:start}}
+#view{position:relative;display:grid;gap:8px}
+#view figure{position:relative;margin:0;border-radius:14px;overflow:hidden;background:var(--sea)}
+#view img{display:block;width:100%}
+#view figcaption{position:absolute;left:12px;bottom:12px;background:#211a3dd9;color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}
+.corner{position:absolute;z-index:1;top:12px;display:flex;gap:6px}.corner.l{left:12px}.corner.r{right:12px}
+.act{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 14px;font-weight:600}
+.act[aria-pressed=true]{background:var(--lav);border-color:var(--lav);color:light-dark(#fff,#15112a)}
+#list{overflow-anchor:none;display:grid;gap:12px;margin:12px 0 0;padding:0;list-style:none}
+#list>li{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#list>li.on{border-color:var(--lav);box-shadow:0 0 0 2px var(--lav)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.pick{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;border:0;background:none;text-align:left;padding:10px;min-height:44px}
+.pick img{width:92px;height:68px;object-fit:cover;border-radius:8px;background:var(--sea)}
+.pick strong{display:block;font-size:17px;line-height:1.2}.pick span{font-size:15px}
+.num{display:grid;justify-items:center;gap:2px;padding:10px 14px 10px 4px;font-size:14px;color:var(--soft)}
+.num input{width:62px;height:44px;text-align:center;font-size:18px;font-weight:700;color:var(--ink);border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.num input:not(:placeholder-shown){background:var(--honey);border-color:var(--honey);color:#211a3d}
+summary{min-height:44px;padding:9px 12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"▾";margin-left:auto}details[open] summary::after{content:"▴"}
+.bar{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:min(180px,40%)}.bar i{height:9px;border-radius:3px;background:var(--line)}.bar .y{background:var(--done)}.bar .n{background:var(--honey)}
+.steps{margin:0;padding:4px 12px 14px;list-style:none;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start}
+.steps em{font-style:normal;font-size:14px;font-weight:600;color:var(--soft)}.y em{color:var(--done)}.x em,.stop{color:var(--stop)}
+.steps b{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;line-height:1}
+.steps .y b{background:var(--done);border-color:var(--done);color:var(--bg)}.steps .n b{background:var(--honey);border-color:var(--honey);color:#211a3d}
+.steps small{display:block;font-size:14px;color:var(--soft)}
+.soft{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<section id="panel" aria-live="polite">
+<div id="view"></div>
+<div><h2 id="name"></h2><p class="soft" id="about"></p></div>
+</section>
+<section>
+<h1>Villages 3D</h1>
+<p class="soft" id="sum">Chargement…</p>
+<p class="soft" id="spent"></p>
+<p class="soft">Numérote les villages à construire ensuite : 1 passe en premier. Efface le numéro pour le retirer.</p>
+<p id="saved" role="status">Chargement de l’ordre…</p>
+<ul id="list"></ul>
+</section>
+</main>
+<script type="module">
+{
+// The nine steps of the skill `creer-village`, in its order.
+const STEPS = [
+  ['Inventorier la photo', 'chaque élément visible a sa ligne dans la fiche'],
+  ['Choisir le lieu', 'le centre et l’orientation sont mesurés sur le vrai terrain'],
+  ['Faire les bâtiments', 'chaque modèle 3D a été vu sur ses quatre côtés'],
+  ['Placer comme la photo', 'les pièces sont dans le même ordre que sur la photo'],
+  ['Poser la nuit', 'chaque lumière de la photo de nuit a sa lampe'],
+  ['Comparer à la photo', 'un agent neuf a listé ce qui manque'],
+  ['Habiller', 'cour, murets, plantes et objets sont posés'],
+  ['Recomparer et corriger', 'plus aucun manque très visible'],
+  ['Contrôler et montrer', 'les contrôles passent, photo et jeu côte à côte'],
+];
+const $ = id => document.getElementById(id), esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const json = async path => { const r = await fetch(path); if (!r.ok) throw new Error(`${path} : ${r.status}`); return r.json(); };
+const villages = await json('villages.json').catch(e => { $('sum').textContent = `La liste ne se charge pas (${e.message}). Recharge la page.`; throw e; });
+const byId = new Map(villages.map(v => [v.id, v]));
+const state = v => v.waits ? 'x' : v.done === 9 ? 'y' : v.doing || v.done ? 'n' : 'r';
+const LABEL = { x: 'bloqué', y: 'fini', n: 'en cours', r: 'à faire' };
+// Credits spent on Meshy, village by village; what is left is in its own file, which never goes in the public repository.
+const left = await json('solde.json').catch(() => null), credits = n => `${n.toLocaleString('fr-FR')} crédit${n > 1 ? 's' : ''}`;
+$('spent').textContent = `Meshy : ${credits(villages.reduce((sum, v) => sum + (v.credits ?? 0), 0))} dépensés${left ? `, ${credits(left.left)} restants le ${left.on}` : ''}.`;
+let chosen = null, night = false, both = true, order = [], ready = false, ref = null;
+
+const count = s => villages.filter(v => state(v) === s).length;
+$('sum').textContent = `${count('y')} fini, ${count('n')} en cours, ${count('r')} à faire${count('x') ? `, ${count('x')} bloqué` : ''}.`;
+
+$('list').innerHTML = villages.map(v => {
+  const s = state(v), step = i => i < v.done ? 'y' : i === v.done && s === 'x' ? 'x' : i === v.done && s === 'n' ? 'n' : 'r', word = { y: 'fait', n: 'en cours', x: 'bloqué', r: 'à faire' }, sign = { y: '✓', n: '•', x: '!', r: '' };
+  return `<li id="li-${esc(v.id)}"><div class="top"><button type="button" class="pick" data-id="${esc(v.id)}"><img loading="lazy" alt="" src="img/${esc(v.id)}-jour.webp"><span><strong>${esc(v.name)}</strong><span class="soft">${esc(v.region)}</span></span></button>
+  ${s === 'y' ? '<span class="num">construit</span>' : `<label class="num">Ordre<input id="n-${esc(v.id)}" data-n="${esc(v.id)}" inputmode="numeric" placeholder=" " autocomplete="off" disabled aria-label="Numéro d’ordre de ${esc(v.name)}"></label>`}</div>
+  <details><summary><span class="bar" aria-hidden="true">${STEPS.map((_, i) => `<i class="${step(i)}"></i>`).join('')}</span><span>${v.done} étape${v.done > 1 ? 's' : ''} sur 9, ${LABEL[s]}${v.credits ? `, ${credits(v.credits)}` : ''}</span></summary>
+  ${v.waits ? `<p class="stop" style="padding:0 12px 8px">En attente : ${esc(v.waits)}</p>` : ''}
+  <ol class="steps">${STEPS.map(([name, when], i) => `<li class="${step(i)}"><b aria-hidden="true">${sign[step(i)]}</b><span>${name}<small>${when}</small></span><em>${word[step(i)]}</em></li>`).join('')}</ol></details></li>`;
+}).join('');
+
+function show() {
+  const v = byId.get(chosen), built = v.done >= 7 || v.trial, mode = night ? 'nuit' : 'jour', goal = `<figure><img src="img/${esc(v.id)}-${mode}.webp" alt="Photo objectif du village, de ${mode}"><figcaption>Photo objectif${built ? '' : ', pas encore construit'}</figcaption></figure>`;
+  $('view').className = built && both ? 'both' : '';
+  $('view').innerHTML = `<div class="corner l"><button type="button" class="act" id="mode">${night ? 'Voir le jour' : 'Voir la nuit'}</button></div>
+  ${built ? `<div class="corner r"><button type="button" class="act" id="goal" aria-pressed="${both}">${both ? 'Cacher la photo' : 'Voir la photo'}</button></div><figure><img src="img/${esc(v.id)}-jeu-${mode}.webp" alt="Le village dans le jeu, de ${mode}"><figcaption>${v.done >= 7 ? 'Dans le jeu' : 'Essai, pas encore dans le jeu'}</figcaption></figure>${both ? goal : ''}` : goal}`;
+  $('name').textContent = v.name; $('about').textContent = `${v.region}, ${LABEL[state(v)]}${v.credits ? `, ${credits(v.credits)} Meshy` : ''}. ${v.note ?? ''}`;
+}
+
+function choose(id, move) {
+  if (!byId.has(id)) return;
+  document.querySelector('#list .on')?.classList.remove('on');
+  chosen = id; $(`li-${id}`).classList.add('on'); show();
+  if (move) { if (location.hash.slice(1) !== id) location.hash = id; if (innerWidth < 960) $('panel').scrollIntoView({ block: 'start' }); }
+}
+
+function showOrder() {
+  for (const input of document.querySelectorAll('[data-n]')) { input.disabled = !ready; const rank = order.indexOf(input.dataset.n) + 1; if (input !== document.activeElement) input.value = rank || ''; }
+  if (document.activeElement?.dataset.n) return; // never move the field someone is typing in
+  const sorted = [...order, ...villages.map(v => v.id).filter(id => !order.includes(id))], rows = [...$('list').children];
+  if (rows.some((row, i) => row.id !== `li-${sorted[i]}`)) $('list').append(...sorted.map(id => $(`li-${id}`)));
+}
+const told = () => order.length ? 'Ordre enregistré. Le travail suit ces numéros, sans s’arrêter entre deux villages.' : 'Aucun numéro pour l’instant : donnes-en un dans la liste.';
+let saving = Promise.resolve();
+function rank(input) {
+  const id = input.dataset.n, text = input.value.trim(), n = Number(text);
+  if (text && !(Number.isInteger(n) && n > 0)) { $('saved').textContent = 'Écris un nombre entier, à partir de 1.'; input.value = order.indexOf(id) + 1 || ''; return; }
+  const next = order.filter(one => one !== id);
+  if (text) next.splice(n - 1, 0, id); // the others move down: numbers always follow each other
+  if (next.join() === order.join()) { input.value = order.indexOf(id) + 1 || ''; return; }
+  order = next; input.blur(); showOrder(); $('saved').textContent = 'Enregistrement…';
+  saving = saving.then(() => ref.set({ order: next })).then(() => { $('saved').textContent = told(); }, () => { $('saved').textContent = 'L’ordre n’a pas pu être enregistré. Recharge la page et recommence.'; });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-id],#mode,#goal'); if (!b) return;
+  if (b.dataset.id) { choose(b.dataset.id, true); return; }
+  if (b.id === 'mode') night = !night; else both = !both;
+  show(); $(b.id).focus({ preventScroll: true });
+});
+$('list').addEventListener('change', e => { if (e.target.dataset.n) rank(e.target); });
+$('list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.n) e.target.blur(); });
+addEventListener('hashchange', () => choose(location.hash.slice(1)));
+choose(byId.has(location.hash.slice(1)) ? location.hash.slice(1) : (villages.find(v => state(v) === 'n') ?? villages[0]).id);
+
+const lost = 'L’ordre ne se charge pas : les numéros sont bloqués. Recharge la page.', timer = setTimeout(() => { if (!ready) $('saved').textContent = lost; }, 10000);
+const db = await (window.claude?.use('db') ?? null);
+if (db) {
+  ref = db.doc('suivi/ordre');
+  ref.onSnapshot(snap => {
+    if (snap.metadata?.fromCache && !ready) return; // an old copy must not be saved over the real one
+    clearTimeout(timer);
+    const first = !ready; ready = true;
+    order = (snap.exists ? snap.data().order ?? [] : []).filter(id => byId.has(id) && byId.get(id).done < 9);
+    showOrder(); if (first) $('saved').textContent = told();
+  }, () => { $('saved').textContent = lost; });
+} else { clearTimeout(timer); $('saved').textContent = lost; }
+}
+</script>
+</body>
+</html>

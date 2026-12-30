@@ -125,7 +125,7 @@ Ses dernières réponses, le même jour :
 | « Ça diminue la jauge d'énergie qui est nécessaire pour avancer. Ça fait que si on fait trop de combats où on se fait hit on a plus d'énergie pour avancer et on va se coucher en pleine journée. » | La jauge d'énergie | 8.3 |
 | « Pour le réveil où elle attend de repartir, on doit avoir une animation où on la voit prendre un café sur une terrasse d'un petit chalet. » | Le café du matin | 5.8 |
 | Devant la maquette de deux habillages, pour le tableau de vol puis pour la feuille d'étape : « A et A » | La carte de voyage | 6.7 |
-| En mode vision, on doit pouvoir voir un peu le tube, transparent, par une commande | La commande « Tube » | 5.5 |
+| En mode vision, on doit pouvoir voir un peu le tube, transparent, par une commande | « Tube dans le paysage », dans « Paramètres » | 5.5 |
 
 Ses réponses sur la page de revue :
 
@@ -305,14 +305,14 @@ Coût : léger.
 
 | Geste | Où | Effet | Source |
 |---|---|---|---|
-| Glisser sur l'image | Mode vision ; vue tunnel : Agent | La vue tourne autour d'elle ; « Recentrer » la ramène | OshOEz, 2026-12-27 |
-| Deux doigts, molette, touches + et - | Mode vision, vol libre | La vue s'approche d'elle ou s'en éloigne ; « Recentrer » la ramène | OshOEz, 2026-12-27 ; bornes : Agent |
+| Glisser sur l'image | Mode vision ; vue tunnel : Agent | La vue tourne autour d'elle ; « Recentrer », ou 10 s sans geste, la ramène | OshOEz, 2026-12-27 et 2026-12-30 |
+| Deux doigts, molette, touches + et - | Mode vision, vol libre | La vue s'approche d'elle ou s'en éloigne ; « Recentrer », ou 10 s sans geste, la ramène | OshOEz, 2026-12-27 et 2026-12-30 ; bornes : Agent |
 | Geste rapide sur un arbre | Mode vision | Il plie et revient (damped spring) | E7 |
 | Appui maintenu, puis glisser | Mode vision | L'objet se soulève, suit le relief, se repose | E7 ; cadrage §4 : reste dans le navigateur |
 | Pousser, presser un nuage | Mode vision | Il suit le doigt ; pressé, il pleut quelques secondes | E7 |
 | Pause | Mode vision | La vue se fige en diorama, l'abeille continue, la vue la rattrape | Cadrage §6.3 |
 | Toucher un objet au bord du chemin | Mode vision | Il entre dans le Sac à dos | OshOEz |
-| Toucher la commande « Tube » | Mode vision | Le tube se montre ou se cache : une paroi translucide et ses anneaux, qui ne cachent jamais le paysage | OshOEz ; caché par défaut, réglage gardé sur l'appareil : Agent |
+| Cocher « Tube dans le paysage » | « Paramètres » (OshOEz, 2026-12-30), depuis la vue tunnel | Le tube se montre ou se cache : une paroi translucide et ses anneaux, qui ne cachent jamais le paysage | OshOEz ; caché par défaut, réglage gardé sur l'appareil, libellé : Agent |
 | Balayer sur son abeille | Vue tunnel | Une Figure : tonneau, vrille, looping. Facultatif | Agent |
 
 ### 5.6 La Carte postale vivante (Agent, facultatif)
@@ -801,7 +801,8 @@ côté » (OshOEz). Le détail est un choix de l'agent.
 3. **Comment** : le bouton du moment signale « une lueur au bord du chemin ». En mode vision, le
    joueur touche l'objet quand l'abeille passe à côté. Il entre dans le Sac à dos, et rend 10 points
    d'énergie (section 8.3).
-4. **Combien** : trois par jour au plus (à régler). Le tout premier tirage d'une abeille donne
+4. **Combien** : trois par jour au plus (à régler). **Remplacé le 2026-12-29** ([collection](2026-12-28-collection-abeilles-design.md),
+   section 5.7) : un par jour et par joueur, et seul l'objet attrapé compte. Le tout premier tirage d'une abeille donne
    toujours un objet.
 5. **En l'absence du joueur** : aucun objet n'est posé. Il n'y a donc rien à manquer. Un objet vu
    et pas touché est perdu ; un autre viendra.

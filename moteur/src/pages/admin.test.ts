@@ -5,6 +5,7 @@ import type { Network } from '../../../commun/network.ts';
 import { HOUR, MINUTE } from '../../../commun/sun.ts';
 import france from '../../../referentiel/france.json' with { type: 'json' };
 import reseau from '../../../referentiel/reseau.json' with { type: 'json' };
+import hamlets from '../../../referentiel/villages-3d.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { Answer } from '../net.ts';
 import { fakePage } from '../ui/dom.fake.ts';
@@ -16,15 +17,15 @@ const network = reseau as unknown as Network;
 const NOW = Date.parse('2026-06-21T12:00Z');
 const report: AdminReport = {
   now: NOW,
-  server: { build: null, lineVersion: 1, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>', error: true }] },
+  server: { build: null, startedAt: NOW - 3 * HOUR, size: 48_000, weather: { readAt: NOW - 5 * MINUTE, failingSince: null }, wrongKeys: 3, log: [{ t: NOW, text: 'tick: <i>disk full</i>', error: true }] },
   counts: { total: 1, here: 0, flying: 0, resting: 1, arrived: 0, today: 1, week: 1 }, births: [], arrivals: [],
-  bees: [{ id: 1, pseudo: '<b>Zoé</b>', sister: 1, phase: 'resting', halt: null, s: 42_000, since: NOW - 3 * HOUR, seenAt: NOW - 3 * HOUR, flown: false, visitAt: null }],
+  bees: [{ id: 1, hive: 1, town: 'lyon', pseudo: '<b>Zoé</b>', sister: 1, phase: 'resting', halt: null, s: 42_000, since: NOW - 3 * HOUR, seenAt: NOW - 3 * HOUR, flown: false, visitAt: null }],
 };
 
 const settle = () => new Promise<void>(done => setImmediate(done));
 function setup(first: Answer, map: Network | null = network) {
   const { page } = fakePage(), asked: string[] = [], next = { answer: first as Answer | null }, view = { hidden: false };
-  const { panel, look } = createPanel(fr, 'fr', { places: [], line: null, network: map, france: france as Ground['france'] }, async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); if (path === 'admin/coverage') return { status: 500, body: { error: 'server' } }; if (path.startsWith('admin/bees/') && next.answer.status === 200) return { status: 404, body: { error: 'no-bee' } }; return path === 'admin/report' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
+  const { panel, look } = createPanel(fr, 'fr', { journeys: new Map(), towns: [], network: map, france: france as Ground['france'], villages: hamlets as Ground['villages'] }, async (method, path, body) => { asked.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`); if (!next.answer) throw new TypeError('no network'); if (path === 'admin/coverage') return { status: 500, body: { error: 'server' } }; if (path.startsWith('admin/bees/') && next.answer.status === 200) return { status: 404, body: { error: 'no-bee' } }; return path === 'admin/report' && next.answer.status === 200 ? ok : next.answer; }, () => view.hidden);
   const node = panel as unknown as ReturnType<typeof page.createElement>;
   return { page, node, asked, next, view, look, button: (text: string) => node.all('button').find(one => one.textContent === text)! };
 }
@@ -86,12 +87,12 @@ test('without the network, the panel says so and shows the rest', async () => {
   await settle();
   assert.ok(node.textContent.includes(fr['admin.networkMissing']) && node.textContent.includes('Zoé'));
 });
-test('three views: the address says which one is seen, and the bees come first', async () => {
+test('four views: the address says which one is seen, and the bees come first', async () => {
   const { node, page } = setup(ok), seen = () => node.all('div').filter(({ attributes, hidden }) => attributes.role === 'region' && !hidden).map(({ ariaLabel }) => ariaLabel), at = (hash: string) => { location.hash = hash; page.dispatchEvent(new Event('hashchange')); return seen(); };
   await settle();
-  assert.deepEqual(node.all('a').map(one => (one as unknown as { href: string }).href), ['#abeilles', '#cartographie', '#serveur']);
-  assert.deepEqual([seen(), at('#serveur'), at('#cartographie'), at('#nothing')], [[fr['admin.tab.bees']], [fr['admin.tab.server']], [fr['admin.tab.coverage']], [fr['admin.tab.bees']]]);
-  assert.deepEqual(node.all('a').map(({ attributes }) => attributes['aria-current']), ['page', 'false', 'false']);
+  assert.deepEqual(node.all('a').map(one => (one as unknown as { href: string }).href), ['#abeilles', '#cartographie', '#villages', '#serveur']);
+  assert.deepEqual([seen(), at('#serveur'), at('#cartographie'), at('#villages'), at('#nothing')], [[fr['admin.tab.bees']], [fr['admin.tab.server']], [fr['admin.tab.coverage']], [fr['admin.tab.villages']], [fr['admin.tab.bees']]]);
+  assert.deepEqual(node.all('a').map(({ attributes }) => attributes['aria-current']), ['page', 'false', 'false', 'false']);
 });
 test('a session that ends while a card opens: the key is asked for', async () => {
   const { node, next, asked } = setup(ok);
@@ -102,17 +103,17 @@ test('a session that ends while a card opens: the key is asked for', async () =>
 test('what is wrong with the server is seen from the other tabs', async () => {
   const { node } = setup(ok);
   await settle();
-  const [, , tab] = node.all('a'), [badge] = tab.all('b');
+  const tab = node.all('a').at(-1)!, [badge] = tab.all('b');
   assert.deepEqual([badge.textContent, badge.ariaLabel], ['2', fr['admin.alerts'].replace('{count}', '2')]); // no version, and refused keys
 });
-test('Escape closes the card even after the map was dragged, which leaves the focus to the page; on both maps, and only on the one that is seen', async () => {
+test('Escape closes the card even after the map was dragged, which leaves the focus to the page; on every map, and only on the one that is seen', async () => {
   const { node, page } = setup(ok), escape = () => page.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' })), cards = () => node.all('section').filter(({ className }) => className === 'card').map(({ hidden }) => !hidden);
   const drag = (nth: number) => { const map = node.all('div').filter(({ className }) => className === 'stage')[nth].all('svg')[0]; for (const [type, clientX] of [['pointerdown', 50], ['pointermove', 90], ['pointerup', 90]] as const) map.dispatchEvent(Object.assign(new Event(type), { clientX, clientY: 60, pointerId: 1 })); page.activeElement = null; };
   const open = (name: string) => node.all('button').find(({ className }) => className === name)!.click();
   await settle();
-  open('row'); await settle(); drag(0); assert.deepEqual(cards(), [true, false]);
-  escape(); assert.deepEqual(cards(), [false, false]);
+  open('row'); await settle(); drag(0); assert.deepEqual(cards(), [true, false, false]);
+  escape(); assert.deepEqual(cards(), [false, false, false]);
   open('row'); location.hash = '#cartographie'; page.dispatchEvent(new Event('hashchange'));
-  open('route'); drag(1); assert.deepEqual(cards(), [true, true]);
-  escape(); assert.deepEqual(cards(), [true, false]);
+  open('route'); drag(1); assert.deepEqual(cards(), [true, true, false]);
+  escape(); assert.deepEqual(cards(), [true, false, false]);
 });

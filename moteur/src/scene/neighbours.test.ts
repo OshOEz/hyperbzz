@@ -31,6 +31,12 @@ test('she stands on the floor of the first home, before its door, and more to th
   const ways = [her.getWorldDirection(new Vector3()), new Vector3(inn.x - origin.x - at.x, 0, origin.y - inn.y - at.z).normalize()]; assert.ok(ways[0].dot(ways[1]) > 0.5, `${ways[0].dot(ways[1])}`);
   dispose();
 });
+test('at a modelled halt she stands on the ground, right under where she stood', () => {
+  const { group, show, dispose } = createNeighbours(false), at = (halt: typeof HALT & { modelled?: true }) => { show(line, halt, 1); return corners(group.children[0] as Mesh); };
+  const floor = at(HALT), ground = at({ ...HALT, modelled: true }), { air } = site.homes[0]; assert.ok(air > 0.1);
+  ground.forEach(({ x, y, z }, i) => assert.ok(Math.abs(x - floor[i].x) < 1e-9 && Math.abs(z - floor[i].z) < 1e-9 && Math.abs(floor[i].y - y - air) < 1e-9));
+  dispose();
+});
 test('she sweeps, and raises her antennas when the carrier is nearly down; asked for less motion she holds her broom, and greets all the same', () => {
   for (const calm of [false, true]) {
     const { group, show, dispose } = createNeighbours(calm), her = group.children[0] as Mesh, { position, limb } = her.geometry.attributes, { positionNode } = her.material as MeshLambertNodeMaterial, kept = U.clock.value;

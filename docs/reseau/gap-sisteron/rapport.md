@@ -56,7 +56,7 @@ LiDAR HD : complet, aucun trou comblé, aucun arbre inconnu.
 
 ## Les gares
 
-Trois villages pour 61,9 km, tous les 18,6 à 23,4 km ; le tableau est dans la feuille de route. `node outils/villages.mjs gap-sisteron --controle` : « 3 villages, every check holds ».
+Trois villages pour 61,9 km, tous les 18,5 à 23,4 km ; le tableau est dans la feuille de route. `node outils/villages.mjs gap-sisteron --controle` : « 3 villages, every check holds ».
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
@@ -67,7 +67,9 @@ Trois villages pour 61,9 km, tous les 18,6 à 23,4 km ; le tableau est dans la f
 - **Les voisins** : le dernier village est dans les arbres (`canopy`), comme le dernier de `grenoble-sisteron`, qui arrive au même nœud ; le premier de `sisteron-valensole` est sur pilotis.
   Aucune route n'arrive à Gap.
 - **Ce qui n'a pas tenu** : une gare à Châteaufort (km 45,4). Du km 41,6 au km 45,6, presque tout ce qui tient est sur l'eau ou en l'air ; l'eau y est déjà prise par le lac de Curbans et par Sisteron.
-- **Vues de dessus, toutes regardées** : à La Motte-du-Caire, la maison 7 est seule sur l'autre rive ; à Curbans, elle est sous le tube.
+- **Vues de dessus, toutes regardées** : à La Motte-du-Caire, la maison 7 est seule sur l'autre rive.
+- **À Pommeraie-au-Miel, la gare a reculé de 80 m**, du mètre 18 600 au mètre 18 520. La potence était à 4 m du quai, sans rien entre les deux : le moteur ne dessine pas de passerelle pour
+  une barge. Elle touche maintenant le quai, et aucune maison n'est plus sous le tube. Même sorte ; vue dans le jeu.
 - **Les arbres** : un outil d'atelier, hors du dépôt, qui compare chaque plancher aux cimes et aux toits tels que le moteur les dessine, ne trouve aucun plancher dedans. L'outil du dépôt, seul, ne le voit pas pour une clairière ou une corniche.
 - **Pas vérifié** : les villages n'ont été vus que de dessus, pas dans le jeu. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Aucune sorte neuve** proposée, aucun emblème.

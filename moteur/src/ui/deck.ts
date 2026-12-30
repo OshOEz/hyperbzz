@@ -40,29 +40,29 @@ export function placeWords(texts: Texts, lang: Language, places: Place[], s: num
 /** Her gauge at this very instant. */
 const gaugeOf = (reading: Reading, line: Line, localNow: number): number => energyAt(reading.flight, serverTime(reading, localNow), liveS(reading, localNow, line));
 
-/** What the deck writes of her journey: her speed, taken apart, what is left in kilometres, her halt, the sun, and her gauge. */
-export function journeyWords(texts: Texts, lang: Language, line: Line, reading: Reading, halt: string | null, localNow: number): Record<'sum' | 'total' | 'left' | 'halt' | 'sun' | 'energy', string> {
-  const { flight, speed, landsAt } = reading, flying = flight.phase === 'flying', there = flight.phase === 'arrived', { base, wind, total } = speedSum(speed);
+/** What the deck writes of her journey: her speed, what the wind does to it, what is left in kilometres, her halt, the sun, and her gauge. */
+export function journeyWords(texts: Texts, lang: Language, line: Line, reading: Reading, halt: string | null, localNow: number): Record<'gust' | 'total' | 'left' | 'halt' | 'sun' | 'energy', string> {
+  const { flight, speed, landsAt } = reading, flying = flight.phase === 'flying', there = flight.phase === 'arrived', { wind, total } = speedSum(speed);
   const say = (key: string, values?: Record<string, string | number>) => t(texts, key, values), unbroken = (time: string) => time.replaceAll(' ', '\u00a0');
   return {
-    sum: flying && speed ? say('deck.sum', { base, sign: wind < 0 ? '−' : '+', wind: Math.abs(wind) }) : '',
+    gust: flying && speed ? `${wind < 0 ? '−' : wind ? '+' : ''}${Math.abs(wind)}` : '',
     total: say('deck.speed', { speed: flying ? total : 0 }),
     left: (Math.round((line.length - liveS(reading, localNow, line)) / 1000) || 0).toLocaleString(lang),
     halt: there ? say('deck.there') : halt !== null ? say(flying ? 'deck.bound' : 'deck.inn', { name: halt }) : flying ? '' : say('deck.camp'),
-    sun: there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say(flight.destination === line.length ? 'deck.arrives' : 'deck.lands', { time: unbroken(duration(landsAt - serverTime(reading, localNow))) }) : say('deck.rests'),
+    sun: there ? say('deck.arrived', { time: unbroken(clock(flight.t, lang)) }) : flying ? say('deck.lands', { time: unbroken(duration(landsAt - serverTime(reading, localNow))) }) : say('deck.rests'),
     energy: say('nectar.count', { count: Math.floor(gaugeOf(reading, line, localNow)) }), // never a point she has not
   };
 }
 
-/** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. `sheet`: what a value means, to close when the deck goes. */
-export function createDeck(texts: Texts, lang: Language, line: Line, places: Place[]): { band: HTMLElement; sheet: { close(): void }; show(reading: Reading, outlook: Outlook, localNow: number): void } {
-  const communes = places.filter(place => place.kind === 'commune'), whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
+/** Fed by the demonstration in lot 7, by the server in lot 9. `band` is the top of the deck: a page may put its own strip under it. `sheet`: what a value means, to close when the deck goes. `road`: read at each picture, another bee flies another one. */
+export function createDeck(texts: Texts, lang: Language, road: { line: Line; places: Place[] }): { band: HTMLElement; sheet: { close(): void }; show(reading: Reading, outlook: Outlook, localNow: number): void } {
+  const whole = (v: number) => (Math.round(v) || 0).toLocaleString(lang), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
   const said = say('nectar.said'), band = document.createElement('header'), sheet = document.createElement('section');
   band.className = 'band'; sheet.className = 'sheet'; sheet.setAttribute('aria-label', say('deck.label'));
-  band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<span class="sum"></span> <b class="total"></b><span class="cap"></span>')}${ROSE}`;
+  band.innerHTML = `${value('place', '<span class="over"></span><b class="commune"></b> <span class="department"></span>')}${value('speed', '<b class="total"></b><span class="cap"></span>')}${ROSE}`;
   sheet.innerHTML = `${value('rest', `${MARKER}<span><b class="left"></b> <span class="halt"></span></span>`)}
     ${value('sky', `${icon('sky-icon')}<b class="sky-now"></b>`)}${value('sun', `${icon('sun-icon', VILLAGE)}<b class="sun-now"></b>`)}
-    ${value('energy', '<span><b class="energy-name"></b><b class="energy-now"></b></span>')}<p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
+    ${value('energy', '<b class="energy-now"></b>')}<p class="margin west"><span></span></p><p class="margin east"><span></span></p>`;
   document.body.append(band, sheet);
   const comb = createComb();
   sheet.querySelector('.energy')!.append(comb.node);
@@ -72,27 +72,27 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
 
   const why = createSheet(texts), reason = why.body.appendChild(document.createElement('p'));
   for (const button of [...band.querySelectorAll<HTMLElement>('.value'), ...sheet.querySelectorAll<HTMLElement>('.value')]) button.onclick = () => { writeText(reason, say(`why.${button.dataset.why}`, { perKm: PER_KM, perHour: REST_PER_HOUR }), said); why.open(); };
-  write('.marker text')(say('deck.marker')); write('.energy-name')(say('nectar.name'));
+  write('.marker text')(say('deck.marker'));
 
   const points = [...band.querySelectorAll('.card text')];
   ['deck.north', 'deck.east', 'deck.south', 'deck.west'].forEach((key, i) => { points[i].textContent = say(key); });
-  const [setOver, setCommune, setDepartment, setSum, setTotal, setWind, setMarker, setLeft, setHalt, setSky, setSun, setWest, setEast] =
-    ['.over', '.commune', '.department', '.sum', '.total', '.cap', '.marker .big', '.left', '.halt', '.sky-now', '.sun-now', '.west span', '.east span'].map(write);
+  const [setOver, setCommune, setDepartment, setTotal, setWind, setMarker, setLeft, setHalt, setSky, setSun, setWest, setEast] =
+    ['.over', '.commune', '.department', '.total', '.cap', '.marker .big', '.left', '.halt', '.sky-now', '.sun-now', '.west span', '.east span'].map(write);
   const energyNow = find('.energy-now'), turnCard = draw('.card', 'transform'), turnWind = draw('.wind', 'transform'), hideWind = draw('.wind', 'visibility');
   let icons = '', turned = NaN;
 
   return {
     band, sheet: why,
     show(reading, { weather, halt, windUnknown = false }, localNow) {
-      const s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
-      const where = placeWords(texts, lang, communes, s), words = journeyWords(texts, lang, line, reading, halt, localNow);
+      const { line, places } = road, s = liveS(reading, localNow, line), { lon, lat, heading } = pointAt(line, s);
+      const where = placeWords(texts, lang, places, s), words = journeyWords(texts, lang, line, reading, halt, localNow);
       setOver(where.over); setCommune(where.commune); setDepartment(where.department);
       band.dataset.name = where.commune.length > 17 ? 'long' : 'short'; // a long one takes two lines, and at the inn a small phone has no room for them
       setWest(say('deck.latitude', { at: coordinates(lat) })); setEast(say('deck.longitude', { at: coordinates(lon) }));
 
       const side = windSide(weather, heading);
-      setSum(words.sum); setTotal(words.total);
-      setWind(windUnknown ? say('deck.wind.unknown') : side === 'none' ? say('deck.wind.none') : say(`deck.wind.${side}`, { speed: whole(weather.windSpeed) }));
+      setTotal(words.total);
+      setWind(windUnknown ? say('deck.wind.unknown') : side === 'none' ? say('deck.wind.none') : say(`deck.wind.${side}`, { speed: words.gust || whole(weather.windSpeed) })); // in flight, what it adds or takes: the figure that counts
       // The top of the rose is ahead of her, not north (E11, section 4): the card turns, and its letters stay upright.
       const degrees = Math.round(heading);
       if (degrees !== turned) {
@@ -107,7 +107,7 @@ export function createDeck(texts: Texts, lang: Language, line: Line, places: Pla
       if (icons !== sky) { icons = sky; find('.sky-icon').innerHTML = SKIES[sky]; }
       setSky(say('deck.sky', { degrees: whole(weather.temperature), sky: say(`sky.${sky}`) }));
       setSun(words.sun);
-      writeText(energyNow, words.energy, '', BIG_SIGN); comb.show(Math.floor(gaugeOf(reading, line, localNow)));
+      writeText(energyNow, words.energy, said, BIG_SIGN); comb.show(Math.floor(gaugeOf(reading, line, localNow)));
     },
   };
 }

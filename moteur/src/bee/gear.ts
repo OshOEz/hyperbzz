@@ -55,9 +55,10 @@ export function beatWings(wings: Mesh[], t: number, { flap, fold }: { flap: numb
 export type Anchor = keyof typeof settings.anchors;
 /** `middle`: a height where the depth is halfway through her body. `ray`: onto her surface. `tip`: the end of a limb, along an axis. From the centre of a bee one unit tall. */
 type Rule = { bone: string; middle?: number; ray?: { from: number[]; to: number[] }; tip?: { axis: number; way: number; side?: number }; rotation?: number[]; mirror?: boolean };
-/** `wings`: how far this one pushes her wings aside, ahead and up, in heights of a bee. */
-type Mounted = { centred?: boolean; position: number[]; rotation?: number[]; scale: number[]; wings?: number[] };
-const RULES: Record<string, Rule> = settings.anchors, MOUNTS: Record<string, Mounted> = settings.items, SIZE = 0.35; // of an anchor's unit, in heights of a bee
+/** `wings`: how far this one pushes her wings aside, ahead and up, in heights of a bee. `glove`: worn on her right hand, it follows her forearm, where what she holds stays level. */
+type Mounted = { centred?: boolean; glove?: boolean; position: number[]; rotation?: number[]; scale: number[]; wings?: number[] };
+const RULES: Record<string, Rule> = settings.anchors, MOUNTS: Record<string, Mounted> = settings.items;
+export const SIZE = 0.35; // of an anchor's unit, in heights of a bee
 const NO_ROOM = [0, 0, 0], CATALOGUE = new Map((accessories as Accessory[]).map(item => [item.id, item]));
 
 /** Finds the anchors by the rules of anchors.json, on the bee in her rest pose. In world axes. */
@@ -91,6 +92,16 @@ export async function loadItem(id: string, centred: boolean): Promise<Group> {
   scene.traverse(o => { if (o instanceof Mesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
   return new Group().add(holder);
 }
+/** Where an item goes, null when it has no model yet: it stays in the trunk. */
+export const anchorOf = (id: string): string | null => (Object.hasOwn(MOUNTS, id) ? CATALOGUE.get(id)!.anchor : null);
+/** Puts an item on the origin of its anchor, whose unit is `SIZE` heights of a bee. */
+function mounted(item: Object3D, { position, rotation, scale, glove }: Mounted): Group {
+  const mount = new Group().add(item);
+  mount.userData.glove = glove;
+  mount.position.fromArray(position); turned(mount, rotation); mount.scale.fromArray(scale);
+  return mount;
+}
+export const loadMounted = async (id: string): Promise<Group> => mounted(await loadItem(id, !!MOUNTS[id].centred), MOUNTS[id]);
 export function disposeItem(item: Object3D): void {
   item.removeFromParent();
   item.traverse(o => { if (o instanceof Mesh) { const material = o.material as MeshStandardMaterial; o.geometry.dispose(); material.map?.dispose(); material.dispose(); } });
@@ -108,8 +119,10 @@ export function itemSwatch(): Group {
   return new Group().add(mesh, mirrored);
 }
 
+/** One item of the catalogue, hung twice: the second one mirrored. */
+const PAIRS: Record<string, Anchor[]> = { feet: ['footL', 'footR'], hands: ['fistL', 'fistR'] };
 /** Their shadow falls in hers: a draw call less for each (choix de l'agent). */
-const SHADELESS = ['face', 'neck', 'feet'];
+const SHADELESS = ['face', 'neck', 'torso', 'back', 'waist', 'handL', 'hands', 'feet', 'ears', 'stinger'];
 /** `prepare`: compiles what is about to show. To call while she is in her rest pose, before anything else is hung on her. */
 export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<void>) {
   const places = resolveAnchors(rig.model), worn = new Map<string, Object3D[]>(); // what is on its way has no mount yet
@@ -139,13 +152,12 @@ export function createWardrobe(rig: Rig, prepare: (root: Object3D) => Promise<vo
   }
   const takeOff = (id: string) => { const mounts = worn.get(id)!; worn.delete(id); mounts.forEach(disposeItem); settle(); };
   async function putOn(id: string): Promise<void> {
-    const mounts: Object3D[] = [], { position, rotation, scale, centred = false } = MOUNTS[id], { anchor } = CATALOGUE.get(id)!;
+    const mounts: Object3D[] = [], { centred = false } = MOUNTS[id], { anchor } = CATALOGUE.get(id)!;
     worn.set(id, mounts);
     try {
-      const item = await loadItem(id, centred), pair = (anchor === 'feet' ? ['footL', 'footR'] : [anchor]).map((name, i) => {
-        const mount = new Group().add(i ? item.clone() : item);
+      const item = await loadItem(id, centred), pair = (PAIRS[anchor] ?? [anchor]).map((name, i) => {
+        const mount = mounted(i ? item.clone() : item, MOUNTS[id]);
         if (SHADELESS.includes(anchor)) mount.traverse(o => { o.castShadow = false; });
-        mount.position.fromArray(position); turned(mount, rotation); mount.scale.fromArray(scale);
         return [name as Anchor, mount] as const;
       });
       await prepare(pair[0][1]);

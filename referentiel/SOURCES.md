@@ -46,6 +46,22 @@ de chaque tronçon. Il se corrige à la main, dans la PR qui fait avancer un tro
 édition 2026, téléchargées le 2026-12-27 et réunies, tracé simplifié à 1,5 km, îles de moins de 60 km² écartées (choix de l'agent). Un
 port peut donc tomber juste à côté du trait.
 
+## `villes.json`
+
+Les 36 villes de la collection. Seuils : plus de 150 000 habitants pour `main`, de 100 000 à 150 000 pour `rare` ; Ajaccio est dans `main` par choix. Population municipale lue
+sur `geo.api.gouv.fr` le 2026-12-28, coordonnées reprises de `reseau.json`.
+
+## `trajets.json`
+
+Le trajet de chaque ville ouverte, de la ville à Valensole : ses lignes bout à bout, avec le mètre où l'on entre sur chacune et celui où on la quitte, et sa version. `commun/journey.ts` les
+assemble, d'après la règle de [c3-jonctions.md](../docs/explorations/c3-jonctions.md). `from` se calcule : le point le plus proche de la fin de la ligne d'avant, ou le village à moins de 100 m. Un essai le vérifie.
+
+## `villages-3d.json`
+
+Les villages d'abeilles à faire en 3D : leurs lieux possibles et leur avancement, `done` étapes sur les neuf du skill `creer-village`.
+Il se corrige à la main, à chaque étape finie ; le panneau du mainteneur le montre, le jeu ne le lit pas. Une ville citée a les
+coordonnées de `reseau.json` ; `fixed` dit une place plus précise, une halte d'une ligne (`halt`) ou le lieu choisi (`site`).
+
 ## `lignes/lyon-valensole/`
 
 Données téléchargées le 2026-12-26 par `python3 fabrique/make.py ligne lyon-valensole`.
@@ -270,3 +286,145 @@ hauteur médiane mesurée par le LiDAR HD sur son emprise, arrondie au demi-mèt
 | `742_6744` | 742391, 6744214 | 49,5 m | 5 m |
 | `742_6744` | 742373, 6744227 | 44,5 m | 8 m |
 | `743_6743` | 743289, 6743603, l'entrepôt | 47,5 m | 10 m |
+
+De même, le même jour, sur `lyon-valensole` : la BD TOPO donne à ces quatre bâtiments une hauteur que le LiDAR HD dément. Aux gradins d'Orange, l'abeille traversait un
+toit qui n'existe pas ; le mur de scène, à côté, garde ses 36,5 m, qui sont justes.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `844_6339` | 844722, 6339066, les gradins du théâtre antique d'Orange | 36,5 m | 1,5 m |
+| `839_6397` | 839800, 6397335, une usine | 75,5 m | 6 m |
+| `846_6493` | 846421, 6493975, à Vienne, près de la ligne | 26 m | 12 m |
+| `846_6493` | 846664, 6493447, le théâtre antique de Vienne | 33,5 m | 0,5 m |
+
+De même, le 2026-12-30, sur les routes du sud et des Alpes : la BD TOPO donne à ces bâtiments au moins 8 m de trop. Chacun prend la hauteur médiane mesurée par le LiDAR HD
+sur son emprise, arrondie au demi-mètre. Ne sont corrigés que les plus visibles depuis la ligne, là où rien dans le relevé n'approche la hauteur donnée.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `915_6447` | 915246, 6447013, un bâtiment d’activité, `grenoble-sisteron` km 15,9 | 23,5 m | 7 m |
+| `915_6446` | 915940, 6446498, `grenoble-sisteron` km 16,8 | 23,5 m | 7 m |
+| `944_6388` | 944220, 6388611, `gap-sisteron` km 0,6 | 13,5 m | 4,5 m |
+| `943_6378` | 943073, 6378140, un château, `gap-sisteron` km 14,1 | 25 m | 14,5 m |
+| `938_6330` | 938814, 6330023, `sisteron-valensole` km 28,1 | 19,5 m | 9 m |
+| `1042_6297` | 1042967, 6297745, `nice-valensole` km 2,8 | 20,5 m | 6 m |
+| `1040_6295` | 1040421, 6295415, `nice-valensole` km 6,3 | 31 m | 16 m |
+| `1017_6292` | 1017017, 6292434, `nice-valensole` km 40,6 | 20,5 m | 11 m |
+| `1016_6292` | 1016790, 6292464, `nice-valensole` km 40,8 | 25 m | 13,5 m |
+| `1016_6292` | 1016698, 6292473, `nice-valensole` km 40,8 | 17 m | 6,5 m |
+| `1016_6292` | 1016601, 6292515, `nice-valensole` km 40,8 | 21,5 m | 10 m |
+| `1016_6292` | 1016677, 6292408, `nice-valensole` km 40,9 | 17,5 m | 6,5 m |
+| `1016_6292` | 1016575, 6292427, `nice-valensole` km 40,9 | 25 m | 14,5 m |
+| `1016_6292` | 1016584, 6292162, `nice-valensole` km 41,1 | 16,5 m | 6 m |
+| `1016_6292` | 1016433, 6292093, `nice-valensole` km 41,2 | 26,5 m | 16 m |
+| `1016_6291` | 1016278, 6291748, `nice-valensole` km 41,3 | 24 m | 12 m |
+| `1016_6292` | 1016240, 6292295, une église, `nice-valensole` km 41,4 | 24 m | 12 m |
+| `1016_6292` | 1016063, 6292125, `nice-valensole` km 41,5 | 21 m | 11,5 m |
+| `1010_6290` | 1010752, 6290967, `nice-valensole` km 47,5 | 14 m | 4,5 m |
+| `937_6230` | 937189, 6230415, `toulon-valensole` km 2,1 | 17 m | 7 m |
+| `945_6238` | 945622, 6238577, `toulon-valensole` km 15,7 | 15,5 m | 5,5 m |
+| `945_6239` | 945848, 6239571, `toulon-valensole` km 16,8 | 14,5 m | 4,5 m |
+| `948_6260` | 948052, 6260916, un château, `toulon-valensole` km 49,1 | 24,5 m | 12,5 m |
+| `948_6260` | 948073, 6260914, une chapelle, `toulon-valensole` km 49,1 | 26 m | 15,5 m |
+| `893_6245` | 893197, 6245623, `marseille-manosque` km 1,2 | 22 m | 6,5 m |
+| `892_6245` | 892554, 6245612, la terrasse au pied de Notre-Dame de la Garde, `marseille-manosque` km 1,2 | 23 m | 9 m |
+| `892_6245` | 892370, 6245631, `marseille-manosque` km 1,3 | 16 m | 5,5 m |
+| `892_6245` | 892308, 6245942, `marseille-manosque` km 1,6 | 14,5 m | 5 m |
+| `891_6246` | 891813, 6246407, un fort en étoile, `marseille-manosque` km 2,2 | 25 m | 8,5 m |
+| `892_6247` | 892529, 6247700, `marseille-manosque` km 3,4 | 32 m | 20 m |
+| `891_6250` | 891415, 6250475, `marseille-manosque` km 6,3 | 22 m | 6,5 m |
+| `891_6250` | 891394, 6250502, `marseille-manosque` km 6,3 | 21 m | 7,5 m |
+| `890_6252` | 890933, 6252540, `marseille-manosque` km 8,3 | 27 m | 3,5 m |
+| `902_6271` | 902006, 6271013, un bâtiment d’activité, `marseille-manosque` km 53,1 | 12,5 m | 4 m |
+| `772_6280` | 772655, 6280422, `montpellier-avignon` km 2,5 | 23,5 m | 4,5 m |
+| `772_6282` | 772101, 6282422, `montpellier-avignon` km 4,9 | 15 m | 5 m |
+| `710_6245` | 710524, 6245568, `narbonne-montpellier` km 32 | 14,5 m | 3 m |
+| `711_6246` | 711058, 6246195, `narbonne-montpellier` km 32,8 | 16 m | 3,5 m |
+| `711_6246` | 711060, 6246202, `narbonne-montpellier` km 32,8 | 19,5 m | 6 m |
+| `715_6247` | 715046, 6247576, `narbonne-montpellier` km 37,7 | 19,5 m | 1,5 m |
+| `717_6249` | 717009, 6249297, `narbonne-montpellier` km 40,5 | 29,5 m | 12 m |
+| `720_6247` | 720115, 6247166, `narbonne-montpellier` km 44,4 | 19,5 m | 5 m |
+| `720_6247` | 720119, 6247165, `narbonne-montpellier` km 44,4 | 19,5 m | 5,5 m |
+| `720_6247` | 720151, 6247154, `narbonne-montpellier` km 44,4 | 20 m | 2,5 m |
+| `720_6247` | 720666, 6247213, `narbonne-montpellier` km 44,9 | 19,5 m | 3,5 m |
+| `721_6247` | 721410, 6247130, `narbonne-montpellier` km 45,6 | 20 m | 5 m |
+| `721_6247` | 721853, 6247002, `narbonne-montpellier` km 46,1 | 22,5 m | 2 m |
+| `721_6246` | 721867, 6246996, `narbonne-montpellier` km 46,1 | 17,5 m | 2,5 m |
+| `721_6246` | 721909, 6246975, `narbonne-montpellier` km 46,2 | 20 m | 3 m |
+| `721_6246` | 721924, 6246972, `narbonne-montpellier` km 46,2 | 17 m | 2,5 m |
+| `722_6246` | 722185, 6246840, `narbonne-montpellier` km 46,5 | 22,5 m | 2,5 m |
+| `722_6246` | 722250, 6246810, `narbonne-montpellier` km 46,5 | 19,5 m | 2,5 m |
+| `722_6246` | 722257, 6246807, `narbonne-montpellier` km 46,5 | 21 m | 2,5 m |
+| `722_6246` | 722256, 6246805, `narbonne-montpellier` km 46,5 | 22,5 m | 2,5 m |
+| `722_6246` | 722261, 6246805, `narbonne-montpellier` km 46,5 | 21,5 m | 2 m |
+| `722_6246` | 722280, 6246796, `narbonne-montpellier` km 46,6 | 24,5 m | 2,5 m |
+| `754_6256` | 754957, 6256655, `narbonne-montpellier` km 94,8 | 26,5 m | 16,5 m |
+| `755_6256` | 755558, 6256103, `narbonne-montpellier` km 95,6 | 21 m | 3 m |
+
+De même, le 2026-12-30, sur les routes du nord : la BD TOPO donne à ces bâtiments bien plus que ce que mesure le LiDAR HD, 8 m de trop au moins pour un bâtiment de chaque pâté. Chacun
+prend la hauteur médiane sur son emprise, arrondie au demi-mètre. Les maisons mitoyennes trop hautes elles aussi sont corrigées avec lui, pour ne pas laisser de trou entre deux murs.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `702_7060` | 702538, 7060090, `lille-amiens` km 2 | 18 m | 3 m |
+| `702_7060` | 702549, 7060068, `lille-amiens` km 2 | 20,5 m | 15 m |
+| `702_7060` | 702525, 7060106, `lille-amiens` km 2,1 | 20,5 m | 16 m |
+| `700_7058` | 700730, 7058506, un bâtiment d’activité, `lille-amiens` km 4,6 | 17,5 m | 6,5 m |
+| `688_7037` | 688732, 7037043, un bâtiment d’activité, `lille-amiens` km 39,6 | 13 m | 2,5 m |
+| `688_7037` | 688214, 7037112, `lille-amiens` km 40 | 15,5 m | 4 m |
+| `684_7035` | 684585, 7035509, `lille-amiens` km 45,6 | 20 m | 7 m |
+| `683_7034` | 683244, 7034957, `lille-amiens` km 47,1 | 24 m | 9 m |
+| `684_7021` | 684047, 7021109, `lille-amiens` km 73,4 | 18 m | 4,5 m |
+| `650_6977` | 650352, 6977043, les abris des quais de la gare d’Amiens, `lille-amiens` km 152,7 | 22 m | 4,5 m |
+| `650_6976` | 650410, 6976967, `lille-amiens` km 152,7 | 20 m | 8 m |
+| `633_6926` | 633300, 6926305, une église, au pied de la cathédrale de Beauvais, `amiens-paris` km 69,3 | 23 m | 10 m |
+| `633_6926` | 633316, 6926312, la même église, `amiens-paris` km 69,3 | 25 m | 15 m |
+| `633_6926` | 633354, 6926291, la cathédrale de Beauvais, sans hauteur dans la BD TOPO, `amiens-paris` km 69,3 | 0 m | 46 m |
+| `659_6905` | 659677, 6905473, un bâtiment d’activité, `amiens-paris` km 107,7 | 41,5 m | 25,5 m |
+| `660_6904` | 660400, 6904751, un bâtiment d’activité, `amiens-paris` km 108,6 | 24 m | 10 m |
+| `654_6871` | 654941, 6871972, `amiens-paris` km 162,2 | 25,5 m | 14 m |
+| `654_6871` | 654930, 6871950, `amiens-paris` km 162,3 | 25,5 m | 3,5 m |
+| `654_6866` | 654625, 6866768, `amiens-paris` km 169,1 | 32 m | 16 m |
+| `655_6866` | 655663, 6866523, `amiens-paris` km 169,8 | 19,5 m | 5,5 m |
+| `655_6866` | 655669, 6866483, `amiens-paris` km 169,8 | 15,5 m | 5 m |
+| `655_6866` | 655876, 6866487, `amiens-paris` km 169,8 | 41 m | 24 m |
+| `655_6866` | 655842, 6866556, `amiens-paris` km 169,8 | 23,5 m | 16 m |
+| `653_6865` | 653766, 6865012, l’anneau bas d’une rotonde, `amiens-paris` km 171,8 | 18 m | 7 m |
+| `653_6863` | 653987, 6863518, `amiens-paris` km 173,4 | 20,5 m | 4,5 m |
+| `562_6928` | 562577, 6928332, `rouen-paris` km 0,9 | 18 m | 4 m |
+| `562_6928` | 562621, 6928307, `rouen-paris` km 1 | 28,5 m | 7 m |
+| `562_6928` | 562825, 6928346, `rouen-paris` km 1 | 23,5 m | 4 m |
+| `567_6913` | 567811, 6913855, un bâtiment d’activité, `rouen-paris` km 19,1 | 20 m | 9,5 m |
+| `572_6914` | 572382, 6914506, `rouen-paris` km 23,8 | 15 m | 4 m |
+| `608_6875` | 608493, 6875361, un bâtiment d’activité, `rouen-paris` km 111,2 | 20,5 m | 9,5 m |
+| `613_6876` | 613729, 6876280, une cimenterie, sans ses deux cheminées, `rouen-paris` km 117,3 | 66,5 m | 20,5 m |
+| `634_6863` | 634492, 6863700, un bâtiment d’activité, `rouen-paris` km 151,8 | 14,5 m | 7 m |
+| `634_6863` | 634422, 6863686, un bâtiment d’activité, `rouen-paris` km 151,9 | 29,5 m | 14 m |
+| `642_6863` | 642875, 6863697, `rouen-paris` km 162,3 | 18,5 m | 7 m |
+| `643_6863` | 643126, 6863505, `rouen-paris` km 162,6 | 45,5 m | 37 m |
+| `643_6863` | 643112, 6863571, `rouen-paris` km 162,6 | 28 m | 12,5 m |
+| `643_6863` | 643161, 6863499, `rouen-paris` km 162,7 | 35 m | 11 m |
+| `643_6863` | 643191, 6863472, `rouen-paris` km 162,7 | 41 m | 33,5 m |
+| `643_6863` | 643138, 6863489, `rouen-paris` km 162,7 | 45 m | 23,5 m |
+| `649_6864` | 649550, 6864446, `rouen-paris` km 170,2 | 19 m | 8 m |
+| `649_6864` | 649654, 6864479, `rouen-paris` km 170,2 | 15,5 m | 7,5 m |
+| `649_6864` | 649662, 6864482, `rouen-paris` km 170,3 | 18 m | 3 m |
+| `649_6864` | 649694, 6864547, `rouen-paris` km 170,3 | 23,5 m | 7,5 m |
+| `649_6864` | 649696, 6864535, `rouen-paris` km 170,3 | 23,5 m | 7,5 m |
+| `650_6864` | 650314, 6864086, `rouen-paris` km 171 | 28 m | 18,5 m |
+| `650_6864` | 650313, 6864094, `rouen-paris` km 171 | 27,5 m | 20 m |
+| `650_6864` | 650298, 6864090, `rouen-paris` km 171 | 26 m | 21 m |
+| `650_6864` | 650288, 6864093, `rouen-paris` km 171 | 25,5 m | 21 m |
+| `650_6864` | 650275, 6864089, `rouen-paris` km 171 | 26,5 m | 22 m |
+| `650_6864` | 650621, 6864306, `rouen-paris` km 171,2 | 35,5 m | 25 m |
+| `651_6862` | 651514, 6862791, `rouen-paris` km 172,8 | 25 m | 10,5 m |
+| `654_6859` | 654184, 6859468, le socle de la bibliothèque aux quatre tours, à Paris (les tours, à part, gardent leurs 90 m), `paris-sens` km 2,7 | 90,5 m | 10 m |
+| `780_6799` | 780071, 6799267, `troyes-auxerre` km 1,5 | 15 m | 3 m |
+| `780_6798` | 780430, 6798909, un bâtiment d’activité, `troyes-auxerre` km 2 | 15 m | 4 m |
+| `742_6744` | 742493, 6744084, `troyes-auxerre` km 106,3 | 25 m | 7 m |
+| `742_6744` | 742503, 6744074, `troyes-auxerre` km 106,3 | 18,5 m | 10 m |
+| `742_6744` | 742510, 6744072, `troyes-auxerre` km 106,3 | 20 m | 15 m |
+| `742_6744` | 742507, 6744087, `troyes-auxerre` km 106,3 | 18 m | 10,5 m |
+| `742_6744` | 742483, 6744072, `troyes-auxerre` km 106,3 | 22 m | 7 m |
+| `742_6744` | 742481, 6744077, `troyes-auxerre` km 106,3 | 22,5 m | 1,5 m |
+| `742_6744` | 742513, 6744077, `troyes-auxerre` km 106,4 | 17,5 m | 11 m |

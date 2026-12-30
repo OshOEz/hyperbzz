@@ -54,8 +54,8 @@ lettre nue, le signe est une goutte de miel collée à un nombre.
   plus petite, sans fond, en pointillés. Ce qu'un vol coûtera : hachuré. Rien ne se lit par la couleur seule.
 - **Le nombre est toujours écrit.** Il est arrondi vers le bas, comme aujourd'hui : une goutte seule ne se voit presque pas dans une alvéole.
 - **Où** : le tableau de vol, à la place de la barre ; le bulletin de l'auberge ; l'en-tête de la carte du choix.
-- **Une halte choisie et à portée** hachure ce que le vol coûtera, et l'en-tête dit « 38 [N] pour y aller, il en restera 36 avec le café ». Le café du
-  matin y est compté, puisqu'elle le boit avant de partir, et nommé. Le prix est celui de la liste. Une halte hors de portée ne hachure rien.
+- **Une halte choisie et à portée** hachure ce que le vol coûtera, et l'en-tête dit « −38 [N] · reste 36 [N] · café compris » (textes raccourcis le 2026-12-30). Le café du
+  matin y est compté, puisqu'elle le boit avant de partir, et nommé. Une halte hors de portée ne hachure rien.
 - **Aucune animation** : le rayon est redessiné quand un nombre change. « Moins de mouvement » n'a donc rien à couper.
 - **Sur le miel de l'en-tête, le rayon a un cartouche lavande** (choix de l'agent) : du miel sur du miel ne se verrait pas. L'en-tête grandit
   de 70 px environ, pris à la carte. Sur un téléphone de 704 px de haut ou moins, et sur un écran large, il est en petit dans le coin de l'en-tête et

@@ -1,0 +1,51 @@
+{
+ "picture": "../../../explorations/e6-atelier/bruts/villages/09-doubs/ambiance/09-doubs-jour.png",
+ "horizon": 0,
+ "middle": [700, 400],
+ "buildings": [
+  {"name":"auberge","model":"village-doubs-auberge","up":0,"marks":{"foot-front-left":[538,369],"foot-front-right":[793,347],"foot-back-left":[480,346],"roof-front-left":[540,273],"roof-front-right":[806,256],"roof-back-left":[470,254]},"points":[{"at":[-4.3,10,0],"px":[561,174],"check":true},{"at":[3.8,10,0],"px":[693,173],"check":true}]},
+  {"name":"tour","model":"village-doubs-tour","up":0,"marks":{"foot-front-left":[895,391],"foot-front-right":[930,382],"foot-back-left":[855,383],"roof-front-left":[897,166],"roof-back-left":[842,163]},"checks":{"roof-front-right":[946,160]},"points":[{"at":[0,18,0],"px":[895,69]}]},
+  {"name":"maison-devant","model":"village-doubs-maison","up":-7,"marks":{"foot-front-left":[88,685],"roof-front-left":[94,579],"roof-front-right":[239,541]},"checks":{"foot-front-right":[230,655]},"points":[{"at":[-3.24,5.54,0],"px":[26,494]},{"at":[3.27,5.55,0],"px":[170,465],"check":true}],"note":"à gauche du pont ; son pignon gauche est coupé par le bord"},
+  {"name":"pont","model":"village-doubs-pont","up":-10,"marks":{"top-front-left":[271,553],"top-front-right":[463,495],"top-back-left":[233,527]},"points":[{"at":[3.7,0,2.02],"px":[452,625]},{"at":[-3.7,0,2.02],"px":[298,618],"check":true}],"note":"sa chaussée monte vers la droite sur la photo"},
+  {"name":"hameau-milieu","model":"village-doubs-maison","up":-2.1,"marks":{"roof-front-left":[271,300],"roof-front-right":[327,287],"roof-back-left":[203,297],"foot-front-right":[324,337]},"points":[{"at":[-3.24,5.54,0],"px":[236,260],"check":true},{"at":[3.27,5.55,0],"px":[290,250],"check":true}]},
+  {"name":"hameau-droite","model":"village-doubs-maison","up":-1.3,"marks":{"roof-front-left":[447,319],"roof-back-left":[347,319]},"points":[{"at":[-3.24,5.54,0],"px":[402,276]},{"at":[3.27,5.55,0],"px":[469,274],"check":true}],"note":"pied caché par un arbre"},
+  {"name":"hameau-bas","model":"village-doubs-maison","up":-6,"marks":{"roof-front-left":[114,388],"roof-front-right":[193,375],"foot-front-right":[184,412]},"points":[{"at":[-3.24,5.54,0],"px":[95,337],"check":true},{"at":[3.27,5.55,0],"px":[169,336],"check":true}],"note":"pied presque caché"}
+ ],
+ "ground": [
+  {"kind":"yard","note":"8 cour de gravier","up":0,"line":[[475,352],[538,374],[793,352],[850,365],[905,395],[800,398],[690,418],[600,430],[500,432],[440,402]]},
+  {"kind":"yard","note":"5 terrasse en surplomb, sol","up":0,"line":[[895,392],[975,378],[1100,392],[1020,418],[900,402]]},
+  {"kind":"wall","note":"5 terrasse, face avant et côté droit : pas encore de modèle","up":0,"line":[[840,408],[1018,436],[1106,398]],"size":1},
+  {"kind":"wall","note":"9 parapet crénelé de la cour","up":0,"line":[[655,442],[690,428],[760,408],[838,398]],"tall":[760,408,390]},
+  {"kind":"wall","note":"9 parapet derrière la cour, entre l’auberge et la tour","up":0,"line":[[795,350],[855,362]],"tall":[825,356,332]},
+  {"kind":"wall","note":"10 mur courbe de gauche","up":-2,"sure":"guessed","line":[[462,455],[400,440],[345,425],[322,400],[322,365]],"size":1.8},
+  {"kind":"wall","note":"10 mur entre le pont et la cour, au-dessus du bras d’eau","up":-5,"sure":"guessed","line":[[465,560],[540,565],[610,545],[650,470]],"size":2.2},
+  {"kind":"path","note":"11 rampe du pont à la cour","up":-3,"line":[[440,512,-5],[475,480,-3.5],[495,452,-1.5],[500,432,0]],"wide":[[420,480],[490,480]]},
+  {"kind":"house","note":"4 maison haute du hameau, en haut à gauche : image prête, pas encore de modèle","up":-0.3,"sure":"guessed","line":[[108,285],[158,296],[188,294]],"tall":[158,296,257]},
+  {"kind":"water","note":"14 bras d’eau sous le pont, rive gauche puis rive droite","up":-10,"line":[[300,620],[340,690],[390,760],[460,830],[520,862],[830,862],[740,800],[650,770],[560,720],[480,680],[365,628]]},
+  {"kind":"water","note":"15 grand méandre, rive de notre côté","up":-10,"line":[[950,345],[1000,440],[1085,560],[1200,650],[1300,710],[1400,775],[1530,820]]},
+  {"kind":"water","note":"15 grand méandre, autre rive","up":-10,"line":[[965,268],[1100,330],[1180,400],[1250,460],[1350,520],[1530,600]]},
+  {"kind":"wall","note":"12 muret courbe du jardin de la maison","up":-7,"line":[[107,735],[165,722],[219,710],[275,688],[293,660],[280,625]],"tall":[219,710,682]},
+  {"kind":"bed","note":"12 deux massifs de fleurs roses","up":-7,"spots":[[125,682,655],[228,658,628]]},
+  {"kind":"tree","note":"16 arbres ronds de la cour","up":-1,"spots":[[573,476,358],[412,410,300]]},
+  {"kind":"tree","note":"16 arbres derrière la maison","up":-7,"sure":"guessed","spots":[[252,520,382],[45,480,300]]},
+  {"kind":"cypress","note":"17 sur le flanc de l’éperon","up":-3,"spots":[[725,596,405],[773,578,455]]},
+  {"kind":"rock","note":"13 falaises de l’éperon, trois paquets, pied dans la pente","up":-10,"sure":"guessed","spots":[[640,740,600],[760,790,610],[1060,850,640]]},
+  {"kind":"vineyard","note":"18 vigne en bas à droite","up":-9,"sure":"guessed","line":[[1090,600],[1115,640],[1200,860],[1430,860],[1290,730],[1200,660]],"rows":[[1110,625],[1330,860]]},
+  {"kind":"path","note":"18 chemin de la vigne","up":-9,"sure":"guessed","line":[[1180,660],[1290,750],[1390,862]],"wide":[[1290,770],[1330,770]]},
+  {"kind":"lamp","note":"30 lampes au bord du pont et de la cour","up":-4,"sure":"guessed","spots":[[487,488,480]]}
+ ],
+ "colours": [
+  {"name":"toit de l’auberge","zone":[[580,195],[690,190],[770,250],[560,265]]},
+  {"name":"mur de l’auberge, soleil","zone":[[560,285],[780,268],[780,290],[560,310]]},
+  {"name":"mur de l’auberge, ombre","zone":[[485,275],[530,285],[530,350],[485,340]]},
+  {"name":"tour, soleil","zone":[[899,215],[925,212],[925,340],[899,345]]},
+  {"name":"tour, ombre","zone":[[862,215],[890,215],[890,370],[862,365]]},
+  {"name":"maison, façade","zone":[[100,600],[112,598],[112,650],[100,655]]},
+  {"name":"gravier de la cour","zone":[[650,380],[780,370],[830,380],[700,400]]},
+  {"name":"falaise de l’éperon","zone":[[1020,660],[1070,660],[1080,760],[1030,790]]},
+  {"name":"falaise de l’autre rive","zone":[[1010,100],[1200,105],[1200,160],[1100,165]]},
+  {"name":"rivière","zone":[[1120,470],[1180,470],[1400,680],[1300,680]]},
+  {"name":"feuillage","zone":[[530,390],[620,380],[620,430],[530,430]]},
+  {"name":"vigne","zone":[[1130,680],[1180,680],[1280,840],[1210,840]]}
+ ]
+}
