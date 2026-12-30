@@ -5,7 +5,7 @@ La route est faite : ligne, 676 carreaux, 114 carrés lointains, douze villages,
 1. **L'abeille ne traverse plus aucun arbre ni aucun toit.** La ligne d'avant passait 152 m sous des cimes, en sept endroits. Elle a été écartée à neuf endroits, 170 m au plus.
 2. **Le budget tient partout** : 147 appels de dessin au plus pour 150, 420 007 triangles au plus pour 450 000. Avant la correction, le km 82,9 demandait 152 appels.
 3. **Une marche de 18 m à Tours** : `angers-tours` et `le-mans-tours` y arrivent à 61,7 m, cette route en part à 80,1 m. À Bourges, 1,5 m seulement.
-4. **Cinq croisements de câbles sont bas**, un au km 76,7 et quatre du km 195,8 au km 196,9 : l'abeille y vole de 6 à 15 m du sol. Le jeu ne dessine pas les câbles.
+4. **Sept croisements de câbles sont bas**, un au km 76,7 et six du km 195,8 au km 197,2 : l'abeille y vole de 6 à 15 m du sol. Le jeu ne dessine pas les câbles.
 
 L'idée : le chemin des rois, de château en château, en changeant de rivière à chaque fois. La Loire, le Cher, l'Indre, l'Indrois, le Nahon, l'Yèvre.
 
@@ -74,7 +74,7 @@ l'abeille, 4 m de chaque côté compris, mesurée sur la ligne finale.
 - **Deuxième passage** : après les premières images, cinq arbres restaient très présents à gauche. La ligne s'en écarte de 6 à 25 m de plus.
 - **Regardés à l'image après correction** : km 75,6, 83,6, 89,3, 126,4, 133,1, 179,8, 184,2 et 184,3. L'abeille est entière et la vue ouverte partout. Le km 91,3 et le km 93,7 n'ont été vus qu'avant le deuxième
   passage, qui ne les touche pas.
-- **Là où une cime reste à moins de 2 m sous elle**, sans la toucher : km 2,4, 33,7, 86,8, 122, 122,3, 123,9, 129,9, 135,5, 153,4, 192,9 à 193, 205,9 et 207. Le plus serré : 0,2 m au km 33,7, à 4 m sur le côté.
+- **Là où une cime reste à moins de 2 m sous elle**, sans la toucher : km 2,4, 33,7, 78,1, 86,8, 122, 122,3, 123,9, 129,9, 135,5, 153,4, 192,9 à 193, 205,9 et 207. Le plus serré : 0,2 m au km 33,7, à 4 m sur le côté.
 
 ## Le profil du vol
 
@@ -83,7 +83,7 @@ Regardé sur `controle.jpg`, puis relu sur les carreaux. Le vol va de 58 m, au k
 
 - **Trois hauts pays** : la forêt d'Amboise (km 27 à 33, 155 m), le plateau de Nouans à Veuil (km 102 à 120, 186 m), l'arrivée à Bourges.
 - **La plus forte marche** : l'éperon d'Amboise, au km 24,3. L'abeille quitte le fleuve et monte de 15 m pour 100 m, le maximum permis. C'est voulu : on passe au-dessus du château.
-- **La plus longue plongée** : du km 120 au km 122, de Veuil au Nahon. Rien de brusque.
+- **La plus longue plongée** : du km 120 au km 122, de Veuil au Nahon, avec 13,6 m pour 100 m au plus raide (km 120,6). Pentes du même ordre : 14,9 m au km 194,5, 14,5 m au km 25,2, 14 m aux km 60,8 et 114,5, pour 15 m permis.
 - **Aucun pic étroit** qui ferait penser à une grue ou une antenne.
 - **Des dents de scie** de bosquet en bosquet, presque partout, surtout le long du Cher et de l'Yèvre. À juger en volant : elles peuvent lasser.
 - **7 km à moins de 8 m du sol**, en tout, sur des champs nus : km 34 à 36,6, 49,8 à 53,1, 81,1 à 81,7, 107,8 à 109,5, 114,6 à 117,9 surtout. Le plus bas est à 5,5 m, au km 34,6.
@@ -99,7 +99,7 @@ Regardé sur `controle.jpg`, puis relu sur les carreaux. Le vol va de 58 m, au k
 | 207,8 à 208,1 | Le palais Jacques-Cœur | 6 m au moins au-dessus des toits |
 | 208,1 à 208,5 | L'arrivée | 5,5 m au moins au-dessus de tout, à 15 m de chaque côté ; la cathédrale est à 35 m. Pas vue à l'image : la page de mesure s'arrête au km 207,4, et vole jusqu'au km 207,7 |
 
-**Les câbles.** L'abeille en croise vingt-cinq (lignes électriques et pylônes de la BD TOPO, relus sur la ligne d'aujourd'hui). Sa hauteur, à 60 m près de chaque croisement :
+**Les câbles.** L'abeille en croise vingt-sept (lignes électriques et pylônes de la BD TOPO, relus sur la ligne d'aujourd'hui). Sa hauteur, à 60 m près de chaque croisement :
 
 | Km | Tension | Hauteur au-dessus du sol | Pylône le plus proche |
 |---|---|---|---|

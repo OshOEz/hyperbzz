@@ -135,6 +135,10 @@ disent les noms des villages : les rosiers de Chédigny, les portes de Mennetou,
 - **Montpoupon** : le château est à 6 km du tracé, sur une autre route vers Loches, sans rivière à suivre.
 - **Villandry, Azay-le-Rideau et le bas de la Loire** : de l'autre côté de Tours.
 - **Les marais de Bourges** : ils sont à l'est de la cathédrale, donc après l'arrivée.
+- **Le château de la Bourdaisière** : à 2,5 km à droite du km 11,9 ; on reste sur la Loire.
+
+Passés de près, sans être comptés : le château Moncontour (km 7,9, à 375 m), la tour de l'Horloge d'Amboise (km 24,4, à 208 m), la Tour à Bec et le jardin du Donjon à Loches (km 71,9, à 140 et
+122 m), et, avant Vierzon, deux confluents, entre l'Arnon, le Cher et l'Yèvre (km 172,5 ; les trois rivières à 72, 128 et 133 m).
 
 ## Les villages d'abeilles
 
