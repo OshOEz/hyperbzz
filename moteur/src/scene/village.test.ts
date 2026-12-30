@@ -20,6 +20,7 @@ import { origin } from '../camera.ts';
 import { ROUTES, createJourneys } from '../journeys.ts';
 import { emblemOf } from './emblems/index.ts';
 import { LOOKS } from './kinds/index.ts';
+import { perchOf } from './perch.ts';
 import { haltOf, placeAt, villageAt } from './station.ts';
 import { createNeighbours } from './neighbours.ts';
 import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
@@ -33,13 +34,13 @@ test('every kind is drawn, and there is a village under each of the sixteen stat
   assert.deepEqual((villages as Village[]).filter(village => !haltOf(village, sites).site).map(({ id }) => id), [villages.at(-1)!.id]);
   const [lyon] = villages as Village[];
   assert.deepEqual([haltOf({ ...lyon, kind: undefined }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
-  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true });
+  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true, perch: perchOf(DECORS.find(({ halt }) => halt === 'lyon')!)! });
 });
 test('a halt with a village of its own in decor.json is modelled, and no other; the end of the line has no halt to model', () => {
   const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
   assert.ok(DECORS.some(({ halt }) => !halt));
   DECORS.push(own);
-  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
 });
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
   for (const decor of DECORS.filter(({ halt }) => halt)) {

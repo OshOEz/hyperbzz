@@ -100,6 +100,13 @@ export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, { side
   camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).multiplyScalar(far / BACK).applyAxisAngle(UP, at.turn).applyQuaternion(view))); // she stays at the same place in the picture, from near and from afar
 }
 
+/** Her nose is counted from another way, `by` radians to her left of the one before: the view stays where it is, and what it has left to ease goes on. `turn`: of the aim to come, reached by the shorter side. */
+export function carry(camera: PerspectiveCamera, by: number, turn: number): void {
+  const { view, aim } = camera.userData as { view?: Quaternion; aim?: Aim };
+  view?.multiply(wanted.setFromAxisAngle(UP, by)); // around her own axis: on a slope the view leans, and must not lean another way
+  if (aim) { const off = aim.turn - by - turn; aim.turn = turn + Math.atan2(Math.sin(off), Math.cos(off)); }
+}
+
 const rad = Math.PI / 180;
 // Degrees across, choix de l'agent: what a 16:10 desktop shows. A phone on its side would see more, and go over the budget. 180 takes the bound away.
 const WIDEST = 68.4;

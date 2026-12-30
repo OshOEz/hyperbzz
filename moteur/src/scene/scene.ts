@@ -20,7 +20,7 @@ import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/ind
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
-import { LIFT, ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { LIFT, ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, carry, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
 import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
 import { createDecor, decorSwatch } from './decor.ts';
@@ -84,7 +84,7 @@ export interface GameScene {
   aim(px: number, py: number): { from: Vector3; way: Vector3 };
   /** Shakes the tree under a point of the page, in pixels. */
   touch(x: number, y: number): boolean;
-  /** Turns the view around her, by a drag in pixels. Does nothing in the free flight, where the finger flies her, nor in an act. */
+  /** Turns the view around her, by a drag in pixels. Does nothing in the free flight, where the finger flies her, nor on the ledge of a tower, nor in an act. */
   turn(dx: number, dy: number): void;
   /** Multiplies the distance to her, within its bounds: over 1, the view goes away. Does nothing in the tunnel view, nor in an act. */
   zoom(by: number): void;
@@ -207,7 +207,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, orbit = createOrbit(camera, calm);
   const here = new Vector3(), eye = new Vector3(), ray = new Raycaster(), finger = new Vector2(), frustum = new Frustum(), projected = new Matrix4(), dressedAt = new Vector3(NaN);
-  let wanted: Wanted[] = [], size = '', outside = true, freely = false, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, low = RESTING_LOW, top: Grid | null = null, standing: Halt | null = null, rolling = 0, turns: [left: number, right: number] | undefined; // `floor`: metres, no nearer to her than that. `low`: radians above her, no lower while she rests. `standing`: the station in the picture. `turns`: radians, how far the view may go around her. `rolling`: how much of its roll a boat has, 0 to 1.
+  let wanted: Wanted[] = [], size = '', outside = true, freely = false, hers = false, stood = false, nose = 0, acting = false, heavy = false, facing = Math.PI, lift = 0, floor = 0, low = RESTING_LOW, top: Grid | null = null, standing: Halt | null = null, rolling = 0, turns: [left: number, right: number] | undefined; // `floor`: metres, no nearer to her than that. `low`: radians above her, no lower while she rests. `standing`: the station in the picture. `turns`: radians, how far the view may go around her. `rolling`: how much of its roll a boat has, 0 to 1.
 
   const kindOf = new Map<Material, Kind>(Object.entries(materials).map(([name, material]) => [material, KINDS[name as keyof Materials]])), drawn = new Set<Kind>();
   let news = noNews();
@@ -288,10 +288,14 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   };
   /** Puts her, the view, the sun and the air where they are at one moment. `paper`: the bulletin of the inn is over the picture. Gives her pose, that of the tube, and what holds it while a station stands. */
   function set(moment: Moment | FreeMoment, dt: number, looks = false, paper = false): { pose: Pose; tube: Pose; held?: Held } {
-    const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged, strip } = moment as Partial<Moment>, perched = free ? moment.perched : undefined;
+    const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged, strip } = moment as Partial<Moment>;
     const acts = staged && staged.posture.name !== 'rest' ? staged.posture as Omit<Played, 'long'> : undefined; // a posture of rest is that of the moment
     standing = stationOf(moment, dt);
-    const seated = !staged && atInn(moment) ? standing : null, s = free ? standing?.s ?? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? placeAt(line, seated.s, innOf(seated.site)) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
+    const seated = !staged && atInn(moment) ? standing : null, perched = free ? moment.perched : seated?.perch?.view, chair = perched ? null : seated; // on the ledge of a tower she stands, and sits at no table
+    const s = free ? standing?.s ?? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? seated.perch?.pose ?? placeAt(line, seated.s, innOf(seated.site)) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
+    const own = free || !!perched, by = own !== hers && (perched || stood) ? yawOf(pose) - nose : 0, waits = rest === 'coffee' && (perched || (staged && standing?.perch)) ? 'perched' : rest; // on a ledge her nose is her own, in an act it is counted from the line: `by` from one to the other, and the picture is the same
+    if (by) { facing -= by; carry(camera, by, (perched ?? staged?.view)?.turn ?? 0); }
+    hers = own; stood = !!perched; nose = yawOf(pose);
     const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
     if (rebase(pose.x, pose.y) || !size) settleAll();
     const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
@@ -307,9 +311,9 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     const hive = looks && rest === 'arrived' && !staged && !dressing ? aimAt(pose, RUCHER) : undefined; // where she lives now: the view goes there, and she keeps her face to it
     if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += around((rest && !perched ? SEATED + (hive?.turn ?? 0) : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
-    const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
-    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }, free ? moment.bump : undefined); // the pot of honey goes the other way
-    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled, free); // her cup waits on the table until she sits
+    const sway = swayOf(!!chair, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
+    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : waits, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }, free ? moment.bump : undefined); // the pot of honey goes the other way
+    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), waits === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled, free); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     const lowered = staged ? staged.lift : seated || free ? 1 : 0;
     village.show(line, looks ? standing : null, lowered, staged?.prop); neighbours.show(line, looks ? standing : null, lowered);
@@ -318,16 +322,16 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(calm || !dt); } // an act frames her itself
     const glow = looks && !staged && waiting && !waiting.taken ? waiting.spot : undefined;
     orbit.shows(glow?.id); // she can touch it for less than a minute
-    low = seated?.site?.ride ? 0 : RESTING_LOW; // on the ground, no lower than she is
-    turns = seated?.site?.turn?.map(degrees => degrees * Math.PI / 180) as typeof turns;
-    const faces = dressing ? undefined : seated?.site?.faces; // at her mirror she faces the view; under the bulletin the tilt stays, or her face would go up behind the band
-    const mine = orbit.aim, lowest = low - ALONG.tilt, most = seated?.site ? WITHIN : FARTHEST;
-    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: seated ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : hive ?? (faces && { turn: faces[0] * Math.PI / 180, tilt: paper ? 0 : faces[1] * Math.PI / 180 }), upright = innerWidth < innerHeight;
-    floor = seated ? AROUND : 0;
+    low = chair?.site?.ride ? 0 : RESTING_LOW; // on the ground, no lower than she is
+    turns = chair?.site?.turn?.map(degrees => degrees * Math.PI / 180) as typeof turns;
+    const faces = dressing ? undefined : chair?.site?.faces; // at her mirror she faces the view; under the bulletin the tilt stays, or her face would go up behind the band
+    const mine = orbit.aim, lowest = low - ALONG.tilt, most = chair?.site ? WITHIN : FARTHEST;
+    const aim = staged ? staged.view : mine && !dressing ? { turn: turns ? Math.min(turns[1], Math.max(turns[0], mine.turn)) : mine.turn, tilt: chair ? Math.max(lowest, mine.tilt) : mine.tilt } : glow ? aimAt(pose, glow) : dressing && !rest ? MIRROR : hive ?? (faces && { turn: faces[0] * Math.PI / 180, tilt: paper ? 0 : faces[1] * Math.PI / 180 }), upright = innerWidth < innerHeight;
+    floor = chair ? AROUND : 0;
     const back = staged ? staged.view.back : looks && !dressing && orbit.back ? Math.min(most, Math.max(orbit.back, floor)) : undefined;
     if (calm) delete camera.userData.back; // the distance never eases
     else if (camera.userData.back < floor) camera.userData.back = floor; // the terrace comes at once, so does the room it takes
-    if (seated && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
+    if (chair && camera.userData.aim?.tilt < lowest) camera.userData.aim.tilt = lowest; // the same for what stands under her
     const alone = free && moment.alone;
     if (free && moment.fov) { camera.zoom = Math.tan(camera.fov * Math.PI / 360) / Math.tan(moment.fov * Math.PI / 360); camera.updateProjectionMatrix(); }
     if (alone) { camera.position.copy(here); camera.rotation.set(pose.pitch, yawOf(pose), 0, 'YXZ'); }
@@ -428,7 +432,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       shake(hit.object, hit.instanceId!, U.clock.value);
       return true;
     },
-    turn(dx, dy) { if (!freely && !acting) orbit.drag(dx, dy, floor ? low : undefined, turns); },
+    turn(dx, dy) { if (!hers && !acting) orbit.drag(dx, dy, floor ? low : undefined, turns); },
     zoom(by) { if (outside && !acting) orbit.zoom(by, floor, standing?.site && floor ? WITHIN : undefined); },
     get turned() { return outside ? orbit.moved : !!orbit.aim; },
     recentre: () => orbit.centre(),

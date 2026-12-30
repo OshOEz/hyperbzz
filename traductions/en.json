@@ -187,6 +187,7 @@
   "act.exit.ride": "She rides down to the village.",
   "act.exit.left": "The cabin goes down without her.",
   "act.exit.at": "She is in {name}.",
+  "act.exit.tower": "She lands at the top of the tower, in {name}.",
   "act.join.up": "She stretches.",
   "act.join.rise": "She flies to the platform.",
   "act.join.ride": "She rides up to the platform.",

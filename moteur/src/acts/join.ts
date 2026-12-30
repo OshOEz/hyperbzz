@@ -1,6 +1,6 @@
 // The way back: she gets up from her chair, flies to the door, and the tube takes her. Data, read by `stagedAt`; the durations and the places are held by act.test.ts.
 import type { Kind, Site } from '../../../commun/kinds.ts';
-import { ASTERN, AXIS, INN, INSIDE, LOW, RIDES, RIGHT, ROUND, SEATED, WAY, aboard, between, byInn, flies, innOf, riding, roundInn, type Cue, type Place, type Version } from './act.ts';
+import { ASTERN, AXIS, BESIDE, INN, INSIDE, LOW, RIDES, RIGHT, ROUND, SEATED, WAY, aboard, before, between, byInn, flies, innOf, over, riding, roundInn, turned, type Cue, type Ledge, type Place, type Version } from './act.ts';
 
 const DOORSTEP: Place = [-3.98, 0.1, 1.2], HANDS_ON: Place = [-3.85, 0.1, 1.2], GIVES: Place = [-3.62, 0.1, 1.2], THROUGH: Place = [-3.1, 0.08, 1.25];
 // From outside, the back of the plate is read over her shoulder; when she is proud, from her side, or her chest would be hidden. The view stays on that side until the tube takes her: from behind, her head would hide her antennas.
@@ -33,9 +33,16 @@ export const JOIN: Record<Version, Cue[]> = {
     { at: 1.2, place: AXIS, yaw: ROUND, posture: 'hover', view: WAY, say: 'act.join.in' },
     { at: 2.4, place: AXIS, yaw: ROUND, posture: 'hover', view: WAY, say: 'act.join.gone' }],
 };
+/** From the ledge of a tower: she stretches there for `stretches` seconds, without a chair to tip over, then flies to the door, by the way she came. */
+function fromLedge(all: Cue[], stretches: number, ledge: Ledge): Cue[] {
+  const { place, view } = ledge, yaw = turned(ledge.yaw, RIGHT), near = before(ledge), beside = stretches + 1.3 + flies(between(near, BESIDE)), at = all.findIndex(({ place }) => place === ASTERN), late = beside + flies(between(BESIDE, ASTERN)) - all[at].at;
+  const stands: Cue = { at: 0, place, yaw, view, posture: 'stretch', lift: 1, say: 'act.join.up' };
+  return [...(stretches ? [stands] : []), { ...stands, at: stretches, posture: 'hover', say: 'act.join.rise' }, { ...stands, at: stretches + 0.5, place: over(ledge), posture: 'hover', say: undefined }, { ...stands, at: stretches + 1.3, place: near, posture: 'hover', say: undefined }, { at: beside, place: BESIDE, yaw: RIGHT, posture: 'hover', view: RISE, lift: 1 }, ...all.slice(at).map((cue, i) => ({ ...cue, at: cue.at + late, ...(!i && { ease: undefined }) }))];
+}
 /** The way back above a village: the table of today, with the way up in the place of the climb. Without a way up, that very table. */
-export function joinOf(version: Version, site?: Site, kind?: Kind): Cue[] {
+export function joinOf(version: Version, site?: Site, kind?: Kind, ledge?: Ledge): Cue[] {
   const all = JOIN[version];
+  if (ledge && version !== 'calm') return fromLedge(all, version === 'quick' ? 0 : 1.2, ledge);
   if (!site?.ride || version === 'calm') return all;
   const { top, foot, high } = aboard(site), round = roundInn(site), at = all.findIndex(({ place }) => place === LOW), low: Cue = { ...all[at], yaw: 3.5, place: byInn(site, LOW), view: round.near, lift: 1 }; // she faces the view all the way up, and turns to the platform
   const stands = { yaw: 3.5, posture: 'hover' as const, view: round.aboard }, way = [low];

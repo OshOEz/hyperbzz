@@ -187,6 +187,7 @@
   "act.exit.ride": "Elle descend au village.",
   "act.exit.left": "La cabine descend sans elle.",
   "act.exit.at": "Elle est à {name}.",
+  "act.exit.tower": "Elle se pose en haut de la tour, à {name}.",
   "act.join.up": "Elle s’étire.",
   "act.join.rise": "Elle rejoint le quai.",
   "act.join.ride": "Elle remonte au quai.",

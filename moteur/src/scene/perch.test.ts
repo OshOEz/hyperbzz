@@ -1,16 +1,26 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Vector3 } from 'three';
-import { spotAt, type Decor } from '../../../commun/decor.ts';
-import { STANDS } from '../acts/act.ts';
-import { DECORS, yawAt } from '../build/decor.ts';
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from 'three';
+import { spotAt, tileOf as tileUnder, type Decor } from '../../../commun/decor.ts';
+import type { Sites } from '../../../commun/kinds.ts';
+import type { Line, Village } from '../../../commun/line.ts';
+import { STANDS, before, stagedAt, type Place } from '../acts/act.ts';
+import { exitOf } from '../acts/exit.ts';
+import { joinOf } from '../acts/join.ts';
+import { DECORS, raiseTops, yawAt } from '../build/decor.ts';
+import { buildTop } from '../build/index.ts';
 import { STYLES } from '../build/styles.ts';
-import { VIEWS } from '../build/views.ts';
-import { ALONG, follow, frame, LIFT, origin, rebase } from '../camera.ts';
+import { joinTops } from '../build/top.ts';
+import { VIEWS, openViews } from '../build/views.ts';
+import { ALONG, carry, follow, frame, LIFT, origin, rebase, yawOf } from '../camera.ts';
 import { overPerch } from '../free/around.ts';
 import { landing, rising } from '../free/glide.ts';
 import { perchOf } from './perch.ts';
+import { haltOf, perchOn, placeAt } from './station.ts';
+import { MIDDLE, RADIUS } from './tunnel.ts';
+import { HER, PLATFORM, away, between, spread } from './village.fake.ts';
+import { piecesOf } from './village.ts';
 
 /** The triangles of a model, as its file has them. */
 function shapeOf(file: string): BufferGeometry {
@@ -58,4 +68,85 @@ for (const { decor, name, perch } of perches) if (perch) test(`${name}: she stan
     const { x, y, z } = new Vector3(decor.x - origin.x, decor.land!.z + 2, origin.y - decor.y).project(camera);
     assert.ok(z < 1 && Math.abs(x) < 0.9 && Math.abs(y) < 0.95, `the village is at ${x.toFixed(2)}, ${y.toFixed(2)}, ${width} × ${height}`);
   }
+});
+
+test('in the axes of a station a perch is the same place, the same nose and the same view', () => {
+  const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/lyon-valensole/${file}`, import.meta.url), 'utf8')), line = read<Line>('ligne.json');
+  for (const { id, s } of read<Village[]>('villages.json')) for (const { decor, perch } of perches) if (decor.halt === id) {
+    const { place, yaw, view } = perchOn(line, s, perch), there = placeAt(line, s, place), same = (a: number, b: number) => assert.ok(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6, `${id}: ${a}, ${b}`);
+    assert.ok(Math.hypot(there.x - perch.pose.x, there.y - perch.pose.y, there.z - perch.pose.z) < 0.001, id);
+    same(yawOf(there) + yaw, yawOf(perch.pose)); same(yawOf(there) + view.turn, yawOf(perch.pose) + perch.view.turn);
+  }
+});
+
+test('from an act to the ledge and from the ledge to an act the view goes on: it does not jump', () => {
+  const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/lyon-valensole/${file}`, import.meta.url), 'utf8')), line = read<Line>('ligne.json'), sites = read<Sites>('sites.json');
+  for (const village of read<Village[]>('villages.json')) {
+    const { s, site, kind, perch } = haltOf(village, sites); if (!perch) continue;
+    const ledge = perchOn(line, s, perch), camera = new PerspectiveCamera(60, 390 / 844, 0.1, 9000), was = new Vector3(), turn = new Quaternion(), out = exitOf('quick', site, kind, ledge), back = joinOf('quick', site, kind, ledge);
+    rebase(perch.pose.x, perch.pose.y);
+    let nose = 0;
+    const act = (cues: typeof out, at: number, dt: number) => { const { place, view } = stagedAt(cues, at), pose = placeAt(line, s, place); if (at === 0 && dt) carry(camera, yawOf(pose) - nose, view.turn); nose = yawOf(pose); follow(camera, pose, dt, ALONG, undefined, view, view.back); };
+    /** Metres and radians since the last time. */
+    const step = () => { const by = [was.distanceTo(camera.position), turn.angleTo(camera.quaternion)]; was.copy(camera.position); turn.copy(camera.quaternion); return by; };
+    const goes = (what: string, now: number[], before: number[]) => assert.ok(now[0] < before[0] + 0.01 && now[1] < before[1] + 0.002, `${village.id}, ${what}: ${now.map(by => by.toFixed(3))} after ${before.map(by => by.toFixed(3))}`);
+    let before: number[] = [];
+    for (let i = 0; i / 60 < out.at(-1)!.at; i++) { act(out, i / 60, i && 1 / 60); before = step(); }
+    carry(camera, yawOf(perch.pose) - nose, perch.view.turn); nose = yawOf(perch.pose);
+    follow(camera, perch.pose, 1 / 60, ALONG, undefined, perch.view, perch.view.back); const landed = step(); goes('she lands', landed, before);
+    act(back, 0, 1 / 60); goes('she leaves', step(), landed);
+  }
+});
+
+// The end of the ways is the same at every station, so the towers without a halt are read too: that of Tuffeau has a railing, 1 m high and 1.4 m before her.
+for (const { decor, name, perch: { pose, view } } of perches) test(`${name}: an act comes in to the ledge over its railing, and leaves over it`, () => {
+  const built = builtOf(decor), nose = yawOf(pose), seat: Place = [-30, 5, 10], ledge = { place: seat, yaw: nose, view }, wrong: string[] = []; // a station that looks north, wherever the village is
+  for (const [what, cues] of [['out', exitOf('quick', undefined, undefined, ledge)], ['back', joinOf('long', undefined, undefined, ledge)]] as const) {
+    const off = cues.find(({ place }) => String(place) === String(before(ledge)))!.at, [from, to] = what === 'out' ? [off, cues.at(-1)!.at] : [0, off]; // up to there the way hangs on the station: read for each halt below
+    for (let at = from; at <= to; at += 1 / 60) {
+      const [x, up, north] = stagedAt(cues, at).place.map((v, axis) => v - seat[axis]);
+      for (const right of [-0.4, 0, 0.4]) for (const ahead of [-0.4, 0, 0.4]) if (under(built, new Vector3(pose.x - origin.x + x + right * Math.cos(nose) - ahead * Math.sin(nose), pose.z + up, origin.y - pose.y - north - right * Math.sin(nose) - ahead * Math.cos(nose)), 0.9, 0.7).length) wrong.push(`${what}, ${at.toFixed(2)} s: ${right} m to her right, ${ahead} m ahead`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+const LINE = 'lyon-valensole', read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/${LINE}/${file}`, import.meta.url), 'utf8'));
+const views = openViews(LINE), sites = read<Sites>('sites.json'), halts = read<Village[]>('villages.json').map(village => ({ id: village.id, ...haltOf(village, sites) }));
+test('every village of ours with a halt has its way from the platform checked here', () => {
+  assert.deepEqual(DECORS.flatMap(({ halt }) => halt ?? []).sort(), halts.flatMap(({ id, perch }) => (perch ? id : [])).sort());
+});
+for (const { id, ...halt } of halts) if (halt.perch) test(`${id}: from the platform to the ledge and back, neither she nor the view meets a roof, a wall or a tree, and nothing hides her`, () => {
+  const { s, site, kind, perch } = halt, { line, tileOf, available, hamlets } = views, decor = DECORS.find(({ halt }) => halt === id)!, built = builtOf(decor), ledge = perchOn(line, s, perch!);
+  // The land, its roofs and its crowns, with the crowns that dress the village; its own buildings are read from their models.
+  const [kx, ky] = tileUnder(decor).split('_').map(Number), keys = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => `${kx + i}_${ky + j}`)).filter(key => available.has(key)), top = joinTops((kx - 1) * 1000, (ky - 1) * 1000, 3000, 3000, keys.map(key => buildTop(tileOf(key))));
+  const { ground, all } = hamlets.find(hamlet => hamlet.decor === decor)!; raiseTops(top, ground, all.filter(one => !('name' in one)));
+  const clear = ({ x, y, z }: Vector3) => y - top.height(x + origin.x, origin.y - z);
+  /** What stands at the station, in its axes. */
+  const pieces = piecesOf(halt), planks = [...PLATFORM, ...pieces.still, ...pieces.loose], axis = placeAt(line, s, [0, 0, 0]), yaw = yawOf(axis);
+  const inAxes = ({ x, y, z }: Vector3) => { const dx = x + origin.x - axis.x, dy = origin.y - z - axis.y; return [dx * Math.cos(yaw) + dy * Math.sin(yaw), y - axis.z, dx * Math.sin(yaw) - dy * Math.cos(yaw)]; };
+  const crosses = (from: Vector3, to: Vector3) => { const way = to.clone().sub(from), far = way.length(); if (far < 1e-6) return false; ray.set(from, way.divideScalar(far)); ray.far = far; return ray.intersectObjects(built, false).length > 0; };
+  const wrong: string[] = [];
+  for (const [what, cues] of [...(['long', 'wink', 'short', 'quick', 'first'] as const).map(version => [`out, ${version}`, exitOf(version, site, kind, ledge)] as const), ...(['long', 'wink', 'short', 'quick'] as const).map(version => [`back, ${version}`, joinOf(version, site, kind, ledge)] as const)]) {
+    const camera = new PerspectiveCamera(60, 1, 0.1, 90_000), eye = new Vector3(), me = new Vector3();
+    for (let i = 0; i / 60 <= cues.at(-1)!.at; i++) {
+      const { place, view, lift } = stagedAt(cues, i / 60), pose = placeAt(line, s, place), was = me.clone(), before = eye.clone();
+      follow(camera, pose, i && 1 / 60, ALONG, undefined, view, view.back); eye.copy(camera.position); me.set(pose.x - origin.x, pose.z, origin.y - pose.y);
+      if (!lift && place[0] > -5.01) continue; // still in the tube, at its door or on the platform: the act of everywhere
+      const tell = (why: string) => wrong.push(`${what}, ${(i / 60).toFixed(2)} s: ${why}, ${place.map(v => v.toFixed(1))}`);
+      const [right, up, behind] = inAxes(me), plank = planks.find(box => { const [low, high] = between(box, right - HER / 2, right + HER / 2); return Math.abs(box[0] - right) < spread(box)[0] + HER / 2 && Math.abs(box[2] - behind) < (box[5] + HER) / 2 && high > up - STANDS + 0.02 && low < up + 0.7; });
+      if (plank) tell(`she meets the station, ${plank}`);
+      if (Math.hypot(right - MIDDLE[0], up - MIDDLE[1]) < RADIUS + HER / 2) tell('she meets the tube');
+      const seen = inAxes(eye), post = planks.find(box => away(seen, box) < 0.4);
+      if (post) tell(`the view meets the station, ${post}`);
+      const flat = me.clone().sub(was).setY(0).normalize();
+      for (const side of [-0.4, 0, 0.4]) if (i && under(built, me.clone().add(new Vector3(-flat.z * side, 0, flat.x * side)), 0.9, 0.7).length) { tell('she meets a roof'); break; }
+      for (const up of [0.8, 0, -0.6]) if (i && crosses(was.clone().setY(was.y + up), me.clone().setY(me.y + up))) tell('she meets a wall');
+      if (i && crosses(before, eye)) tell('the view meets a wall');
+      if (!(clear(me) > STANDS)) tell(`she meets a tree or the land, ${clear(me).toFixed(1)} m`);
+      if (!(clear(eye) > 0.3)) tell(`the view meets a tree or the land, ${clear(eye).toFixed(1)} m`);
+      for (const up of [0.6, 0, -0.5]) if (crosses(eye, me.clone().setY(me.y + up).lerp(eye, 0.25 / eye.distanceTo(me)))) { tell('she is hidden'); break; }
+    }
+  }
+  assert.deepEqual(wrong, []);
 });

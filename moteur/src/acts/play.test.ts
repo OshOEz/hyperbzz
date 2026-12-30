@@ -188,5 +188,5 @@ test('the button has the focus while it plays', () => {
 test('its words are in both languages', () => {
   const keys = (texts: object) => Object.keys(texts).filter(key => key.startsWith('act.')).sort(), { lyon } = known as unknown as Sites, ridden = [...Object.keys(EXIT).map(version => exitOf(version as ExitVersion, lyon, 'clearing')), ...Object.keys(JOIN).map(version => joinOf(version as Version, lyon))];
   const used = [...Object.values(EXIT), ...Object.values(JOIN), ...ridden].flat().flatMap(({ say }) => say ?? []);
-  assert.deepEqual(keys(en), keys(fr)); assert.deepEqual([...new Set([...used, 'act.skip', 'act.exit.camp'])].sort(), keys(fr));
+  assert.deepEqual(keys(en), keys(fr)); assert.deepEqual([...new Set([...used, 'act.skip', 'act.exit.camp', 'act.exit.tower'])].sort(), keys(fr));
 });

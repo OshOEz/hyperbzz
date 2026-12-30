@@ -11,10 +11,11 @@ import { EXIT, exitOf } from '../acts/exit.ts';
 import { joinOf } from '../acts/join.ts';
 import type { GameScene, Moment } from '../scene/scene.ts';
 import { haltOf } from '../scene/station.ts';
+import { towerless } from '../scene/village.fake.ts';
 import { fakePage } from '../ui/dom.fake.ts';
 import { createActs } from './animations.ts';
 
-const sites = known as unknown as Sites, haltAt = (id: string) => haltOf((villages as Village[]).find(village => village.id === id)!, sites), LYON = { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true };
+const sites = known as unknown as Sites, haltAt = (id: string) => haltOf((villages as Village[]).find(village => village.id === id)!, sites), LYON = haltAt('lyon');
 function open(address = '', calm = false) {
   const { page } = fakePage(); Object.assign(globalThis, { matchMedia: () => ({ matches: calm }) });
   const director = createActs(fr, line, villages as Village[], sites, new URLSearchParams(address)), buttons = page.body.all('button').filter(({ textContent }) => textContent !== 'Passer');
@@ -58,9 +59,11 @@ test('the address chooses', () => {
   assert.deepEqual(open('village=paris&version=rapide').chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
 });
 test('the first time of a kind: the carrier leaves without her above a village, and she simply rides where the kind has no gag', () => {
-  const lyon = open('version=premiere'), said = lyon.page.body.all('p').at(-1)!, heard = new Set<string>(); assert.deepEqual(lyon.chosen(), ['Traboule-Miel', 'Jour', 'Première fois']);
-  for (let i = 0; i < 100; i++) { lyon.next(); heard.add(said.textContent); }
-  assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.lyon, 'clearing') !== EXIT.short);
+  towerless('entraigues', () => {
+    const inn = open('version=premiere&village=entraigues'), said = inn.page.body.all('p').at(-1)!, heard = new Set<string>(); assert.deepEqual(inn.chosen(), ['Jour', 'Première fois']);
+    for (let i = 0; i < 100; i++) { inn.next(); heard.add(said.textContent); }
+    assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.entraigues, 'clearing') !== EXIT.short);
+  });
   const barge = open('version=premiere&village=merindol'); let last = 0; for (; barge.next().staged; last++); assert.ok(Math.abs(last / 10 - exitOf('short', sites.merindol, 'barge').at(-1)!.at) < 0.3, `${last}`);
 });
 test('it writes the instant and the cost of the act, for the pictures', () => {
