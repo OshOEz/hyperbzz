@@ -32,7 +32,8 @@ const halts = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/decor.js
 function shapeOf(file: string): BufferGeometry {
   const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), length = bytes.readUInt32LE(12), { meshes: [{ primitives: [{ attributes, indices }] }], accessors, bufferViews } = JSON.parse(bytes.toString('utf8', 20, 20 + length));
   const cut = (index: number, width: number) => { const { bufferView, byteOffset = 0, count } = accessors[index], from = bytes.byteOffset + 28 + length + (bufferViews[bufferView].byteOffset ?? 0) + byteOffset; return bytes.buffer.slice(from, from + count * width) as ArrayBuffer; };
-  return new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(cut(attributes.POSITION, 12)), 3)).setIndex(new BufferAttribute(accessors[indices].componentType === 5125 ? new Uint32Array(cut(indices, 4)) : new Uint16Array(cut(indices, 2)), 1));
+  const { bufferView, count } = accessors[attributes.POSITION], { byteStride: stride = 12 } = bufferViews[bufferView], read = new DataView(cut(attributes.POSITION, stride)); // a file may weave its normals between its positions
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.from({ length: count * 3 }, (_, i) => read.getFloat32(Math.floor(i / 3) * stride + i % 3 * 4, true)), 3)).setIndex(new BufferAttribute(accessors[indices].componentType === 5125 ? new Uint32Array(cut(indices, 4)) : new Uint16Array(cut(indices, 2)), 1));
 }
 /** The buildings of a village where the game stands them, around the floating origin. */
 function builtOf(decor: Decor): Mesh[] {
@@ -121,9 +122,16 @@ test('from an act to the ledge and from the ledge to an act the view goes on: it
   }
 });
 
+test('a tower under low eaves says how high she passes over its railing, 1.4 m when it says nothing', () => {
+  const decor = DECORS.find(({ halt }) => halt)!, own = Object.values(STYLES[decor.style].pieces).find(({ ledge }) => ledge)!, was = own.ledge!, { line, s } = halts.find(({ id }) => id === decor.halt)!;
+  const passes = () => { const ledge = perchOn(line, s, perchOf(decor)!), up = (cues: typeof back) => Math.max(...cues.filter(({ place: [right, , ahead] }) => right === ledge.place[0] && ahead === ledge.place[2]).map(({ place }) => place[1])) - ledge.place[1], back = joinOf('quick', undefined, undefined, ledge); return [up(exitOf('quick', undefined, undefined, ledge)), up(back)].map(up => up.toFixed(3)); };
+  assert.deepEqual(passes(), ['1.400', '1.400']);
+  try { own.ledge = { ...was, rise: 0.6 }; assert.deepEqual(passes(), ['0.600', '0.600']); } finally { own.ledge = was; }
+});
+
 // The end of the ways is the same at every station, so the towers without a halt are read too: that of Tuffeau has a railing, 1 m high and 1.4 m before her.
-for (const { decor, name, perch: { pose, view } } of perches) test(`${name}: an act comes in to the ledge over its railing, and leaves over it`, () => {
-  const built = builtOf(decor), nose = yawOf(pose), seat: Place = [-30, 5, 10], ledge = { place: seat, yaw: nose, view }, wrong: string[] = []; // a station that looks north, wherever the village is
+for (const { decor, name, perch: { pose, view, rise } } of perches) test(`${name}: an act comes in to the ledge over its railing, and leaves over it`, () => {
+  const built = builtOf(decor), nose = yawOf(pose), seat: Place = [-30, 5, 10], ledge = { place: seat, yaw: nose, view, rise }, wrong: string[] = []; // a station that looks north, wherever the village is
   for (const [what, cues] of [['out', exitOf('quick', undefined, undefined, ledge)], ['back', joinOf('long', undefined, undefined, ledge)]] as const) {
     const off = cues.find(({ place }) => String(place) === String(before(ledge)))!.at, [from, to] = what === 'out' ? [off, cues.at(-1)!.at] : [0, off]; // up to there the way hangs on the station: read for each halt below
     for (let at = from; at <= to; at += 1 / 60) {

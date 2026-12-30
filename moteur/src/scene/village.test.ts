@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { Matrix4, MeshBasicNodeMaterial, Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import { EMBLEMS, KINDS, type Site, type Sites } from '../../../commun/kinds.ts';
@@ -42,8 +42,9 @@ test('a halt with a village of its own in decor.json is modelled, and no other; 
   DECORS.push(own);
   try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
 });
+const LINES = new URL('../../../referentiel/lignes/', import.meta.url);
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
-  const homes = ['lyon-valensole', 'grenoble-sisteron', 'lille-amiens', 'mulhouse-besancon', 'nice-valensole'].map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/${id}/${file}.json`, import.meta.url), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
+  const homes = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/decor.json`, LINES))).map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`${id}/${file}.json`, LINES), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
   for (const decor of DECORS.filter(({ halt }) => halt)) {
     const home = homes.find(({ villages }) => villages.some(({ id }) => id === decor.halt))!, halt = haltOf(home.villages.find(({ id }) => id === decor.halt)!, home.sites), chair = placeAt(home.line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
     const pieces = placed(decor, ground, name => modelOf(STYLES[decor.style].pieces[name].file)), away = (x: number, z: number) => Math.hypot(x + ground.grid.x - chair.x, ground.grid.y - z - chair.y), near = new Set<string>();

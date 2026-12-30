@@ -7,8 +7,8 @@ export type Lamp = [x: number, y: number, z: number, radius: number];
 export type Tint = readonly [red: number, green: number, blue: number, grey: number];
 /** `file`: in moteur/public/modeles/, in metres, its foot at y = 0 and its front towards +z. At most LAMPS lamps (scene/materials.ts). `rubble`: how much its walls show rough stones, 1 when left out, 0 for cut stone, whose courses `ashlar` draws, from 0 to 1. `metal`: the tint of what is as blue as it is red, a roof of zinc or a shutter, in the place of `tint`. */
 export type Model = { file: string; lamps: Lamp[]; tint?: Tint; metal?: Tint; rubble?: number; ashlar?: number };
-/** Where the bee stands on a tower, in metres in the axes of the model like the lamps. `way`: the side of the void, in degrees from the front, positive towards +x. */
-export type Ledge = { at: Triple; way: number };
+/** Where the bee stands on a tower, in metres in the axes of the model like the lamps. `way`: the side of the void, in degrees from the front, positive towards +x. `rise`: metres from there up to where she passes over its railing, 1.4 when left out; less under low eaves. */
+export type Ledge = { at: Triple; way: number; rise?: number };
 /** `most`: its triangles at most, what spins included. `spins`: a model that turns with the wind around its own z axis, where its hub is on the piece, and how many degrees that axis turns to the right. `joins`: a length of rampart, that runs into the pieces beside it. */
 export type Piece = Model & { most: number; joins?: true; ledge?: Ledge; spins?: Model & { hub: Triple; turn?: number } };
 export type Rock = readonly [hollow: string, face: string, upright?: number];
@@ -144,7 +144,7 @@ export const STYLES: Record<string, Style> = {
       auberge: { file: 'village-doubs-auberge.glb', most: 8000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-6.7, 2.3, 4.5, 1.6], [-2.6, 2.3, 4.5, 1.8], [1.8, 2.3, 4.5, 1.8], [5.4, 2.3, 4.5, 1.6]] },
       tour: { file: 'village-doubs-tour.glb', most: 6000, rubble: 0, tint: [0.78, 0.74, 0.7, 0], lamps: [[0, 12.2, 2.4, 2.2], [-2.4, 12.2, 0, 2.2], [2.4, 12.2, 0, 2.2], [0, 12.2, -2.4, 2.2], [-1.1, 2, 1.7, 2], [1.1, 2, 1.7, 2]] },
       pont: { file: 'village-doubs-pont.glb', most: 3000, rubble: 0, lamps: [[-2.6, 1.6, 0, 2.4], [2.6, 1.6, 0, 2.4], [0, 3, 0, 2.4]] },
-      terrasse: { file: 'village-doubs-terrasse.glb', most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
+      terrasse: { file: 'village-doubs-terrasse.glb', ledge: { at: [3.4, 4.2, 1.2], way: 90 }, most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
       maison: { file: 'village-doubs-maison.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-0.9, 1.7, 3.1, 1.4], [0.9, 1.7, 3.1, 1.4]] },
       maisonHaute: { file: 'village-doubs-maison-haute.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-2.8, 1.2, 3.9, 1.6], [0.8, 1.6, 3.9, 1.4]] },
     },
@@ -155,7 +155,7 @@ export const STYLES: Record<string, Style> = {
     light: { earth: 0.9, glow: [0.17, 0.17, 0.26], moon: { pieces: [2.6, 3.2, 5], plants: [2, 2.6, 3.8], soil: [2.3, 2.2, 2.6] }, walls: 0.5, grey: 0.4, lamp: '#ffb552', rock: [0.52, 0.66, 0.78], shoal: [0.01, 0.42, 0.55], woods: [0.85, 0.75, 0.6], water: [0.03, 0.75, 3, 0.5], reach: [400, 1000] },
     pieces: {
       auberge: { file: 'village-calanque-auberge.glb', most: 8000, rubble: 0, tint: [1.4, 1.4, 1.48, 0.2], metal: [3, 3.4, 4.2, 0], lamps: [[-3.75, 1.7, 0.9, 2.6], [0, 1.7, 0.9, 2.6], [3.75, 1.7, 0.9, 2.6], [-1.85, 2.5, 3.85, 1.2], [1.85, 2.5, 3.85, 1.2], [-6, 2.6, 3.85, 1.2], [6, 2.6, 3.85, 1.2], [-6.7, 2.6, 1.2, 1.3]] },
-      tour: { file: 'village-calanque-tour.glb', most: 6000, rubble: 0, tint: [1.36, 1.36, 1.36, 0.1], lamps: [[0, 12, 1.3, 1.9], [1.3, 12, 0, 1.9], [0, 12, -1.3, 1.9], [-1.3, 12, 0, 1.9], [0, 10.4, 1.7, 1.9], [1.7, 10.4, 0, 1.9], [0, 2.3, 1.6, 1.8], [0, 7.5, 1.4, 1]] },
+      tour: { file: 'village-calanque-tour.glb', ledge: { at: [0, 13.3, 0.5], way: 0 }, most: 6000, rubble: 0, tint: [1.36, 1.36, 1.36, 0.1], lamps: [[0, 12, 1.3, 1.9], [1.3, 12, 0, 1.9], [0, 12, -1.3, 1.9], [-1.3, 12, 0, 1.9], [0, 10.4, 1.7, 1.9], [1.7, 10.4, 0, 1.9], [0, 2.3, 1.6, 1.8], [0, 7.5, 1.4, 1]] },
       distillerie: { file: 'village-calanque-distillerie.glb', most: 5000, rubble: 0, tint: [1.58, 1.58, 1.55, 0.1], lamps: [[-6.4, 1.9, 0.45, 1.5], [-3.2, 1.9, 0.5, 1.7], [-1.2, 1.8, 0.6, 1.9], [1.9, 1.9, 0.5, 1.8], [3.6, 1.8, 2.6, 1.7], [5.4, 1.9, 5.05, 1.5], [2.2, 1.6, 2.6, 1.4], [-4, 1.4, 1.9, 1.4]] },
       atelier: { file: 'village-calanque-atelier.glb', most: 3000, rubble: 0, tint: [1.6, 1.62, 1.42, 0.05], metal: [0.9, 1, 1.1, 0], lamps: [[-1.5, 2, 3.5, 1.6], [1.5, 2, 3.5, 1.6], [3.1, 2, 2.4, 1.6]] },
       maisonCarree: { file: 'village-calanque-maison-carree.glb', most: 3000, rubble: 0, tint: [1.2, 1.36, 1.42, 0.2], metal: [1, 1.15, 1.2, 0], lamps: [[-1.2, 2.2, 2.7, 1.5], [1.2, 2.2, 2.7, 1.5], [3.1, 2, 0.4, 1.5], [3.1, 3.4, 0, 1.2]] },

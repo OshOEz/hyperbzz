@@ -5,7 +5,7 @@ import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Emblem, Kind, Site, Sites } from '../../../commun/kinds.ts';
 import { partsOf, type Line, type Village } from '../../../commun/line.ts';
-import type { Framing, Place } from '../acts/act.ts';
+import type { Ledge, Place } from '../acts/act.ts';
 import { DECORS } from '../build/decor.ts';
 import { origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { BLOCKED } from './blocked.ts';
@@ -36,20 +36,20 @@ export const BEFORE = 9;
 
 /** The pose of a place of the station of the halt at `s`: along the line, then sideways on the level. Every object of the station stands there by this alone. */
 export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose {
-  const pose = poseAt(line, s + BEFORE + ahead), yaw = yawOf(pose);
-  return { ...pose, x: pose.x + right * Math.cos(yaw), y: pose.y + right * Math.sin(yaw), z: pose.z + up };
+  const pose = poseAt(line, s + BEFORE + ahead), yaw = yawOf(pose), leans = Math.min(1, Math.max(0, 1.5 - Math.abs(right) / 20)); // up to 10 m from the line she leans with it, from 30 m on she flies level: over a village it may be in a tight turn
+  return { ...pose, pitch: pose.pitch * leans, bank: pose.bank * leans, x: pose.x + right * Math.cos(yaw), y: pose.y + right * Math.sin(yaw), z: pose.z + up };
 }
 
 /** The same in the axes of the station at `s`, for the acts, which count a yaw from the line, to her left, and a view from the line too. */
-export function perchOn(line: Line, s: number, { pose, view }: Perch): { place: Place; yaw: number; view: Framing } {
+export function perchOn(line: Line, s: number, { pose, view, rise }: Perch): Ledge {
   let place: Place = [0, 0, 0], at = placeAt(line, s, place);
-  for (let i = 0; i < 6; i++) { // the line turns, so `placeAt` has no inverse of its own: each round leaves a hundredth of the miss
+  for (let i = 0; i < 12; i++) { // the line turns, so `placeAt` has no inverse of its own: each round leaves a hundredth of the miss, a fifth in the tightest turns
     const yaw = yawOf(at), dx = pose.x - at.x, dy = pose.y - at.y;
     place = [place[0] + dx * Math.cos(yaw) + dy * Math.sin(yaw), place[1] + pose.z - at.z, place[2] + dy * Math.cos(yaw) - dx * Math.sin(yaw)];
     at = placeAt(line, s, place);
   }
   const left = ((at.heading - pose.heading) % 360 + 360) % 360 * Math.PI / 180, turn = view.turn + left;
-  return { place, yaw: left, view: { ...view, turn: Math.atan2(Math.sin(turn), Math.cos(turn)) } };
+  return { place, yaw: left, view: { ...view, turn: Math.atan2(Math.sin(turn), Math.cos(turn)) }, ...(rise && { rise }) };
 }
 
 /** The words on the boards, already in the language of the player. */
