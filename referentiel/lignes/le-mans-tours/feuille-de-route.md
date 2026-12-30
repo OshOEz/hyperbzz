@@ -42,7 +42,8 @@ les tours de plus de 40 m de la rive sud à Tours, passées par le milieu du fle
 Saint-Benoît, de la Chartre et de la Membrolle, passés à plus de 60 m.
 
 **À regarder à la fabrication** : la voie rapide de Tours (M37) descend la même vallée que la Choisille. La ligne la coupe une seule fois, au km 114,2, puis reste à
-l'est, à plus de 125 m. Elle ne passe à moins de 200 m que du km 112,8 au km 113,5, autour du croisement, et du km 115,8 au km 116,5 ; elle ne suit plus son pont sur la Loire. À
+l'est, à plus de 125 m. Elle ne passe à moins de 200 m que du km 112,9 au km 113,5 (114 m au plus près), autour du croisement, du km 114,0 au km 114,5, et du km 115,8 au km 116,5 ; elle ne suit plus
+son pont sur la Loire. À la Membrolle, du km 111,4 au km 112,5, c'est la départementale D938, à deux chaussées, qui passe sous la ligne. À
 Saint-Cosme, elle coupe la levée du sud, qui porte une route à deux chaussées, puis la recoupe pour revenir sur le fleuve. Au km 70,7, le sol sous la ligne monte de 50 à 91 m en 300 m, sur l'éperon de
 Sainte-Cécile, sinon les arbres cachent la chapelle.
 
@@ -116,3 +117,29 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 - **La vieille ville de Tours**, la cathédrale et la basilique Saint-Martin : sur la rive sud, après le nœud ou à l'écart de la Loire.
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : Ronsard à Saint-Cosme, et les vignes de Lhomme.
+
+## Les villages d'abeilles
+
+Six villages, plus l'arrivée. Les noms sont inventés, les places calculées par `outils/villages.mjs` (choix de l'agent). Le premier et l'arrivée sont fixés pour tout le réseau.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Plantagenêt-de-Cire | Le Mans | `stilts` | `clearing`, `ledge` | Le nœud : sur la Sarthe, au pied de la muraille romaine et du palais des comtes du Maine |
+| 23,6 | Rhonne-au-Miel | Teloché | `clearing` | `canopy` | Sur un terrain dégagé au bord du Rhonne, 250 m environ avant le château du Rancher |
+| 44,9 | Chênes-au-Nectar | Saint-Vincent-du-Lorouër | `canopy` | aucune, sinon l'air | Dans les arbres de Bercé, 200 m avant les sources de l'Hermitière |
+| 69,5 | Varennes-aux-Essaims | Marçon | `barge` | `stilts` | Au milieu du lac des Varennes, l'éperon de la chapelle Sainte-Cécile 1,2 km plus loin |
+| 88,9 | Roche-aux-Alvéoles | Saint-Paterne-Racan | `ledge` | `clearing`, `canopy` | Sur la pente rocheuse au-dessus de l'Escotais, 130 m après le château de la Roche-Racan |
+| 104,3 | Choisille-au-Pollen | Semblançay | `clearing` | `canopy` | Sur un terrain dégagé au bord de la Petite Choisille, 1,5 km après le bourg et le château de la Source |
+| 120,8 | Tuffeau-au-Miel | Tours | arrivée | | Le pont Wilson ; premier village de `tours-bourges` |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 4 | 2 | 0 | deux fois | 5 |
+| Fourchette, de 4 à 7 villages | un au moins | un au moins | un au plus | deux fois au plus | 3 au moins |
+
+- **Un écart à la proposition de l'outil** : il proposait `air` à Saint-Paterne-Racan. Le village est posé sur la pente (`ledge`), au pied de la roche qui donne son nom au château et au village.
+- **Les écarts** entre deux villages : 23,6 ; 21,3 ; 24,6 ; 19,5 ; 15,4 ; 16,5 km. Plus près de Semblançay, le cinquième passerait sous 15 km.
+- **Les voisins** : `angers-tours` finit par une pente, cette route par une clairière. `caen-le-mans` ne doit pas finir sur pilotis, et `tours-bourges` ne doit commencer ni par une clairière ni par une
+  pente. Aucune des deux n'a encore ses villages.
+
+Dit de mémoire, donc à vérifier avant de l'écrire dans le jeu : le lien des Plantagenêts avec Le Mans et les chênes de Bercé, que disent les noms des villages.
