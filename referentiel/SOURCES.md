@@ -495,8 +495,8 @@ pâté. Chacun prend la hauteur médiane du toit sur son emprise, comptée depui
 | `704_6518` | 704342, 6518756, `limoges-clermont` km 215,4 | 18,5 m | 7,5 m |
 | `706_6519` | 706266, 6519603, `limoges-clermont` km 218 | 27,5 m | 6,5 m |
 
-À l'inverse, sur les mêmes routes, la BD TOPO publie ces grands bâtiments sans hauteur, ou à 3 m au plus, et le jeu les dessinait à 3 m. Le LiDAR HD y voit un toit à 10 m ou plus, sauf sur un
-petit voisin mitoyen, relevé avec eux. Ils prennent sa hauteur médiane, comptée de la même façon.
+À l'inverse, sur les mêmes routes, la BD TOPO publie ces grands bâtiments sans hauteur, ou à 3 m au plus ; le jeu dessinait à 3 m ceux qui n'en ont pas, les autres à leur hauteur publiée. Le LiDAR HD y voit un toit à 10 m ou plus, sauf sur un
+petit voisin mitoyen, relevé avec eux. Ils prennent sa hauteur médiane, comptée de la même façon ; celle des bâtiments en 853082, 6692936 et en 934450, 6848096 mélange toit et cour.
 
 | Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
 |---|---|---|---|
@@ -545,3 +545,282 @@ petit voisin mitoyen, relevé avec eux. Ils prennent sa hauteur médiane, compt�
 | `705_6520` | 705918, 6520091, `limoges-clermont` km 217,5 | 0 m | 19,5 m |
 | `705_6520` | 705904, 6520103, `limoges-clermont` km 217,5 | 0 m | 18 m |
 | `706_6520` | 706831, 6520572, `limoges-clermont` km 218,1 | 0 m | 11 m |
+
+La relecture de ces tableaux y ajoute, sur les mêmes routes, de petits voisins mitoyens restés trop bas contre un immeuble corrigé, et une barre à qui la BD TOPO semble avoir donné la hauteur de sa
+voisine, corrigée plus haut. Ils prennent la hauteur médiane du LiDAR HD, comptée de la même façon.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `840_6520` | 840822, 6520546, `chalon-lyon` km 177,7 | 0 m | 11,5 m |
+| `706_6518` | 706849, 6518098, `clermont-saint-etienne` km 1,8 | 0 m | 10,5 m |
+| `706_6518` | 706833, 6518099, `clermont-saint-etienne` km 1,8 | 0 m | 15 m |
+| `796_6489` | 796988, 6489153, `clermont-saint-etienne` km 142,5 | 3 m | 8 m |
+| `796_6489` | 796986, 6489164, `clermont-saint-etienne` km 142,5 | 3,5 m | 9 m |
+| `852_6693` | 852980, 6693161, une barre, `dijon-chalon` km 1,1 | 13 m | 27,5 m |
+| `935_6847` | 935110, 6847935, `nancy-dijon` km 1,1 | 4 m | 9 m |
+| `935_6847` | 935488, 6847718, `nancy-dijon` km 1,6 | 0 m | 9 m |
+| `936_6846` | 936012, 6846024, `nancy-dijon` km 3,3 | 0 m | 6 m |
+| `856_6693` | 856389, 6693664, `nancy-dijon` km 273,9 | 0 m | 14,5 m |
+| `840_6517` | 840107, 6517891, `roanne-lyon` km 100 | 0 m | 12 m |
+| `840_6517` | 840082, 6517907, `roanne-lyon` km 100 | 0 m | 10,5 m |
+| `840_6517` | 840112, 6517906, `roanne-lyon` km 100 | 0 m | 14 m |
+
+Le 2026-12-30 aussi, sur les autres routes : la BD TOPO publie ces bâtiments sans hauteur, ou à 3 m au plus ; le jeu dessinait à 3 m ceux qui n'en ont pas, les autres à leur hauteur publiée. Le LiDAR HD
+y voit un toit à 10 m ou plus, sauf sur des voisins plus bas, relevés avec eux. Ils prennent sa hauteur médiane, comptée de la même façon.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `567_6324` | 567844, 6324921, une tribune, `agen-toulouse` km 82,8 | 0 m | 13,5 m |
+| `567_6324` | 567852, 6324916, une tribune, `agen-toulouse` km 82,9 | 0 m | 13,5 m |
+| `654_6876` | 654440, 6876740, `amiens-paris` km 155,2 | 3 m | 12 m |
+| `654_6871` | 654771, 6871444, `amiens-paris` km 162,6 | 0 m | 50 m |
+| `653_6870` | 653962, 6870832, `amiens-paris` km 163,8 | 0 m | 16 m |
+| `653_6871` | 653458, 6871361, `amiens-paris` km 163,8 | 0 m | 20 m |
+| `652_6870` | 652924, 6870441, `amiens-paris` km 164,9 | 0 m | 16 m |
+| `653_6869` | 653726, 6869832, `amiens-paris` km 166 | 0 m | 22 m |
+| `653_6869` | 653765, 6869600, `amiens-paris` km 166,2 | 0 m | 22 m |
+| `653_6868` | 653511, 6868779, `amiens-paris` km 166,8 | 0 m | 20 m |
+| `653_6868` | 653434, 6868502, un bâtiment d’activité, `amiens-paris` km 167,3 | 0 m | 30 m |
+| `653_6868` | 653388, 6868553, `amiens-paris` km 167,3 | 0,5 m | 16 m |
+| `653_6868` | 653401, 6868557, `amiens-paris` km 167,3 | 2,5 m | 7,5 m |
+| `653_6868` | 653382, 6868544, un bâtiment d’activité, `amiens-paris` km 167,3 | 0,5 m | 13,5 m |
+| `653_6868` | 653544, 6868388, `amiens-paris` km 167,4 | 0 m | 30 m |
+| `653_6868` | 653511, 6868397, `amiens-paris` km 167,4 | 0 m | 20,5 m |
+| `653_6868` | 653515, 6868362, `amiens-paris` km 167,4 | 0 m | 30 m |
+| `653_6868` | 653542, 6868345, `amiens-paris` km 167,4 | 0 m | 25 m |
+| `653_6868` | 653495, 6868041, `amiens-paris` km 167,6 | 0 m | 21,5 m |
+| `653_6867` | 653845, 6867893, `amiens-paris` km 167,8 | 0 m | 9 m |
+| `653_6867` | 653767, 6867869, une tour, `amiens-paris` km 167,9 | 0 m | 52,5 m |
+| `653_6867` | 653907, 6867914, `amiens-paris` km 167,9 | 0 m | 12,5 m |
+| `653_6867` | 653637, 6867730, `amiens-paris` km 168 | 0 m | 21 m |
+| `653_6867` | 653683, 6867693, `amiens-paris` km 168 | 0 m | 27,5 m |
+| `654_6866` | 654928, 6866024, `amiens-paris` km 170,3 | 0 m | 22,5 m |
+| `654_6865` | 654191, 6865762, `amiens-paris` km 171 | 0 m | 31 m |
+| `654_6865` | 654227, 6865773, `amiens-paris` km 171 | 0 m | 12 m |
+| `654_6864` | 654115, 6864875, `amiens-paris` km 171,7 | 0 m | 13,5 m |
+| `654_6864` | 654105, 6864870, `amiens-paris` km 171,7 | 0 m | 20,5 m |
+| `653_6864` | 653364, 6864700, `amiens-paris` km 172,2 | 0,5 m | 9,5 m |
+| `653_6864` | 653243, 6864795, `amiens-paris` km 172,3 | 0 m | 21,5 m |
+| `653_6864` | 653329, 6864695, `amiens-paris` km 172,3 | 2 m | 11 m |
+| `653_6864` | 653336, 6864676, `amiens-paris` km 172,3 | 2 m | 20,5 m |
+| `653_6864` | 653318, 6864632, `amiens-paris` km 172,4 | 2 m | 18,5 m |
+| `651_6863` | 651970, 6863254, `amiens-paris` km 175,2 | 2,5 m | 21,5 m |
+| `927_6517` | 927108, 6517188, `annecy-grenoble` km 47,2 | 0 m | 13,5 m |
+| `924_6515` | 924787, 6515264, `annecy-grenoble` km 50,4 | 0 m | 11,5 m |
+| `924_6515` | 924781, 6515264, `annecy-grenoble` km 50,4 | 0 m | 12,5 m |
+| `924_6515` | 924751, 6515254, `annecy-grenoble` km 50,4 | 0 m | 9 m |
+| `924_6515` | 924738, 6515253, `annecy-grenoble` km 50,4 | 0 m | 13 m |
+| `925_6512` | 925254, 6512064, un château, `annecy-grenoble` km 53,9 | 0 m | 12,5 m |
+| `662_6631` | 662197, 6631279, une église, `bourges-moulins` km 48,7 | 0 m | 11,5 m |
+| `647_6861` | 647352, 6861893, `chartres-paris` km 107,7 | 0 m | 26,5 m |
+| `491_6936` | 491171, 6936611, `le-havre-rouen` km 1,9 | 0 m | 16,5 m |
+| `491_6936` | 491337, 6936588, `le-havre-rouen` km 2 | 0 m | 8,5 m |
+| `491_6936` | 491358, 6936598, `le-havre-rouen` km 2 | 0 m | 8 m |
+| `491_6936` | 491454, 6936507, `le-havre-rouen` km 2 | 0 m | 19,5 m |
+| `491_6936` | 491362, 6936603, `le-havre-rouen` km 2 | 0 m | 10,5 m |
+| `491_6936` | 491444, 6936553, `le-havre-rouen` km 2,1 | 0 m | 17 m |
+| `491_6937` | 491846, 6937036, `le-havre-rouen` km 2,7 | 0 m | 14,5 m |
+| `491_6937` | 491845, 6937036, `le-havre-rouen` km 2,7 | 0 m | 16,5 m |
+| `491_6937` | 491849, 6937048, `le-havre-rouen` km 2,7 | 0 m | 15,5 m |
+| `491_6937` | 491853, 6937033, `le-havre-rouen` km 2,7 | 0 m | 10,5 m |
+| `491_6937` | 491853, 6937039, `le-havre-rouen` km 2,7 | 0 m | 6,5 m |
+| `491_6937` | 491849, 6937061, `le-havre-rouen` km 2,7 | 0 m | 9,5 m |
+| `491_6937` | 491856, 6937048, `le-havre-rouen` km 2,7 | 0 m | 6,5 m |
+| `491_6937` | 491854, 6937070, `le-havre-rouen` km 2,7 | 0 m | 13 m |
+| `491_6937` | 491861, 6937032, `le-havre-rouen` km 2,7 | 0 m | 8,5 m |
+| `491_6937` | 491860, 6937038, `le-havre-rouen` km 2,7 | 0 m | 5 m |
+| `491_6937` | 491852, 6937077, `le-havre-rouen` km 2,7 | 0 m | 14 m |
+| `491_6937` | 491860, 6937042, `le-havre-rouen` km 2,7 | 0 m | 6 m |
+| `491_6937` | 491861, 6937046, `le-havre-rouen` km 2,7 | 0 m | 6,5 m |
+| `491_6937` | 491864, 6937040, `le-havre-rouen` km 2,7 | 0 m | 6 m |
+| `491_6937` | 491848, 6937088, `le-havre-rouen` km 2,7 | 0 m | 14,5 m |
+| `491_6937` | 491859, 6937062, `le-havre-rouen` km 2,7 | 0 m | 5,5 m |
+| `491_6937` | 491850, 6937093, `le-havre-rouen` km 2,7 | 0 m | 14,5 m |
+| `491_6937` | 491853, 6937068, `le-havre-rouen` km 2,7 | 0 m | 14 m |
+| `491_6937` | 491864, 6937046, `le-havre-rouen` km 2,7 | 0 m | 5,5 m |
+| `491_6937` | 491849, 6937102, `le-havre-rouen` km 2,7 | 0 m | 14,5 m |
+| `491_6937` | 491851, 6937084, `le-havre-rouen` km 2,7 | 0 m | 13,5 m |
+| `491_6937` | 491846, 6937110, `le-havre-rouen` km 2,7 | 0 m | 15 m |
+| `491_6937` | 491845, 6937120, `le-havre-rouen` km 2,7 | 0 m | 11 m |
+| `491_6937` | 491851, 6937111, `le-havre-rouen` km 2,7 | 0 m | 12,5 m |
+| `491_6937` | 491869, 6937036, `le-havre-rouen` km 2,7 | 0 m | 10,5 m |
+| `491_6937` | 491858, 6937086, `le-havre-rouen` km 2,7 | 0 m | 6,5 m |
+| `491_6937` | 491860, 6937086, `le-havre-rouen` km 2,7 | 0 m | 6,5 m |
+| `491_6937` | 491861, 6937079, `le-havre-rouen` km 2,7 | 0 m | 6 m |
+| `491_6937` | 491861, 6937083, `le-havre-rouen` km 2,7 | 0 m | 8 m |
+| `491_6937` | 491866, 6937058, `le-havre-rouen` km 2,7 | 0 m | 5,5 m |
+| `491_6937` | 491863, 6937087, `le-havre-rouen` km 2,7 | 0 m | 6,5 m |
+| `491_6937` | 491869, 6937083, `le-havre-rouen` km 2,7 | 0 m | 8 m |
+| `491_6937` | 491884, 6937036, `le-havre-rouen` km 2,7 | 0 m | 18 m |
+| `491_6937` | 491890, 6937049, `le-havre-rouen` km 2,7 | 0 m | 15 m |
+| `491_6937` | 491884, 6937057, `le-havre-rouen` km 2,7 | 0 m | 9 m |
+| `491_6937` | 491882, 6937092, `le-havre-rouen` km 2,7 | 0 m | 13,5 m |
+| `502_6933` | 502981, 6933720, `le-havre-rouen` km 16,4 | 0 m | 6,5 m |
+| `503_6933` | 503033, 6933696, un bâtiment d’activité, `le-havre-rouen` km 16,5 | 0 m | 18,5 m |
+| `502_6933` | 502650, 6933423, un bâtiment d’activité, `le-havre-rouen` km 17 | 0 m | 13,5 m |
+| `533_6938` | 533217, 6938180, un château, `le-havre-rouen` km 64,2 | 2 m | 11,5 m |
+| `535_6938` | 535857, 6938471, `le-havre-rouen` km 66,9 | 0 m | 14 m |
+| `535_6938` | 535905, 6938464, `le-havre-rouen` km 66,9 | 0 m | 15 m |
+| `535_6938` | 535933, 6938460, `le-havre-rouen` km 66,9 | 0 m | 15 m |
+| `558_6927` | 558724, 6927678, un bâtiment d’activité, `le-havre-rouen` km 110,5 | 0 m | 4,5 m |
+| `558_6927` | 558726, 6927698, un bâtiment d’activité, `le-havre-rouen` km 110,5 | 0 m | 4,5 m |
+| `558_6927` | 558726, 6927730, un bâtiment d’activité, `le-havre-rouen` km 110,5 | 0 m | 5 m |
+| `558_6927` | 558734, 6927769, un bâtiment d’activité, `le-havre-rouen` km 110,5 | 0 m | 4,5 m |
+| `558_6927` | 558717, 6927783, un bâtiment d’activité, `le-havre-rouen` km 110,5 | 0 m | 7,5 m |
+| `558_6927` | 558779, 6927754, un bâtiment d’activité, `le-havre-rouen` km 110,6 | 0 m | 8 m |
+| `558_6927` | 558795, 6927724, un bâtiment d’activité, `le-havre-rouen` km 110,6 | 0 m | 30 m |
+| `491_6771` | 491170, 6771362, la cathédrale du Mans : la nef, le transept et le chœur, `le-mans-tours` km 0,1 | 0 m | 36 m |
+| `491_6771` | 491134, 6771345, la tour de la cathédrale du Mans, `le-mans-tours` km 0,1 | 0 m | 51 m |
+| `695_7050` | 695320, 7050668, `lille-amiens` km 15,6 | 0 m | 11 m |
+| `691_7037` | 691123, 7037183, une église, `lille-amiens` km 37,1 | 0,5 m | 14 m |
+| `688_7036` | 688169, 7036716, `lille-amiens` km 40,2 | 0 m | 17,5 m |
+| `686_7035` | 686160, 7035410, un bâtiment d’activité, `lille-amiens` km 43,7 | 0 m | 12,5 m |
+| `683_7035` | 683707, 7035524, `lille-amiens` km 46,4 | 0 m | 11 m |
+| `683_7022` | 683429, 7022235, `lille-amiens` km 72,3 | 0 m | 13,5 m |
+| `683_7022` | 683428, 7022252, `lille-amiens` km 72,3 | 0 m | 9 m |
+| `683_7022` | 683437, 7022239, `lille-amiens` km 72,3 | 0 m | 11,5 m |
+| `683_7022` | 683794, 7022117, `lille-amiens` km 72,6 | 0 m | 12,5 m |
+| `649_6977` | 649852, 6977479, une chapelle, `lille-amiens` km 153,6 | 0 m | 10,5 m |
+| `841_6517` | 841760, 6517310, `lyon-valensole` km 1,7 | 0 m | 33,5 m |
+| `842_6515` | 842363, 6515966, `lyon-valensole` km 3,2 | 0 m | 25,5 m |
+| `842_6515` | 842369, 6515921, `lyon-valensole` km 3,3 | 0 m | 9 m |
+| `844_6442` | 844170, 6442682, un château, `lyon-valensole` km 79 | 2 m | 11,5 m |
+| `891_6246` | 891898, 6246179, `marseille-manosque` km 1,9 | 3 m | 23,5 m |
+| `892_6246` | 892050, 6246244, un bâtiment d’activité, `marseille-manosque` km 1,9 | 3 m | 14 m |
+| `892_6246` | 892066, 6246253, un bâtiment d’activité, `marseille-manosque` km 1,9 | 1,5 m | 12,5 m |
+| `892_6246` | 892056, 6246249, un bâtiment d’activité, `marseille-manosque` km 1,9 | 2,5 m | 12,5 m |
+| `892_6246` | 892043, 6246247, un bâtiment d’activité, `marseille-manosque` km 1,9 | 3 m | 14 m |
+| `932_6895` | 932059, 6895830, une chapelle, `metz-nancy` km 0,2 | 0 m | 16,5 m |
+| `927_6894` | 927085, 6894113, `metz-nancy` km 6,2 | 0 m | 10 m |
+| `772_6280` | 772571, 6280273, `montpellier-avignon` km 2,4 | 0 m | 17,5 m |
+| `772_6280` | 772579, 6280264, `montpellier-avignon` km 2,4 | 0 m | 14 m |
+| `772_6280` | 772560, 6280277, `montpellier-avignon` km 2,4 | 0 m | 16 m |
+| `772_6280` | 772578, 6280280, `montpellier-avignon` km 2,4 | 0 m | 17 m |
+| `772_6280` | 772589, 6280281, `montpellier-avignon` km 2,4 | 0 m | 15 m |
+| `783_6554` | 783725, 6554442, un bâtiment d’activité, `moulins-roanne` km 124,7 | 0 m | 12 m |
+| `354_6688` | 354668, 6688188, `nantes-angers` km 1,6 | 0 m | 15,5 m |
+| `354_6688` | 354631, 6688172, `nantes-angers` km 1,6 | 0 m | 15,5 m |
+| `354_6688` | 354379, 6688154, `nantes-angers` km 2,3 | 0 m | 17,5 m |
+| `354_6688` | 354394, 6688152, `nantes-angers` km 2,4 | 0 m | 36,5 m |
+| `354_6688` | 354372, 6688110, `nantes-angers` km 2,4 | 0 m | 20,5 m |
+| `354_6688` | 354392, 6688113, `nantes-angers` km 2,4 | 0 m | 14,5 m |
+| `354_6688` | 354630, 6688153, `nantes-angers` km 2,7 | 0 m | 18,5 m |
+| `354_6688` | 354659, 6688139, `nantes-angers` km 2,8 | 0 m | 17,5 m |
+| `354_6688` | 354680, 6688153, `nantes-angers` km 2,8 | 0 m | 38,5 m |
+| `354_6688` | 354681, 6688140, `nantes-angers` km 2,8 | 0 m | 14,5 m |
+| `754_6256` | 754659, 6256845, `narbonne-montpellier` km 94,4 | 0 m | 13,5 m |
+| `772_6277` | 772345, 6277954, `narbonne-montpellier` km 129,4 | 0 m | 27 m |
+| `655_6667` | 655890, 6667666, `orleans-bourges` km 146,8 | 0 m | 19,5 m |
+| `654_6859` | 654058, 6859650, `paris-sens` km 2,7 | 2 m | 24 m |
+| `654_6858` | 654724, 6858599, `paris-sens` km 4,2 | 0 m | 45,5 m |
+| `656_6851` | 656829, 6851711, `paris-sens` km 12,6 | 0 m | 22 m |
+| `659_6848` | 659344, 6848348, `paris-sens` km 16,9 | 0 m | 18,5 m |
+| `656_6845` | 656942, 6845478, `paris-sens` km 21,3 | 0 m | 15 m |
+| `661_6836` | 661001, 6836059, un bâtiment d’activité, `paris-sens` km 34,6 | 0 m | 18 m |
+| `661_6836` | 661027, 6836051, `paris-sens` km 34,6 | 0 m | 8 m |
+| `671_6823` | 671947, 6823769, `paris-sens` km 53 | 0 m | 6 m |
+| `671_6823` | 671952, 6823784, `paris-sens` km 53 | 0 m | 6,5 m |
+| `671_6823` | 671957, 6823808, `paris-sens` km 53 | 0 m | 7 m |
+| `671_6823` | 671956, 6823841, `paris-sens` km 53 | 0 m | 12,5 m |
+| `671_6823` | 671976, 6823769, `paris-sens` km 53 | 0 m | 6,5 m |
+| `671_6823` | 671984, 6823794, `paris-sens` km 53 | 0 m | 6,5 m |
+| `671_6823` | 671981, 6823860, `paris-sens` km 53 | 0 m | 15 m |
+| `671_6823` | 671986, 6823810, `paris-sens` km 53 | 0 m | 6 m |
+| `671_6823` | 671998, 6823827, `paris-sens` km 53,1 | 0 m | 6,5 m |
+| `672_6823` | 672020, 6823848, `paris-sens` km 53,1 | 0 m | 6,5 m |
+| `672_6823` | 672033, 6823873, `paris-sens` km 53,1 | 0 m | 6 m |
+| `674_6825` | 674467, 6825584, `paris-sens` km 56,1 | 0 m | 14,5 m |
+| `675_6826` | 675306, 6826736, `paris-sens` km 57,6 | 0 m | 11 m |
+| `675_6827` | 675463, 6827099, `paris-sens` km 58 | 0 m | 14 m |
+| `680_6813` | 680272, 6813277, `paris-sens` km 82,3 | 0 m | 13 m |
+| `680_6813` | 680224, 6813256, `paris-sens` km 82,4 | 0 m | 15,5 m |
+| `699_6208` | 699253, 6208483, une église, `perpignan-narbonne` km 54,2 | 2,5 m | 13 m |
+| `775_6906` | 775544, 6906328, une chapelle, `reims-troyes` km 0,3 | 0 m | 15,5 m |
+| `775_6906` | 775509, 6906134, une chapelle, `reims-troyes` km 0,5 | 0 m | 18 m |
+| `775_6905` | 775746, 6905850, une chapelle, `reims-troyes` km 0,8 | 0 m | 14 m |
+| `775_6905` | 775747, 6905838, `reims-troyes` km 0,8 | 0 m | 9 m |
+| `775_6905` | 775758, 6905681, une chapelle, `reims-troyes` km 1 | 0 m | 12 m |
+| `778_6903` | 778901, 6903763, un bâtiment d’activité, `reims-troyes` km 4,8 | 2,5 m | 13 m |
+| `629_6870` | 629426, 6870481, `rouen-paris` km 140,4 | 0 m | 14 m |
+| `629_6870` | 629720, 6870626, `rouen-paris` km 140,7 | 0 m | 14,5 m |
+| `630_6870` | 630235, 6870405, `rouen-paris` km 141,2 | 0 m | 16,5 m |
+| `630_6870` | 630301, 6870361, `rouen-paris` km 141,3 | 0 m | 9,5 m |
+| `634_6863` | 634803, 6863756, `rouen-paris` km 151,8 | 0 m | 14 m |
+| `634_6862` | 634814, 6862722, `rouen-paris` km 153,1 | 0 m | 11 m |
+| `634_6862` | 634832, 6862754, `rouen-paris` km 153,1 | 0 m | 12 m |
+| `639_6864` | 639493, 6864606, `rouen-paris` km 158,9 | 0 m | 17,5 m |
+| `639_6864` | 639911, 6864002, `rouen-paris` km 159 | 3 m | 15 m |
+| `639_6863` | 639942, 6863877, `rouen-paris` km 159 | 0 m | 7 m |
+| `639_6864` | 639942, 6864846, `rouen-paris` km 159,2 | 0 m | 19,5 m |
+| `640_6863` | 640007, 6863977, `rouen-paris` km 159,3 | 0 m | 18 m |
+| `640_6863` | 640013, 6863930, `rouen-paris` km 159,4 | 0 m | 18 m |
+| `640_6863` | 640016, 6863849, `rouen-paris` km 159,4 | 0 m | 19,5 m |
+| `640_6863` | 640020, 6863903, `rouen-paris` km 159,4 | 0 m | 19 m |
+| `640_6863` | 640051, 6863867, `rouen-paris` km 159,4 | 0 m | 18 m |
+| `640_6863` | 640024, 6863808, `rouen-paris` km 159,4 | 0 m | 15,5 m |
+| `640_6863` | 640070, 6863833, `rouen-paris` km 159,4 | 0 m | 19 m |
+| `640_6864` | 640445, 6864260, `rouen-paris` km 159,6 | 0 m | 14 m |
+| `641_6863` | 641022, 6863984, `rouen-paris` km 160,3 | 0 m | 11,5 m |
+| `641_6863` | 641078, 6863942, `rouen-paris` km 160,4 | 0 m | 21 m |
+| `641_6863` | 641114, 6863748, `rouen-paris` km 160,4 | 0 m | 19 m |
+| `641_6863` | 641143, 6863725, `rouen-paris` km 160,4 | 0 m | 19,5 m |
+| `641_6863` | 641130, 6863778, `rouen-paris` km 160,4 | 0 m | 19,5 m |
+| `641_6863` | 641105, 6863930, `rouen-paris` km 160,4 | 0 m | 21,5 m |
+| `641_6863` | 641174, 6863747, `rouen-paris` km 160,4 | 0 m | 19,5 m |
+| `641_6863` | 641150, 6863817, `rouen-paris` km 160,4 | 0 m | 19,5 m |
+| `641_6863` | 641137, 6863925, `rouen-paris` km 160,5 | 0 m | 21,5 m |
+| `641_6863` | 641113, 6863989, `rouen-paris` km 160,5 | 0 m | 18,5 m |
+| `641_6863` | 641178, 6863840, `rouen-paris` km 160,5 | 0 m | 21 m |
+| `641_6863` | 641221, 6863721, `rouen-paris` km 160,5 | 0 m | 20 m |
+| `641_6863` | 641167, 6863982, `rouen-paris` km 160,5 | 0 m | 20,5 m |
+| `641_6863` | 641245, 6863684, `rouen-paris` km 160,5 | 0 m | 6,5 m |
+| `641_6863` | 641188, 6863899, `rouen-paris` km 160,5 | 0 m | 22 m |
+| `641_6863` | 641205, 6863816, `rouen-paris` km 160,5 | 0 m | 18,5 m |
+| `641_6863` | 641193, 6863909, `rouen-paris` km 160,5 | 0 m | 6 m |
+| `641_6864` | 641132, 6864039, `rouen-paris` km 160,5 | 0 m | 16 m |
+| `641_6864` | 641149, 6864068, `rouen-paris` km 160,5 | 0 m | 15,5 m |
+| `641_6863` | 641226, 6863878, `rouen-paris` km 160,5 | 0 m | 21,5 m |
+| `641_6863` | 641272, 6863802, `rouen-paris` km 160,5 | 0 m | 17,5 m |
+| `641_6864` | 641197, 6864031, `rouen-paris` km 160,5 | 0 m | 17,5 m |
+| `641_6863` | 641219, 6863958, `rouen-paris` km 160,5 | 0 m | 19,5 m |
+| `641_6863` | 641287, 6863732, `rouen-paris` km 160,5 | 0 m | 13,5 m |
+| `641_6863` | 641241, 6863892, `rouen-paris` km 160,5 | 0 m | 5,5 m |
+| `641_6863` | 641208, 6863928, `rouen-paris` km 160,6 | 0 m | 21,5 m |
+| `641_6863` | 641246, 6863913, `rouen-paris` km 160,6 | 0 m | 21,5 m |
+| `641_6863` | 641228, 6863939, `rouen-paris` km 160,6 | 0 m | 6 m |
+| `641_6863` | 641241, 6863963, `rouen-paris` km 160,6 | 0 m | 6,5 m |
+| `641_6863` | 641262, 6863944, `rouen-paris` km 160,6 | 0 m | 21 m |
+| `641_6863` | 641322, 6863790, `rouen-paris` km 160,6 | 0 m | 17,5 m |
+| `641_6864` | 641212, 6864087, `rouen-paris` km 160,6 | 0 m | 20 m |
+| `641_6864` | 641221, 6864124, `rouen-paris` km 160,6 | 0 m | 20 m |
+| `641_6864` | 641298, 6864074, `rouen-paris` km 160,7 | 0 m | 24 m |
+| `641_6864` | 641356, 6864053, `rouen-paris` km 160,7 | 0 m | 22 m |
+| `643_6863` | 643220, 6863800, `rouen-paris` km 162,7 | 0 m | 17,5 m |
+| `643_6863` | 643248, 6863626, `rouen-paris` km 162,8 | 0 m | 15,5 m |
+| `643_6863` | 643266, 6863623, `rouen-paris` km 162,8 | 0 m | 17 m |
+| `643_6864` | 643506, 6864043, `rouen-paris` km 162,9 | 0 m | 16,5 m |
+| `643_6864` | 643594, 6864019, `rouen-paris` km 163 | 0 m | 25 m |
+| `643_6864` | 643627, 6864044, `rouen-paris` km 163 | 0 m | 22,5 m |
+| `643_6863` | 643587, 6863842, `rouen-paris` km 163 | 0 m | 13,5 m |
+| `643_6863` | 643694, 6863867, `rouen-paris` km 163,1 | 0 m | 23,5 m |
+| `648_6864` | 648939, 6864197, `rouen-paris` km 169,5 | 0 m | 22 m |
+| `648_6864` | 648990, 6864197, `rouen-paris` km 169,5 | 0 m | 18,5 m |
+| `650_6863` | 650011, 6863982, `rouen-paris` km 170,8 | 0 m | 28 m |
+| `650_6863` | 650033, 6863988, `rouen-paris` km 170,9 | 0 m | 23,5 m |
+| `650_6863` | 650038, 6863998, `rouen-paris` km 170,9 | 0 m | 23 m |
+| `650_6863` | 650048, 6863979, `rouen-paris` km 170,9 | 0 m | 19,5 m |
+| `650_6863` | 650061, 6863975, `rouen-paris` km 170,9 | 0 m | 6,5 m |
+| `650_6863` | 650142, 6863889, `rouen-paris` km 171 | 0 m | 25 m |
+| `650_6863` | 650201, 6863806, `rouen-paris` km 171,1 | 0 m | 24,5 m |
+| `650_6863` | 650659, 6863366, `rouen-paris` km 172 | 0 m | 16,5 m |
+| `650_6863` | 650693, 6863365, `rouen-paris` km 172 | 0 m | 12 m |
+| `650_6863` | 650721, 6863297, `rouen-paris` km 172,1 | 0 m | 15,5 m |
+| `650_6863` | 650742, 6863283, `rouen-paris` km 172,1 | 0 m | 23,5 m |
+| `1050_6841` | 1050673, 6841240, `strasbourg-mulhouse` km 0,2 | 0 m | 32,5 m |
+| `1050_6841` | 1050682, 6841233, `strasbourg-mulhouse` km 0,2 | 0 m | 7 m |
+| `1046_6840` | 1046961, 6840663, `strasbourg-mulhouse` km 4,1 | 0 m | 14 m |
+| `1026_6749` | 1026093, 6749151, `strasbourg-mulhouse` km 152,6 | 0 m | 10,5 m |
+| `779_6799` | 779950, 6799671, `troyes-auxerre` km 1,1 | 0 m | 11 m |
+| `780_6799` | 780024, 6799640, `troyes-auxerre` km 1,2 | 0 m | 8,5 m |
+| `782_6792` | 782098, 6792064, un bâtiment d’activité, `troyes-auxerre` km 9,5 | 2 m | 12,5 m |
+| `769_6772` | 769767, 6772099, `troyes-auxerre` km 38,3 | 0 m | 10 m |
