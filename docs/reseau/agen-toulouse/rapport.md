@@ -125,7 +125,7 @@ Neuf villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 | 18,4 | Garonne-en-Essaim, à Saint-Nicolas-de-la-Balerme | `stilts` | 7 | 263 | 878 m |
 | 34,1 | À-Pic-au-Miel, à Auvillar | `air` | 3 | 155 | 1 302 m |
 | 51,2 | Chasselas-au-Nectar, à Moissac | `roofs` | 7 | 273 | aucune à moins de 7 km |
-| 66,3 | Tarn-en-Propolis, à Lafrançaise | `barge` | 7 | 237 | 2 639 m |
+| 66,7 | Tarn-en-Propolis, à Lafrançaise | `barge` | 7 | 244 | 2 530 m |
 | 82,2 | Pont-Vieux-au-Pollen, à Montauban | `canopy` | 7 | 270 | 715 m |
 | 97,5 | Pente-d’Eau-au-Miel, à Montech | `roofs` | 7 | 262 | 3 668 m |
 | 112,5 | Ramier-aux-Butineuses, à Verdun-sur-Garonne | `stilts` | 7 | 273 | aucune à moins de 7 km |
@@ -148,7 +148,10 @@ Ces distances ne comptent que les routes présentes dans les carreaux de la lign
 - **La vue ne fait pas le tour partout** : à Agen et à Montech, un obstacle la borne.
 - **La pente d'eau de Montech est à 2 km** du village qui porte son nom.
 
-Les neuf vues de dessus (`--image`) ont été regardées : hors la rue de Montauban, rien de mal posé. Aucun village n'a été vu dans le jeu. Aucune sorte neuve proposée, aucun emblème.
+Les neuf vues de dessus (`--image`) ont été regardées : hors la rue de Montauban, rien de mal posé. Aucune sorte neuve proposée, aucun emblème.
+
+**Vus dans le jeu** le 2026-12-30, les neuf et l'arrivée : à la descente, à l'arrêt et du dehors. À Lafrançaise, la potence de la barge tenait seule, à 6 m du quai, sans passerelle : le village a avancé de 354 m, du mètre 66 320 au mètre
+66 674, où elle touche le quai. À Agen, une passerelle passe à environ 8 m au-dessus de la barge, entre elle et le tube, et l'abeille la frôle en descendant ; la vue à l'arrêt est dégagée. C'est le nœud : il ne bouge pas.
 
 ## Ce qui se voit dans le jeu
 
