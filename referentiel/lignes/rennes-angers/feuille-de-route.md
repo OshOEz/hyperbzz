@@ -158,4 +158,4 @@ Le plus long passage sans lieu déclaré fait 17,1 km, de La Guerche à la Rince
 - la cathédrale d'Angers et la tour Saint-Aubin, sur l'autre rive : `angers-tours` y passe.
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la couleur du Plessis-Bourré, les remparts, la ville close et les vieux toits de Vitré, la
-« vieille ville » de Château-Gontier, la vieille frontière de Bretagne.
+« vieille ville » de Château-Gontier, la vieille frontière de Bretagne, les pans de bois de Rennes et l'ardoise d'Angers.
