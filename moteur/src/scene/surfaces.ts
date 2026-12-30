@@ -71,6 +71,8 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     return mix(calm(c), flat('#a58d68'), thin).mul(mix(mix(strewn.g, strewn.r, plant), strewn.a, flower)).mul(broad);
   };
 
+  const tufts = texture(noise, here.div(12.5)), crumbs = texture(noise, here.div(4)), patches = texture(noise, turned.div(40)).r; // of the garrigue: tufts of 2 metres, their edges, and where they gather
+
   /* ----- plants: the grain is carried by the shape, so that the wind takes it along ----- */
   const p = positionGeometry, own = varying(fract(planted.w.mul(97.3)));
   const rowGrain = lit(grain(vec2(p.x.mul(SEGMENT / 1.2).add(own), p.y.mul(0.95).add(step(0, p.z).mul(0.37)).add(own.mul(3)))).a);
@@ -103,13 +105,14 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     far: (c: Vec3): Vec3 => calm(c).mul(broad),
     /** Fields and roads. */
     floor: (c: Vec3): Vec3 => floorOf(c, 0),
-    /** Garrigue: over its dry grass, low tufts that gather in patches, olive or grey, and pale rock between them, both lit by the slopes of their noise (procedural splatting by noise thresholds). */
+    /** Garrigue: over its dry grass, low tufts that gather in patches, olive or grey, and pale rock between them (procedural splatting by noise thresholds). */
     wild: (c: Vec3): Vec3 => {
-      const near = texture(noise, here.div(12.5)), small = texture(noise, here.div(4)), wide = texture(noise, turned.div(40)).r, chips = texture(noise, turned.div(10)).r, towards = sunDir.xz;
-      const tuft = smoothstep(0.47, 0.55, near.r.mul(0.62).add(small.r.mul(0.38)).add(wide.sub(0.5).mul(0.7))), rock = smoothstep(0.55, 0.6, chips.mul(0.6).add(small.r.mul(0.4)).add(wide.sub(0.5).mul(-0.5))).mul(tuft.oneMinus());
-      const green = mix(flat('#4d4a1c'), flat('#86804e'), smoothstep(0.44, 0.58, texture(noise, here.div(25)).r)), relief = dot(near.yz.add(small.yz).sub(1), towards).mul(-0.55).add(1);
-      return mix(mix(c.mul(strewn.g), green.mul(strewn.b), tuft.mul(0.85)), flat('#dcbf94').mul(strewn.g), rock.mul(0.8)).mul(max(relief, 0.45)).mul(broad);
+      const tuft = smoothstep(0.45, 0.53, tufts.x.mul(0.62).add(crumbs.x.mul(0.38)).add(patches.sub(0.5).mul(0.7))), rock = smoothstep(0.55, 0.6, texture(noise, turned.div(10)).r.mul(0.6).add(crumbs.x.mul(0.4)).add(patches.sub(0.5).mul(-0.5))).mul(tuft.oneMinus());
+      const green = mix(flat('#55501f'), flat('#7f7a48'), smoothstep(0.44, 0.58, texture(noise, here.div(25)).r));
+      return mix(mix(c.mul(strewn.g), green.mul(strewn.b), tuft.mul(0.85)), flat('#d9bb8e').mul(strewn.g), rock.mul(0.75)).mul(broad);
     },
+    /** Its normals: halfway to the sky, so that a slope is not seen facet by facet, then bent by the slopes of the noise of its tufts (procedural normal mapping). `share`: 0 for any other field. */
+    wildNormal: (share: Float): Vec3 => transformNormalToView(normalize(mix(facet, up, share.mul(0.5)).sub(vec3(tufts.y.add(crumbs.y).sub(1), 0, tufts.z.add(crumbs.z).sub(1)).mul(share).mul(0.7)))),
     /** Darker towards the foot of the row, 0 to 1 from the middle of the bare strip: the plants hide the sky there. */
     foot: (from: Float): Float => smoothstep(0.02, 0.24, from).mul(-0.55).add(1),
     /** Baked ambient occlusion at the foot, flower heads above. */

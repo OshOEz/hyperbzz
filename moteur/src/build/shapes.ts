@@ -185,6 +185,11 @@ export function thicket(heap: Heap, at: Vector3, h: number, colours: Palette, rn
   core(heap, middle, new Vector3(wide * 0.6, h * 0.3, wide * 0.6), new Color(colours[0]), 0.1);
   boughs(heap, middle, new Vector3(wide, h * 0.5, wide), 11, h * 0.7, colours, rnd, 0.15, from(middle, 0.3));
 }
+/** A bush of a slope that is seen from afar: a few clumps of leaves on the ground, and nothing behind them. */
+export function mound(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const wide = h * lerp(0.6, 1.05, rnd()), middle = at.clone().add(new Vector3(0, h * 0.28, 0));
+  boughs(heap, middle, new Vector3(wide, h * 0.42, wide * lerp(0.6, 1, rnd())), 6, h * 0.95, colours, rnd, 0.1, from(at.clone().setY(at.y - h * 0.4), 0.3));
+}
 /** A wild bush of the mountains, `h` metres tall: a few stems that lean apart from one foot, each with its own clump of leaves and a bare shoot over it, so that it is never a ball. */
 export function scrub(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
   const turn = rnd() * 7, stems = h < 1 ? 3 : 4, round = from(at.clone().add(new Vector3(0, h * 0.25, 0)), 0.3);

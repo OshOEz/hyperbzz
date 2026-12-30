@@ -214,6 +214,7 @@ export function createMaterials(textured = false): Materials {
   // Field floor: uv = (rows, contrast). Procedural stripes, filtered with fwidth() so that far rows melt into their mean colour.
   const sheet = lambert(), v = uv().x, w = fwidth(v), from = fract(v).sub(0.5).abs(), stripe = smoothstep(0.12, 0.24, from);
   const wild = step(1.5, uv().y), sown = uv().y.mul(wild.oneMinus()), field = real ? mix(real.floor(crop), real.wild(crop), wild) : crop, floored = ripened(mix(field, joined(field, paint, real ? real.floor(paint) : paint), air.meadows), paint), soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
+  if (real) sheet.normalNode = real.wildNormal(wild);
   sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, sown)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
   // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.

@@ -4,7 +4,7 @@ import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
 import { EVEN, SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type Ground, type MeshData, type P } from './ground.ts';
-import { ball, block, boulder, brick, bush, cloth, crag, crown, cypress, disc, fir, fruit, knob, melonPlant, oak, patch, rod, rubble, scrub, slab, straw, thicket, tree, tuft, vine, windswept, type Heap, type Rnd } from './shapes.ts';
+import { ball, block, boulder, brick, bush, cloth, crag, crown, cypress, disc, fir, fruit, knob, melonPlant, mound, oak, patch, rod, rubble, scrub, slab, straw, thicket, tree, tuft, vine, windswept, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
 /** `earth`: flat on the ground. `solid`: what casts a shadow. `wood`: the crowns of a wood, too many to cast: each is darker below. `low`: what is seen from close by only, and casts none: small plants, dry stone, furniture. `fine`: the part of the `low` plants that goes first with the distance. `glow`: light, at night only. `soil`: the fine ground, and its boulders. `lamps`: what lights the corners of all that. `crowns`: the trees she flies over. */
@@ -18,7 +18,7 @@ const SETTS = ['#77737a', '#aea49f'] as const;
 const HAY = new Color('#a3b47e'); // the picture of the straw is orange
 const WOOD = '#7a5636', GREY_WOOD = '#6b4a32', CLAY = '#a8562f', IRON = '#2e2a27', PANE = '#3d4258';
 const FROTH = new Color('#ffffff');
-const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], fullCypress: ['#2a351a', '#6a7342'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oleander: ['#a83a5e', '#f79ab4'], oak: ['#42452b', '#b0b066'], shade: ['#3f4532', '#adb078'], box: ['#454c22', '#98933f'], lawn: ['#6e6638', '#7e742f'], cabbage: ['#4a6350', '#b4cdb0'], rust: ['#6b4a2a', '#c98a52'], melon: ['#4a6128', '#b3c07a'], pine: ['#3a3f28', '#9a9660'], silver: ['#73775a', '#d6d8b8'], golden: ['#565024', '#aaa04e'], vineyard: ['#4a5524', '#b3b25a'], fir: ['#2c3a1c', '#8f9c4c'], kermes: ['#2f3417', '#8d8a3c'], greyish: ['#4c5240', '#b0b294'], gorse: ['#4a4a1a', '#d3a72c'], rosemary: ['#39452e', '#8f9c70'] } as const;
+const LEAVES = { bush: ['#504a2c', '#a19a66'], dusty: ['#645d42', '#bbb28c'], olive: ['#5d5a3e', '#b3ad84'], cypress: ['#1c2814', '#465428'], fullCypress: ['#2a351a', '#6a7342'], vine: ['#3a5426', '#80984a'], almond: ['#dfcabf', '#fff8f0'], tree: ['#333f1e', '#8a9450'], pink: ['#c0557d', '#f0a9c0'], oleander: ['#a83a5e', '#f79ab4'], oak: ['#42452b', '#b0b066'], shade: ['#3f4532', '#adb078'], box: ['#454c22', '#98933f'], lawn: ['#6e6638', '#7e742f'], cabbage: ['#4a6350', '#b4cdb0'], rust: ['#6b4a2a', '#c98a52'], melon: ['#4a6128', '#b3c07a'], pine: ['#3a3f28', '#9a9660'], silver: ['#73775a', '#d6d8b8'], golden: ['#565024', '#aaa04e'], vineyard: ['#4a5524', '#b3b25a'], fir: ['#2c3a1c', '#8f9c4c'], kermes: ['#474724', '#a8a052'], greyish: ['#5b604c', '#bcbc9e'], gorse: ['#5a5524', '#dcb03a'], rosemary: ['#4a5236', '#a2a876'] } as const;
 const WARM = '#ffb347', PALE = '#ffdf9e';
 
 /* ---------- on the ground ---------- */
@@ -166,6 +166,8 @@ const lineOf = ({ line = [] }: Item, { to }: Place): P[] => line.map(to);
 const each = (draw: (at: Vector3, size: number, heaps: Heaps, rnd: Rnd, palette: Palette) => void): Draw => ({ spots = [] }, heaps, { on, rnd, palette }) => { for (const [right, front, size] of spots) draw(on(right, front), size, heaps, rnd, palette); };
 /** The green of one tree of a wood: from the grey one of the shade to the golden one of the sun, or those of the style. */
 const greenOf = (rnd: Rnd, { leaf }: Palette): readonly [string, string] => { const t = rnd(); if (leaf) return [0, 1].map(k => `#${new Color(leaf[k]).multiplyScalar(lerp(0.8, 1.15, t)).getHexString()}`) as [string, string]; return [0, 1].map(k => `#${new Color(LEAVES.shade[k]).lerp(new Color(LEAVES.oak[k]), t).getHexString()}`) as [string, string]; };
+/** The bushes of the garrigue, by a number from 0 to 1: kermes oak, grey lavender, gorse in flower, rosemary. */
+const shrubOf = (kind: number, rnd: Rnd): [string, string] => { const tone = lerp(0.82, 1.15, rnd()); return (kind < 0.36 ? LEAVES.kermes : kind < 0.58 ? LEAVES.greyish : kind < 0.76 ? LEAVES.gorse : LEAVES.rosemary).map(c => `#${new Color(c).multiplyScalar(tone).getHexString()}`) as [string, string]; };
 /** A tree of the orchards that she flies over. */
 const orchard = (colours: readonly [string, string], sprig: 'leaf' | 'blossom', bark: string, cards: number, low = false) => each((at, h, { solid, crowns }, rnd) => { tree(solid, at, h, { colours, sprig, bark, cards, low }, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); });
 
@@ -298,7 +300,7 @@ const KINDS: Record<string, Draw> = {
   rampart(item, heaps, place) {
     const line = lineOf(item, place); rampart(heaps, place, line, item.size ?? 3);
     for (const [right, front, high] of item.spots ?? []) {
-      const at = place.on(right, front), far = line.slice(1).map((q, i) => nearest([at.x, at.z], [line[i], q]).far), i = far.indexOf(Math.min(...far)); buttress(heaps, place, at, Math.atan2(line[i][1] - line[i + 1][1], line[i + 1][0] - line[i][0]), 1.25, high);
+      const at = place.on(right, front), far = line.slice(1).map((q, i) => nearest([at.x, at.z], [line[i], q]).far), i = far.indexOf(Math.min(...far)); buttress(heaps, place, at, Math.atan2(line[i][1] - line[i + 1][1], line[i + 1][0] - line[i][0]), 1.4, high);
     }
   },
   /** The same, `size` metres high, under a flat coping. */
@@ -706,14 +708,22 @@ const KINDS: Record<string, Draw> = {
     const kind = rnd(), tone = lerp(0.8, 1.15, rnd()), [dark, light] = kind < 0.4 ? LEAVES.golden : kind < 0.75 ? palette.leaf ?? LEAVES.oak : LEAVES.shade; scrub(h < 1.2 ? low : solid, at, h, [dark, light].map(c => `#${new Color(c).multiplyScalar(tone).getHexString()}`) as [string, string], rnd);
     if (rnd() < 0.5) tuft(low, at.clone().add(new Vector3((rnd() - 0.5) * h, -0.05, (rnd() - 0.5) * h)), h * 0.6, h * 0.55, HAY.clone().multiplyScalar(lerp(0.75, 1.1, rnd())), rnd, 'straw', 3);
   }),
-  /** Garrigue: mounds of bushes of four sorts, no two alike: kermes oak, grey lavender, gorse in flower and rosemary. Each is wider than high, of lobes that run into one another under a few shoots, with a tuft of dry grass at its edge; with a `size`, a slope seen from afar, a single lobe. The tall ones cast a shadow. */
-  garrigue({ spots = [], size }, { solid, low }, { on, rnd }) {
+  /** Garrigue: bushes of four sorts (shrubOf), no two alike. Each is wider than high, of lobes that run into one another under a few shoots, with a tuft of dry grass at its edge. The tall ones cast a shadow. */
+  garrigue({ spots = [] }, { solid, low }, { on, rnd }) {
     for (const [right, front, h] of spots) {
-      const at = on(right, front), heap = h < 1.3 || size ? low : solid, first = rnd(), turn = rnd() * 7, sort = (kind: number) => { const tone = lerp(0.8, 1.15, rnd()); return (kind < 0.34 ? LEAVES.kermes : kind < 0.58 ? LEAVES.greyish : kind < 0.8 ? LEAVES.gorse : LEAVES.rosemary).map(c => `#${new Color(c).multiplyScalar(tone).getHexString()}`) as [string, string]; };
-      if (size) { thicket(low, at.clone().setY(at.y - h * 0.2), h, sort(first), rnd); continue; }
-      for (let k = 0; k < (h < 1.1 ? 1 : 3); k++) { const a = turn + k * 2.4 + rnd(), out = k ? h * lerp(0.5, 0.8, rnd()) : 0; thicket(heap, at.clone().add(new Vector3(Math.cos(a) * out, -h * (k ? 0.18 : 0.1), Math.sin(a) * out)), h * (k ? lerp(0.5, 0.75, rnd()) : 0.85), sort(k === 2 ? rnd() : first), rnd); }
-      scrub(heap, at, h, sort(first), rnd);
+      const at = on(right, front), heap = h < 1.3 ? low : solid, first = rnd(), turn = rnd() * 7;
+      for (let k = 0; k < (h < 1.1 ? 1 : 3); k++) { const a = turn + k * 2.4 + rnd(), out = k ? h * lerp(0.5, 0.8, rnd()) : 0; thicket(heap, at.clone().add(new Vector3(Math.cos(a) * out, -h * (k ? 0.18 : 0.1), Math.sin(a) * out)), h * (k ? lerp(0.5, 0.75, rnd()) : 0.85), shrubOf(k === 2 ? rnd() : first, rnd), rnd); }
+      scrub(heap, at, h, shrubOf(first, rnd), rnd);
       tuft(low, at.clone().add(new Vector3(Math.cos(turn) * h, -0.05, Math.sin(turn) * h)), lerp(0.35, 0.6, rnd()), lerp(0.6, 1, rnd()), HAY.clone().multiplyScalar(lerp(0.8, 1.1, rnd())), rnd, 'straw', 3);
+    }
+  },
+  /** The same all over a slope that is seen from afar, inside its outline: plain bushes about `size` metres high, that gather here and leave the ground bare there, and one stone for every seven of them. */
+  brush(item, { wood, soil }, place) {
+    const { height, rnd } = place, { size = 1.3 } = item, thick = (x: number, z: number) => 0.5 + 0.5 * Math.sin(x * 0.17 + 2 * Math.sin(z * 0.11)) * Math.sin(z * 0.15 + 1.7 * Math.sin(x * 0.09));
+    for (const [x, z] of strewn(lineOf(item, place), size * 1.5, rnd)) {
+      if (rnd() > 0.35 + thick(x, z)) continue;
+      const h = size * lerp(0.55, 1.5, rnd() ** 1.7), at = new Vector3(x, height(x, z), z);
+      if (rnd() < 0.13) boulder(soil, at, new Vector3(h * lerp(0.4, 0.8, rnd()), Math.min(h * 0.4, 0.39), h * lerp(0.35, 0.6, rnd())), rnd() * 7, rnd, 0.3); else mound(wood, at, h, shrubOf(rnd(), rnd), rnd);
     }
   },
   /** Tufts of tall yellow grass. */
