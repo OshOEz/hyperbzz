@@ -17,7 +17,7 @@ Loire, on passe le fleuve à côté du bateau qui le passe aussi, sur le pont-ca
 | 4,6 | 11 | Toulon-sur-Allier, entre le château du Colombier et l'église, puis au-dessus des étangs des Thévenards, à moins de 300 m |
 | 11 | 29,4 | La Sologne bourbonnaise, d'étang en étang : Montèche, les Barreaux, la Brosse, Chapeau et son château, le Seu, Migeoux. Pas de fil assez long |
 | 29,4 | 32 | **Le Charnay**, un ruisseau qui descend vers la Besbre : les châteaux de Beauvoir et de Thoury |
-| 32 | 41,8 | **La Besbre**, rejointe au km 33, vers l'aval, dans ses méandres, par Dompierre-sur-Besbre |
+| 32 | 41,8 | **La Besbre**, rejointe au km 33, vers l'aval, dans ses méandres, par Dompierre-sur-Besbre. Au km 41,2, le canal latéral à la Loire la passe sur un pont-canal, à une soixantaine de mètres à droite : le premier de la route. L'IGN ne lui donne pas de nom : il n'est pas compté parmi les lieux |
 | 41,8 | 43,9 | Les champs, de l'abbaye de Sept-Fons à la Loire. Pas de fil |
 | 43,9 | 45,7 | **La Loire**, rencontrée pour la première fois, dans la plaine où la Besbre la rejoint |
 | 45,7 | 53,6 | **Le canal latéral à la Loire**, passé d'une berge à l'autre, de Diou à Pierrefitte-sur-Loire |
@@ -57,7 +57,7 @@ de nom à une église, celui du tableau est fait avec le nom du village.
 | 20,2 | Château de la Cour, à Chapeau | 146 m | Le château et ses tours, le village et son église derrière |
 | 25,9 | Étang du Seu | 229 m | Un étang au milieu des prés |
 | 28,6 | Étang Migeoux | 105 m | Un étang, avant la vallée de la Besbre |
-| 30,8 | Château de Beauvoir | 165 m | Le château et ses jardins, au-dessus de la Besbre |
+| 30,8 | Château de Beauvoir | 165 m | Le château et ses jardins, entre le Charnay, à 440 m, et la Besbre, à 700 m |
 | 31,7 | Église de Saint-Pourçain-sur-Besbre | 128 m | Le village, entre deux châteaux |
 | 32,3 | Château de Thoury | 170 m | Le petit château fort, entier dans son enceinte |
 | 37,8 | Aire des Percières, à Dompierre-sur-Besbre | 115 m | Le parc au bord de la Besbre, avec le bourg à gauche |
@@ -80,10 +80,10 @@ de nom à une église, celui du tableau est fait avec le nom du village.
 | 105,2 | Étang Potain | 85 m | Un étang dans les prés, sous Semur |
 | 109,9 | Église d'Iguerande | 264 m | L'église sur sa butte, la Loire en bas |
 | 117,5 | Église de Briennon | 208 m | Le village au bord du canal |
-| 117,6 | Péniche-musée, à Briennon | 194 m | Une péniche à quai, dans le port |
+| 117,6 | Péniche-musée, à Briennon | 193 m | Une péniche à quai, dans le port |
 | 121,8 | Pont Matherat | 40 m | Un pont sur le canal |
 | 122,8 | Pont de l'écluse de Cornillon | 1 m | L'écluse, sous l'abeille |
-| 127,6 | Pont Vadon | 20 m | Un pont sur le canal, au bord des gravières |
+| 127,6 | Pont Vadon | 21 m | Un pont sur le canal, au bord des gravières |
 | 131,6 | Jardin du Port, à Roanne | 232 m | Le port de Roanne, où le canal commence |
 | 132,1 | Pont du Coteau | 8 m | Le pont sur la Loire, où part la route de Lyon |
 
@@ -93,7 +93,7 @@ de nom à une église, celui du tableau est fait avec le nom du village.
 
 - **Les pylônes** : la ligne électrique qui suit la Bourbince avant Paray (on y passe sur le canal du Centre, du km 76 au km 78), les grands pylônes de Mably
   (km 124), ceux qui franchissent la Loire à Roanne (km 130). Aucun n'est à moins de 45 m de la ligne.
-- **Les clochers** : Digoin à 61 m (km 67,4), Versaugues à 90 m, Semur à 105 m, Paray à 121 m, Anzy à 158 m. On passe à côté, jamais dessus. La cheminée de Digoin est à 63 m, le château du Colombier à 34 m.
+- **Les clochers** : à Digoin, un clocher sans nom dans l'IGN, à 61 m (km 67,4) ; ce n'est pas celui de l'église du tableau, qui est à 285 m, son clocher à 256 m. Versaugues à 90 m, Semur à 105 m, Paray à 121 m, Anzy à 158 m. On passe à côté, jamais dessus. La cheminée de Digoin est à 63 m, le château du Colombier à 34 m.
 - **Les autoroutes** : l'A79 est coupée deux fois, vers les km 11 et 41, la N7 vers les km 6 et 130, la N79 vers le km 76. Aucune n'est longée.
 - **Les usines** : l'arsenal et la zone de Mably sont laissés de l'autre côté du canal, à droite. À Digoin, on passe au bord des faïenceries (km 68 à 69) : le canal y passe aussi.
 - **Les bois** : entre Paray et Versaugues, on passe à l'ouest, dans les prés. Il en reste du km 10 au km 19, autour des étangs, et vers les km 84 et 85, au sud des étangs des Moines.
@@ -120,10 +120,13 @@ Huit villages d'abeilles, puis l'arrivée. Ce sont des choix de l'agent, noms co
 | 62,6 | Vouzance-au-Nectar | Molinet | `canopy` | `clearing`, `air` | Dans une haie de grands arbres, 100 m avant le pont-canal qui passe la Vouzance |
 | 79,8 | Chevet-de-Cire | Paray-le-Monial | `stilts` | `clearing`, `air` | Dans la Bourbince, 100 m après la basilique, posée sur la rive gauche du vol ; le nom vient de son chevet |
 | 96,6 | Huit-Pans-de-Miel | Anzy-le-Duc | `clearing` | `air` | Dans le pré sous l'église, 100 m avant elle, avec l'Arconce en bas ; le nom vient de son clocher à huit pans |
-| 116,1 | Sornin-au-Pollen | Pouilly-sous-Charlieu | `canopy` | `clearing`, `air` | Dans les arbres de la rive de la Loire, 350 m avant l'embouchure du Sornin |
+| 116,2 | Sornin-au-Pollen | Pouilly-sous-Charlieu | `canopy` | `clearing`, `air` | Dans les arbres de la rive de la Loire, 350 m avant l'embouchure du Sornin |
 | 132,1 | Port-Nectar | Roanne | arrivée | | Le pont du Coteau ; premier village de `roanne-lyon`, qui est `air` |
 
-Les écarts entre deux villages : 16 ; 15,7 ; 15,4 ; 15,5 ; 17,3 ; 16,8 ; 19,5 ; 15,9 km.
+**Deux villages portent le nom de la commune voisine.** Barreaux-de-Cire est dans la commune de Chapeau : la gare, les maisons et le bord de l'étang. Sornin-au-Pollen est dans celle de Saint-Nizier-sous-Charlieu, 340 m avant que
+la ligne entre dans Pouilly-sous-Charlieu. L'outil accepte une commune survolée à moins de 3 km, et c'est le nom qu'elle donne à la gare.
+
+Les écarts entre deux villages : 16 ; 15,7 ; 15,4 ; 15,5 ; 17,3 ; 16,8 ; 19,6 ; 15,9 km.
 
 | | Obtenu | Fourchette, pour 8 villages et plus |
 |---|---|---|
