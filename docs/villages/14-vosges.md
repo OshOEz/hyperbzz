@@ -1,12 +1,12 @@
 # Les Caves du Grès Rose (14-vosges) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 à 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) le 2026-12-30 ; **posé dans le jeu le 2026-12-30**, de jour et de nuit, en sept tours. Reste la comparaison par un agent neuf et l'essai sur téléphone. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 à 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) le 2026-12-30 ; **posé dans le jeu le 2026-12-30**, de jour et de nuit, en sept tours, puis **repris le même jour par un œil neuf** : vignes, crête, forêt, ardoise, murs. Reste l'essai sur téléphone. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
 
 - **Ligne et lieu** : `strasbourg-mulhouse`, coteau de vignes au sud de la Weiss, entre Kaysersberg et Ammerschwihr, **(1 018 220 ; 6 789 760)**, façade 70°, regard 250°. Halte `kaysersberg` **déplacée du km 77,86 au km 78,74**, sorte `canopy` gardée ; ni ligne, ni raccord, ni trajet, ni `version` ne changent (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : six images refaites d'après la photo ; `village-vosges-{auberge,manoir,maison-haute,maison,tour,cave}.glb`, vus sur leurs quatre côtés. **208 crédits dépensés**
 - **Reste à faire** : le replat, par la branche du vol libre
 - **À demander à la branche du vol libre** : deux réglages, section « Le replat »
-- **Dernière comparaison** : tour 7, le 2026-12-30, par l'agent qui l'a posé, à 6 h du matin (`soleil@6` : ciel pâle, pierre chaude) et de nuit. `node outils/capture.mjs --page village --ligne strasbourg-mulhouse --style vosges --place=0.4,53.7,13.8,0.4,8,41.8 --ciel soleil@6 --ciel nuit`
+- **Dernière comparaison** : tour 8, le 2026-12-30, par un agent neuf, à 6 h du matin (`soleil@6` : ciel pâle, pierre chaude) et de nuit. `node outils/capture.mjs --page village --ligne strasbourg-mulhouse --style vosges --place=0.4,53.7,13.8,0.4,8,41.8 --ciel soleil@6 --ciel nuit`
 
 ## Les pièces
 
@@ -28,7 +28,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 | `village-vosges-manoir.glb` | 8,49 × 10,00 × 11,17 m | 4 902 | 881 Ko | sur +Z (x 0), 1,6 m |
 | `village-vosges-maison-haute.glb` | 7,25 × 10,00 × 7,27 m | 3 982 | 761 Ko | sur +Z, sous la gouttière, 1,8 m |
 | `village-vosges-maison.glb` | 7,11 × 9,00 × 8,26 m | 3 982 | 797 Ko | sur +Z, sous le pignon, 1,5 m environ |
-| `village-vosges-tour.glb` | 5,37 × 15,50 × 4,73 m | 6 000 | 721 Ko | sur +Z (x −0,3), 1,5 m environ |
+| `village-vosges-tour.glb` | 5,37 × 15,50 × 4,73 m | 6 000 | 766 Ko | sur +Z (x −0,3), 1,5 m environ |
 | `village-vosges-cave.glb` | 10,25 × 3,20 × 4,89 m | 1 600 | 453 Ko | arche sur +Z, 2,4 m de large ; berceau derrière, à enterrer |
 
 Le manoir dépasse la limite de 4 000 triangles d'une maison : il est compté comme un grand bâtiment (5 000).
@@ -120,7 +120,6 @@ Axes : [droite ; devant] en mètres depuis le centre, `up` au-dessus de la cour.
 
 | Constat | Pourquoi | Effet |
 |---|---|---|
-| Le sommet boisé est 3° trop haut : à droite, la forêt sort par le haut de l'image au lieu de laisser une bande de ciel | vraie colline | moyen |
 | Les monts de gauche n'ont pas la même ligne que sur la photo | vrai relief | faible |
 | Au-delà de 220 m, la vraie vigne est un sol vert sans rangs | le moteur range la nature « Vigne » de l'IGN avec les bois sans arbres ; la dessiner toucherait toutes les lignes | moyen |
 | Les rangs lointains sont à 2,8 m l'un de l'autre, contre 2 m environ sur la photo | budget | faible |
@@ -128,6 +127,8 @@ Axes : [droite ; devant] en mètres depuis le centre, `up` au-dessus de la cour.
 | Le toit de la maison du fond est à pignon et en tuiles | modèle `maison` | faible |
 
 ## Le relief
+
+**La crête est abaissée, choix de l'agent** : la vraie colline montait 3° trop haut et sortait par le haut de l'image, à droite. Quinze côtes (`way`, les premiers `levels`) la rabotent entre 260 et 980 m, juste sous la ligne de vue de la crête de la photo : de 12 m à gauche à 38 m au sommet, et 64 m au bord droit de l'image. Devant et derrière, le vrai relief reste, et les monts de gauche ne bougent pas. Vu de très loin, le relief simplifié garde la vraie hauteur. Pour revenir au vrai sommet : retirer ces quinze côtes.
 
 Hauteurs au-dessus de `z` = 241 m. Le vrai sol suit déjà la pente : 1 m sous l'auberge, 5 au centre, 9 au fond de la place.
 
@@ -156,6 +157,21 @@ Hauteurs au-dessus de `z` = 241 m. Le vrai sol suit déjà la pente : 1 m sous l
   "conifers": true,
   "thin": 0.5,
   "levels": [
+    {"way": [[-88.8, -206.3, 23.2], [-129.9, -326.3, 40.7], [-143.6, -366.3, 46.5], [-171.1, -446.3, 53.3], [-212.2, -566.3, 62.4]], "size": 46, "fade": 34},
+    {"way": [[-72.7, -206.3, 26.9], [-106.4, -326.3, 46.7], [-140.1, -446.3, 65], [-173.9, -566.3, 76.3]], "size": 46, "fade": 34},
+    {"way": [[-52, -206.3, 32.2], [-76.2, -326.3, 54.8], [-100.4, -446.3, 77.4], [-108.4, -486.3, 84.2], [-124.6, -566.3, 93.7]], "size": 46, "fade": 34},
+    {"way": [[-31.3, -206.3, 34.4], [-46, -326.3, 58.2], [-60.6, -446.3, 82], [-65.5, -486.3, 89.9], [-75.2, -566.3, 100.9], [-80.1, -606.3, 106]], "size": 46, "fade": 34},
+    {"way": [[-10.6, -206.3, 36.7], [-15.7, -326.3, 61.7], [-20.8, -446.3, 86.7], [-25.9, -566.3, 107.5], [-29.3, -646.3, 118.5]], "size": 46, "fade": 34},
+    {"way": [[10.1, -206.3, 38.9], [14.5, -326.3, 65.2], [19, -446.3, 91.4], [21.9, -526.3, 108.9], [23.4, -566.3, 115.6], [27.9, -686.3, 133.5]], "size": 46, "fade": 34},
+    {"way": [[30.7, -206.3, 39.8], [44.7, -326.3, 66.7], [58.7, -446.3, 93.7], [72.7, -566.3, 120.6], [86.7, -686.3, 139.2], [91.4, -726.3, 145.4]], "size": 46, "fade": 34},
+    {"way": [[90.7, -406.3, 86.8], [114.2, -526.3, 114.3], [122.1, -566.3, 123.5], [137.8, -646.3, 136.9], [161.3, -766.3, 156.1]], "size": 46, "fade": 34},
+    {"way": [[138.3, -446.3, 98.6], [171.4, -566.3, 126.8], [204.5, -686.3, 148], [237.6, -806.3, 167.9], [270.7, -926.3, 187.7]], "size": 46, "fade": 34},
+    {"way": [[163.9, -406.3, 88.7], [206.5, -526.3, 116.6], [220.7, -566.3, 125.2], [249.1, -646.3, 138.2], [291.8, -766.3, 157.8], [334.4, -886.3, 177.3], [348.6, -926.3, 183.8]], "size": 46, "fade": 34},
+    {"way": [[165.7, -326.3, 65.7], [217.8, -446.3, 92], [252.6, -526.3, 109.6], [270, -566.3, 115.6], [304.8, -646.3, 127.6]], "size": 46, "fade": 34},
+    {"way": [[175.3, -286.3, 50.8], [237, -406.3, 74.8], [278.2, -486.3, 90.8], [298.8, -526.3, 96.7], [339.9, -606.3, 107.1]], "size": 46, "fade": 34},
+    {"way": [[178.6, -246.3, 36], [249.9, -366.3, 57], [321.2, -486.3, 76.6], [392.4, -606.3, 89.2]], "size": 46, "fade": 34},
+    {"way": [[175.5, -206.3, 22.2], [256.4, -326.3, 39.7], [337.2, -446.3, 55.8], [418, -566.3, 64.9], [445, -606.3, 68]], "size": 46, "fade": 34},
+    {"way": [[196.2, -206.3, 20.6], [286.6, -326.3, 37.1], [346.8, -406.3, 47.4], [377, -446.3, 50.1], [467.3, -566.3, 58.2]], "size": 46, "fade": 34},
     {"up": 8.2, "fade": 16, "line": [[-10, -20], [2, -22], [16, -22], [25, -14], [29, -6], [28, 1], [24, 3], [16, 3], [8, 5], [0, 2], [-8, -4], [-10, -10]]},
     {"up": 11.3, "fade": 8, "line": [[-30, -7.4], [-31.6, -9], [-31, -15], [-24, -20], [-16.6, -14], [-12.4, -3.6], [-11.4, 2.1], [-20, -3], [-21.2, -2.2], [-28.6, -6.2]]},
     {"up": -1.6, "fade": 9, "line": [[-36, 24], [-20, 20], [-14, 21], [-4, 26], [3, 29.6], [8, 26.6], [12, 23.4], [20, 21.6], [27, 17], [33, 23], [36, 34], [-36, 34]]},
@@ -186,11 +202,11 @@ Hauteurs au-dessus de `z` = 241 m. Le vrai sol suit déjà la pente : 1 m sous l
     {"height": 13, "trees": 320, "line": [[-104, -205], [-66, -212], [-40, -150], [-10, -124], [16, -88], [40, -80], [62, -70], [60, -44], [96, -56], [140, -130], [166, -205], [120, -222], [40, -222], [-40, -238], [-100, -240]]}
   ],
   "crops": [
-    {"code": "VIG", "rows": 62, "line": [[-88, -88], [-68, -82], [-56, -110], [-44, -140], [-40, -44], [-44, -14], [-78, 6]]},
-    {"code": "VIG", "rows": 80, "line": [[-40, -138], [-10, -115], [16, -79], [40, -71], [55, -60], [53, -40], [38, -27], [-36, -27], [-38, -44]]},
-    {"code": "VIG", "rows": 150, "line": [[34, -24], [54, -37], [62, -40], [96, -50], [108, -2], [72, 44], [46, 44], [44, 14], [35, 2]]},
-    {"code": "VIG", "rows": 62, "line": [[-78, 9], [-46, -10], [-44, -3], [-22, 18.6], [-16, 20.6], [-8, 25.4], [2, 31], [4, 46], [-78, 46]]},
-    {"code": "VIG", "rows": 118, "line": [[7, 46], [6.6, 30], [12, 25.4], [21, 23.4], [31, 17.4], [37, 8], [42, 14], [43.6, 46]]}
+    {"code": "VIT", "rows": 1, "line": [[-88, -88], [-68, -82], [-56, -110], [-44, -140], [-40, -44], [-44, -14], [-78, 6]]},
+    {"code": "VIT", "rows": 28, "line": [[-40, -138], [-10, -115], [16, -79], [40, -71], [55, -60], [53, -40], [38, -27], [-36, -27], [-38, -44]]},
+    {"code": "VIT", "rows": 150, "line": [[34, -24], [54, -37], [62, -40], [96, -50], [108, -2], [72, 44], [46, 44], [44, 14], [35, 2]]},
+    {"code": "VIT", "rows": 62, "line": [[-78, 9], [-46, -10], [-44, -3], [-22, 18.6], [-16, 20.6], [-8, 25.4], [2, 31], [4, 46], [-78, 46]]},
+    {"code": "VIT", "rows": 118, "line": [[7, 46], [6.6, 30], [12, 25.4], [21, 23.4], [31, 17.4], [37, 8], [42, 14], [43.6, 46]]}
   ]
 }
 ```
@@ -223,7 +239,7 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 2 | Manoir à galerie et toit à croupe | haut gauche | jour | absent | fort | réutiliser | modèle `manoir` | non | fait |
 | 3 | Maison haute à colombages | haut, au centre | jour | absent | fort | réutiliser | modèle `maison-haute` | non | fait |
 | 4 | Trois maisons à colombages | haut | jour | absent | fort | réutiliser | modèle `maison` trois fois | non | fait : un seul modèle pour les trois ; celle du fond n'a pas son toit d'ardoise à demi-croupe |
-| 5 | Tour de grès, étage à colombages, toit d'ardoise | haut droit | jour | absent | fort | réutiliser | modèle `tour` | non | fait : toit brun au lieu d'ardoise grise ; la tourelle à flèche manque |
+| 5 | Tour de grès, étage à colombages, toit d'ardoise | haut droit | jour | absent | fort | réutiliser | modèle `tour` | non | fait : ardoise gris-bleu ; la tourelle à flèche manque |
 | 6 | Cinq arches de caves dans les murs | milieu | jour | absent | fort | réutiliser | modèle `cave` cinq fois, enterré derrière l'arche | non | fait |
 | 7 | Coteau en trois niveaux | partout | jour | absent | fort | code | « Le relief » | oui | fait |
 | 8 | Cour pavée de l'auberge | bas | jour | absent | fort | réutiliser | genre `yard` | non | fait : genre `setts` sur `yard`, pavés de grès |
@@ -231,17 +247,17 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 10 | Escaliers de grès : droite, centre, gauche, bout de l'auberge | partout | jour | absent | fort | réutiliser | genre `steps`, 1,2 à 2,2 m, sept volées ; le chemin de la tour finit en marches | non | fait : genre `steps`, sept volées ; pierres un peu bosselées |
 | 11 | Place haute et paliers des caves, pavés | milieu et haut | jour | absent | fort | réutiliser | genre `yard`, quatre fois, et un `path` au-dessus de la cave de droite | non | fait : `setts` sur `yard` |
 | 12 | Murs de soutènement de grès rose | milieu | jour | absent | fort | réutiliser | genre `sandstone`, 1,6 à 3,6 m ; ceux des caves passent juste derrière les arches | non | fait : genre `sandstone` |
-| 13 | Murs courbes des vignes | bas droit et gauche | jour | absent | moyen | réutiliser | genre `sandstone`, 1,5 à 2,6 m ; rochers sous la tour en `rock` | non | fait : genre `sandstone` ; deux rochers seulement, le reste en herbe et buissons |
-| 14 | Huit cyprès étroits | devant les murs | jour | absent | moyen | réutiliser | genre `yew` | non | fait : genre `yew`, plus large et plus sombre que `cypress` |
-| 15 | Arbres ronds, dont un doré et un pourpre | place et bords | jour | absent | moyen | réutiliser | genres `oak`, `goldenTree`, `copperTree`, `copse` et `vine` | non | fait : `oak`, `goldenTree`, `copperTree`, une cinquantaine de `copse`, `vine` sur les murs |
+| 13 | Murs courbes des vignes | bas droit et gauche | jour | absent | moyen | réutiliser | genre `sandstone`, 1,5 à 2,6 m ; rochers sous la tour en `rock` | non | fait : genre `sandstone` ; sept rochers sous la tour |
+| 14 | Huit cyprès étroits | devant les murs | jour | absent | moyen | réutiliser | genre `yew` | non | fait : genre `yew`, douze, plus larges et plus sombres que `cypress` |
+| 15 | Arbres ronds, dont un doré et un pourpre | place et bords | jour | absent | moyen | réutiliser | genres `oak`, `goldenTree`, `copperTree`, `copse` et `vine` | non | fait : `oak`, `amberTree` (deux arbres dorés), `copperTree`, une cinquantaine de `copse`, `vine` sur les murs |
 | 16 | Table et bancs | cour de l'auberge | jour | absent | faible | réutiliser | genre `trestle` | non | fait : genre `trestle`, deux tables |
-| 17 | Bacs de fleurs | angles, caves | jour | absent | faible | réutiliser | genre `tub` | non | fait : genre `tub` |
-| 18 | Rangs de vigne, à droite et à gauche | bas | jour | absent | fort | réutiliser | genre `vinerow`, un par rang, près des murs ; genre `vineslope` et culture `VIG` au-delà | non | fait : `vinerow` près des murs, `vineslope` au-delà ; feuillage plus uni que sur la photo |
-| 19 | Forêt de sapins au-dessus du village | haut | jour | partiel : les vrais bois | fort | réutiliser | `conifers` : tous les bois du carreau en sapins ; deux bois ajoutés ; genre `firs` au loin | non | fait : deux bois de sapins ajoutés, puis douze rangs de `firs` jusqu'à la crête ; le vrai bois, dessous, garde ses facettes |
+| 17 | Bacs de fleurs | angles, caves | jour | absent | faible | réutiliser | genre `tub` | non | fait : genre `tub`, vingt-cinq, dont une file au pied de l'auberge |
+| 18 | Rangs de vigne, à droite et à gauche | bas | jour | absent | fort | réutiliser | genre `vinerow`, un par rang, près des murs ; genre `vineslope` et culture `VIG` au-delà | non | fait : `vinerow` en pieds séparés, terre nue dessous (`dug` et culture `VIT`), `vineslope` au-delà ; ni piquets ni grappes |
+| 19 | Forêt de sapins au-dessus du village | haut | jour | partiel : les vrais bois | fort | réutiliser | `conifers` : tous les bois du carreau en sapins ; deux bois ajoutés ; genre `firs` au loin | non | fait : deux bois de sapins, sept rangs de `firs` sur la pente et trois sur la crête, feuillus dorés mêlés, lisière en `clump` |
 | 20 | Vallée et monts bleus | haut gauche | jour | partiel : le vrai relief | moyen | réutiliser | le lointain du moteur | non | réglé : vrai relief gardé ; ciel bleu pâle au lieu du couchant |
 | 21 | Galeries, fenêtres et lucarnes allumées | tous les bâtiments | nuit | absent | fort | réutiliser | `pane` aux fenêtres, `bulbs` sous les galeries, `spill` aux portes | non | fait |
 | 22 | Arches des caves éclairées de l'intérieur | milieu | nuit | absent | fort | réutiliser | lampes du modèle, `bulbs` et `spill` sur le palier | non | fait : lampes de la fiche de style sur la porte de bois, une ampoule, `spill` au sol |
-| 23 | Lanternes des murs, des escaliers et des rangs de vigne | partout | nuit | absent | fort | réutiliser | genres `lantern` et `lamp` | non | fait : quinze lanternes et douze lampes, chacune poussée vers le sol plat le plus proche |
+| 23 | Lanternes des murs, des escaliers et des rangs de vigne | partout | nuit | absent | fort | réutiliser | genres `lantern` et `lamp` | non | fait : quinze lanternes et vingt lampes, chacune poussée vers le sol plat le plus proche |
 | 24 | Feu en haut de la tour | haut droit | nuit | absent : la tourelle manque | moyen | réutiliser | `pane` à la lucarne du toit | non | fait en partie : une lucarne du toit et l'étage de la tour sont éclairés ; la tourelle à flèche, qui porte le feu, manque |
 
 ## Les places
@@ -267,9 +283,9 @@ Recopié dans `referentiel/lignes/strasbourg-mulhouse/decor.json`, importé par 
 
 ```json
 "dressing": {
-  "18 parcelle de vigne 1, au loin à gauche — vu": {"kind": "vineslope", "size": 2.8, "rows": 62, "line": [[-86, -84], [-66, -78], [-54, -108], [-44, -120], [-40, -50], [-52, -36], [-60, -20], [-78, -6]]},
-  "18 parcelle de vigne 2, derrière le village — vu": {"kind": "vineslope", "size": 2.8, "rows": 80, "line": [[-40, -138], [-10, -115], [16, -79], [40, -71], [55, -60], [53, -40], [38, -27], [-36, -27], [-38, -44]]},
-  "18 parcelle de vigne 3, à droite — vu": {"kind": "vineslope", "size": 2.8, "rows": 150, "line": [[40, -24], [54, -37], [62, -40], [96, -50], [108, -2], [72, 44], [52, 44], [47, 16], [42, -6]]},
+  "18 parcelle de vigne 1, au loin à gauche — vu": {"kind": "vineslope", "size": 2.8, "rows": 1, "line": [[-86, -84], [-66, -78], [-54, -108], [-44, -120], [-40, -50], [-52, -36], [-60, -20], [-78, -6]]},
+  "18 parcelle de vigne 2, derrière le village — vu": {"kind": "vineslope", "size": 3.2, "rows": 28, "line": [[-40, -138], [-10, -115], [16, -79], [40, -71], [55, -60], [53, -40], [38, -27], [-36, -27], [-38, -44]]},
+  "18 parcelle de vigne 3, à droite — vu": {"kind": "vineslope", "size": 2.8, "rows": 150, "line": [[35, -21], [54, -37], [62, -40], [96, -50], [108, -2], [72, 44], [48, 44], [45, 14], [38, -2], [36, -12]]},
   "18 parcelle de vigne 4, devant, à gauche — vu": {"kind": "vineslope", "size": 3.2, "rows": 62, "line": [[-78, 9], [-62, -4], [-46, 2], [-38, 12], [-30, 24], [-20, 33], [-8, 38], [0, 40], [4, 46], [-78, 46]]},
   "18 parcelle de vigne 5, devant, à droite — vu": {"kind": "vineslope", "size": 3.2, "rows": 118, "line": [[7, 46], [10, 40], [22, 37], [34, 30], [42, 20], [44, 14], [43.6, 46]]},
   "8 cour pavée de l’auberge — vu": {"kind": "yard", "line": [[-14.2, 17.4], [-13.2, 20], [-4.2, 25], [2.1, 28.2], [4.4, 25.4], [5.1, 24], [6.2, 21], [4.6, 17.6], [2.1, 22.7], [-13, 12.9]]},
@@ -321,7 +337,11 @@ Recopié dans `referentiel/lignes/strasbourg-mulhouse/decor.json`, importé par 
   "18 rang du bas, à gauche, 5 — vu": {"kind": "vinerow", "size": 1.5, "line": [[-50.4, 3.8], [-43.9, 7.2], [-40.3, 12.9], [-33.6, 18.7], [-28.3, 22.9], [-22.9, 27.6], [-17.7, 30.6]]},
   "18 rang du bas, à gauche, 6 — vu": {"kind": "vinerow", "size": 1.5, "line": [[-51.3, 5.4], [-45.2, 8.6], [-41.7, 14.2], [-34.8, 20.2], [-29.5, 24.3], [-24, 29.1], [-18.7, 32.2]]},
   "18 rang du bas, à gauche, 7 — vu": {"kind": "vinerow", "size": 1.5, "line": [[-52.2, 7.1], [-46.4, 10], [-43.1, 15.4], [-36, 21.6], [-30.7, 25.8], [-25.1, 30.6]]},
-  "18 allée de terre entre les rangs, à gauche — vu": {"kind": "path", "size": 1.6, "line": [[-48.6, 0.7], [-41.6, 4.5], [-37.6, 10.6], [-31.4, 16], [-26, 20.2], [-20.8, 24.8], [-15.9, 27.6], [-11.1, 30.5]]},
+  "18 terre nue sous les vignes, en bas à gauche — vu": {"kind": "dug", "size": 1.5, "line": [[-46, -3], [-38, 1.2], [-33.6, 7.2], [-28, 11.4], [-22.6, 15.6], [-17.6, 19.8], [-13.2, 22.4], [-8.4, 25.4], [-3, 28.4], [4, 31], [4, 46], [-46, 46]]},
+  "18 terre nue sous les vignes, sur la terrasse — vu": {"kind": "dug", "size": 0.8, "line": [[-42, -4], [-31, 3.6], [-28, 6.4], [-22, 6.2], [-20, 3.4], [-25, 1], [-30, -1.4], [-32, -8], [-36, -15], [-44, -15]]},
+  "18 terre nue sous les vignes, à droite de l’escalier — vu": {"kind": "dug", "size": 1, "line": [[10, 20.4], [13.7, 20.7], [19.2, 18.3], [24.1, 14.5], [28, 11.4], [30, 8.6], [27.4, 8.4], [21.6, 11], [14.5, 14], [10.5, 16.5]]},
+  "18 terre nue sous les vignes, en bas à droite — vu": {"kind": "dug", "size": 1.5, "line": [[9, 26], [13.7, 23.4], [19.6, 21], [25, 17.4], [30.6, 12], [34, 4], [46, 4], [46, 46], [9, 46]]},
+  "18 terre nue sous les vignes, à droite de la tour — vu": {"kind": "dug", "size": 1.5, "line": [[27, -10], [34, -22], [46, -22], [46, 4], [34, 4], [29.6, 8], [28.4, 3]]},
   "18 rang du bas, à droite, 1 — vu": {"kind": "vinerow", "size": 1.5, "line": [[10.2, 27.2], [16.5, 24], [24.1, 20.2], [30.4, 16], [34, 11], [36, 5]]},
   "18 rang du bas, à droite, 2 — vu": {"kind": "vinerow", "size": 1.5, "line": [[11.1, 29], [17.4, 25.8], [25.1, 21.9], [31.8, 17.5], [35.8, 11.9], [37.9, 5.6]]},
   "18 rang du bas, à droite, 3 — vu": {"kind": "vinerow", "size": 1.5, "line": [[12, 30.8], [18.3, 27.6], [26.1, 23.7], [33.1, 18.9], [37.6, 12.8], [39.8, 6.3]]},
@@ -336,32 +356,34 @@ Recopié dans `referentiel/lignes/strasbourg-mulhouse/decor.json`, importé par 
   "18 rang de la pente, à droite, 2 — vu": {"kind": "vinerow", "size": 1.5, "line": [[39.1, -21.9], [37.4, -9.3], [34.6, 3.9]]},
   "18 rang de la pente, à droite, 3 — vu": {"kind": "vinerow", "size": 1.5, "line": [[34.9, -10.6], [31.1, 3.2], [32.5, 7.2]]},
   "18 rang de la pente, à droite, 4 — vu": {"kind": "vinerow", "size": 1.5, "line": [[50.9, -43.8], [52.5, -33.2], [54.1, -25.5]]},
-  "14 cyprès — vu": {"kind": "yew", "spots": [[-13.8, 16.4, 2.8], [5.7, 13.3, 3.3], [-7.1, 5.3, 2.5], [11.3, 5.6, 3.7], [13.9, 5.7, 2.5], [-19.9, 2.3, 3.1], [-13.4, 1, 2.8], [-39.8, -22.7, 5.3]]},
-  "15 arbre doré de la place — vu": {"kind": "goldenTree", "spots": [[8.8, 0, 3.2]]},
+  "14 cyprès — vu": {"kind": "yew", "spots": [[-13.8, 16.4, 2.8], [5.7, 13.3, 3.3], [-7.1, 5.3, 2.5], [11.3, 5.6, 3.7], [13.9, 5.7, 2.5], [-19.9, 2.3, 3.1], [-13.4, 1, 2.8], [-39.8, -22.7, 5.3], [13.2, 4.4, 1.9], [7.8, 12.3, 2.3], [-8.6, 5.4, 1.6], [-45.4, -24.6, 3.7]]},
+  "15 arbre doré de la place — vu": {"kind": "amberTree", "spots": [[8.8, 0, 3.2], [15.9, 5.8, 3]]},
   "15 arbre pourpre — vu": {"kind": "copperTree", "spots": [[-8.2, -24.2, 7.4]]},
-  "15 arbres ronds — vu": {"kind": "oak", "spots": [[-52.4, -54.1, 5.5], [15.9, 5.8, 3], [21.8, 6.7, 4.5], [8.8, 12.3, 2.5], [6.7, 24.9, 1.8]]},
+  "15 arbres ronds — vu": {"kind": "oak", "spots": [[-52.4, -54.1, 5.5], [21.8, 6.7, 4.5], [8.8, 12.3, 2.5], [6.7, 24.9, 1.8]]},
   "15 buissons — vu": {"kind": "copse", "spots": [[-17.7, 18.5, 2.6], [-20, 7.5, 2.3], [10.6, 22.6, 2.1], [8.2, 22.9, 1.5], [-17.5, -2.2, 1.8], [6.3, 18.7, 1.3], [-4.4, -10.9, 2.1], [5.4, -10.9, 2.4], [24.8, 5.9, 1.3], [24.9, 15.3, 1.5], [6.1, 25.7, 1.9], [-13.9, 8, 1.4], [24.9, 6.2, 1.5], [28, 5, 1.5], [29.6, 5.4, 1.3], [27, 6.7, 1.2], [29.1, 8.9, 1.1]]},
-  "15 fleurs au pied de l’auberge — vu": {"kind": "copse", "spots": [[-12.3, 16.7, 1], [-10.8, 17.8, 1.1], [-9.2, 18.8, 0.9], [-8, 19.7, 1.1], [-7, 20.3, 0.8]]},
+  "15 fleurs au pied de l’auberge — vu": {"kind": "copse", "spots": [[-12.3, 16.7, 0.8], [-10.8, 17.8, 0.8], [-9.2, 18.8, 0.7], [-8, 19.7, 0.8]]},
   "15 massifs au pied des murs et des maisons — vu": {"kind": "copse", "spots": [[9.5, 6.7, 1.5], [10.3, 6.2, 1.2], [-0.7, 2, 1.4], [18.5, 7.1, 1.1], [19.2, 7.2, 1.2], [-13, 16.1, 1.1], [-11.5, 17.3, 1.2], [-10, 18.2, 1], [-8.6, 19.3, 1.2], [-7.5, 20.1, 1], [-3.8, -7.1, 1.2], [-2.4, -5.9, 1], [-1.3, -5, 0.9], [-9.3, 0.9, 0.9], [-9.7, -13.8, 1], [7, -19.9, 1.4], [8.8, -24.2, 1.2], [12.7, -8.9, 0.9], [25.9, -14.4, 1], [28.2, -20, 1.2], [4.1, 2.6, 1], [10.1, 3.6, 0.9], [7.6, 12.7, 1.4], [8.3, 13.8, 1.6], [9.6, 11.8, 1.3], [6.5, 13.7, 1.2], [7.6, 12.3, 1.3], [5.5, 18.7, 1.4], [6.4, 18.1, 1.1], [-15.4, 8.4, 1.3], [-14.4, 8.2, 1.1], [-13.4, 7.9, 1], [-11, 2.2, 1], [-9.9, 1.5, 1.2], [-20.2, 8.4, 1.4], [-19.2, 7.5, 1.2], [-20, 11.1, 1.1], [19.9, 6.9, 1.2], [20.7, 7, 1], [21.6, 6.5, 1.3], [16, 9.5, 1], [22.4, 6.9, 1.2], [23.3, 6.5, 1.2], [10.3, 21.8, 1.2], [13.5, 21.2, 1.1], [8.3, 24.9, 1], [17.1, 19.8, 1], [21.9, 17, 1.1], [6.4, 23.9, 1.6], [7.4, 22.6, 1.4], [5.5, 25.3, 1.3], [7.6, 23.6, 1.2], [-17.3, 17.5, 1.2], [-20.2, 15.2, 1.5], [-17.1, 11.7, 1]]},
   "15 vigne vierge des murs 1 — vu": {"kind": "vine", "size": 2.8, "turn": -46, "at": [-0.1, 2.8]},
   "15 vigne vierge des murs 2 — vu": {"kind": "vine", "size": 2, "turn": -46, "at": [-1.5, 1]},
-  "19 sapins isolés devant la forêt — vu, places supposées": {"kind": "fir", "spots": [[46.2, -33.6, 8.4], [49.7, -31.1, 10.1], [52.6, -25.5, 8.5], [-29.9, -114.3, 9.9], [-59.2, -166.1, 12.1]]},
+  "15 vigne vierge des murs 3 — vu": {"kind": "vine", "size": 2, "turn": -39, "at": [10.9, 5.8]},
+  "15 vigne vierge des murs 4 — vu": {"kind": "vine", "size": 1.9, "turn": -32, "at": [-15.9, -0.8]},
+  "19 sapins isolés devant la forêt — vu, places supposées": {"kind": "fir", "spots": [[46.2, -33.6, 8.4], [49.7, -31.1, 10.1], [52.6, -25.5, 8.5], [-29.9, -114.3, 9.9], [-56.7, -156.7, 11.6]]},
   "16 table et bancs — vu": {"kind": "trestle", "turn": -33, "at": [-2.4, 23.4], "spots": [[0, 0, 2.4]]},
   "16 table de la place — vu": {"kind": "trestle", "turn": -30, "at": [7.3, 4.6], "spots": [[0, 0, 2.2]]},
-  "17 bacs — vu": {"kind": "tub", "spots": [[4.2, 22, 0.9], [0, 24.1, 0.6], [-4.2, 23.6, 0.5], [-7.6, 20.4, 0.6], [-1.7, 2, 0.8], [2.7, 5.5, 0.8], [7.6, 8.8, 0.9], [-29.4, -5.9, 0.8], [-22.7, -1.9, 0.8], [-13.8, 3.7, 0.9], [10.9, 9.4, 0.7], [15.1, 10.6, 0.8], [2.8, -5, 0.7]]},
-  "13 rochers sous la tour — vu": {"kind": "rock", "spots": [[26.6, 5.2, 0.8], [30.1, 5.4, 0.7]]},
-  "19 forêt du coteau, rang 1 — vu": {"kind": "firs", "size": 18, "line": [[-46.7, -202.3, 39.9], [-21.3, -202.3, 44.8], [4.1, -202.3, 46], [29.5, -202.3, 43.7], [54.9, -202.3, 38.7], [80.3, -202.3, 33.5], [105.7, -202.3, 29.4], [131.1, -202.3, 25.6], [156.5, -202.3, 28.3], [181.9, -202.3, 36.5]]},
-  "19 forêt du coteau, rang 2 — vu": {"kind": "firs", "size": 18, "line": [[-65.5, -224.3, 38.9], [-39.2, -224.3, 46.8], [-12.9, -224.3, 49.7], [13.4, -224.3, 49.7], [39.7, -224.3, 46.6], [66, -224.3, 40.9], [92.3, -224.3, 35.8], [118.6, -224.3, 31.2], [144.9, -224.3, 30.8], [171.2, -224.3, 38.2], [197.5, -224.3, 48.1]]},
-  "19 forêt du coteau, rang 3 — vu": {"kind": "firs", "size": 18, "line": [[-81.8, -248.3, 43.5], [-52.2, -248.3, 50.2], [-22.6, -248.3, 56.7], [7.1, -248.3, 58], [36.7, -248.3, 54.3], [66.3, -248.3, 46.2], [96, -248.3, 40.1], [125.6, -248.3, 45.5], [155.2, -248.3, 51.1], [184.9, -248.3, 55.6], [214.5, -248.3, 60.2]]},
-  "19 forêt du coteau, rang 4 — vu": {"kind": "firs", "size": 18, "line": [[-98.2, -276.3, 49.1], [-64.9, -276.3, 54.2], [-31.7, -276.3, 61.8], [1.6, -276.3, 65.1], [34.8, -276.3, 68.9], [68.1, -276.3, 63.1], [101.3, -276.3, 54.6], [134.6, -276.3, 56], [167.8, -276.3, 66.5], [201.1, -276.3, 67.5], [234.3, -276.3, 70.7]]},
-  "19 forêt du coteau, rang 5 — vu": {"kind": "firs", "size": 18, "line": [[-121.2, -310.3, 57.1], [-86.7, -310.3, 60.6], [-52.2, -310.3, 65.9], [-17.7, -310.3, 72.6], [16.8, -310.3, 80.4], [51.4, -310.3, 73.8], [85.9, -310.3, 66.3], [120.4, -310.3, 65.4], [154.9, -310.3, 75.8], [189.4, -310.3, 82.5], [223.9, -310.3, 85.6], [258.4, -310.3, 88.4]]},
-  "19 forêt du coteau, rang 6 — vu": {"kind": "firs", "size": 18, "line": [[-144.6, -348.3, 61.6], [-105.5, -348.3, 64.6], [-66.4, -348.3, 72.8], [-27.3, -348.3, 80.4], [11.8, -348.3, 91.8], [50.9, -348.3, 85.6], [89.9, -348.3, 78.5], [129, -348.3, 79.9], [168.1, -348.3, 90.2], [207.2, -348.3, 96.5], [246.3, -348.3, 98.9], [285.4, -348.3, 100.8]]},
-  "19 forêt du coteau, rang 7 — vu": {"kind": "firs", "size": 18, "line": [[-146.6, -386.3, 65.4], [-104.9, -386.3, 74.4], [-63.2, -386.3, 83.1], [-21.5, -386.3, 91.5], [20.3, -386.3, 104.7], [62, -386.3, 97.8], [103.7, -386.3, 93.2], [145.4, -386.3, 93.3], [187.2, -386.3, 106.4], [228.9, -386.3, 109.1], [270.6, -386.3, 110.9], [312.3, -386.3, 111.5]]},
-  "19 forêt du coteau, rang 8 — vu": {"kind": "firs", "size": 18, "line": [[-142.4, -424.3, 74.4], [-94.2, -424.3, 86.7], [-46.1, -424.3, 97.6], [2.1, -424.3, 107.3], [50.3, -424.3, 115.6], [98.4, -424.3, 108.8], [146.6, -424.3, 108.7], [194.8, -424.3, 119.2], [242.9, -424.3, 121.5], [291.1, -424.3, 120.5], [339.3, -424.3, 120.4]]},
-  "19 forêt du coteau, rang 9 — vu": {"kind": "firs", "size": 18, "line": [[-130.7, -461.3, 85.3], [-81.1, -461.3, 99.2], [-31.5, -461.3, 111.8], [18.2, -461.3, 119.4], [67.8, -461.3, 130.5], [117.4, -461.3, 121.8], [167, -461.3, 125.4], [216.6, -461.3, 131.3], [266.3, -461.3, 131], [315.9, -461.3, 130.9], [365.5, -461.3, 125.3]]},
-  "19 forêt du coteau, rang 10 — vu": {"kind": "firs", "size": 18, "line": [[-110.4, -496.3, 99.5], [-58.6, -496.3, 114.2], [-6.7, -496.3, 133.8], [45.1, -496.3, 140.6], [97, -496.3, 141.9], [148.8, -496.3, 137.6], [200.7, -496.3, 141.3], [252.6, -496.3, 141.7], [304.4, -496.3, 139.1], [356.3, -496.3, 128.9]]},
-  "19 forêt du coteau, rang 11 — vu": {"kind": "firs", "size": 18, "line": [[-60.6, -531.3, 119.9], [-5.2, -531.3, 133.7], [50.2, -531.3, 150.7], [105.6, -531.3, 156.1], [161, -531.3, 153], [216.4, -531.3, 152.8], [271.8, -531.3, 147.2], [327.2, -531.3, 135.4]]},
-  "19 forêt du coteau, rang 12 — vu": {"kind": "firs", "size": 18, "line": [[-4, -568.3, 137.9], [55.4, -568.3, 161.4], [114.8, -568.3, 171.6], [174.1, -568.3, 164.6], [233.5, -568.3, 160.4], [292.9, -568.3, 147.3]]},
+  "17 bacs — vu": {"kind": "tub", "spots": [[4.2, 22, 0.9], [0, 24.1, 0.6], [-4.2, 23.6, 0.5], [-7.6, 20.4, 0.6], [-1.7, 2, 0.8], [2.7, 5.5, 0.8], [7.6, 8.8, 0.9], [-29.4, -5.9, 0.8], [-22.7, -1.9, 0.8], [-13.8, 3.7, 0.9], [10.9, 9.4, 0.7], [15.1, 10.6, 0.8], [2.8, -5, 0.7], [-12.5, 17.2, 0.8], [-11.2, 18.1, 0.7], [-9.6, 19.1, 0.8], [-8.3, 19.8, 0.8], [-6.9, 20.7, 0.8], [-3.3, -7.1, 0.6], [22.9, -10.9, 0.6], [23.8, -9.7, 0.7], [-4.7, 1, 0.6], [4.6, 6.5, 0.6]]},
+  "13 rochers sous la tour — vu": {"kind": "rock", "spots": [[25.1, 6, 1], [26.6, 5.2, 1], [28, 4.8, 1.05], [29.2, 4.9, 1], [30, 5.6, 1], [30.3, 7.3, 0.8], [24.4, 6.5, 0.8]]},
+  "19 forêt du coteau, rang 1 — vu": {"kind": "firs", "size": 18, "line": [[-46.7, -202.3, 36.1], [-21.3, -202.3, 38.6], [4.1, -202.3, 39.7], [29.5, -202.3, 39.8], [54.9, -202.3, 39.8], [80.3, -202.3, 34.4], [105.7, -202.3, 29.4], [131.1, -202.3, 24.4], [156.5, -202.3, 21.4], [181.9, -202.3, 20.6]]},
+  "19 forêt du coteau, rang 2 — vu": {"kind": "firs", "size": 18, "line": [[-66.4, -228.3, 39.1], [-39.7, -228.3, 41.5], [-13.1, -228.3, 43.5], [13.6, -228.3, 44.2], [40.3, -228.3, 44.9], [67, -228.3, 44.4], [93.6, -228.3, 36.2], [120.3, -228.3, 31.7], [147, -228.3, 26.4], [173.6, -228.3, 21.6], [200.3, -228.3, 22.8]]},
+  "19 forêt du coteau, rang 3 — vu": {"kind": "firs", "size": 18, "line": [[-84.5, -258.3, 46.8], [-53.9, -258.3, 49.1], [-23.3, -258.3, 52], [7.3, -258.3, 53.4], [37.9, -258.3, 54.2], [68.5, -258.3, 61.3], [99.1, -258.3, 40.7], [129.7, -258.3, 48.8], [160.4, -258.3, 42.3], [191, -258.3, 30.8], [221.6, -258.3, 31.6]]},
+  "19 forêt du coteau, rang 4 — vu": {"kind": "firs", "size": 18, "line": [[-102.7, -291.3, 50.3], [-67.9, -291.3, 51.9], [-33.1, -291.3, 57.9], [1.6, -291.3, 60.4], [36.4, -291.3, 68.9], [71.2, -291.3, 69], [105.9, -291.3, 51.9], [140.7, -291.3, 62.5], [175.4, -291.3, 50], [210.2, -291.3, 41.2], [245, -291.3, 41.5]]},
+  "19 forêt du coteau, rang 5 — vu": {"kind": "firs", "size": 18, "line": [[-127.9, -330.3, 49.6], [-91.5, -330.3, 60], [-55.1, -330.3, 63.9], [-18.7, -330.3, 67.8], [17.7, -330.3, 77], [54.2, -330.3, 78], [90.6, -330.3, 73.6], [127, -330.3, 74.2], [163.4, -330.3, 68.2], [199.8, -330.3, 57.2], [236.2, -330.3, 47.2], [272.6, -330.3, 46.7]]},
+  "19 forêt du coteau, rang 6 — vu": {"kind": "firs", "size": 18, "line": [[-149.5, -372.3, 56.7], [-108.4, -372.3, 67.1], [-67.3, -372.3, 70.9], [-26.2, -372.3, 75.5], [14.8, -372.3, 86.1], [55.9, -372.3, 89], [97, -372.3, 94.5], [138.1, -372.3, 88.2], [179.2, -372.3, 78.4], [220.2, -372.3, 66.5], [261.3, -372.3, 53.1], [302.4, -372.3, 52.1]]},
+  "19 forêt du coteau, rang 7 — vu": {"kind": "firs", "size": 18, "line": [[-169.1, -416.3, 60.9], [-123.8, -416.3, 74.3], [-78.5, -416.3, 79.3], [-33.1, -416.3, 83.7], [12.2, -416.3, 87.9], [57.5, -416.3, 97.6], [102.8, -416.3, 101.9], [148.2, -416.3, 99], [193.5, -416.3, 90.5], [238.8, -416.3, 76.7], [284.1, -416.3, 60.5], [329.4, -416.3, 57.3]]},
+  "19 forêt de la crête, rang 1 — vu": {"kind": "firs", "size": 19, "line": [[-92.3, -406.3, 75.9], [-58.2, -426.3, 83.5], [-20.4, -436.3, 89.6], [19.7, -466.3, 106.6], [64.6, -496.3, 115.3], [110.3, -506.3, 120], [157.6, -516.3, 123.1], [192.3, -486.3, 112.3], [222.2, -456.3, 96], [247.3, -426.3, 77.5], [267.7, -396.3, 58.3]]},
+  "19 forêt de la crête, rang 2 — vu": {"kind": "firs", "size": 19, "line": [[-126.1, -396.3, 68.4], [-100.4, -446.3, 83], [-63, -466.3, 90.6], [-22.1, -476.3, 97], [21.2, -506.3, 115.2], [69.2, -536.3, 124.3], [118.1, -546.3, 129.2], [168.6, -556.3, 132.8], [206.5, -526.3, 122.4], [239.6, -496.3, 105.7], [267.9, -466.3, 85.3], [291.5, -436.3, 65.1], [303.5, -396.3, 54.5]]},
+  "19 forêt de la crête, rang 3 — vu": {"kind": "firs", "size": 19, "line": [[-147.1, -376.3, 57.8], [-134.5, -426.3, 72.6], [-106.4, -476.3, 88], [-66.7, -496.3, 95.6], [-23.4, -506.3, 102.1], [22.3, -536.3, 121.3], [72.7, -566.3, 130.9], [124, -576.3, 135.5], [176.9, -586.3, 139], [217.2, -556.3, 128.9], [252.6, -526.3, 111.9], [283.3, -496.3, 91.6], [309.3, -466.3, 70.1], [323.7, -426.3, 58.5], [331.3, -396.3, 55.8]]},
+  "19 feuillus à la lisière — vu": {"kind": "clump", "spots": [[-92.9, -252, 13.4], [-52.8, -155.9, 11.6], [-44.3, -154.3, 8.8], [-28.7, -135.5, 10.4], [-19.6, -127.2, 8.5], [-9.5, -115.3, 9.9], [-2.9, -113.7, 8.4], [9.6, -84.9, 8.8], [17.1, -87.6, 7.2], [23.3, -84, 7.8], [29.8, -75.9, 7.3], [36.8, -76.6, 7.7], [43.8, -77.3, 7.9]]},
+  "19 rochers à la lisière — vu": {"kind": "rock", "spots": [[-39.2, -154.4, 2.2], [1.5, -129, 2.6], [6.2, -123.2, 1.8]]},
   "21 fenêtres de l’auberge, rez-de-chaussée — vu": {"kind": "pane", "size": 0.6, "spots": [[-6.37, 2.6, 1.03], [-4.37, 2.55, 0.99], [-2.55, 2.57, 1.03], [-0.86, 2.56, 1.07], [3.35, 2.58, 1.06], [4.73, 2.57, 1.05], [6.09, 2.56, 1.02], [7.92, 2.62, 1.08]], "on": 0},
   "21 lucarnes de l’auberge — vu": {"kind": "pane", "size": 0.6, "spots": [[-3.26, 2.33, 5.91], [2.1, 2.33, 5.92], [3.94, 2.32, 5.94], [5.65, 2.31, 5.9], [7.29, 2.3, 5.92]], "on": 0},
   "21 fenêtres du pignon de l’auberge — vu": {"kind": "pane", "size": 0.8, "turn": 90, "spots": [[-0.26, 9.6, 5.8], [0.62, 9.61, 5.75], [-0.8, 9.59, 4.05], [1.36, 9.63, 4.06], [-0.81, 9.58, 2.72], [1.4, 9.62, 2.74], [-0.82, 9.35, 0.89], [1.45, 9.36, 0.77]], "on": 0},
@@ -392,7 +414,7 @@ Recopié dans `referentiel/lignes/strasbourg-mulhouse/decor.json`, importé par 
   "22 lampe de la cave 5 — vu": {"kind": "bulbs", "size": 0.07, "spots": [[0, 1.5, 1.7]], "on": 11},
   "22 lueur au sol de la cave 5 — vu": {"kind": "spill", "size": 2.6, "at": [0, 3], "on": 11},
   "23 lanternes des murs et des escaliers — vu": {"kind": "lantern", "spots": [[1.4, 25.9, 0.8], [2.7, 23.6, 0.7], [3.6, 21.1, 0.7], [4.3, 20.4, 0.7], [8.1, 14.2, 0.7], [11.1, 19.1, 0.7], [10.9, 13.9, 0.8], [2.4, 0.4, 0.8], [17.8, 0.9, 0.8], [17.8, 5.3, 0.7], [-12.2, 17.7, 0.7], [-22.8, 4.9, 0.7], [-18.1, 9.3, 0.7], [9.8, 4.1, 0.7], [25.1, 2.8, 0.7]]},
-  "23 lampes des rangs de vigne — vu": {"kind": "lamp", "spots": [[-23.9, 9.6, 0.7], [-10.6, 23.8, 0.7], [-45.1, -24.3, 0.7], [-55.9, -36.3, 0.7], [15.5, 18.4, 0.7], [24.7, 16.5, 0.7], [30.4, 11.7, 0.7], [13, 23.5, 0.7], [-8.3, 25, 0.7], [39.4, -22.2, 0.7], [32.2, 0.6, 0.7], [20.5, 9.7, 0.7]]}
+  "23 lampes des rangs de vigne — vu": {"kind": "lamp", "spots": [[-23.9, 9.6, 0.7], [-10.6, 23.8, 0.7], [-45.1, -24.3, 0.7], [-55.9, -36.3, 0.7], [15.5, 18.4, 0.7], [24.7, 16.5, 0.7], [30.4, 11.7, 0.7], [13, 23.5, 0.7], [-8.3, 25, 0.7], [39.4, -22.2, 0.7], [32.2, 0.6, 0.7], [20.5, 9.7, 0.7], [-26.1, 10.2, 0.6], [-13.6, 24.3, 0.6], [-21.7, 23.5, 0.6], [17.8, 16.7, 0.6], [22.3, 13, 0.6], [23.5, 18.7, 0.6], [15.6, 22.5, 0.6], [41, -8.7, 0.6]]}
 }
 ```
 
@@ -400,12 +422,16 @@ Recopié dans `referentiel/lignes/strasbourg-mulhouse/decor.json`, importé par 
 
 | Genre | Ce que c'est | Pourquoi pas un genre existant | Triangles |
 |---|---|---|---|
-| `sandstone` | mur de grès en petits blocs taillés, en assises irrégulières à joints rompus, sous un couronnement épais ; il retient ce qui est à gauche de sa ligne | `wall` fait de gros moellons de toutes les couleurs, sans assises | 2 par bloc |
+| `sandstone` | mur de grès en blocs taillés inégaux, un sur cinq haut de deux assises, joints rompus, sous un couronnement épais ; il retient ce qui est à gauche de sa ligne | `wall` fait de gros moellons de toutes les couleurs, sans assises | 2 par bloc |
 | `steps` | volée de marches égales entre deux murets rampants, aux hauteurs dites par sa ligne | `stairs` suit le sol au hasard et mêle ses pierres | 12 par marche |
-| `vinerow` | rang de vigne continu : troncs, feuilles d'un pied qui touchent celles du suivant, pied sombre et pointes dorées (foliage cards) | `vineyard` plante des pieds séparés : des tirets, de loin | 18 par pied |
+| `vinerow` | rang de vieux pieds séparés : tronc nu, petite tête ronde de cinq cartes, un vide avant le suivant (foliage cards) | `vineyard` plante des touffes sans tronc visible | 16 par pied |
+| `dug` | terre nue entre les rangs : recolore le sol fin dans son contour, avec la couleur `track` | `yard` et `path` ajoutent des triangles | 0 |
+| `amberTree` | petit arbre doré | `goldenTree` reste vert à l'ombre | 208 |
 | `vineslope` | les mêmes rangs sur tout un coteau, en bandes de deux cartes adossées ; un rang sur deux n'est dessiné que de près (level of detail) | `vines` coûte plus et se lit moins | 4 par 3 m |
-| `firs` | rangs de sapins sur un versant lointain, deux cartes croisées et un cœur ; dessinés à moins de 200 m du village | le moteur ne dessine plus les arbres un à un à 250 m de l'œil | 7 par sapin |
+| `firs` | rangs de sapins sur un versant lointain, deux cartes croisées qui se resserrent vers la cime et un cœur ; un arbre sur six est un feuillu doré ; dessinés à moins de 200 m du village | le moteur ne dessine plus les arbres un à un à 250 m de l'œil | 7 par sapin, 12 par feuillu |
 | `trestle`, `tub`, `copperTree` | longue table et ses deux bancs ; bac de chêne fleuri ; arbre au feuillage de cuivre | `table` est ronde, `pot` en terre cuite, aucun arbre pourpre | 132, 76, 192 |
+
+La culture `VIT` (`build/crops.ts`) est `VIG` sur terre nue ; aucun autre village ne s'en sert.
 
 Deux réglages facultatifs, sans effet sur les autres villages : `palette.setts` (les deux tons des pavés) et `light.embers` (à quel point ce qui est sombre et tout près d'une lampe luit : à 0,75, le bois des galeries devenait une bande jaune).
 
@@ -413,8 +439,8 @@ Deux réglages facultatifs, sans effet sur les autres villages : `palette.setts`
 
 ```ts
   vosges: {
-    palette: { earth: '#8a6448', track: '#b08a62', stone: ['#80564a', '#ceaa96'], tile: '#a65a35', shutter: '#6a4028', door: '#5f3c24', planks: '#854e2d', rock: ['#554438', '#8e7a68'], leaf: ['#2c3416', '#8e8c3e'], grass: '#575a2a', verge: '#4c5126', sheer: 6, setts: ['#80594a', '#c09a80'] },
-    light: { ...LIGHT, moon: { pieces: [1.7, 3.6, 7], plants: [3.2, 3.8, 4.8], soil: [3.4, 4.4, 6.2] }, walls: 0.75, grey: 0.5, embers: 0.12, lamp: '#ff9436', woods: [0.8, 0.56, 0.34], reach: [700, 1800] },
+    palette: { earth: '#8a6448', track: '#ac8e6e', stone: ['#80564a', '#ceaa96'], tile: '#a65a35', shutter: '#6a4028', door: '#5f3c24', planks: '#854e2d', rock: ['#5a4840', '#a68c7e'], leaf: ['#3c491c', '#a6a644'], grass: '#6f7a36', verge: '#6c7a34', sheer: 6, setts: ['#80594a', '#c09a80'] },
+    light: { ...LIGHT, moon: { pieces: [1.6, 3.3, 6.2], plants: [1.9, 2.5, 4], soil: [3, 4, 6] }, walls: 0.75, grey: 0.5, embers: 0.12, lamp: '#ff9436', woods: [1.06, 0.76, 0.47], reach: [700, 1800] },
     few: true,
     pieces: {
       auberge: { file: 'village-vosges-auberge.glb', most: 8000, rubble: 0, lamps: [[-7.2, 4.2, 3.8, 2.4], [-2.4, 4.2, 3.8, 2.4], [2.4, 4.2, 3.8, 2.4], [7.2, 4.2, 3.8, 2.4], [-6.4, 1.9, 3.8, 1.7], [-2.2, 1.9, 3.8, 1.7], [1.4, 1.7, 3.8, 1.7], [5.4, 1.9, 3.8, 1.7]] },
@@ -443,23 +469,24 @@ ledge: { at: [2.2, 6.83, 0], way: 90, rise: 0.6 } // `tour`, dans build/styles.t
 
 ## Le budget
 
-Limites : 450 000 triangles et 150 appels par vue, vue tournée et vol libre compris. Compté le 2026-12-30, village posé, sur le plan final (`outils/budget-vues.mjs`, `outils/budget-villages.mjs`).
+Limites : 450 000 triangles et 150 appels par vue, vue tournée et vol libre compris. Compté le 2026-12-30, après la reprise par un œil neuf (`outils/budget-vues.mjs`, `outils/budget-villages.mjs`).
 
 | Compte | Triangles au plus | Appels au plus | Vues de trop |
 |---|---|---|---|
-| Le long de la voie, km 77,4 à 80, tous les 100 m, cinq écrans | 335 899 (km 77,8) | 123 | 0 |
-| Le même, vue tournée, trois écrans | 380 822 (km 77,8) | 133 | 0 |
-| Vol libre autour du village, 2 989 872 vues, à 3 et 8 m de haut | **446 672** | **135** | 0 |
+| Le long de la voie, km 77,4 à 80, tous les 100 m, cinq écrans | 303 121 (km 77,8) | 123 | 0 |
+| Le même, vue tournée, trois écrans | 361 457 (km 78,4) | 132 | 0 |
+| Vol libre autour du village, 2 989 872 vues, à 3 et 8 m de haut | **444 717** | **135** | 0 |
 
-- **Poids du village** : 115 035 triangles, contre 97 293 au plan : bâtiments 42 780, petites pierres, vignes proches et sapins lointains 40 554, terre et pavés 9 373, sol fin 7 770, vignes au loin 7 030, lumières 4 510, arbres 3 018. Le dépassement est dans ce qui ne se dessine qu'à moins de 200 m ; aucune vue ne passe la limite.
-- **Marge** : 3 328 triangles en vol libre. Tout ajout remplace quelque chose.
-- **La vue la plus lourde** est prise à 100 m derrière le village, au-dessus des vignes, vers la place et la plaine. Un premier compte, dans la forêt ajoutée, donnait 474 522 : le bois a été réduit à ce que la photo montre, et les blocs des murs, les pieds de vigne et les sapins lointains sont un peu plus espacés.
+- **Poids du village** : 115 168 triangles : bâtiments 42 780, petites pierres, vignes proches et sapins lointains 39 756, terre et pavés 9 080, sol fin 8 359, vignes au loin et fourrés 7 024, lumières 4 755, arbres 3 414.
+- **Marge** : 5 283 triangles en vol libre. Tout ajout remplace quelque chose.
+- **La vue la plus lourde** est prise à 190 m derrière le village, au-dessus des vignes, vers la place et la plaine.
+- **Ce qui a payé la reprise** : 16 triangles par pied de vigne au lieu de 18, des pierres de mur plus grandes, dix rangs de sapins au lieu de douze, une terre nue qui ne coûte rien. Le long de la voie, la colline rabotée allège aussi la vue.
 - **Si la place manque** : `thin` à 0,4 d'abord, puis moins d'arbres dans le bois du haut, puis des `vineslope` plus espacés.
 
 ## Ce qui n'est pas vérifié
 
 - Un vrai téléphone : fluidité et mémoire.
-- Une comparaison par un agent qui ne l'a pas construit.
+- La colline rabotée, vue de très loin (plus de 2 km) : la hauteur peut changer d'un coup quand le vrai carreau remplace le relief simplifié. Pas regardé en mouvement.
 - L'arrivée à la halte et la descente de la cabine : tenues par les essais, pas regardées image par image. Aucun trajet du jeu n'emprunte encore cette ligne.
 - Le replat de la tour : le vol libre n'est pas dans cette branche.
 - En vol libre, les sapins lointains (`firs`) et les rangs proches apparaissent d'un coup à 200 m du village : pas regardé en mouvement.
@@ -475,11 +502,21 @@ Limites : 450 000 triangles et 150 appels par vue, vue tournée et vol libre com
 | 3 | escaliers en l'air, table égarée, sapins du fond sous la surface du bois ; nuit : galeries et caves en bandes jaunes | hauteurs des marches corrigées, sapins montés à la cime du vrai bois, `light.embers`, lampes poussées vers le sol plat | 474 522, 903 vues de trop |
 | 4 et 5 | sapins du fond bleu nuit, vigne terne, pierre trop orange, nuit trop violette | couleurs des sapins, de la vigne, du grès et de la lune ; bouts de murs fermés ; bois réduit | de 448 594 à 455 897 |
 | 6 et 7 | fenêtres allumées à côté des fenêtres ; budget dépassé dans 17 vues | chaque fenêtre posée par lancer de rayon depuis son pixel sur le modèle ; murs, vignes et sapins allégés | 446 672 |
+| 8, œil neuf | vignes en haies sombres sur l'herbe, champ du fond en nappe, crête qui sort de l'image, sapins bleu-noir, toit de tour brun, talus sombres ; nuit : talus presque noirs, vigne grise | pieds séparés sur terre nue, rangs du fond tournés pour se lire, crête rabotée, forêt claire et feuillus, lisière, ardoise, herbe et terre plus claires, pierres inégales, rochers, arbres dorés, bacs et ifs ; verdure des talus prise dans le clair de lune, huit lampes de plus dans les vignes | 444 717 |
 
 ### Ce qui reste, comparé à la photo, du plus visible au moins visible
 
-1. **Le fond** : ciel bleu pâle au lieu du couchant ; à droite la forêt sort par le haut de l'image, le vrai sommet étant 3° trop haut ; les sapins lointains tirent vers le bleu.
-2. **La nuit** : ciel violet du jeu, sans lune ; le grès reste un peu mauve, les feuilles de vigne un peu grises, les talus presque noirs.
-3. **La vigne** : feuillage en bandes unies, sans piquets ni grappes ; entre les rangs, une herbe pâle au lieu de terre et de cailloux.
-4. **La tour** : toit brun au lieu d'ardoise grise ; la tourelle à flèche et son feu manquent.
-5. **Les murs et les marches** : blocs plus réguliers et plus plats que les pierres bombées de la photo ; presque pas de plantes grimpantes ; talus de droite sans affleurement de roche.
+1. **Le ciel** : bleu pâle au lieu du couchant et de ses nuages ; de nuit, violet et sans lune. Il est le même pour tout le jeu : un village ne peut pas le changer.
+2. **La lumière du jour** : l'ombre des feuillages reste plus dure que sur la photo ; les tuiles de l'auberge sont un peu plus orange.
+3. **La forêt** : les sapins de la crête sont des silhouettes simples, un peu bleues ; l'affleurement de roche au milieu du bois est réduit à trois rochers, presque cachés.
+4. **La vigne** : ni piquets ni grappes, faute de triangles ; pieds un peu plus gros et plus réguliers.
+5. **La tour** : la tourelle à flèche et son feu manquent (modèle) ; de nuit l'ardoise tire vers le bleu-vert.
+6. **Les murs** : pierres inégales, mais plus plates que les blocs bombés de la photo ; le mur qui coiffe la cave de droite est resté en herbe.
+7. **Le sol des vignes, de nuit** : brun orangé, car le clair de lune du moteur ne prend que ce qui est vert.
+
+### Leçons pour les autres villages
+
+- **Dans le moteur, un sol n'est « de l'herbe » que si son vert dépasse nettement son rouge** : une couleur `verge` trop jaune ne reçoit ni la teinte `woods` ni la lune, et le talus reste noir la nuit.
+- **Des rangs vus en rasant se lisent s'ils fuient à 20 ou 30° de la ligne de vue** ; en travers, ils font une nappe.
+- **Une crête trop haute se rabote sous la ligne de vue** : chaque colonne de l'image donne la hauteur à ne pas dépasser. Devant et derrière, le vrai terrain est déjà dessous.
+- **La terre nue sous les plantes compte autant que les plantes** : c'est elle qui sépare les rangs.
