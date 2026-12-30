@@ -179,3 +179,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-29 23:03 — agen-toulouse fabriquée (148,1 km). agen-toulouse : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
 - 2026-12-30 00:30 — En ligne (PR #122) : metz-nancy, strasbourg-mulhouse (PR #120), le-havre-rouen (PR #121), la collection d'abeilles et la radio ; 34 routes sur 53. Base en version 3 sans copie de sécurité, décision d'OshOEz ; migration répétée avant, 126 588 vérifications sans faute. agen-toulouse fabriquée, rapport en cours ; nantes-angers et bordeaux-agen se fabriquent. orleans-bourges et tours-bourges relues, fabricables.
 - 2026-12-30 00:50 — nantes-angers fabriquée (127,0 km). nantes-angers : 1 toits traversés, 63 m ; 1 resteraient avec un faîte à 5 m.
+- 2026-12-30 01:34 — bordeaux-agen fabriquée (184,6 km). bordeaux-agen : 0 toits traversés, 0 m ; 0 resteraient avec un faîte à 5 m.
