@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bindTouch } from './touch.ts';
+import { IDLE, bindTouch, createIdle } from './touch.ts';
 import { fakePage } from './ui/dom.fake.ts';
 
 /** A canvas that hears what a finger does, and what came of it. */
 function touched() {
   fakePage();
-  const canvas = new EventTarget(), taps: number[][] = [], turns: number[][] = [], zooms: number[] = [];
-  const undo = bindTouch(canvas as HTMLCanvasElement, (x, y) => { taps.push([x, y]); return true; }, (dx, dy) => { turns.push([dx, dy]); }, by => { zooms.push(by); });
+  const canvas = new EventTarget(), taps: number[][] = [], turns: number[][] = [], zooms: number[] = [], felt: boolean[] = [];
+  const undo = bindTouch(canvas as HTMLCanvasElement, (x, y) => { taps.push([x, y]); return true; }, (dx, dy) => { turns.push([dx, dy]); }, by => { zooms.push(by); }, down => { felt.push(down); });
   const finger = (type: string, clientX: number, clientY: number, more = {}) => canvas.dispatchEvent(Object.assign(new Event(`pointer${type}`), { clientX, clientY, isPrimary: true, button: 0, pointerId: 1, ...more }));
-  return { canvas, finger, taps, turns, zooms, undo };
+  return { canvas, finger, taps, turns, zooms, felt, undo };
 }
 
 test('a finger that slides over the picture turns the view, and shakes no tree', () => {
@@ -65,4 +65,21 @@ test('the keys + and - zoom, but not in a field, nor with Ctrl, which is the bro
   assert.ok(zooms.length === 2 && zooms[0] < 1 && Math.abs(zooms[0] * zooms[1] - 1) < 1e-9, `${zooms}`);
   key('='); key('=', { ctrlKey: true }); assert.deepEqual(zooms.slice(2), [zooms[0]]); // the + of a keyboard that wants a capital for it
   undo(); key('+'); assert.equal(zooms.length, 3);
+});
+test('every gesture is felt, and a finger is down until the last one leaves', () => {
+  const { canvas, finger, felt } = touched(), second = { isPrimary: false, pointerId: 2 };
+  finger('move', 300, 400); // a mouse that only goes by
+  finger('down', 200, 400); finger('down', 300, 400, second); finger('up', 300, 400, second); finger('cancel', 200, 400);
+  canvas.dispatchEvent(Object.assign(new Event('wheel'), { deltaY: 100, deltaMode: 0, ctrlKey: false }));
+  assert.deepEqual(felt, [true, true, true, false, false]);
+});
+test('the gauge of the way back fills while nobody touches the view, waits under a sheet, and starts again at each gesture', () => {
+  const idle = createIdle(), wait = (seconds: number, seen = {}) => { let gauge = 0; for (let i = 0; i < seconds * 10; i++) gauge = idle(0.1, { turned: true, touched: false, paused: false, ...seen }); return gauge; };
+  const near = (gauge: number, wanted: number) => assert.ok(Math.abs(gauge - wanted) < 1e-6, `${gauge}, not ${wanted}`);
+  near(wait(IDLE / 2), 0.5);
+  near(wait(60, { paused: true }), 0.5);
+  near(idle(3600, { turned: true, touched: false, paused: false }), 0.5); // the page was hidden
+  near(wait(0.1, { touched: true }), 0);
+  near(wait(IDLE * 0.9), 0.9); near(wait(IDLE * 0.2), 1);
+  near(wait(60, { turned: false }), 0);
 });

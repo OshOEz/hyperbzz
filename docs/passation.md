@@ -252,7 +252,7 @@ Choix de l'agent, à corriger au besoin :
 **La rangée des boutons.** OshOEz, le 2026-12-27 : « il faut une cohérence entre la position du bouton vision et mode tableau de vol (malle aussi) », « Au lieu
 de malle on met un sac a dos (icone ou image) et on renomme ». De droite à gauche : le bouton de la vue, puis le sac, au même rectangle dans les deux vues ;
 puis ce qui est propre à chacune, l'engrenage et « Carnet » sur le tableau de vol, « Tube » sur le paysage. `node outils/capture.mjs --page rangee` lit les
-rectangles sur dix tailles d'écran, en français et en anglais, en dix secondes : le même endroit à un pixel près, 44 px au moins, et rien qui se
+rectangles sur onze tailles d'écran, en français et en anglais, en dix secondes : le même endroit à un pixel près, 44 px au moins, et rien qui se
 recouvre, la petite carte, « Recentrer », le bouton du moment et la proposition de Poly comprises. Choix de l'agent :
 
 - le bouton de la vue a la largeur de « Tableau de vol » dans les deux vues ; sur un téléphone, le sac est une icône seule, avec son nom pour un lecteur d'écran ;
@@ -268,22 +268,27 @@ Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'hist
 
 ### Tourner autour d'elle
 
-Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dans le paysage et dans le tube, et « Recentrer », un petit bouton rond en haut à droite, la ramène.
+Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dans le paysage et dans le tube, et « Recentrer », un petit bouton rond en bas à gauche (OshOEz, le 2026-12-30 ; avant, en haut à droite), la ramène.
 
 - **Pourquoi le geste manquait** : il n'a jamais été dans le jeu. Les essais (rendu E1, assemblage, bêta semi-réaliste) l'avaient. Le lot 4 a
   réécrit leur `bindTouch` dans `moteur/src/touch.ts` (commit `713fe01`) avec le seul toucher sur un arbre, que le plan demandait ; ni le
   plan ni les règles ne parlaient de la vue. Aucun lot suivant ne l'a cassé.
 - **Où c'est** : `touch.ts` suit le doigt, `createOrbit` dans `camera.ts` retient la vue choisie, `scene.ts` la donne à la caméra, `main.ts` tient le
   bouton. Mêmes sens et mêmes limites que dans les essais. À 5,2 m d'elle la vue ne touche rien : la ligne passe 5,5 m au-dessus de tout.
-- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. Le Sac à dos ouvert ne la suit pas,
-  puis la rend.
+- **La vue revient toute seule** (OshOEz, le 2026-12-30) : 10 s sans geste (`IDLE` dans `touch.ts`) remplissent une jauge autour de « Recentrer », puis la vue
+  revient en douceur (camera easing, départ lent : `pace` dans `camera.ts`), d'un coup pour qui demande moins d'animations. Choix de l'agent : tout geste sur la vue
+  remet la jauge à zéro, y compris un doigt posé sans bouger ; elle s'arrête sous un dialogue ou page cachée ; un appui recentre tout de suite, comme avant. Le Sac à
+  dos ouvert ne suit pas la vue tournée, puis la rend.
+- **La place du bouton** (choix de l'agent) : sur le paysage et en vol libre, dans le coin, à gauche de la rangée. Sur le tableau de vol d'un téléphone droit, juste au-dessus
+  du bouton du moment ou du papier ; sur un ordinateur, à droite de la colonne, au-dessus de la rangée. Sur un petit téléphone couché (moins de 704 px de large), il n'est pas montré à
+  l'auberge ni à l'arrivée : la carte y couvre toute l'image, et la vue revient quand même seule.
 - **Un objet la reprend, une fois** : dans le paysage, dès qu'un objet se touche, la vue revient d'elle-même à celle qui le montre, en douceur, ou d'un
   coup pour qui demande moins d'animations. « Une lueur au bord du chemin » y ramène toujours. Si le joueur tourne encore et cache la lueur, la vue
   lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
 - **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
   règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
 - **En vol libre**, un doigt pilote : pas de rotation, et y entrer recentre la vue. Deux doigts zooment et lâchent la direction (choix de l'agent) ; « Recentrer »
-  vient alors en bas à droite, parce que le bandeau occupe le haut.
+  y est aussi en bas à gauche.
 - **Le zoom** (OshOEz, le 2026-12-27 : « On peut zoom et dezoom (reinit avec le bouton de recentrage ») : deux doigts, la molette, les touches `+` (ou `=`, la
   même touche sans majuscule) et `-`. « Recentrer » défait rotation et zoom ; un objet à portée aussi. Un geste né sur un bouton ou sur la petite carte ne zoome rien.
 - **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit (5,2 m sur un écran très bas, où c'est déjà le cas) ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
@@ -1145,7 +1150,7 @@ Choix de l'agent, à corriger au besoin :
 - la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
   d'animations » n'a donc rien à changer ;
 - arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures ni les nuits à venir ;
-- un glissé qui part de la petite carte ne tourne pas la vue, un pincement ou une molette n'y zoome ni la vue ni la page ; « Recentrer » vient en haut à droite sans la déplacer. Elle s'efface quand le Sac à dos
+- un glissé qui part de la petite carte ne tourne pas la vue, un pincement ou une molette n'y zoome ni la vue ni la page ; « Recentrer » vient en bas à gauche sans la déplacer. Elle s'efface quand le Sac à dos
   s'ouvre, comme lui : elle couperait le chapeau ;
 - un changement de rendu dans « Paramètres » rouvre le moteur, pas la carte : la petite reste en place et suit l'abeille pendant que le décor revient ;
 - ni petite carte dans le vol libre au plateau (5 km de côté, hors de la ligne), ni dans la démonstration.
