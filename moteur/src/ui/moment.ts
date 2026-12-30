@@ -27,18 +27,19 @@ export function restOf(state: State): Rest | undefined {
 export const phaseOf = (rest: Rest | undefined): Flight['phase'] => (!rest ? 'flying' : rest === 'arrived' ? 'arrived' : 'resting');
 
 export const DOUBLE = 700; // milliseconds (choix de l'agent)
-/** The button itself, over the picture, or under the bulletin and the arrival. An empty `label` hides it. `hail`: the bubble « ! » over it, for someone who wants to talk. The end of a double touch does not do the next thing. */
-export function createMoment(act: () => void): { bar: HTMLElement; show(label: string, busy: boolean, hail?: boolean): void } {
-  const bar = document.createElement('div'), button = bar.appendChild(document.createElement('button'));
+/** The button itself, over the picture, or under the bulletin and the arrival. An empty `label` hides it. `hail`: the bubble « ! » over it, for someone who wants to talk. `hint`: what else she can do, under it. The end of a double touch does not do the next thing. */
+export function createMoment(act: () => void): { bar: HTMLElement; show(label: string, busy: boolean, hail?: boolean, hint?: string): void } {
+  const bar = document.createElement('div'), button = bar.appendChild(document.createElement('button')), also = bar.appendChild(document.createElement('p'));
   let since = 0;
   bar.id = 'moment';
   button.onclick = () => { if (performance.now() - since > DOUBLE) act(); };
   return {
     bar,
-    show(label, busy, hail = false) {
+    show(label, busy, hail = false, hint = '') {
       if (bar.className !== (hail ? 'hail' : '')) bar.className = hail ? 'hail' : '';
       if (bar.hidden !== !label) bar.hidden = !label;
       if (button.textContent !== label) { button.textContent = label; since = performance.now(); }
+      if (also.textContent !== hint) also.textContent = hint;
       if (button.ariaBusy !== String(busy)) button.ariaBusy = String(busy); // not disabled: a second touch does no harm, and the focus stays
     },
   };

@@ -410,13 +410,16 @@ body:not([data-game=waiting]) .bulletin, body:not([data-game=arrived]) .arrival 
 :is(#moment button, .panel button.go) { min-height: 3.25rem; background: var(--honey) !important; font-size: 1.375rem; }
 button[aria-busy=true] { opacity: 0.6; }
 
-#moment { position: relative; z-index: 1; align-self: center; margin: auto 0 0.7rem; }
+body { --moment: 4.45rem; } body:has(#moment p:not(:empty)) { --moment: 7.6rem; } /* what the button of the moment takes over the row, its line under it takes two */
+#moment { position: relative; z-index: 1; align-self: center; margin: auto 0 0.7rem; text-align: center; } /* the line under the button may be wider than it */
+#moment p { margin: 0.35rem 0 0; padding: 0.2rem 0.5rem; background: var(--paper); color: var(--ink); }
+#moment p:empty { display: none; }
 #moment:not([hidden]) ~ .sheet:not(.panel) { margin-top: 0; }
 body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one thing to do at a time */
 [data-view=vision] #moment { margin-bottom: calc(var(--bottom) + 3.65rem); }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { position: fixed; z-index: 3; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + var(--row) + 0.6rem); margin: 0; }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment button { width: 100%; }
-[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + var(--row) + 4.45rem); }
+[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + var(--row) + var(--moment)); }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav { z-index: 3; }
 
 .birth { margin-top: auto; }
@@ -538,7 +541,7 @@ dialog.scene .reel li { overflow: hidden; border: 0; font: italic 700 1.75rem/3.
 }
 @media (max-width: 43.99rem) and (max-height: 47rem) { #portraits .medal, #portraits .seat::before { width: 1.5rem; height: 1.5rem; } }
 @media (max-width: 43.99rem) and (orientation: portrait) { /* under the portraits, the picture keeps a third of the screen: the bulletin gives way, and scrolls above the buttons, which stand on its border */
-  [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ .bulletin { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; margin-top: 34dvh; padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + 4.45rem) solid transparent; }
+  [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ .bulletin { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; margin-top: 34dvh; padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + var(--moment)) solid transparent; }
   [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #news { margin-bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) { #fade { transition: none; } #moment.hail::before, .reel ul { animation: none; } }

@@ -85,7 +85,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     settle(); controls = fresh(); keys.clear(); spend();
     panel.hidden = home;
     delete document.body.dataset.free;
-    if (home) document.querySelector<HTMLElement>('#plateau:not([hidden]), #vision')?.focus(); // the button that had it is gone
+    if (home) document.querySelector<HTMLElement>('#moment:not([hidden]) button, #vision')?.focus(); // the button that had it is gone
   };
   const leave = () => { if (home) rests(true); };
   /** Off she goes, from where she rests. */
@@ -105,11 +105,11 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
 
   // Around a village a finger counts before the heights too: it is what sends her off.
   const free = () => here && (here.off || (mode !== 'rests' && tops === 'ready')) && !document.querySelector('dialog[open]');
-  const spend = bindFingers(() => (free() ? controls : null), () => { flown[scheme()].touches++; }, () => { if (mode === 'rests') enter(); });
+  const spend = bindFingers(() => (free() ? controls : null), () => { if (mode !== 'rests') flown[scheme()].touches++; }, () => { if (mode === 'rests') enter(); });
   document.addEventListener('keydown', event => {
     const { key, target } = event as KeyboardEvent;
     if (!here || document.querySelector('dialog[open]')) return; // Escape closes the sheet, not the flight
-    if (mode === 'rests' && (!here.off || (target as Element | null)?.closest?.('input, textarea, select, [role=group]'))) return;
+    if (mode === 'rests' && (!here.off || (target as Element | null)?.closest?.('input, textarea, select, [role=group], .sheet'))) return;
     if (key === 'Escape') leave();
     if (mode === 'flies' && key.toLowerCase() === 'g') where();
     if (!Object.hasOwn(ARROWS, key)) return;
@@ -180,14 +180,17 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     /** Where she rests now, and may fly from: once a picture, the same object as long as it is the same place. Null: nowhere. Another place ends the flight. */
     rest(there: Around | null): void {
       if (there === here) return;
+      const far = [here, there].some(place => place?.perch && !place.station); // no station holds it: the picture before is somewhere else on the map
       here = there; tops = 'none';
-      if (mode !== 'rests') rests(true); else settle();
+      if (mode !== 'rests') rests(true); else { settle(); spend(); cut ||= far; }
     },
     /** The picture to draw under the sky given; null when the page draws her itself. `seconds` since the last one. `night`: she sleeps on her ledge. */
     next(seconds: number, sky: Pick<FreeMoment, 't' | 'weather' | 'air'> & { night?: boolean }): FreeMoment | null {
       if (!here || !s) return null;
       const { night, ...air } = sky, { perch, station } = here;
-      if (mode !== 'rests' && tops === 'ready') step(Math.min(seconds, LONGEST));
+      const sheet = !!here.home && !!document.querySelector('dialog[open]'), waits = sheet && mode === 'flies'; // over the choice of her next halt she hovers
+      if (sheet) { controls = fresh(); keys.clear(); spend(); } // a finger or a key let go meanwhile is not heard
+      if (mode !== 'rests' && tops === 'ready' && !waits) step(Math.min(seconds, LONGEST));
       if (mode === 'rests') {
         if (!panel.hidden) show(tops === 'failed' ? 'free.failed' : 'free.perched', null);
         if (!perch || station) return null;
@@ -198,7 +201,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
       const way = mode === 'flies' && tops === 'ready' && here.home ? wayHome(s, spots().home, shown, here.home === 'inn') : null;
       shown = !!way;
       show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : here.margin && met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null, way && { angle: way.angle, at: t(texts, `free.home.${here.home}`, { metres: way.metres }), over: over(way.higher)[0] ?? '' });
-      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(mode === 'lands' && here.home === 'inn' && { under: true }), ...(cut && { cut }) };
+      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: waits || tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(mode === 'lands' && here.home === 'inn' && { under: true }), ...(cut && { cut }) };
       cut = false;
       return moment;
     },

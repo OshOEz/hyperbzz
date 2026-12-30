@@ -28,9 +28,9 @@ export function aroundPerch(tiles: ReadonlySet<string>, perch: Perch): Around | 
   return zone && { ...zone, ...overPerch(perch), margin: NEAR };
 }
 
-/** Around the station of a halt, from her chair at the inn, by the way she came to it. */
+/** Around the station of a halt: from the ledge of its tower, or from her chair at the inn by the way she came to it. */
 export function aroundHalt(line: Line, tiles: ReadonlySet<string>, halt: Halt): Around | null {
-  const { x, y, z } = placeAt(line, halt.s, innOf(halt.site)), off = placeAt(line, halt.s, halt.site ? byInn(halt.site, LOW) : LOW), zone = zoneAround(tiles, x, y);
+  const { x, y, z } = placeAt(line, halt.s, innOf(halt.site)), off = placeAt(line, halt.s, halt.site ? byInn(halt.site, LOW) : LOW), { perch } = halt, zone = zoneAround(tiles, perch?.pose.x ?? x, perch?.pose.y ?? y);
   const heading = (Math.atan2(off.x - x, off.y - y) * 180 / Math.PI + gridConvergence(x, y) + 360) % 360;
-  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt, axis: placeAt(line, halt.s, AXIS), home: 'inn', margin: NEAR };
+  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt, axis: placeAt(line, halt.s, AXIS), home: 'inn', margin: NEAR, ...(perch && overPerch(perch)) };
 }

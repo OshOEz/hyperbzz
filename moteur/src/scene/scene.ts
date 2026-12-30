@@ -73,6 +73,8 @@ export interface GameScene {
   show(m: Moment | FreeMoment, view: View, dt: number): void;
   /** What it draws. Another bee can fly another one: `prepare`. */
   readonly line: Line;
+  /** The squares of that line, by key: where she may fly freely, see free/around.ts. */
+  readonly tiles: ReadonlySet<string>;
   /** Reads what another line needs, while the picture goes on with this one. Then the function it gives changes the line at once, and frees all that the other had. Before a cut, or the view would cross the country. */
   prepare(next: Line): Promise<() => void>;
   /** The network is back: asks again for the tiles that were given up. Another line does it by itself. */
@@ -374,7 +376,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   const topOf = async (key: string) => { const { x, y, step, cols, z } = (await ask({ key, level: 'top', url: urlOf(key) }) as { top: Grid }).top; return new Grid(x, y, step, cols, z); };
 
   return {
-    get line() { return line; },
+    get line() { return line; }, get tiles() { return available; },
     async prepare(next) {
       const found = await indexOf(next), grids = await farOf(found);
       return () => {

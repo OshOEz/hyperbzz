@@ -9,8 +9,8 @@ import { ALONG, BACK as NEAR, type Pose } from '../camera.ts';
 /** `pose`: standing there, her nose to the void. `view`: from there, she in front and the middle of the village behind her. */
 export type Perch = { pose: Pose; view: Framing };
 const rad = Math.PI / 180, turned = (degrees: number) => (degrees % 360 + 360) % 360;
-/** Metres back, and radians above her, choix de l'agent: from there nothing of the five villages hides her, on a phone nor on a desktop (perch.test.ts). */
-const BACK = 9, ABOVE = 0.65;
+/** Metres back, and radians above her, choix de l'agent: from there nothing of the villages hides her, on a phone nor on a desktop (perch.test.ts). The view is as level as that allows, for the land and the sky behind her; it looks down no more than it takes to keep a village that lies deep under her in the picture, `UNDER` its own depth. */
+const BACK = 9, LEVEL = 0.42, STEEP = 0.65, UNDER = 0.12;
 
 /** Null when no piece of the village has a ledge. Its tower needs an `up` and the village a `land`: without them its height would hang on the tile. */
 export function perchOf(decor: Decor): Perch | null {
@@ -20,7 +20,8 @@ export function perchOf(decor: Decor): Perch | null {
   const yaw = yawAt(decor, tower.turn), cos = Math.cos(yaw), sin = Math.sin(yaw), [e, n] = spotAt(decor, tower.at), a = right * wide, b = front * deep;
   const x = e + a * cos + b * sin, y = n - b * cos + a * sin, convergence = gridConvergence(x, y), heading = turned(180 - yaw / rad - way + convergence);
   const village = turned(Math.atan2(decor.x - x, decor.y - y) / rad + convergence), aside = turned(village - heading + 180) - 180; // degrees to her right
-  return { pose: { x, y, z: decor.land.z + tower.up + up * high + STANDS, heading, pitch: 0, bank: 0 }, view: { turn: -aside * rad - ALONG.side, tilt: ABOVE - ALONG.tilt, back: BACK } };
+  const z = decor.land.z + tower.up + up * high + STANDS, depth = Math.atan2(z - decor.land.z - 2, Math.hypot(decor.x - x, decor.y - y));
+  return { pose: { x, y, z, heading, pitch: 0, bank: 0 }, view: { turn: -aside * rad - ALONG.side, tilt: Math.min(STEEP, Math.max(LEVEL, depth - UNDER)) - ALONG.tilt, back: BACK } };
 }
 
 /** There, how far she is turned from straight back, as in scene.ts, and the view of her. `dressing`: the trunk is open, so she turns to the view, as on her chair, and it comes near, from the same side: from any other it could go into the tower. */

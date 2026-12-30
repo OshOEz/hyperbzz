@@ -47,7 +47,7 @@
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, the furthest halt in reach each time, the sheet of the first stage, a departure in the night, the coffee of the morning, arrival, sister (nobody comes out); then a bee born at night, who leaves at once.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening, at the inn: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
-// --parcours plateau plays an arrival: the way out in the cold, then the free flight in the game, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
+// --parcours plateau plays an arrival: the little hive, on a phone and on a desktop, the way out in the cold, onto the ledge of the mill, then the free flight in the game, there, over the plateau while a sister waits, and around the tower of Lyon, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and by night, then at an inn of fortune and in the village with the longest name, with the coffee of the morning, then with no halt in reach, then on a desktop. It says which sentences of the bulletin take two lines.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
@@ -1415,13 +1415,25 @@ if (options.page === 'rangee') {
     await store.save(id, { flight: { ...flight, phase: 'arrived', s: line.length, stage: 4, wokenAt: clock.t - 7 * HOUR, t: clock.t - HOUR }, samples: [], events: [{ t: clock.t - 75 * HOUR, kind: 'wake', s: 0 }] });
     await read(); await page.waitForTimeout(2500); await read(); await page.waitForTimeout(4000); // written by hand, her landing is rewarded after the first read only: then the scenes and the talk are passed
     await picture('sortie', 'arrived', 'Sortir du tube[^]*Dehors, 5 °C, [^]*Elle peut sortir', 8000);
+    // The little hive, seen from the end of the line until she comes out: she is alone there with her deck, then five of the nine others who have arrived are there too, on a phone and on a desktop.
+    await click('#vision'); await picture('rucher-seule', 'arrived', '', 4000); await click('#vision');
+    const { flight: over } = await store.bee(1), wear = ['acc-bob', 'acc-canotier', 'acc-casquette', 'acc-couronne-miel', 'acc-lunettes-aviateur', 'acc-sac-a-dos', 'acc-pot-miel', 'acc-bonnet-pompon', 'acc-echarpe'];
+    for (const item of wear) await store.addBee(1, { town: 'lyon', outfit: [item] }, line.version, { ...over, t: over.t - 24 * HOUR });
+    /** Shows the first one again: the page opens on the last that arrived. */
+    const hive = async (name) => { await page.reload(); await page.waitForSelector('body[data-game=arrived]', { timeout: 180_000 }); await ready(page); await click('#vision'); await picture(`${name}-cinq`, 'arrived', '', 4000); await click('#vision'); };
+    await hive('rucher');
+    const cookies = await page.context().cookies(), phone = page;
+    page = await open('bureau'); await page.context().addCookies(cookies); await hive('bureau-rucher'); await checkShaders(page, 'plateau, bureau'); await page.context().close();
+    page = phone;
     await page.waitForTimeout(1000); // the button ignores a touch that comes too soon after a change
     await click('#moment button');
-    await page.waitForSelector('body[data-free]', { timeout: 180_000 });
-    const before = game.heard.length;
+    await picture('replat', 'arrived', 'Faire partir une sœur[^]*Pose le doigt sur l’image', 8000);
+    const before = game.heard.length, touch = await fingers(page);
+    /** A finger that rests, then lifts, sends her off. */
+    const takesOff = async () => { await touch('touchStart', 195, 300); await touch('touchEnd'); await page.waitForSelector('body[data-free]', { timeout: 60_000 }); };
+    await takesOff();
     await said(page, 'Pose le pouce');
-    await picture('premiere', 'arrived', 'Pose le pouce'); // what she sees first, untouched
-    const touch = await fingers(page);
+    await picture('premiere', 'arrived', 'Pose le pouce'); // what she sees first
     await touch('touchStart', 120, 640); await touch('touchMove', 96, 610);
     await page.waitForTimeout(8000);
     await picture('vol', 'arrived', 'Rentrer');
@@ -1432,27 +1444,11 @@ if (options.page === 'rangee') {
     const asked = game.heard.slice(before);
     console.log(`plateau: ${asked.length} request(s) reached the server during the flight: ${[...new Set(asked.map((line) => line.replace(/\d+_\d+/, '…')))].join(', ')}`);
     if (asked.some((line) => !line.startsWith('GET ')) || !asked.length) report(`the free flight was sent something, or nothing was seen: ${asked.join(', ')}`);
-    await picture('retour', 'arrived', 'Plateau[^]*Faire partir une sœur', 2000);
-    await rowFits('plateau, the four buttons');
-    const focus = await page.evaluate(() => document.activeElement.id);
-    if (focus !== 'plateau') report(`after the flight the focus is on ${focus || 'nothing'}, not on plateau`);
-    // The little hive: she is alone there with her deck, then five of the nine others who have arrived are there too, on a phone and on a desktop.
-    await click('#vision'); await picture('rucher-seule', 'arrived', '', 4000); await click('#vision');
-    const { flight: over } = await store.bee(1), wear = ['acc-bob', 'acc-canotier', 'acc-casquette', 'acc-couronne-miel', 'acc-lunettes-aviateur', 'acc-sac-a-dos', 'acc-pot-miel', 'acc-bonnet-pompon', 'acc-echarpe'];
-    for (const item of wear) await store.addBee(1, { town: 'lyon', outfit: [item] }, line.version, { ...over, t: over.t - 24 * HOUR });
-    /** Shows the first one again: the page opens on the last that arrived. Then her landscape, and the way out over the plateau. */
-    const hive = async (name) => {
-      await page.reload(); await page.waitForSelector('body[data-game=arrived]', { timeout: 180_000 }); await ready(page);
-      await click('#vision'); await picture(`${name}-cinq`, 'arrived', '', 4000); await click('#vision');
-      await click('#plateau'); await said(page, 'Pose le pouce'); await picture(`${name}-cinq-depart`, 'arrived', 'Rentrer', 500);
-      await page.keyboard.down('ArrowDown'); await page.waitForTimeout(2500); await page.keyboard.up('ArrowDown'); await picture(`${name}-cinq-de-pres`, 'arrived', 'Rentrer'); await page.keyboard.press('Escape');
-    };
-    await hive('rucher');
-    const cookies = await page.context().cookies(), phone = page;
-    page = await open('bureau'); await page.context().addCookies(cookies); await hive('bureau-rucher'); await checkShaders(page, 'plateau, bureau'); await page.context().close();
-    page = phone; await page.waitForTimeout(1000);
-    clock.t += 9 * HOUR; await read(); // the night, and she comes out all the same
-    await click('#plateau');
+    await picture('retour', 'arrived', 'Faire partir une sœur', 2000);
+    const focus = await page.evaluate(() => document.activeElement.closest('[id]')?.id);
+    if (focus !== 'moment') report(`after the flight the focus is on ${focus || 'nothing'}, not on moment`);
+    clock.t += 9 * HOUR; await read(); // the night, and she takes off all the same
+    await page.keyboard.press('ArrowUp');
     await picture('nuit', 'arrived', 'Rentrer', 6000);
     await page.keyboard.press('Escape');
     if (await page.evaluate(() => 'free' in document.body.dataset)) report('Escape does not bring her home');
@@ -1460,6 +1456,13 @@ if (options.page === 'rangee') {
     await click('#moment button');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
     await picture('soeur', 'waiting', 'Plateau[^]*L’Envol', 4000);
+    await rowFits('plateau, the four buttons');
+    await click('#plateau'); await picture('visite', 'waiting', 'Rentrer', 6000); await page.keyboard.press('Escape'); // over the plateau, and back at Lyon
+    await page.waitForTimeout(3000); await ready(page); await takesOff();
+    await touch('touchStart', 120, 640); await touch('touchMove', 96, 640); await page.waitForTimeout(8000); await touch('touchEnd');
+    await picture('village', 'waiting', 'Rentrer[^]*L’Envol : choisis une halte[^]*Tour \\d+ m');
+    await page.evaluate(() => document.querySelector('#free .home').click());
+    await picture('village-retour', 'waiting', 'L’Envol[^]*Pose le doigt sur l’image', 4000);
     await checkShaders(page, 'plateau');
     await page.context().close();
 
@@ -1483,8 +1486,8 @@ if (options.page === 'rangee') {
       if (sent.length) report(`${name}: sent to ${sent.join(', ')}`);
       await page.context().close();
     }
-    // The line where she turns back is 2,531 m straight ahead of the start: 21 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
-    const edge = await open('telephone', { depart: 2510 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
+    // The line where she turns back is some 2,340 m straight ahead of the start: 25 m are left, some thirty pictures of 0.1 s. Held until the tiles are there, or she would turn before.
+    const edge = await open('telephone', { depart: 2315 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
     console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
     await edge.evaluate(() => { globalThis.paused = false; });
     if (await said(edge, 'elle fait demi-tour')) {

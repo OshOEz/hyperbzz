@@ -73,6 +73,9 @@ for (const { decor, name, perch } of perches) if (perch) test(`${name}: she stan
     for (const up of [0.6, 0, -0.5]) { const way = me.clone().setY(me.y + up).sub(camera.position), far = way.length(); ray.set(camera.position, way.normalize()); ray.far = far - 0.25; assert.equal(ray.intersectObjects(built, false).length, 0, `hidden at ${up} m, ${width} × ${height}`); }
     const { x, y, z } = new Vector3(decor.x - origin.x, decor.land!.z + 2, origin.y - decor.y).project(camera);
     assert.ok(z < 1 && Math.abs(x) < 0.9 && Math.abs(y) < 0.95, `the village is at ${x.toFixed(2)}, ${y.toFixed(2)}, ${width} × ${height}`);
+    // Nor does the view look down at the courtyard alone: on a computer the land runs up to the sky, unless the village lies so deep under her that it would leave the picture.
+    const depth = Math.atan2(me.y - decor.land!.z - 2, Math.hypot(pose.x - decor.x, pose.y - decor.y)), sky = camera.position.clone().add(camera.getWorldDirection(new Vector3()).setY(0).setLength(1e5)).project(camera).y;
+    if (width === VIEWS.desktop[0][0] && depth < 0.54) assert.ok(sky < 0.95, `no sky, ${width} × ${height}: the horizon is at ${sky.toFixed(2)}`);
   }
 });
 
