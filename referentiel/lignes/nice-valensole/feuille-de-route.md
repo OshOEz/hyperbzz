@@ -150,11 +150,11 @@ Neuf villages et le bout de la route. Les gares, les sortes et les noms sont des
 | 72,4 | Haute-Plaine-au-Miel | Séranon | clairière (`clearing`) | `air` | Un pré de la plaine perchée, 200 m après Notre-Dame de Gratemoine, sous la montagne de Lachens |
 | 94,1 | Roc-aux-Essaims | Castellane | arbres (`canopy`) | `ledge` | Le bord du Verdon, 150 m avant le Roc : on voit la chapelle là-haut |
 | 113,2 | Canyon-au-Nectar | Rougon | en l'air (`air`) | `canopy`, `ledge` | Le Grand Canyon, juste après le couloir Samson, sous le belvédère de Trescaire : le plus grand vide de la route |
-| 133,4 | Turquoise-au-Miel | Aiguines | radeau (`barge`) | `stilts` | L'entrée du lac de Sainte-Croix, 120 m après le pont du Galetas |
-| 148,4 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
+| 135 | Turquoise-au-Miel | Aiguines | pilotis (`stilts`) | aucune à ce mètre | Le lac de Sainte-Croix, presqu'île du Galetas, 1,7 km après le pont : la halte des Terrasses du Parfum, à 285 m du quai |
+| 150,3 | Colostre-en-Cire | Roumoules | clairière (`clearing`) | aucune | Un champ au bord du Colostre, sur le plateau, avant Riez |
 | 166,6 | Valensole | Valensole | le bout de la route | | On y arrive, on n'y dort pas |
 
-Les écarts : 18,1 ; 22 ; 16,1 ; 16,2 ; 21,7 ; 19 ; 20,3 ; 15 et 18,2 km, tous entre 15 et 25.
+Les écarts : 18,1 ; 22 ; 16,1 ; 16,2 ; 21,7 ; 19 ; 21,8 ; 15,3 et 16,3 km, tous entre 15 et 25.
 
 | | Cette route | Fourchette pour 9 villages |
 |---|---|---|
@@ -162,7 +162,7 @@ Les écarts : 18,1 ; 22 ; 16,1 ; 16,2 ; 21,7 ; 19 ; 20,3 ; 15 et 18,2 km, tous e
 | Entre deux | 4, soit 44 % | 35 à 55 % |
 | En l'air | 1, soit 11 % | 5 à 15 % |
 | Une même sorte | 3 au plus (arbres), 33 % | 30 % au plus, soit 2 |
-| Sortes différentes | 6 | 5 au moins |
+| Sortes différentes | 5 | 5 au moins |
 
 Un seul nombre sort de la règle :
 
@@ -175,4 +175,4 @@ Un seul nombre sort de la règle :
 - **À Nice**, il proposait la clairière (`clearing`). Sa proposition complète sort de la règle en trois points (en bas 56 %, entre deux 33 %, trois clairières) ; avec les arbres, il n'en
   reste qu'un.
 
-Le lac et Moustiers sont à 6 km l'un de l'autre : un seul des deux pouvait avoir sa gare. Le lac est choisi pour le radeau. Gourdon, trop près de Grasse, n'en a pas non plus.
+Le lac et Moustiers sont à 6 km l'un de l'autre : un seul des deux pouvait avoir sa gare. Le lac est choisi pour l'eau, et la halte sert depuis le 2026-12-30 Les Terrasses du Parfum. Gourdon, trop près de Grasse, n'en a pas non plus.
