@@ -61,8 +61,8 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 3,8 | Plan d'eau du Val d'Auron | 17 m | Le lac, suivi dans sa longueur |
 | 12,4 | Abbatiale Saint-Martin de Plaimpied | 233 m | L'abbatiale, au-dessus du canal |
 | 17 | Église de Saint-Just | 239 m | Le village en haut du coteau, au bout d'un grand méandre |
-| 20 | Château de Chambon | 54 m | Le petit château et sa tour, dans une boucle de l'Auron |
-| 20,7 | Chapelle de Feularde | 145 m | La chapelle et les bâtiments de Feularde |
+| 20 | Château de Chambon | 54 m | Le petit château et sa tour, dans une boucle de l'Auron. Le nom vient du lieu-dit Chambon, à 67 m : l'IGN ne nomme pas le bâtiment |
+| 20,7 | Chapelle de Feularde | 145 m | La chapelle et les bâtiments de Feularde. Le nom vient du lieu-dit, à 35 m : l'IGN ne nomme pas la chapelle |
 | 22,6 | Église d'Annoix | 244 m | Le village entre deux bras de la rivière |
 | 24,9 | Église de Saint-Denis-de-Palin | 90 m | Le village au bord des prés |
 | 32 | Collégiale Saint-Étienne de Dun-sur-Auron | 186 m | La collégiale, dans la vieille ville close |
@@ -84,7 +84,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 88,6 | Étang du Rutin | 33 m | Un petit étang au bout du vallon |
 | 92,2 | Étang du Breux | 17 m | Un petit étang du haut pays, contre un bois, survolé dans sa longueur |
 | 98,1 | Église Saint-Pierre de Theneuille | 210 m | Le village au creux de son vallon |
-| 107,7 | Château de Pont Lung | 117 m | Le château et sa chapelle, au bord du ruisseau |
+| 107,7 | Château de Pont Lung | 117 m | Le château et sa chapelle, sur une hauteur ; le ruisseau de Pont Lung est à 624 m |
 | 114,9 | Étang de Bourbon-l'Archambault | 210 m | L'étang au pied de la forteresse |
 | 115,4 | Forteresse des ducs, à Bourbon-l'Archambault | 140 m | Les trois tours du nord, sur leur rocher |
 | 123,9 | Abbatiale de Saint-Menoux | 226 m | L'abbatiale romane et son grand chevet |
@@ -100,9 +100,13 @@ bout de l'Auron, qui ferait manquer Meillant, Noirlac et Drevant ; le bourg de B
 Saint-Amand ; l'Yèvre et ses marais, au nord de Bourges, à l'opposé de la route ; le centre de Moulins, où entrera `moulins-roanne`. La route est à 1 km environ de la
 longueur permise : elle ne peut pas s'allonger.
 
-Vérifiés le 2026-12-29 auprès de plusieurs sites du patrimoine et du tourisme : la tour sculptée de Meillant, les treize arches du pont Régemortes, l'ancienne porte sous la tour de l'Horloge de Dun, les
+Vérifiés le 2026-12-29 par une recherche sur le web (sites listés juste après) : la tour sculptée de Meillant, les treize arches du pont Régemortes, l'ancienne porte sous la tour de l'Horloge de Dun, les
 douves d'Ainay-le-Vieil, les trois tours du nord de Bourbon-l'Archambault, le pont-canal de la Tranchasse au-dessus du Cher. Encore dits de mémoire, donc à vérifier avant de les écrire dans le jeu :
 la caserne du Centre du costume, l'âge et le style des églises, la nef sans transept de Bourges.
+
+Les pages trouvées, lues dans le résumé de la recherche et pas en entier : pont Régemortes, `patrimoines.agglo-moulins.fr` et `structurae.net` ; Dun, la notice Mérimée PA00096788 sur `monumentum.fr` et
+`pop.culture.gouv.fr` ; Ainay-le-Vieil, `chateau-ainaylevieil.fr` ; Meillant, `pariszigzag.fr` ; Bourbon-l'Archambault, `tourisme-bocage.fr` et `routard.com` ; la Tranchasse, les notices PA18000048 et
+PA18000049 sur `monumentum.fr`.
 
 Vus depuis la ligne : un calcul sur le relief et la hauteur des arbres et des toits, à la hauteur de vol prévue, trouve une vue dégagée sur chacun des lieux du tableau.
 

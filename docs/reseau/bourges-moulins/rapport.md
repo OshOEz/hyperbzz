@@ -158,7 +158,7 @@ deux chaussées dans un bourg compte aussi.
 - **Souvigny a un village maigre** : quatre maisons dans quatre arbres isolés au milieu des prés, une passerelle de 21 m, et la prieurale à 1,9 km. Plus près d'elle, le dernier écart passerait sous 15 km.
 - **La forteresse de Bourbon est à 800 m** de son village, pour la même raison.
 - **Le village en l'air de Drevant n'a que trois maisons** : c'est toujours le cas en l'air.
-- **Deux villages ont des maisons sous le tube**, à Dun et à Meillant, avec 14 m de vide au moins : rien ne se touche.
+- **Trois villages ont des maisons sous le tube** : à Dun et à Meillant, avec 14 m de vide au moins, et à Theneuille, 28 m plus bas. Rien ne se touche.
 - **La vue ne fait pas le tour** à Bourges, à Meillant et à Souvigny : un obstacle la borne.
 - Aucun `mast`, aucune sorte neuve proposée, aucun emblème.
 
