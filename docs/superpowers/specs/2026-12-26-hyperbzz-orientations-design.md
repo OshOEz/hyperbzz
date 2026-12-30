@@ -430,6 +430,9 @@ l'agent :
 | Light shaft billboard | Le faisceau du phare d'un village : une carte additive, éteinte de jour, qui pâlit vers son bout | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Per-vertex water depth | Le bord clair d'un lac de village : chaque sommet de l'eau porte sa distance à la rive ; la couleur du lit et la hauteur des vagues viennent du style | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Alpha-tested cone tiers | Les sapins des vrais bois, autour d'un village de montagne : des cônes fermés dont le bord est découpé par le bruit des feuilles | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Light column (open cylinder, alpha blending) | L'endroit où revenir en vol libre : un cylindre sans fond ni couvercle, transparent, au-dessus de la tour ou de l'auberge | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Quadratic Bézier curve | Le décollage du replat d'une tour et la pose : un arc par trois points, hors de la carte des hauteurs | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Additive pose | À la butée d'une zone de vol, ses antennes se plient par-dessus la pose du moment | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
 l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières

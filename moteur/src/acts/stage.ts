@@ -44,7 +44,7 @@ export function createStage(texts: Texts, road: { line: Line }, sites: Sites, ca
       if (!player.on && idle && lands) {
         const at = stationOf(state, sites, road.line), cuts = calm || !live || at.s !== flight.s;
         flown = flight.wokenAt;
-        start(at, { cues: exitOf(seen.exit(flight, calm, !at.perch && at.kind && GAGS[at.kind] ? at.kind : undefined), at.site, at.kind, ledgeOf(at)), pull: 0, dark: restOf(state) === 'sleep', cuts }, '#moment:not([hidden]) button, #vision');
+        start(at, { cues: exitOf(seen.exit(flight, calm, !at.perch && at.kind && GAGS[at.kind] ? at.kind : undefined), at.site, at.kind, ledgeOf(at)), pull: 0, dark: restOf(state) === 'sleep', cuts }, '#moment button:not([hidden]), #vision');
       }
       live = idle && flight.phase === 'flying';
       const picture = player.next(seconds, s - station.s - BEFORE);

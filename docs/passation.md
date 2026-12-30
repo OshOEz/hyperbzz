@@ -282,6 +282,7 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
 - **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
   règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
+- **Au repos à une halte**, le doigt la fait s'envoler (« Le vol libre autour des villages », plus bas) : la vue ne s'y tourne plus. Elle se tourne encore à une auberge de fortune, et en voyage.
 - **En vol libre**, un doigt pilote : pas de rotation, et y entrer recentre la vue. Deux doigts zooment et lâchent la direction (choix de l'agent) ; « Recentrer »
   vient alors en bas à droite, parce que le bandeau occupe le haut.
 - **Le zoom** (OshOEz, le 2026-12-27 : « On peut zoom et dezoom (reinit avec le bouton de recentrage ») : deux doigts, la molette, les touches `+` (ou `=`, la
@@ -1157,13 +1158,63 @@ Choix de l'agent, à corriger au besoin :
 
 Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
+### Le vol libre autour des villages
+
+Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre-villages.md)). Les sept tâches sont faites sur `feat/vol-libre-villages`, relues sauf la dernière. **Rien n'est montré à OshOEz, rien n'a été vu sur un téléphone.**
+
+**Ce qui marche :**
+
+- **À une halte qui a un village en 3D**, elle sort du tube et se pose en haut de la tour, le village sous elle. Un doigt glissé ou levé sur l'image, ou une flèche du clavier, et elle s'envole.
+- **En vol** : une flèche dit où est la tour, à combien de mètres et combien plus haut ou plus bas ; la touche G le dit à un lecteur d'écran. Elle rentre en revenant se poser, par « Rentrer » ou par Échap. Au bord de la zone, une butée douce lui fait faire demi-tour.
+- **On choisit la prochaine halte sans rentrer** : le bouton du moment est aussi dans la barre du vol. Elle repart alors du replat vers le tube.
+- **À une halte sans village en 3D**, le même vol part de l'auberge et y revient. **À une auberge de fortune**, il n'y en a pas : le doigt y tourne la vue, comme avant.
+- **Un nouveau village n'a rien à coder** : une ligne `ledge` sur sa tour dans `build/styles.ts`, et `perch.test.ts` vérifie que ni elle ni la vue ne traversent un mur, un toit, un arbre ou la gare. Les dix villages posés l'ont, Le Départ des Cimes compris.
+- **Rien du vol n'est envoyé** au serveur.
+
+- **L'essayer** : `npm run dev`, puis `?page=plateau&village=<style>`.
+- **Le voir** : `npm run build`, puis `node outils/capture.mjs --parcours plateau` (le vol à Lyon et à Valensole) et `--parcours animations` (le départ de la tour de Lyon, l'arrivée sur celle de Montélimar, et un départ depuis l'air).
+- **Compter un lieu** : `node outils/budget-villages.mjs --village <style ou halte> [--ligne lyon-valensole] [--coeurs 4]`, code de sortie 1 s'il y a un dépassement.
+
+**Le budget** (450 000 triangles, 150 appels de dessin), compté le 2026-12-30 sur toute la zone de vol, au téléphone droit et sur ordinateur :
+
+| Lieu | Vues | Triangles au plus | Appels au plus | Vues de trop |
+|---|---|---|---|---|
+| Lyon | 39 173 | 417 669 | 149 | 0 |
+| Montélimar | 85 253 | 403 174 | 155 | 3 |
+| Mirabeau | 154 373 | 434 711 | 165 | 217 |
+| Lac du Sautet (`--ligne grenoble-sisteron`) | 80 645 | 434 373 | 156 | 10 |
+| Plateau de Valensole (`outils/budget-plateau.mjs`) | 74 712 | 434 526 | 149 | 0 |
+
+**À alléger** : 230 vues, **toutes en appels de dessin**, jamais en triangles, et toutes sur ordinateur parmi celles que l'outil nomme. À Mirabeau, les vingt plus lourdes sont à moins d'un kilomètre du village, au sud, à 8 m du sol ; à Montélimar, à 700 m au nord et à 1 km à l'est ; au Sautet, de 2,6 à 3,2 km au sud : là, c'est le paysage de la ligne. Rien n'arrête la page. **Les autres haltes ne sont pas comptées.** Alléger ou non le paysage pendant le vol autour d'une halte sans village en 3D reste à décider, sur leur comptage.
+
+**Choix de l'agent**, à corriger au besoin :
+
+| Choix | Raison |
+|---|---|
+| Premier geste : doigt glissé de 8 px, doigt levé, ou flèche du clavier | Le pincement zoome encore. Prix : posée à une halte, la vue ne se tourne plus au doigt |
+| Debout sur le replat le jour, sans tasse ; assise endormie la nuit | Le repos se voit sans la table. Bulletin, Feuille et choix de la halte ne changent pas |
+| En vol, le bouton du moment passe dans la barre et ouvre la même carte | Un seul choix de halte dans le jeu. Il montre la Feuille d'abord si elle n'est pas lue, comme au sol |
+| Au repos, la vue est à 9 m, à l'opposé du village, penchée de 0,42 à 0,65 rad selon sa profondeur sous elle | Une seule règle pour tous : le ciel se voit sur un ordinateur, sauf où le village sortirait de l'image (Coteaux, Mirabeau et Lyon, entre autres) |
+| Décollage en 1,4 s et pose en 1,2 s hors de la carte des hauteurs | Cette carte tient une tour à son sommet : elle jetterait l'abeille en l'air |
+| Flèche dès 25 m, cachée sous 20 ; arrondi à 5 puis 10 m | Elle ne clignote pas |
+| « Tour » aussi pour le moulin de Valensole | Un seul mot à traduire |
+| Auberge de fortune : pas de vol libre | Pas de village, et les règles n'y promettent rien |
+| Le gag de la porte et la chaise qui bascule restent aux haltes sans tour ; sur une tour, la version « première fois » n'a pas la nacelle qui part sans elle | Elle ne prend plus la nacelle pour descendre |
+| Les hauteurs se chargent dès le repos | Elle répond au premier geste. Prix : les carreaux de la zone sont téléchargés même si elle ne vole pas |
+| « Plateau » disparaît une fois arrivée à Valensole | Elle est déjà posée dessus, au moulin, à 430 m du petit rucher |
+| La tour du Beffroi a un côté de sa galerie avancé de 0,7 m | Son plancher ne convenait pas : la cloche et un pilier la touchaient. Le modèle est changé, sans un triangle de plus : à regarder |
+| À une tour à droite de la ligne (Don), elle passe au-dessus du tube | La gare est à gauche : tout droit, elle traversait le tube |
+| Sur un téléphone droit, la ligne « Pose le doigt sur l'image… » prend sa place pour moitié à l'image et pour moitié au bulletin, dont le bas s'efface en fondu | Une ligne du bulletin était coupée au bord du bouton |
+
+**Limites connues :**
+
+- elle traverse la gare et les maisons en bois des haltes sans village en 3D : la carte des hauteurs ne les connaît pas ;
+- les villages modelés et pas encore posés n'ont pas de replat noté : `perch.test.ts` échouera le jour où on les pose sans `ledge`. L'étape à ajouter au skill `creer-village` attend l'accord d'OshOEz ;
+- sur un téléphone droit, au repos, l'horizon ne se voit pas : le bandeau du haut le couvre.
+
+**À voir sur un vrai téléphone** : le premier geste (part-elle quand on le veut, et seulement là ?), les trois façons de voler près des murs, les images par seconde au-dessus de Lyon et de Mirabeau, la lecture de la flèche en plein soleil, le retour sur la tour. Pas vérifiés non plus : WebGPU, un lecteur d'écran.
+
 ### Le vol libre au plateau
-
-**Dans tous les villages** : décidé par OshOEz le 2026-12-29, [plan](superpowers/plans/2026-12-29-vol-libre-villages.md) écrit, sept tâches, sur `feat/vol-libre-villages`. Faites : tâche 1 (posée sur le replat d'une tour, page d'essai `?page=plateau&village=<style>`), replats de L'Enclos du Mistral et des Trois Restanques compris, tâche 2 (une zone de vol autour de chaque halte des 31 lignes, à plus de 700 m du bord au décollage, tenue par `around.test.ts`), tâches 3 et 4 (la butée, le retour), et tâche 5 (à une halte qui a une tour, elle sort du tube, se pose sur le replat et en repart ; `perch.test.ts` tient que ni elle ni la vue ne traversent un toit). **La tâche 5 se joue dans le jeu ; le vol libre des haltes, pas encore. Rien n'a été vu sur un téléphone.**
-
-- **Compter la zone d'un lieu** : `node outils/budget-villages.mjs --village <style ou halte> [--ligne lyon-valensole] [--coeurs 4]`, code de sortie 1 s'il y a un dépassement.
-- **Un seul lieu compté**, Lyon, le 2026-12-29, sur un Mac partagé, 4 cœurs, 78 à 155 s selon la charge, écran droit de 390 × 651 et ordinateur : 64 517 vues, aucune au-dessus du budget ; au pire 439 826 triangles (841 625 ; 6 519 875, cap 165°, à 8 m, ordinateur) et 148 appels (843 625 ; 6 518 675, cap 255°). **Les autres lieux sont à compter.**
-- **À décider** : alléger ou non le paysage pendant le vol autour d'une gare sans village en 3D (étape 6 de la tâche 2). Rien n'est codé ; on le décide sur le comptage de ces haltes.
 
 Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler librement au-dessus de Valensole, pilotée au pouce.
 

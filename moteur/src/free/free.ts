@@ -85,7 +85,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
     settle(); controls = fresh(); keys.clear(); spend();
     panel.hidden = home;
     delete document.body.dataset.free;
-    if (home) document.querySelector<HTMLElement>('#moment:not([hidden]) button, #vision')?.focus(); // the button that had it is gone
+    if (home) document.querySelector<HTMLElement>('#moment button:not([hidden]), #vision')?.focus(); // the button that had it is gone
   };
   const leave = () => { if (home) rests(true); };
   /** Off she goes, from where she rests. */

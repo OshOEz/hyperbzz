@@ -27,20 +27,34 @@ export function restOf(state: State): Rest | undefined {
 export const phaseOf = (rest: Rest | undefined): Flight['phase'] => (!rest ? 'flying' : rest === 'arrived' ? 'arrived' : 'resting');
 
 export const DOUBLE = 700; // milliseconds (choix de l'agent)
-/** The button itself, over the picture, or under the bulletin and the arrival. An empty `label` hides it. `hail`: the bubble « ! » over it, for someone who wants to talk. `hint`: what else she can do, under it. The end of a double touch does not do the next thing. */
-export function createMoment(act: () => void): { bar: HTMLElement; show(label: string, busy: boolean, hail?: boolean, hint?: string): void } {
-  const bar = document.createElement('div'), button = bar.appendChild(document.createElement('button')), also = bar.appendChild(document.createElement('p'));
+/** A button of the thing to do, whose words change with it. An empty `label` hides it. The end of a double touch does not do the next thing. */
+export function createDoer(act: () => void): { button: HTMLButtonElement; show(label: string, busy: boolean): void } {
+  const button = document.createElement('button');
   let since = 0;
-  bar.id = 'moment';
+  button.hidden = true;
   button.onclick = () => { if (performance.now() - since > DOUBLE) act(); };
+  return {
+    button,
+    show(label, busy) {
+      if (button.hidden !== !label) button.hidden = !label;
+      if (button.textContent !== label) { button.textContent = label; since = performance.now(); }
+      if (button.ariaBusy !== String(busy)) button.ariaBusy = String(busy); // not disabled: a second touch does no harm, and the focus stays
+    },
+  };
+}
+/** The one over the picture, or under the bulletin and the arrival. `hail`: the bubble « ! » over it, for someone who wants to talk. `hint`: what else she can do, under it, with or without the button. */
+export function createMoment(act: () => void): { bar: HTMLElement; show(label: string, busy: boolean, hail?: boolean, hint?: string): void } {
+  const bar = document.createElement('div'), { button, show } = createDoer(act);
+  bar.id = 'moment';
+  bar.append(button);
+  const also = bar.appendChild(document.createElement('p'));
   return {
     bar,
     show(label, busy, hail = false, hint = '') {
       if (bar.className !== (hail ? 'hail' : '')) bar.className = hail ? 'hail' : '';
-      if (bar.hidden !== !label) bar.hidden = !label;
-      if (button.textContent !== label) { button.textContent = label; since = performance.now(); }
+      if (bar.hidden !== !(label || hint)) bar.hidden = !(label || hint);
+      show(label, busy);
       if (also.textContent !== hint) also.textContent = hint;
-      if (button.ariaBusy !== String(busy)) button.ariaBusy = String(busy); // not disabled: a second touch does no harm, and the focus stays
     },
   };
 }

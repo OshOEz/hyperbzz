@@ -49,12 +49,12 @@
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
 // --parcours plateau plays an arrival: the little hive, on a phone and on a desktop, the way out in the cold, onto the ledge of the mill, then the free flight in the game, there, over the plateau while a sister waits, and around the tower of Lyon, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and by night, then at an inn of fortune and in the village with the longest name, with the coffee of the morning, then with no halt in reach, then on a desktop. It says which sentences of the bulletin take two lines.
-// --parcours vue drags the picture on a phone and on a desktop, while she waits and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
+// --parcours vue drags the picture on a phone and on a desktop, while she waits at an inn of fortune and while she flies: the view must turn around her, and the button at the top right bring it back. Then it opens the credits from the card.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
 // --parcours carte puts her at rest in Orange, with 64 points: the big map is then the choice of her next halt, on each size of screen, by day and by night, a halt touched on the picture is picked, and she leaves by the keyboard alone. Then it puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
 // --parcours route tells the way from one inn to the next, on a phone, in French or in English: the inn, the choice, the departure, the flight, the arrival, the sheet, the logbook, then the night and the longest bulletins. It fails on a hole left open in a sentence, and on a line cut by its box.
-// --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped,
+// --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure from the ledge of Lyon chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped, one on the tower of Montélimar and a departure from the air there,
 // the headwind that leaves her at 5 km/h, the night on a desktop, and less motion. The clock of the page and that of the server go on with the pictures. It checks that nothing more than usual is asked of the server. The other journeys skip every act.
 // --parcours passeport is born on a phone that gives its position, saves the passport, and is born on a desktop that refuses it; there a link with the key of the first hive shows the one it would replace, and a new phone
 // opens the first hive again from the image alone. It checks that neither the position nor, in an address, the key is ever sent. The first bee changes town before she leaves; an image without network blames the network; and a link whose page fails to load opens the hive after a reload.
@@ -478,7 +478,8 @@ if (options.page === 'rangee') {
     await click('.birth .done');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
   };
-  const openChoice = async () => { await click('#moment button'); await page.waitForSelector('dialog.map.choice[open] .halts .list button', { timeout: 180_000 }); };
+  /** `from`: the button of the moment, or the one that says the same in the bar of the free flight. */
+  const openChoice = async (from = '#moment button') => { await click(from); await page.waitForSelector('dialog.map.choice[open] .halts .list button', { timeout: 180_000 }); };
   /** From the inn, by the big map: to the halt of this name, or to the furthest one in reach. Two touches, one flight. */
   const leaveFor = async (name) => {
     await page.waitForTimeout(1000); // the button ignores a touch that comes too soon after a change
@@ -497,7 +498,13 @@ if (options.page === 'rangee') {
     game.clock.t = started;
     const { id, flight } = await game.store.bee(hive);
     await game.store.save(id, { flight: { ...flight, s, t: started - ago * HOUR, stage: 2, wokenAt: started - left * HOUR, energy }, samples: [], events: [] });
-    await goTo(started); await seated();
+    await goTo(started); await page.waitForTimeout(2500); await goTo(started); await seated(); // her landing is rewarded after the first read only: the scene and the talk that follow the second are passed meanwhile
+  };
+  /** The bee that `rests` puts at an inn has no sheet of her stage: it says so, and gives way to the choice. */
+  const noSheet = async () => {
+    expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 180_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
+    await closeSheet(); await page.waitForTimeout(500);
+    if (await page.evaluate(() => document.querySelector('#moment button').textContent) !== 'Choisir la prochaine halte') report('a stage without a sheet keeps her from the choice');
   };
   /** A finger of the phone, from the browser's own door: `type` is touchStart, touchMove, touchEnd or touchCancel. */
   const fingers = async (page) => { const door = await page.context().newCDPSession(page); return (type, x, y) => door.send('Input.dispatchTouchEvent', { type, touchPoints: /End|Cancel/.test(type) ? [] : [{ x, y, id: 1 }] }); };
@@ -816,7 +823,7 @@ if (options.page === 'rangee') {
     await picture('nom-long', 'waiting', 'À l’auberge : Entre-deux-Nectars\\.[^]*À portée : [^]*Café du matin offert : \\+10\\s*de nectar\\s*\\.');
     await lines('nom-long');
     await rests(1, 186_400, 5, 0.5, 2);
-    await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*1\\sh\\s05\\sde\\srepos\\.');
+    await picture('sans-portee', 'waiting', 'Aucune halte à portée\\.\\sEntre-.*49\\smin\\sde\\srepos\\.');
     await lines('sans-portee');
     await checkShaders(page, 'auberge, telephone');
     await page.context().close();
@@ -857,7 +864,7 @@ if (options.page === 'rangee') {
     const steps = () => page.evaluate(() => { globalThis.step = 100; globalThis.flows = 100; }), escape = async () => { await page.keyboard.press('Escape'); await page.waitForFunction(() => !('act' in document.body.dataset), null, { polling: 50, timeout: 30_000 }).catch(() => report('Escape does not end the act')); };
     /** Puts both clocks at an instant. */
     const jump = async (t) => { await goTo(t); from = await page.evaluate(() => globalThis.still) - t; await steps(); };
-    const chooses = async (name) => { await page.waitForTimeout(1000); await openChoice(); await page.evaluate((name) => { [...document.querySelectorAll('.halts .list button')].find((row) => row.querySelector('b').textContent === name).click(); document.querySelector('.halts .go').click(); }, name); };
+    const chooses = async (name, from) => { await page.waitForTimeout(1000); await openChoice(from); await page.evaluate((name) => { [...document.querySelectorAll('.halts .list button')].find((row) => row.querySelector('b').textContent === name).click(); document.querySelector('.halts .go').click(); }, name); };
     /** Three seconds before she lands, over a landscape that is there. */
     const arrives = async (landing) => { await jump(landing - 60_000); await ready(page); await jump(landing - 3000); };
     const flight = async (hive) => (await store.bee(hive)).flight, lands = async () => (await page.evaluate(async () => (await (await fetch('/api/bees/1')).json()).forecast.landsAt));
@@ -868,9 +875,9 @@ if (options.page === 'rangee') {
     sky.now = { ...CALM, temperature: 21, cloudCover: 20 }; await wind();
 
     await settles('Miellette'); await jump(clock.t); await ready(page);
-    await stops([0.1, 0.4, 1.7, 3.6, 4.7, 5.9, 7.4, 9, 11]);
+    const leaves = [0.1, 0.8, 1.7, 2.5, 4.4, 5.8, 7, 8.4, 9.8]; await stops(leaves); // from the ledge of the tower to the tube
     const began = game.heard.length; await chooses('Gradins-Dorés');
-    const away = await film('depart-telephone', [0.1, 0.4, 1.7, 3.6, 4.7, 5.9, 7.4, 9, 11]); story.push(away[1], away[2], away[5], away[7]);
+    const away = await film('depart-telephone', leaves); story.push(away[1], away[2], away[5], away[7]);
     await focus('depart', 'vision');
     if (String(asked(began)) !== 'POST /api/bees/1/depart' || (await flight(1)).phase !== 'flying') report(`a departure asked ${asked(began)}`);
 
@@ -908,13 +915,24 @@ if (options.page === 'rangee') {
     await page.addInitScript(() => { globalThis.step = 100; globalThis.stops = [0.1, 2.6, 4, 5.2, 1e9]; });
     await page.goto(site); await film('sans-temoin-telephone', [0.1, 2.6, 4, 5.2]);
     await picture('sans-temoin', 'waiting', 'À l’auberge : Boucle-d’Ambre', 2500);
+
+    // Two kilometres before Montélimar: she lands on the ledge of its tower, then takes off, and leaves for the next halt from the air.
+    const { id, flight: slept } = await store.bee(1), woke = clock.t - HOUR;
+    await store.save(id, { flight: { ...slept, phase: 'flying', s: 146_000, t: clock.t, stage: slept.stage + 1, wokenAt: woke, destination: 148_115, energy: 60 }, samples: [{ t: woke, s: 121_000, speed: 25, weather: CALM }], events: [{ t: woke, kind: 'wake', s: 121_000 }] });
+    await jump(clock.t + 1000); await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 });
+    const down = [0.1, 2.6, 4.7, 6.4, 8, 9.4, 10.2]; await stops(down); await arrives(await lands()); await film('arrivee-tour', down);
+    await picture('tour', 'waiting', 'Pose le doigt sur l’image[^]*À l’auberge : Nougat-la-Ruche', 2500);
+    await readsSheet(); await page.keyboard.down('ArrowUp'); await page.waitForSelector('body[data-free]', { timeout: 60_000 }); await pictures(45); await page.keyboard.up('ArrowUp');
+    await picture('en-l-air', 'waiting', 'Rentrer[^]*Tour \\d+ m');
+    const off = [0.1, 0.8, 2.5, 4.4, 6, 7, 7.8]; await stops(off); await chooses('Trois-Alvéoles', '#free .home + button'); await film('depart-en-vol', off);
+    if ((await flight(1)).phase !== 'flying' || await page.evaluate(() => 'free' in document.body.dataset)) report('from the air she has not left, or the free flight goes on');
     await checkShaders(page, 'animations, telephone'); await page.context().close();
 
     // At night, on a desktop; then a headwind that leaves her at 5 km/h: she waits before the door until she is truly there.
     clock.t = started; page = await open('bureau'); await wind();
     await settles('Butineuse'); await jump(Date.parse('2026-06-21T22:00Z')); await ready(page);
-    const night = [0.1, 0.6, 1.8, 3, 4.2, 5.4, 7]; await stops(night); await chooses('Gradins-Dorés'); await film('depart-bureau-nuit', night);
-    await click('#vision'); const down = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]; await stops(down); await arrives(await lands()); await film('arrivee-bureau-nuit', down);
+    const night = [0.1, 0.8, 2.5, 4.4, 5.8, 7.5, 9.8]; await stops(night); await chooses('Gradins-Dorés'); await film('depart-bureau-nuit', night);
+    await click('#vision'); const lit = [0.1, 2.4, 4.1, 5.8, 7.2, 8.6, 9.7]; await stops(lit); await arrives(await lands()); await film('arrivee-bureau-nuit', lit);
     await click('#vision'); await picture('bureau-nuit', 'waiting', 'À l’auberge : Gradins-Dorés', 2500);
     const heading = line.points.find(({ s }) => s >= 25_100).heading; sky.now = { ...CALM, temperature: 12, windSpeed: 45, windFrom: heading };
     await jump(clock.t + 13 * HOUR); await jump(clock.t + 60_000); await readsSheet();
@@ -930,12 +948,12 @@ if (options.page === 'rangee') {
     await checkShaders(page, 'animations, calme');
   } else if (options.parcours === 'vue') {
     const pictures = (count) => page.evaluate((count) => new Promise((done) => { const from = globalThis.drawn, wait = () => (globalThis.drawn >= from + count ? done() : setTimeout(wait, 20)); wait(); }), count);
-    /** Where the way back is. Null when it is not shown. */
+    /** Where the way back is, under the strip of the portraits on a phone. Null when it is not shown. */
     const wayBack = () => page.evaluate(() => {
       const button = document.querySelector('#recentre'), box = button?.getBoundingClientRect();
       if (!box?.width) return null;
       const x = box.x + box.width / 2, y = box.y + box.height / 2;
-      return { x, y, right: innerWidth - box.right, top: box.top, name: button.ariaLabel, free: button.contains(document.elementFromPoint(x, y)) };
+      return { x, y, right: innerWidth - box.right, top: box.top - (innerWidth < 704 ? document.querySelector('#portraits').getBoundingClientRect().bottom : 0), name: button.ariaLabel, free: button.contains(document.elementFromPoint(x, y)) };
     });
     /** From the usual view and back: `press` takes the way back. `soon`: in how many pictures the usual view must be there again, when it does not ease. */
     const round = async (name, when, touch, press, soon) => {
@@ -967,9 +985,10 @@ if (options.page === 'rangee') {
       await tap(back); await pictures(2);
       if (await wayBack()) report(`${name}: the way back is still there`);
     };
-    const waits = async () => { await settles('Miellette'); await goTo(game.clock.t); await click('#vision'); };
+    /** At an inn of fortune, the one place where she rests and the finger turns the view: at a halt it sends her off. */
+    const waits = async (hive) => { await settles('Miellette'); await rests(hive, 190_000, 5); await noSheet(); await click('#vision'); };
     const touch = await fingers(page), tap = async ({ x, y }) => { await touch('touchStart', x, y); await touch('touchEnd'); };
-    await waits();
+    await waits(1);
     await round('telephone-attend', 'waiting', touch, tap);
     await click('#vision');
     await picture('telephone-tunnel', 'waiting', 'Bulletin', 3000);
@@ -977,7 +996,7 @@ if (options.page === 'rangee') {
     await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(2000);
     await inTube('telephone-couche', 'waiting', 'Vision'); // on its side, the credits open from the profile
     await page.setViewportSize(upright); await page.waitForTimeout(1000);
-    await leaveFor('Gradins-Dorés');
+    await leaveFor('Pollen-les-Melons');
     await goTo(game.clock.t + 60_000);
     await picture('telephone-carte', 'deck', 'Crédits', 2000);
     await rowFits('vue, the card');
@@ -992,13 +1011,13 @@ if (options.page === 'rangee') {
     await page.context().close();
     SCREENS.bureau.reducedMotion = 'reduce'; // the view then comes back at once
     page = await open('bureau');
-    await waits();
+    await waits(2);
     await round('bureau-attend', 'waiting', null, async () => {
       await page.evaluate(() => document.querySelector('#recentre').focus()); await page.keyboard.press('Enter');
       const focus = await page.evaluate(() => document.activeElement.id);
       if (focus !== 'vision') report(`after the way back the focus is on ${focus || 'nothing'}, not on vision`);
     }, 2);
-    await click('#vision'); await leaveFor('Gradins-Dorés');
+    await click('#vision'); await leaveFor('Pollen-les-Melons');
     await picture('bureau-carte', 'deck', 'Crédits', 2000);
     await checkShaders(page, 'vue, bureau');
   } else if (options.parcours === 'reglages') {
@@ -1149,10 +1168,7 @@ if (options.page === 'rangee') {
       if (picked.join() !== String(at.nth) || !free) report(`${name}: a touch on halt ${at.nth} of the map picks ${picked.join() || 'nothing'}`);
     };
     const IN_REACH = 'À l’auberge[^]*Arc-en-Cire[^]*64\\s*de nectar\\s*: 64 km de portée[^]*Entre-deux-Nectars[^]*Choisis une halte';
-    await settles('Miellette'); await rests(1, 186_400, 5);
-    expected = true; await click('#moment button'); await page.waitForFunction(() => /n’a pas de feuille/.test(document.querySelector('dialog[open]')?.textContent), null, { timeout: 180_000 }); expected = false; // nothing was written of this stage: a 404, which the browser logs
-    await closeSheet(); await page.waitForTimeout(500);
-    if (await page.evaluate(() => document.querySelector('#moment button').textContent) !== 'Choisir la prochaine halte') report('a stage without a sheet keeps her from the choice');
+    await settles('Miellette'); await rests(1, 186_400, 5); await noSheet();
     await click('#vision'); await click('#minimap'); // from the landscape: at the inn it is the choice too
     await picture('choix-telephone', 'waiting', IN_REACH, 1500); await tidy('choix-telephone');
     for (const [name, ...view] of [['petit', 360, 640], ['couche', 844, 390], ['bureau', 1280, 800]]) { await size(...view); await picture(`choix-${name}`, 'waiting', IN_REACH, 2500); await tidy(`choix-${name}`); }
@@ -1212,7 +1228,7 @@ if (options.page === 'rangee') {
     const wear = async (choice) => { await click('#vision'); await openSettings(); await reopened(choice); await closeSheet(); await click('#vision'); };
     await wear(1 - worn); // the engine opens again, and she flies on
     await fly(2, 296_500);
-    await picture('autre-rendu', 'deck', 'Manosque[^]*Tableau de vol'); await alone('autre-rendu');
+    await picture('autre-rendu', 'deck', 'Volx[^]*Tableau de vol'); await alone('autre-rendu');
     const stands = await spot();
     console.log(`autre-rendu: the small map was at ${stood}, and is at ${stands}`);
     if (stands !== stood) report('the small map moved when the look changed');

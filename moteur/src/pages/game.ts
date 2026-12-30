@@ -34,7 +34,7 @@ import type { Arrived, Step } from '../ui/loading.ts';
 import { writeLogbook } from '../ui/logbook.ts';
 import { departed } from '../ui/halts.ts';
 import { createMap, offerOf, type Other } from '../ui/map.ts';
-import { createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
+import { createDoer, createMoment, momentAction, phaseOf, restBy, restOf, type MomentAction } from '../ui/moment.ts';
 import { createNews } from '../ui/notice.ts';
 import { writePassport } from '../ui/passport.ts';
 import type { Outline } from '../ui/place.ts';
@@ -147,8 +147,8 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
     else if (action === 'talk') talk.open();
     else if (action === 'other') passTo(otherWaiting(net.player!, net.sister)!.sister);
   };
-  const moment = createMoment(does), next = Object.assign(document.createElement('button'), { hidden: true, onclick: does }); // the same thing to do, from the air
-  free.panel.querySelector('.home')!.after(next);
+  const moment = createMoment(does), next = createDoer(does); // the same thing to do, from the air
+  free.panel.querySelector('.home')!.after(next.button);
   const news = createNews();
   deck.band.after(news.line, map.button, moment.bar);
   deck.band.before(portraits.bar);
@@ -260,10 +260,8 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         const around = born || replay.on || stage.on ? null : placeOf(state);
         free.rest(around);
         const flown = free.next(seconds, { t: state.now, weather: (around === over && state.plateau?.weather) || weather, air, night: restBy(state) === 'sleep' });
+        next.show(free.on && flown && !visiting && ['depart', 'sheet', 'talk'].includes(action!) ? words : '', busy); // emptied on the ground: a double touch that sends her off does not press it
         if (free.on && flown) {
-          const shows = !visiting && !!words && ['depart', 'sheet', 'talk'].includes(action!);
-          if (next.hidden === shows) next.hidden = !shows;
-          if (next.textContent !== words) next.textContent = words;
           if (map.on) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer, others(state.now));
           return Object.assign(flown, { outfit, coat, guests: guests(flight.phase) });
         }

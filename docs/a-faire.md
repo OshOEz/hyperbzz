@@ -13,8 +13,8 @@ code et pas essayées.
 - **Monter et plonger se voient sur elle** : une posture pour chacun, avec un passage doux de l'une à l'autre (**pose blending**), au lieu du seul corps qui s'incline.
 - **S'arrêter** : un geste clair pour freiner et rester sur place, sur téléphone comme au clavier. Aujourd'hui, au doigt ou aux touches, elle avance toujours ;
   elle ne s'arrête qu'en arrivant à un point touché (`moteur/src/free/pilot.ts`).
-- **Dans les villages** : l'agent des villages 3D a commencé le vol libre autour d'eux, départ posé sur la tour compris (branche locale `feat/vol-libre-villages`).
-  Partir de là, ne pas le refaire à côté.
+- **Dans les villages** : le vol libre autour d'eux est fait, départ posé sur la tour compris (branche locale `feat/vol-libre-villages`, [passation](passation.md)). Restent l'essai sur un
+  vrai téléphone, et les vues à alléger, celles de Mirabeau d'abord.
 
 ## 2. De vrais champs de lavande
 
