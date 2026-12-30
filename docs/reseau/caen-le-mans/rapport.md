@@ -88,7 +88,7 @@ Le vol va de 11 m d'altitude (km 4,6, sur l'Orne) à 328 m (km 112,3, la crête)
 | Poids | 37,4 Mo ajoutés (37,0 de carreaux, 0,4 de lointain), soit 0,18 Mo par km. Avec les partagés : 39,9 Mo |
 | Carreau le plus lourd | `490_6771`, au Mans : 293 Ko, partagé. Le plus lourd fait ici : `454_6903`, à Caen, 249 Ko |
 
-LiDAR HD : complet, aucun trou. Aucun carreau retouché à la main. Le détail est dans `referentiel/lignes/caen-le-mans/sources.md`. Pendant la fabrication, le service de l'IGN a répondu « 400 » deux fois au moins ; relancer a suffi.
+LiDAR HD : complet, aucun trou. Un point du relief est corrigé à la main, au bord nord du carreau `473_6806`, de 119,4 à 119,3 m, pour joindre son voisin. Le détail est dans `referentiel/lignes/caen-le-mans/sources.md`. Pendant la fabrication, le service de l'IGN a répondu « 400 » deux fois au moins ; relancer a suffi.
 
 ## Le budget du moteur
 
@@ -176,4 +176,5 @@ Cinquante-cinq images prises au moteur le 2026-12-30 et toutes regardées, dont 
 
 - `referentiel/reseau.json` : Caen → Le Mans, fabriquée, 211,7 km (il porte encore 143,9 et `todo`).
 - `referentiel/SOURCES.md` : le paragraphe de `sources.md`, et la ligne des villages donnée plus haut.
+- `referentiel/SOURCES.md`, tableau des bords : la ligne du carreau `473_6806`.
 - `docs/passation.md` : la route est faite ; restent la relecture et les défauts du moteur ci-dessus.

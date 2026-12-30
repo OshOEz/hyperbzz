@@ -27,7 +27,12 @@ lointains, dont 41 faits pour elle et 72 déjà dans `dev`.
 
 ## Corrections
 
-Aucun carreau n'a été retouché à la main.
+Une, à la main, le 2026-12-30 : pour un point partagé par deux carreaux, le service de l'IGN a donné deux altitudes. Le carreau du sud prend celle de son voisin du nord, pour que les bords se joignent, comme dans `referentiel/SOURCES.md`. Le point
+est à 560 m de la ligne, au km 145,2.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `473_6806` | bord nord, 180 m à l'est du coin nord-ouest | 119,4 m | 119,3 m |
 
 ## Ce que ces sources ont de douteux
 
