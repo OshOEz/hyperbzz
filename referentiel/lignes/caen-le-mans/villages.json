@@ -3,12 +3,12 @@
   { "id": "grimbosq", "s": 19480, "name": "Hêtraie-de-Cire", "place": "Grimbosq", "kind": "canopy" },
   { "id": "clecy", "s": 40200, "name": "Pain-de-Sucre-au-Nectar", "place": "Clécy", "kind": "air" },
   { "id": "rouvrou", "s": 57740, "name": "Rouvre-en-Propolis", "place": "Saint-Philbert-sur-Orne", "kind": "canopy" },
-  { "id": "putanges", "s": 72900, "name": "Eaux-Calmes-de-Miel", "place": "Putanges-le-Lac", "kind": "barge" },
+  { "id": "putanges", "s": 73600, "name": "Eaux-Calmes-de-Miel", "place": "Putanges-le-Lac", "kind": "barge" },
   { "id": "ecouche", "s": 89220, "name": "Transept-de-Cire", "place": "Écouché-les-Vallées", "kind": "roofs" },
   { "id": "carrouges", "s": 109260, "name": "Briques-de-Miel", "place": "Carrouges", "kind": "clearing" },
   { "id": "saint-denis-sur-sarthon", "s": 124280, "name": "Sarthon-aux-Essaims", "place": "Saint-Denis-sur-Sarthon", "kind": "canopy" },
-  { "id": "saint-leonard-des-bois", "s": 141060, "name": "Éboulis-aux-Alvéoles", "place": "Saint-Léonard-des-Bois", "kind": "ledge" },
-  { "id": "fresnay-sur-sarthe", "s": 162500, "name": "Rocher-des-Butineuses", "place": "Fresnay-sur-Sarthe", "kind": "stilts" },
-  { "id": "saint-marceau", "s": 187100, "name": "Meuniers-au-Pollen", "place": "Saint-Marceau", "kind": "clearing" },
+  { "id": "saint-leonard-des-bois", "s": 141060, "name": "Éboulis-aux-Alvéoles", "place": "Saint-Léonard-des-Bois", "kind": "roofs" },
+  { "id": "fresnay-sur-sarthe", "s": 162410, "name": "Rocher-des-Butineuses", "place": "Fresnay-sur-Sarthe", "kind": "stilts" },
+  { "id": "saint-marceau", "s": 187180, "name": "Meuniers-au-Pollen", "place": "Saint-Marceau", "kind": "clearing" },
   { "id": "le-mans", "s": 211663.6, "name": "Plantagenêt-de-Cire", "place": "Le Mans", "end": true }
 ]

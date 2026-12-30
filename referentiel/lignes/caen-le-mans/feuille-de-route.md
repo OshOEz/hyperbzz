@@ -57,7 +57,7 @@ des cimes. Elle a été écartée des arbres en onze endroits, de 8 à 25 m, et 
 
 ## Les gares et les villages d'abeilles
 
-Onze villages, donc onze écarts, de 15,0 à 24,6 km. Sept sortes différentes, toutes celles que propose `outils/villages.mjs`. Les places et les noms sont un choix de l'agent, sauf les deux noms des nœuds, fixés pour tout le réseau.
+Onze villages, donc onze écarts, de 15,0 à 24,8 km. Six sortes différentes, celles que propose `outils/villages.mjs`, sauf une. Les places et les noms sont un choix de l'agent, sauf les deux noms des nœuds, fixés pour tout le réseau.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
@@ -65,19 +65,21 @@ Onze villages, donc onze écarts, de 15,0 à 24,6 km. Sept sortes différentes, 
 | 19,5 | Hêtraie-de-Cire | Grimbosq | dans les arbres | en corniche, en l'air | Dans les arbres du bord de l'Orne, 100 m après la chapelle Sainte-Anne, à l'entrée de la forêt de Grimbosq |
 | 40,2 | Pain-de-Sucre-au-Nectar | Clécy | en l'air | clairière, sur pilotis, dans les arbres | Suspendu au-dessus du pré au bord de l'Orne, au pied du Pain de Sucre : le sol tombe de 68 m à 150 m à la ronde |
 | 57,7 | Rouvre-en-Propolis | Saint-Philbert-sur-Orne | dans les arbres | clairière, en l'air | Au bord de la Rouvre, 300 m après l'église de Rouvrou, avant la montée vers la roche d'Oëtre. Le rouvre est aussi un chêne |
-| 72,9 | Eaux-Calmes-de-Miel | Putanges-le-Lac | barge | sur pilotis, en l'air | Au milieu du lac de Rabodanges, avant sa queue |
+| 73,6 | Eaux-Calmes-de-Miel | Putanges-le-Lac | barge | sur pilotis, en l'air | Sur le lac de Rabodanges, 1 km avant Putanges |
 | 89,2 | Transept-de-Cire | Écouché-les-Vallées | sur les toits | clairière, en l'air | Sur les toits du bourg, 500 m après sa grande église |
 | 109,3 | Briques-de-Miel | Carrouges | clairière | en l'air | Dans l'herbe, devant le château de brique |
 | 124,3 | Sarthon-aux-Essaims | Saint-Denis-sur-Sarthon | dans les arbres | en l'air | Dans les bois du Sarthon, 300 m après le château du Fault |
-| 141,1 | Éboulis-aux-Alvéoles | Saint-Léonard-des-Bois | en corniche | clairière, sur les toits, dans les arbres, en l'air | Sur le talus au-dessus de la Sarthe, à l'entrée du village, 100 m avant l'église |
-| 162,5 | Rocher-des-Butineuses | Fresnay-sur-Sarthe | sur pilotis | clairière, dans les arbres, en l'air | Dans la Sarthe, 400 m avant l'église, au pied du rocher qui porte la ville haute |
-| 187,1 | Meuniers-au-Pollen | Saint-Marceau | clairière | en l'air | Dans les prés, 400 m après le moulin de Chadenière |
+| 141,1 | Éboulis-aux-Alvéoles | Saint-Léonard-des-Bois | sur les toits | clairière, dans les arbres, en corniche, en l'air | Sur un grand toit au bord de la Sarthe, 100 m avant l'église, face au versant boisé. Le nom vient des éboulis au-dessus du village |
+| 162,4 | Rocher-des-Butineuses | Fresnay-sur-Sarthe | sur pilotis | clairière, dans les arbres, en l'air | Dans la Sarthe, 500 m avant l'église, au pied du rocher qui porte la ville haute |
+| 187,2 | Meuniers-au-Pollen | Saint-Marceau | clairière | en l'air | Dans les prés, 500 m après le moulin de Chadenière |
 | 211,7 | Plantagenêt-de-Cire | Le Mans | le bout : on n'y dort pas | — | Le nœud : le pont Yssoir, au pied de la muraille |
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
-| Obtenu | 5, soit 45 % | 5, soit 45 % | 1, soit 9 % | trois fois, 27 % | 7 |
+| Obtenu | 5, soit 45 % | 5, soit 45 % | 1, soit 9 % | trois fois, 27 % | 6 |
 | Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | cinq au moins |
+
+**Un écart à la proposition de l'outil** : à Saint-Léonard-des-Bois, il propose une corniche. Vu dans le jeu, son long rail traversait un toit et cachait la moitié de l'abeille pendant la descente. Sur le toit, la descente est dégagée.
 
 Beaumont-sur-Sarthe (km 180) et son vieux pont n'ont pas de village : après eux, aucune place ne tenait à la fois à 15 km de là et à 15 km du Mans, à côté d'un lieu qui vaille l'arrêt. Aucun emblème.
 

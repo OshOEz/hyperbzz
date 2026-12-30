@@ -60,7 +60,7 @@ Faite avant les villages, le 2026-12-30, avec l'outil d'atelier `bosse.py`, en u
 **80 m au km 60** au lieu des 60 voulus : sur ce bord de plateau, aucun écart de 60 m ou moins, sur plus de 500 essayés, ne laissait plus de 1 m.
 
 **La recherche** a été faite tous les 2 m sur toute la ligne, avec les arbres que le moteur plante : sous l'abeille et ses ailes, entre la caméra et elle, et autour de la caméra. Avant : douze passages. Après : aucun. `cimes.mjs` : 0 m sous les cimes, contre 76.
-`toits.mjs` : 0 toit traversé. Aux endroits repris, il reste 3 m au moins, sauf au km 69 : 2,3 m. **Trois autres passages, non repris, gardent un mètre ou moins** : km 46,4 et 185,9 (0,8 m), km 103,0 (1,0 m). Au km 46,4 et au km 185,9, les écarts essayés, jusqu'à 20 m, ne donnaient pas 3 m.
+`toits.mjs` : 0 toit traversé. Aux endroits repris, il reste 3 m au moins, sauf aux km 69,1 (2,1 m) et 137,3 (2,3 m). **Trois autres passages, non repris, gardent un mètre ou moins** : km 46,4 et 185,9 (0,8 m), km 103,0 (1,0 m). Au km 46,4 et au km 185,9, les écarts essayés, jusqu'à 20 m, ne donnaient pas 3 m.
 
 **Les points signalés à la relecture du dessin** :
 
@@ -103,24 +103,29 @@ Mesuré le 2026-12-30 par `budget-ligne.mjs` sur toute la ligne corrigée, au pa
 
 ## Les gares
 
-Onze villages pour 211,7 km, tous les 15,0 à 24,6 km ; le tableau est dans la feuille de route. `node outils/villages.mjs caen-le-mans --controle` : « 11 villages, every check holds », sans aucune note. `planchers.mjs` : « free » partout ; de 145 à 278 boîtes, sous les
+Onze villages pour 211,7 km, tous les 15,0 à 24,8 km ; le tableau est dans la feuille de route. `node outils/villages.mjs caen-le-mans --controle` : « 11 villages, every check holds », sans aucune note. `planchers.mjs` : « free » partout ; de 135 à 278 boîtes, sous les
 280 voulues.
 
 | | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
 |---|---|---|---|---|---|
-| Obtenu | 5 (45 %) | 5 (45 %) | 1 (9 %) | 27 % | 7 |
+| Obtenu | 5 (45 %) | 5 (45 %) | 1 (9 %) | 27 % | 6 |
 | Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | cinq au moins |
 
-- **Dans l'ordre** : clairière, dans les arbres, en l'air, dans les arbres, barge, sur les toits, clairière, dans les arbres, en corniche, sur pilotis, clairière. Ce sont les sortes proposées par l'outil : aucun écart, aucun grand mât.
-- **Aux nœuds** : `le-mans-tours` commence sur pilotis, le dernier village d'ici est une clairière. Aucune route n'arrive à Caen.
-- **Ce qui n'a pas tenu** : une corniche au pied de la roche d'Oëtre (km 57,56) et sur l'autre talus de Saint-Léonard (km 141,7) : l'auberge et des maisons y entraient dans les arbres. Pour l'éviter, Rouvrou est passé dans les arbres et Saint-Léonard a reculé à
+- **Dans l'ordre** : clairière, dans les arbres, en l'air, dans les arbres, barge, sur les toits, clairière, dans les arbres, sur les toits, sur pilotis, clairière. Aucun grand mât.
+- **Un écart à la proposition de l'outil** : sur les toits à Saint-Léonard au lieu d'une corniche. Vu dans le jeu, le long rail de la corniche traversait un toit et cachait la moitié de l'abeille pendant la descente ; sur le toit, elle se voit entière. Revu dans le jeu.
+- **Aux nœuds** : `le-mans-tours` commence en l'air depuis la reprise de `dev` du 2026-12-30, sur pilotis avant ; le dernier village d'ici est une clairière. Aucune route n'arrive à Caen.
+- **Ce qui n'a pas tenu** : une corniche au pied de la roche d'Oëtre (km 57,56) et sur l'autre talus de Saint-Léonard (km 141,7) : l'auberge et des maisons y entraient dans les arbres. Rouvrou est donc dans les arbres, et Saint-Léonard à
   l'entrée du village. À Écouché, la première place demandait 339 boîtes, plus que les 320 du moteur : la gare a avancé de 200 m. Beaumont-sur-Sarthe n'a pas de village, pour tenir les écarts.
-- **Peu de jeu** : les deux derniers écarts font 24,6 km, et celui de Carrouges au Fault 15,02 km.
-- **Les passerelles** : 34 m à Saint-Léonard, au-dessus d'une maison et de la rue ; 26 m à Fresnay, au-dessus du pré et de la berge.
+- **Trois gares déplacées**, pour des défauts que le contrôle ne voit pas, mesurés avant de les poser : au km 72,9, l'eau du lac est en pente dans les carreaux et montait de 0,6 m au-dessus du pont de la barge, qui est maintenant au km 73,6, 0,3 m au moins au-dessus de l'eau ;
+  à Fresnay (km 162,5), la tour était à 26 m du quai, et le moteur ne dessine pas de passerelle pour un village sur pilotis : à 162,41, elle le touche ; à Saint-Marceau (km 187,1), le village était à cheval sur deux carreaux : à 187,18, il tient sur un seul.
+- **Peu de jeu** : les deux derniers écarts font 24,8 et 24,5 km, et celui de Carrouges au Fault 15,02 km.
+- **Les passerelles** : 12 m à Écouché, 8 m à Saint-Léonard, 4 m au plus ailleurs.
 - **Les petits villages** : trois maisons à Clécy, comme souvent en l'air ; sept ailleurs.
 - **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées. La plus proche est à 173 m, à Caen, puis 254 m, à Écouché. Le bout, au Mans, est à 39 m d'une route à deux chaussées : le nœud est imposé, et on n'y dort pas ici.
 - **Les noms** : aucun n'est déjà pris dans les arbres des autres routes ni dans le fichier des nœuds. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **Vues de dessus, toutes regardées** : rien de mal posé.
+- **Vus dans le jeu** le 2026-12-30, à la descente, à l'arrêt et de dehors : les onze villages et la gare d'arrivée, au Mans. Aucun plancher dans un arbre, un toit ou l'eau. À Fresnay, un poteau de la tour passe devant l'abeille pendant la descente, un défaut de dessin du moteur.
+  À Carrouges et à Fresnay, des arbres cachent la vue de dehors, pas celle du jeu.
 - **La ligne pour `SOURCES.md`** : « `caen-le-mans/villages.json`, `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - **Aucune sorte neuve** proposée, aucun emblème.
 
@@ -151,16 +156,16 @@ Cinquante-cinq images prises au moteur le 2026-12-30 et toutes regardées, dont 
 
 - Tout le tracé, les places des onze villages et les noms des dix qui ne sont pas à un nœud.
 - Les onze écarts de la ligne, leur côté et leur largeur, dont les 80 m du km 60.
+- Saint-Léonard sur les toits plutôt qu'en corniche.
 - Saint-Denis-sur-Sarthon placé près du château du Fault plutôt qu'au bourg ; Écouché plutôt que Vieux-Pont ; Fresnay plutôt que Beaumont.
 - Les six images : cinq beaux lieux, et le plus près possible de l'endroit le plus lourd.
 
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- **Le dernier kilomètre n'a aucune image**, la page de mesure ne part pas de si près du bout : ni le pont Yssoir, ni la muraille. Seuls les toits, les arbres et le budget y ont été calculés.
+- **Le dernier kilomètre n'a aucune image**, la page de mesure ne part pas de si près du bout : sauf la gare d'arrivée : ni l'approche, ni la muraille. Seuls les toits, les arbres et le budget y ont été calculés.
 - La recherche des arbres gênants ne vaut que pour la vue habituelle, pas pour une vue tournée ou éloignée par le joueur.
 - Le budget est compté tous les 100 m, et tous les 20 m du km 75 au km 77 et du km 209 au bout. Les vues tournées n'ont pas été comptées.
-- Les villages n'ont été vus que de dessus, pas dans le jeu.
 - Les deux flèches de l'Abbaye aux Hommes, le Pain de Sucre et l'église de Saint-Céneri ne se reconnaissent pas à coup sûr dans les images.
 - Une image, au km 3,2, a signalé que le curseur de la page ne bougeait pas ; elle est nette, et prise un peu plus loin.
 - Ce que sont les très grands arbres du km 3, 35 m de haut et à une cinquantaine de mètres les uns des autres : de vrais peupliers, ou des mâts pris pour des arbres.
