@@ -330,6 +330,16 @@ test('an act and the rest that follows hold one whole tile, and the ones right u
     assert.deepEqual(await settle(), all);
   }
 });
+test('in a free flight around a station without a village of ours one tile is whole, as at its inn; around a village of ours, three', async t => {
+  published = true; t.after(() => { published = false; });
+  const other = await (await import('./scene.ts')).createScene(renderer, line, false, SIGNS), pose = poseAt(line, 281_300), held = new Map<string, number>();
+  t.after(() => other.dispose());
+  for (const [modelled, limits] of [[{}, leanLimits(false, true)], [{ modelled: true }, undefined]] as const) {
+    const picture = () => { other.show({ t: T, weather: CALM, pose, hovers: false, station: { s: 281_000, name: 'Passe-du-Dard', ...modelled } }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
+    for (picture(); other.pending; picture()) await new Promise(done => setTimeout(done, 5));
+    assert.deepEqual([...held].sort(), wantedTiles(pose.x, pose.y, new Set(Object.keys(index.tiles)), limits).map(({ key, level }) => [key, level]).sort());
+  }
+});
 test('the picture has gone up before the sheet of the inn comes back over its lower half', () => {
   const lift = () => (view as PerspectiveCamera).view!.offsetY / 844, end = EXIT.long.at(-1)!.at;
   play(EXIT.long, 8.6); near(lift(), 0);

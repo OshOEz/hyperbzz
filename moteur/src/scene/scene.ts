@@ -405,7 +405,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
-      wanted = wantedTiles(middle.x, middle.y, available, lean ? leanLimits(heavy, innerWidth < innerHeight) : undefined);
+      wanted = wantedTiles(middle.x, middle.y, available, lean || (free && standing && !standing.modelled) ? leanLimits(heavy, innerWidth < innerHeight) : undefined); // free around a station without a village of ours, she keeps the limits of its inn: a town or a wood goes over the budget seen from everywhere
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {

@@ -16,6 +16,7 @@ import { perchOf } from '../moteur/src/scene/perch.ts';
 import { LIFT } from '../moteur/src/camera.ts';
 import { CEILING } from '../moteur/src/free/pilot.ts';
 import { haltOf } from '../moteur/src/scene/station.ts';
+import { leanLimits, wantedTiles } from '../moteur/src/stream.ts';
 
 const STEP = 10, TURN = 5, UP = [3, 8], SCREEN = [1280, 800];
 /** Under that, a view is only known to be under it: its shadows are not counted (choix de l'agent). */
@@ -58,11 +59,11 @@ function placeOf(id, village) {
   const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
   const station = halt && haltOf(halt, read('sites.json', {})), perch = decor && perchOf(decor), around = perch ? aroundPerch(tiles, perch) : station && aroundHalt(line, tiles, station);
   if (!around) throw new Error(`${village}: no such place on ${id}, or no zone around it`);
-  return { around, perch, extras: sum(OUTFIT, BEACON, ...(station ? [STATION, costOf(station), ...(perch ? [] : [TERRACE])] : [])) };
+  return { around, perch, plain: !!station && !station.modelled, extras: sum(OUTFIT, BEACON, ...(station ? [STATION, costOf(station), ...(perch ? [] : [TERRACE])] : [])) };
 }
 /** One place out of `hands`, from the `hand`-th, over the whole zone: every 250 m, every 15 degrees. The first hand counts how she is seen on her ledge too. */
 function countZone({ id, village, hand, hands }) {
-  const { around, perch, extras } = placeOf(id, village), { available, tileOf: read, raiseVillages, heaviest } = openViews(id), { x, y, w, d } = around, west = x - w / 2, south = y - d / 2, keys = [], views = [];
+  const { around, perch, plain, extras } = placeOf(id, village), { available, tileOf: read, raiseVillages, heaviest } = openViews(id), { x, y, w, d } = around, west = x - w / 2, south = y - d / 2, keys = [], views = [];
   for (let i = 0; i < w / 1000; i++) for (let j = 0; j < d / 1000; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));
   const top = raiseVillages(joinTops(west, south, w, d, keys.filter((key) => available.has(key)).map((key) => buildTop(read(key)))));
   const heights = [...new Set([NEARBY, CEILING, ceilingOf(around, (ax, ay) => top.height(ax, ay))])];
@@ -71,7 +72,7 @@ function countZone({ id, village, hand, hands }) {
     for (const up of heights) for (let heading = 0; heading < 360; heading += 15) {
       const pose = { x: px, y: py, z: top.height(px, py) + up, heading, pitch: 0, bank: 0 };
       for (const size of SCREENS) {
-        const { triangles, calls } = heaviest(pose, size, ZOOMS.map((by) => flown(pose, size, top, by)), { extras });
+        const { triangles, calls } = heaviest(pose, size, ZOOMS.map((by) => flown(pose, size, top, by)), { extras, ...(plain && { held: wantedTiles(px, py, available, leanLimits(false, size[0] < size[1])) }) }); // as the scene
         views.push({ triangles, calls, at: [px, py, heading, up, size.join(' × ')] });
         little ||= triangles > BUDGET.triangles - LITTLE.triangles || calls > BUDGET.drawCalls - LITTLE.calls;
       }
