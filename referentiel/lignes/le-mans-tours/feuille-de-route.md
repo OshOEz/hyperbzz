@@ -35,7 +35,7 @@ passe les sources de la forêt de Bercé, on descend le Loir, on remonte l'Escot
 | 117,5 | 120,8 | **La Loire**, vers l'amont : Saint-Cosme, Saint-Cyr, l'île Simon, le pont Wilson |
 
 Le contrôle compte comme suivis 64 % de la route, villes à part, où un même fil reste à moins de 400 m pendant 2 km au moins ; le minimum est de 60 %. Aucun
-tronçon ne va tout droit plus de 1,8 km. Une traversée de ville est déclarée, Le Mans, 2,5 km (km 0,1 à 2,6). L'arrivée à Tours n'en a pas besoin : elle suit la Loire.
+tronçon ne va tout droit plus de 1,75 km. Une traversée de ville est déclarée, Le Mans, 2,5 km (km 0,1 à 2,6). L'arrivée à Tours n'en a pas besoin : elle suit la Loire.
 
 **Évités** : la zone industrielle et l'aérodrome du sud du Mans ; la rocade du Mans, coupée une seule fois au km 8,8 ; l'autoroute A28, coupée au km 26,1 et au km 78,8 ;
 les tours de plus de 40 m de la rive sud à Tours, passées par le milieu du fleuve ; l'antenne de 49 m du circuit et le pylône de 53 m de Teloché ; les clochers de
@@ -70,7 +70,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 22,8 | Église de Teloché | 211 m | Le village au bord du Rhonne |
 | 23,8 | Château du Rancher | 227 m | Le château, sur l'autre rive |
 | 27,1 | Château de Segrais | 166 m | Le château dans son parc, avant les bois |
-| 34,1 | Château du Ronceray | 297 m | Le château au pied de la forêt de Bercé |
+| 34,1 | Château du Ronceray | 298 m | Le château au pied de la forêt de Bercé |
 | 38 | Moulin de la Ferrière | 71 m | Le premier moulin du Dinan, à la sortie de la forêt |
 | 42,1 | Moulin de Crouaslin | 18 m | Le moulin et son étang, dans le vallon |
 | 45,1 | Sources de l'Hermitière | 27 m | Les sources, au fond d'un vallon de la forêt de Bercé |
@@ -89,8 +89,8 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 84,8 | Abbaye de la Clarté-Dieu | 185 m | L'ancienne abbaye cistercienne, seule dans son vallon |
 | 88,8 | Château de la Roche-Racan | 25 m | Le château au-dessus de l'Escotais |
 | 90,7 | Menhir de la Pierre Levée | 262 m | La pierre, près d'un étang |
-| 91,2 | Dolmen de Marcilly | 251 m | Le dolmen, sur l'autre versant |
-| 92,1 | Moulin de Perran | 98 m | Le moulin sur l'Escotais |
+| 91,3 | Dolmen de Marcilly | 250 m | Le dolmen, sur l'autre versant |
+| 92,2 | Moulin de Perran | 98 m | Le moulin sur l'Escotais |
 | 101,2 | Château du Grand Launay | 174 m | Le château, dans une boucle de la Petite Choisille |
 | 102,6 | Église Saint-Martin de Semblançay | 240 m | Le bourg |
 | 102,8 | Château de la Source | 64 m | Le château et son parc, avec la chapelle Jacques de Beaune |
@@ -114,9 +114,10 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 - **Château-du-Loir** : à 4 km à l'ouest de la ligne. Le détour ajoute environ 6 km et la route n'en a que 2,6 de reste.
 - **Vouvray** : en amont de Tours. On arriverait par l'est, à l'envers de la route suivante.
 - **Langeais et Luynes** : en aval, sur la Loire ; ils reviennent à la route d'Angers à Tours.
+- **Le château du Plessis-lès-Tours** : à 994 m à droite de la ligne au km 118,2, derrière Saint-Cosme, dans la ville. Y aller obligeait à quitter la Loire juste avant l'arrivée.
 - **La vieille ville de Tours**, la cathédrale et la basilique Saint-Martin : sur la rive sud, après le nœud ou à l'écart de la Loire.
 
-Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : Ronsard à Saint-Cosme, et les vignes de Lhomme.
+Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : la longue ligne droite des Hunaudières (km 14,1), Ronsard à Saint-Cosme, et les vignes de Lhomme.
 
 ## Les villages d'abeilles
 
