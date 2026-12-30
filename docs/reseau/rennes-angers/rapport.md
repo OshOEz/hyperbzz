@@ -115,7 +115,7 @@ partout ; de 161 à 278 boîtes, sous les 280 voulues, sauf Châteaubourg : 289,
   60° ; aux dix autres places essayées, l'auberge ou des maisons entrent dans un toit ou un arbre. À Chenillé-Changé, la corniche échoue aux deux places essayées.
 - **Peu de jeu** : trois écarts font de 24,9 à 25,0 km, pour toucher Vitré, La Guerche, Craon et Château-Gontier. Le village de Craon est donc à 2,6 km du bourg, dans une haie.
 - **Les petits villages** : trois maisons seulement à Chenillé-Changé, comme souvent en l'air ; six à Craon ; sept ailleurs.
-- **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées. La plus proche est à 194 m, à Rennes ; ensuite 429 m, à Châteaubourg. Le bout, à Angers, est à 72 m d'une voie « de type autoroutier » : le nœud est
+- **Les grandes routes** : aucune gare à moins de 100 m d'une route à deux chaussées. La plus proche est à 194 m, à Rennes ; ensuite 445 m, à Châteaubourg. Le bout, à Angers, est à 72 m d'une voie « de type autoroutier » : le nœud est
   imposé, et on n'y dort pas ici.
 - **Les noms** : aucun n'est déjà pris dans les arbres des autres routes ni dans le fichier des nœuds. L'absence d'un lieu réel du même nom n'a pas été cherchée.
 - **À Châteaubourg, la gare a avancé de 8 m**, du mètre 23 440 au mètre 23 448. Vu dans le jeu, la tour était à 6 m du quai, sans rien pour y passer : le moteur ne dessine pas de passerelle pour un village sur

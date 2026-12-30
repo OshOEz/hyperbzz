@@ -141,7 +141,7 @@ Ces distances ne comptent que les routes présentes dans les carreaux de la lign
 
 **Ce qui n'a pas tenu, ou se paie :**
 
-- **Un écart à la proposition de l'outil**, le seul permis : `roofs` à Montech au lieu de `clearing`, pour rester dans la fourchette.
+- **Deux écarts à la proposition de l'outil**, un de plus que le cahier ne le permet : `roofs` à Montech et `canopy` à Merville, au lieu de `clearing`, pour rester dans la fourchette.
 - **Pont-Vieux-au-Pollen déborde sur la rue** : son auberge et sa première maison sont en partie au-dessus d'une chaussée, à la lisière des arbres. L'auberge est à 2,4 m du sol au point le plus bas.
 - **Labyrinthe-au-Nectar a une longue passerelle**, 30 m, au-dessus de l'eau et de la berge.
 - **À-Pic-au-Miel n'a que trois maisons** : un village en l'air en a toujours peu.

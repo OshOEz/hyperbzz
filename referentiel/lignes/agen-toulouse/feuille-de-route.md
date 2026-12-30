@@ -139,7 +139,8 @@ Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées p
 | Obtenu | 44 % (4) | 44 % (4) | 11 % (1) | deux fois, 22 % | 5 |
 | Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
 
-- **Un seul écart à la proposition de l'outil** : à Montech, `roofs` au lieu de `clearing`. Avec la clairière, la route aurait 56 % de villages en bas et 33 % entre deux, hors de la fourchette.
+- **Deux écarts à la proposition de l'outil**, un de plus que le cahier ne le permet : à Montech, `roofs` au lieu de `clearing` ; à Merville, `canopy` au lieu de `clearing`. Avec les deux clairières, la route
+  aurait 67 % de villages en bas et 22 % entre deux, hors de la fourchette. L'écart de Merville est apparu quand la barge de Lafrançaise a avancé ; le village, lui, n'a pas changé.
 - **Neuf villages, pour six au moins** : un de plus à chaque ville de brique et au bord du fleuve. Les écarts vont de 15,0 à 20,2 km.
 - **Les voisins** : `toulouse-carcassonne` commence par des pilotis, et cette route finit dans les arbres. `bordeaux-agen`, pas encore pourvue, ne doit pas finir par une barge.
 

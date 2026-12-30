@@ -187,7 +187,7 @@ Neuf villages d'abeilles et l'arrivée à Tours, dans `villages.json` ; leurs pl
 - **Toutes les sortes sont celles que l'outil propose.**
 - **Les planchers** (`planchers.mjs`) : « free » partout. De 162 à 273 boîtes par village, toujours sous 280 ; le plus chargé est Manège-au-Nectar. Dolmen-au-Miel, en l'air, et Écailles-de-Miel n'ont que trois
   maisons, Fuseau-de-Cire quatre ; les autres en ont sept.
-- **Vus dans le jeu**, à la descente, à l'arrêt et de dehors : les neuf villages et la gare d'arrivée, à Tours, tous bien posés. À Azay-le-Rideau, l'herbe recouvre le palier de la tour ; à Écailles-de-Miel, une seule des
+- **Vus dans le jeu**, à la descente, à l'arrêt et de dehors : les neuf villages et la gare d'arrivée, à Tours : aucun à déplacer. À Azay-le-Rideau, l'herbe recouvre le palier de la tour ; à Écailles-de-Miel, une seule des
   trois maisons se voit à l'arrêt ; à Fuseau-de-Cire, le câble cache l'abeille pendant la descente, un défaut de dessin du moteur.
 - **Les neuf vues de dessus ont été regardées** : aucun plancher n'a l'air mal posé. À Cabernet-au-Miel, la passerelle fait 22 m au-dessus de la Vienne ; à Fuseau-de-Cire, 28 m, et le tube passe au-dessus du village.
 - **Les grandes routes** : une seule gare est à moins de 100 m d'une autoroute ou d'une route à deux chaussées, **Angers**. Le nœud est à 72 m de l'axe de la voie de type autoroutier des berges (D323), mesuré ici sur la

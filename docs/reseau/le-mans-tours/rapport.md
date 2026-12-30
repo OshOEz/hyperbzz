@@ -162,7 +162,7 @@ Six villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille de
 
 | Km | Village | Sorte | Maisons | Pièces | Autoroute ou route à deux chaussées la plus proche |
 |---|---|---|---|---|---|
-| 0 | Plantagenêt-de-Cire, au Mans | `air` | 3 | 164 | 39 m, en ville : le nœud est fixé |
+| 0 | Plantagenêt-de-Cire, au Mans | `air` | 3 | 164 | 32 m, en ville : le nœud est fixé |
 | 23,6 | Rhonne-au-Miel, à Teloché | `clearing` | 7 | 180 | aucune dans les carreaux voisins |
 | 44,9 | Chênes-au-Nectar, à Saint-Vincent-du-Lorouër | `canopy` | 7 | 263 | aucune |
 | 69,5 | Varennes-aux-Essaims, à Marçon | `barge` | 7 | 235 | 1,5 km |
@@ -178,7 +178,7 @@ Ces distances ne comptent que les routes des neuf carreaux autour du village.
 
 **Ce qui n'a pas tenu, ou se paie :**
 
-- **Au Mans, deux choses**, que le nœud impose : le bord des carreaux est à 888 m pour 900 (« note, not refused ») ; une rue à deux chaussées passe à 39 m.
+- **Au Mans, deux choses**, que le nœud impose : le bord des carreaux est à 888 m pour 900 (« note, not refused ») ; une rue à deux chaussées passe à 32 m.
 - **Au Mans, le village est passé des pilotis à l'air.** Vu dans le jeu, un pont routier traversait le village : la tour et l'auberge d'un côté, cinq maisons de l'autre. Le nœud ne bouge pas. Une clairière en
   ferait deux de suite avec Teloché, et en corniche une maison entre dans un obstacle. En l'air, le village passe au-dessus du pont et montre la ville ; il n'a que trois maisons. Revu dans le jeu.
 - **Deux écarts à la proposition de l'outil**, un de plus que le cahier ne le permet : `air` au Mans au lieu de `stilts`, et `ledge` à Saint-Paterne-Racan au lieu de `air`. Les raisons sont dans la feuille de route.

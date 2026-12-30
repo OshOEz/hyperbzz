@@ -109,6 +109,7 @@ note. `planchers.mjs` : « free » partout ; de 158 à 271 boîtes, sous les 280
 - **Deux écarts** à la proposition de l'outil, un de plus que le cahier ne le permet : dans les arbres au lieu d'une clairière, à la corniche angevine ; sur les toits au lieu d'une clairière, à Nantes.
 - **À Nantes, le village est passé de la clairière aux toits.** Vu dans le jeu, à l'arrêt la caméra était dans le tablier d'une passerelle pour piétons : on ne voyait ni l'abeille ni une maison. C'est un
   nœud, sa place est fixe. En corniche des maisons entrent dans les toits ; sur pilotis il reste 11 m sans passerelle entre la tour et le quai. Sur les toits, la vue est dégagée ; revu dans le jeu.
+  Un défaut reste, celui du dessin des passerelles dans le moteur : elle fait 30 m, et un vide d'environ 7 m la sépare du quai au départ.
 - **Ce qui n'a pas tenu** : un village en corniche sur la corniche angevine. Dix-sept places essayées, du km 102,58 au km 103,76 : à chacune, l'auberge ou des maisons entrent dans les arbres. Le contrôle du
   dépôt ne le voit pas, `planchers.mjs` si. Même résultat au cirque de Courossé, à sept places.
 - **Les nœuds de Nantes et d'Angers n'étaient pas dans `noeuds-villages.json`** le 2026-12-30. Leurs `id`, noms et communes sont donc inventés ici, comme le cahier le demande (7.4) : `nantes`,
