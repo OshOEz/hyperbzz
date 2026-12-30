@@ -37,7 +37,8 @@ for (const decor of DECORS) {
   test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile unless it says its height, and in nobody's field, tree or house`, () => {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
-    for (const [name, { position: p, uv }] of Object.entries(meshes)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
+    const near = dress({ ...decor, dressing: decor.dressing.filter(({ kind }) => !kind.endsWith('Buoy')) }, ground, pieces).meshes; // the buoys float far out
+    for (const [name, { position: p, uv }] of Object.entries(near)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
       for (const { rings } of [...local.buildings, ...rows]) if (spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b)) wrong.push(`in a building or a field, at ${seen([x, z])}`);
@@ -138,7 +139,7 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
 test('the pillars of a cliff rise to the height their line says, and rows of vines climb with the ground without leaving their field', () => {
   const decor = DECORS.find(({ style }) => style === 'doubs')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), z = decor.land!.z;
   const drawn = (item: Item) => dress({ ...decor, dressing: [item] }, ground, []).meshes, own = ({ position: p, uv }: { position: ArrayLike<number>; uv?: ArrayLike<number> }, rock = false) => Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => !rock || uv![2 * i] < 0).map(i => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2]));
-  const tops = own(drawn({ kind: 'crag', size: 2, line: [[30, 40, 10], [42, 40, 10]] }).soil!, true).map(({ y }) => y - z); // over the valley, 10 m above the yard
+  const tops = own(drawn({ kind: 'bluff', size: 2, line: [[30, 40, 10], [42, 40, 10]] }).soil!, true).map(({ y }) => y - z); // over the valley, 10 m above the yard
   assert.ok(Math.max(...tops) > 8.5 && Math.max(...tops) < 11.5, `${Math.max(...tops)} m`);
   const field: Spot[] = [[26, 22], [41, 22], [41, -20], [30, -20]], rows = own(drawn({ kind: 'vines', size: 3, rows: 2, line: field }).wood!), ring = field.map(spot => localAt(decor, ground, spot));
   assert.ok(rows.length > 300);
@@ -159,17 +160,18 @@ test('the bar of limestone keeps under the height its line says and hangs below 
 for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of, most } of [
   { title: 'Le Seuil des Blés', style: 'tuffeau', sheet: '08-tuffeau', place: [2, 45.8, 12, 2.5, 11.8], most: [8, 24] },
   { title: 'L’Écluse du Beffroi', style: 'beffroi', sheet: '10-beffroi', place: [0.3, 45.4, 11.4, 0.4, 12.2], most: [8, 24] },
+  { title: 'Les Terrasses du Parfum', style: 'calanque', sheet: '19-calanque', place: [2.1, 47, 17.4, 2.6, 17.9, 41.8], of: { auberge: 0, tour: 1, distillerie: 2, atelier: 3, 'maison-carree': 4, 'maison-longue': 5 }, most: [22, 60] },
   { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { auberge: 0, tour: 1, hangar: 2, 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
   { title: 'La Boucle des Tuiles', style: 'doubs', sheet: '09-doubs', place: [3.6, 57.8, 15.8, 3.6, 16.9, 41.8], of: { auberge: 0, tour: 1, pont: 2, 'maison-devant': 4, 'hameau-milieu': 5, 'hameau-droite': 6, 'hameau-bas': 7 }, most: [20, 48] }, // its right house is behind a tree, and its bridge stands higher than measured, over a higher brook
 ] as { title: string; style: string; sheet: string; place: number[]; of?: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
-  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points: Mark[] }[] };
+  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points?: Mark[] }[] };
   const decor = DECORS.find(one => one.style === style)!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
   const pieces = placed(decor, ground, name => modelOf(STYLES[style].pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [right, front]), [a, b] = localAt(decor, ground, [0, 0]);
   frame(camera, 1536, 864); if (fov) camera.fov = fov; camera.updateProjectionMatrix();
   camera.position.set(x, decor.land!.z + up, z); camera.rotation.set(-down * Math.PI / 180, Math.atan2(x - a, z - b) - turn * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
   // The long house of the Beffroi has its foot hidden.
-  const off = buildings.filter(({ model }, i) => of || (buildings.findIndex(one => one.model === model) === i && model !== 'village-beffroi-maison-longue')).flatMap(({ name, model, points }) => {
+  const off = buildings.filter(({ model }, i) => of || (buildings.findIndex(one => one.model === model) === i && model !== 'village-beffroi-maison-longue')).flatMap(({ name, model, points = [] }) => {
     const piece = of ? pieces[of[name]] : pieces.find(one => STYLES[style].pieces[one.name].file === `${model}.glb`)!;
     return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
   }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));

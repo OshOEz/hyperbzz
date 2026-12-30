@@ -138,7 +138,7 @@ Hauteurs au-dessus de `z` = 311,4 m. **Choix de l'agent** : garder le vrai fond 
 | La falaise d'en face, 95 m de long | un replat du versant à +15, fondu sur 12 m, que cache la barre `scarp` ; ses deux bouts rentrent dans la pente, sous les arbres | un gradin du relief y faisait une boîte : à 330 m du centre, la maille du sol a 25 m |
 | Le versant boisé de gauche | un `way` large de 70 m, de −10 à +54 | la photo est fermée à gauche par une colline ; la vraie descend |
 | Le talus de la vigne sous l'éperon | sept `way` côte à côte, de −19,7 à −41 | la vraie falaise tombait à pic dans l'eau ; la photo a une pente plantée |
-| Le devant de l'éperon | deux entailles, `up` −7,2 et −15, à bord de 0,6 et 1 m, et des piliers `crag` devant | la photo a des piliers verticaux |
+| Le devant de l'éperon | deux entailles, `up` −7,2 et −15, à bord de 0,6 et 1 m, et des piliers `bluff` devant | la photo a des piliers verticaux |
 | Vallon, bras d'eau, jardin, rond planté, chemins, cour, socles | comme au plan | le sommet plat, et l'eau à −6,3 |
 
 **Terrassement** : remblai de 1,6 à 2,7 m sous la cour, l'auberge et la tour ; 0 à 1 m sous le hameau, 2 m de déblai pour sa maison du bas ; 2,4 m de déblai pour le jardin, 6 m pour le lit du bras d'eau.
@@ -242,13 +242,13 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 4 | Hameau : trois maisons basses et une maison haute, un bout de toit entre deux arbres | haut gauche | jour | absent | fort | réutiliser | modèles `maison` trois fois et `maison-haute` | non | fait : trois maisons basses et la haute ; un seul modèle pour les trois |
 | 5 | Terrasse crénelée en surplomb, portée par un arc, au-dessus de la rivière | droite de la tour | jour | absent | fort | réutiliser | modèle `terrasse` | non | fait : un peu plus brune ; consoles moins marquées |
 | 6 | Pont de pierre à une arche | gauche | jour | absent | fort | réutiliser | modèle `pont` | non | fait : chaussée plate |
-| 7 | Éperon rocheux : sommet plat, flancs raides | centre | jour | absent | fort | code | le vrai plateau et sa vraie falaise ; relief modelé devant et à gauche | oui | fait : piliers `crag`, flancs taillés dans le relief |
+| 7 | Éperon rocheux : sommet plat, flancs raides | centre | jour | absent | fort | code | le vrai plateau et sa vraie falaise ; relief modelé devant et à gauche | oui | fait : piliers `bluff`, flancs taillés dans le relief |
 | 8 | Cour de gravier clair | devant l'auberge | jour | absent | fort | réutiliser | genre `yard`, contour du relevé | non | fait : plus lisse, sans cailloux |
 | 9 | Parapets de pierre à créneaux, bas | bord avant et arrière de la cour | jour | absent | fort | réutiliser | genre `battlement`, 1,05 à 1,15 m | non | fait : genre `battlement`, gros moellons sous un merlon tous les 2 m |
 | 10 | Murs courbes de soutènement, à gauche de la cour et au-dessus du bras d'eau | gauche et centre | jour | absent | fort | réutiliser | genre `wall`, 1,8 à 2,2 m, ligne arrondie | non | fait : pierres de 36 cm |
 | 11 | Chemin de gravier en pente, du pont à la cour, deux bornes de pierre à l'entrée | gauche du centre | jour | absent | fort | réutiliser | genre `paving`, 2,6 m ; `pillar` deux fois | non | fait : `paving` de 2,6 m ; bornes petites |
 | 12 | Jardin rond de la maison : muret courbe, deux massifs de fleurs roses | bas gauche | jour | absent | moyen | réutiliser | `wall` de 1,2 m et `roses` | non | fait : muret de 1,45 m en gros moellons ; fleurs plus vives que sur la photo |
-| 13 | Falaises en piliers gris et ocre, touffes entre elles, éboulis au bord de l'eau | flanc de l'éperon, surtout à droite | jour | absent | fort | réutiliser | genre `crag`, écrit pour cela ; `rubble` en bas | oui | fait : `crag`, roche grise à fissures verticales, une centaine de fourrés et de broussailles entre les piliers et au pied |
+| 13 | Falaises en piliers gris et ocre, touffes entre elles, éboulis au bord de l'eau | flanc de l'éperon, surtout à droite | jour | absent | fort | réutiliser | genre `bluff`, écrit pour cela ; `rubble` en bas | oui | fait : `bluff`, roche grise à fissures verticales, une centaine de fourrés et de broussailles entre les piliers et au pied |
 | 14 | Bras d'eau sombre sous le pont | bas, au centre | jour | absent : il n'existe pas | fort | code | entaille du relief, 5 à 12 m de large, matériau `water` | non | fait : eau plus claire et plus bleue que sur la photo ; rive cassée, pierres et broussailles au bord |
 | 15 | Grand méandre, large et lisse | droite, puis fond au centre | jour | partiel : le vrai Doubs, plus bas et plus loin | fort | réutiliser | son tracé vrai, vidé puis reposé à plat à 41 m sous la cour ; `cleared` ouvre la vue | oui | fait : eau posée à plat, plus bleue ; sans le reflet des bois |
 | 16 | Arbres ronds : deux dans la cour, une dizaine dans le hameau, rideau au bord de l'eau | partout | jour | partiel : les vrais bois | fort | réutiliser | `oak`, 3 à 11 m, et `copse` sur la rive | non | fait : `oak` et `copse` de près, `clump` au loin, près de 700 |
@@ -261,10 +261,10 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 23 | Feuilles de vigne floues au premier plan ; muret dessous | bas gauche | jour et nuit | absent | faible | écarté | effet de l'appareil photo ; garder le muret, en `wall` | non | réglé : muret fait ; feuilles floues écartées, effet de l'appareil photo |
 | 24 | Appliques entre les trois portes, portes éclairées de rouge, fenêtres allumées | auberge | nuit | absent | fort | réutiliser | `sconces`, quatre ; `pane`, quatre (y 3,7 à 3,9) ; `spill`, trois | non | fait : portes à peine éclairées de l'intérieur |
 | 25 | Galerie de la tour en feu, pied et porte éclairés | tour | nuit | absent | fort | réutiliser | `pane` dans la galerie (y 11,9), deux `sconces` au pied | non | fait : quatre faces |
-| 26 | Dessous de l'arche du pont doré, reflet dans l'eau noire | pont | nuit | absent | fort | code | lampe de la fiche de style, `shimmer` sur l'eau | non | fait : `shimmer`, tirets irréguliers sur l’eau ; le dessous de l’arche est moins doré |
+| 26 | Dessous de l'arche du pont doré, reflet dans l'eau noire | pont | nuit | absent | fort | code | lampe de la fiche de style, `glints` sur l'eau | non | fait : `glints`, tirets irréguliers sur l’eau ; le dessous de l’arche est moins doré |
 | 27 | Dessous de la terrasse et roche dorés | droite | nuit | absent | fort | code | comme le n° 26, avec le n° 5 | non | fait |
 | 28 | Fenêtres et portes des maisons, appliques de la maison du premier plan | gauche | nuit | absent | fort | réutiliser | `pane`, `sconces` | non | fait |
-| 29 | Lampes au bord du grand méandre, une douzaine, avec leur long reflet | fond et droite | nuit | absent | fort | réutiliser | `bulbs` au ras de l'eau, neuf, chacune avec son `shimmer` | non | fait : neuf lampes et leur `shimmer` ; rien sur le fond du méandre |
+| 29 | Lampes au bord du grand méandre, une douzaine, avec leur long reflet | fond et droite | nuit | absent | fort | réutiliser | `bulbs` au ras de l'eau, neuf, chacune avec son `glints` | non | fait : neuf lampes et leur `glints` ; rien sur le fond du méandre |
 | 30 | Lampes du chemin de la cour, des vignes et de la route lointaine | partout | nuit | absent | moyen | réutiliser | genre `lamp` près du village, `bulbs` au loin | non | fait : six près du village, douze sur le chemin et dans les vignes d’en face, à demi cachées par les fourrés ; aucune sur la route du fond |
 | 31 | Reflet de la lune dans le méandre | droite | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | le reflet de nuit du moteur | non | écarté : le ciel de nuit du jeu n'a pas de lune à cet endroit ; commun à la ligne |
 
@@ -302,12 +302,12 @@ Celles du jeu, dans `referentiel/lignes/mulhouse-besancon/decor.json`. Le texte 
   "12 verdure des massifs — vu": {"kind": "scrub", "spots": [[-19.5, 24.2, 1.1], [-17.6, 23.6, 0.9], [-16.6, 22.8, 0.8], [-15.4, 20.7, 1], [-14.9, 21.5, 0.7]]},
   "16 arbres de la cour — vu": {"kind": "oak", "spots": [[-5.4, 8.5, 5.6], [-15.8, -1.6, 5.6]]},
   "16 arbres du vallon et du hameau — vu, distances supposées": {"kind": "oak", "spots": [[-22.2, 8.4, 6.7], [-28.7, -10.7, 4.6], [-29.5, -6.5, 4.8], [-24.2, -4.5, 4.1], [-37.7, -5.5, 7], [-36.8, 0.7, 7.4], [-45.1, -22.6, 5.9], [-48.4, -20.2, 7.6], [-55.6, -37.9, 11], [-31, -40, 6.5], [-25, -36, 6.5], [-19, -33, 7], [7.8, -24.7, 6.1], [14.2, -12, 2.8], [-42, -9, 6], [-47, -14, 7.5], [-40, -31, 5.5], [-27, -30, 5]]},
-  "13 falaises, masse de gauche — vu": {"kind": "crag", "size": 2, "line": [[-3.6, 19.4, -3.8], [-1, 20.8, -3.2], [1.5, 21.2, -3.2], [4.4, 20.4, -3], [7.2, 19.4, -2.6]]},
-  "13 son pied dans l’eau — vu": {"kind": "crag", "size": 1.6, "line": [[-1.5, 22.2, -5], [1.6, 23.8, -5], [4, 24.8, -5.2], [6.4, 24, -5.2]]},
-  "13 falaises, masse du milieu — vu": {"kind": "crag", "size": 2.2, "line": [[8.2, 17.6, -2.6], [10.6, 16.6, -2.6], [12.8, 15.4, -2.8]]},
-  "13 son pied — vu": {"kind": "crag", "size": 2.4, "line": [[13.4, 21.8, -9], [15.8, 20.4, -9], [18.6, 17.2, -10.4], [20.8, 13.4, -11.4]]},
-  "13 falaises, le grand pilier de droite — vu": {"kind": "crag", "size": 2.6, "line": [[13.4, 17.6, -5], [15.6, 16.8, -6], [18.4, 13.9, -7]]},
-  "13 falaises sous la terrasse — vu": {"kind": "crag", "size": 2.4, "line": [[17.2, 11, -5.5], [18.8, 7.4, -6], [20.4, 3.6, -6.5], [21, 0, -7]]},
+  "13 falaises, masse de gauche — vu": {"kind": "bluff", "size": 2, "line": [[-3.6, 19.4, -3.8], [-1, 20.8, -3.2], [1.5, 21.2, -3.2], [4.4, 20.4, -3], [7.2, 19.4, -2.6]]},
+  "13 son pied dans l’eau — vu": {"kind": "bluff", "size": 1.6, "line": [[-1.5, 22.2, -5], [1.6, 23.8, -5], [4, 24.8, -5.2], [6.4, 24, -5.2]]},
+  "13 falaises, masse du milieu — vu": {"kind": "bluff", "size": 2.2, "line": [[8.2, 17.6, -2.6], [10.6, 16.6, -2.6], [12.8, 15.4, -2.8]]},
+  "13 son pied — vu": {"kind": "bluff", "size": 2.4, "line": [[13.4, 21.8, -9], [15.8, 20.4, -9], [18.6, 17.2, -10.4], [20.8, 13.4, -11.4]]},
+  "13 falaises, le grand pilier de droite — vu": {"kind": "bluff", "size": 2.6, "line": [[13.4, 17.6, -5], [15.6, 16.8, -6], [18.4, 13.9, -7]]},
+  "13 falaises sous la terrasse — vu": {"kind": "bluff", "size": 2.4, "line": [[17.2, 11, -5.5], [18.8, 7.4, -6], [20.4, 3.6, -6.5], [21, 0, -7]]},
   "22 buissons — vu": {"kind": "copse", "spots": [[-7.6, 15, 2.4], [-6.2, 13.6, 2], [-5.4, 15.6, 2.6], [-9, 14.4, 2], [-3.6, 16.6, 1.9], [-10.4, 15, 1.8], [0.4, 12.6, 1.5], [3, 10.6, 1.3], [6.6, 9, 1.4], [8, 5.4, 1.6], [10, 7.4, 1.5], [-1.4, 18, 1.5], [5.6, 16.6, 1.4], [9.4, 13, 1.6], [12, 11, 1.8], [7.4, 22.6, 2.4], [11.8, 19, 2.6], [12.4, 21.4, 3], [10, 23.4, 2.6], [6.4, 26.6, 2.4], [9, 26, 2.8], [19.6, 10.4, 2], [21.4, 6, 2.2], [-24, 7.6, 1.8], [-22.6, 10.4, 2], [-25.6, 5, 2.4], [-13.6, 20.2, 1.8], [-12, 22.4, 1.6], [-11.6, 25, 2], [-12.6, 27.4, 2.4], [-16.4, 29, 2], [-14.4, 28.4, 2.4], [-20, 30.4, 2.2], [-23.6, 29, 2.4], [-7, 30.6, 1.8], [-26.6, -13.8, 1.8], [-31.6, -14.4, 1.5], [-30.4, -3, 2.2], [-33, -1.6, 2.4], [-26.8, -1.6, 2], [-41, -17, 2.4], [-39, -22, 2], [-43.6, -29, 2.4], [-29, -27, 2], [-26, -24.6, 1.8], [-18, -26, 2.2], [-13.6, -27, 2.4], [-41, -3, 2.6], [-44, 3, 3], [-40, 6, 2.8], [-34, 6, 2.6], [-31, 10, 2.4], [-29, 4, 2.2]]},
   "18 vigne sous l’éperon — vu": {"kind": "vines", "size": 2.6, "rows": 2, "line": [[26, 22], [41, 22], [42.5, -44], [38, -58], [30, -44]]},
   "18 la même, sous son chemin — vu": {"kind": "vines", "size": 2.6, "rows": 2, "line": [[46, 16], [51, 14], [52, -28], [47, -30]]},
@@ -357,8 +357,8 @@ Celles du jeu, dans `referentiel/lignes/mulhouse-besancon/decor.json`. Le texte 
   "25 galerie de la tour, face de droite — caché": {"kind": "pane", "size": 0.8, "on": 1, "turn": 90, "spots": [[-0.6, 1.75, 11.9], [0.6, 1.75, 11.9]]},
   "25 galerie de la tour, face arrière — caché": {"kind": "pane", "size": 0.8, "on": 1, "turn": 180, "spots": [[-0.6, 1.75, 11.9], [0.6, 1.75, 11.9]]},
   "25 appliques du pied de la tour — vu": {"kind": "sconces", "on": 1, "spots": [[-1.1, 1.7, 2], [1.1, 1.7, 2]]},
-  "26 reflet de l’arche — vu": {"kind": "shimmer", "size": 0.6, "rows": 9, "up": -6.24, "spots": [[-14.3, 13, 0.9], [-13.7, 13.6, 1.3], [-13, 14.6, 0.8], [-12.6, 15.4, 1.5], [-12, 15.6, 1.1], [-11.4, 16.8, 0.8], [-10.6, 17.6, 1.2]]},
-  "26 reflets de la maison et de l’éperon dans le bras — vu": {"kind": "shimmer", "size": 0.5, "rows": 9, "up": -6.24, "spots": [[-7.8, 20.6, 1], [-7.2, 21.2, 1.4], [-6.7, 21.4, 0.8], [-4.2, 23.6, 1.5], [-3.6, 24.2, 1], [-3.1, 24.1, 1.3], [1, 27.2, 1.1], [1.6, 27.6, 1.4]]},
+  "26 reflet de l’arche — vu": {"kind": "glints", "size": 0.6, "rows": 9, "up": -6.24, "spots": [[-14.3, 13, 0.9], [-13.7, 13.6, 1.3], [-13, 14.6, 0.8], [-12.6, 15.4, 1.5], [-12, 15.6, 1.1], [-11.4, 16.8, 0.8], [-10.6, 17.6, 1.2]]},
+  "26 reflets de la maison et de l’éperon dans le bras — vu": {"kind": "glints", "size": 0.5, "rows": 9, "up": -6.24, "spots": [[-7.8, 20.6, 1], [-7.2, 21.2, 1.4], [-6.7, 21.4, 0.8], [-4.2, 23.6, 1.5], [-3.6, 24.2, 1], [-3.1, 24.1, 1.3], [1, 27.2, 1.1], [1.6, 27.6, 1.4]]},
   "28 fenêtres de la maison du premier plan — vu": {"kind": "pane", "size": 0.5, "on": 4, "spots": [[-1.6, 2.85, 1.35], [1.6, 2.85, 1.35]]},
   "28 appliques de la maison du premier plan — vu": {"kind": "sconces", "on": 4, "spots": [[-0.9, 3.1, 1.7], [0.9, 3.1, 1.7]]},
   "28 lumière de sa porte — vu": {"kind": "spill", "size": 1.8, "on": 4, "at": [0, 3.6]},
@@ -368,7 +368,7 @@ Celles du jeu, dans `referentiel/lignes/mulhouse-besancon/decor.json`. Le texte 
   "28 fenêtres de la maison haute — vu": {"kind": "pane", "size": 0.8, "on": 8, "spots": [[-2.6, 3.42, 1.85], [-0.6, 3.42, 1.85], [1.8, 3.42, 1.85]]},
   "30 lampes du chemin, du jardin et de la vigne — vu": {"kind": "lamp", "spots": [[-10, 9.4, 0.8], [-15.8, 24.4, 0.7], [-20.8, 15.2, 0.7], [28, 2, 0.9], [34.4, -8, 0.9], [38.2, -32, 0.9]]},
   "29 lampes de l’autre rive — vu, places supposées": {"kind": "bulbs", "size": 0.3, "up": 0, "spots": [[97.2, -50, -38.6], [93.4, -64, -39], [88.4, -79, -38.8], [85.3, -94, -39], [76.7, -113, -38.7], [76.4, -131, -39], [76.0, -151, -38.6], [75.6, -171, -39], [75.2, -192, -38.8]]},
-  "29 leurs reflets — vu": {"kind": "shimmer", "size": 0.85, "rows": 20, "up": -40.9, "spots": [[94.2, -50, 3.7], [90.4, -64, 3.0], [85.4, -79, 3.4], [82.3, -94, 3.0], [73.7, -113, 3.5], [73.4, -131, 3.0], [73.0, -151, 3.7], [72.6, -171, 3.0], [72.2, -192, 3.4]]},
+  "29 leurs reflets — vu": {"kind": "glints", "size": 0.85, "rows": 20, "up": -40.9, "spots": [[94.2, -50, 3.7], [90.4, -64, 3.0], [85.4, -79, 3.4], [82.3, -94, 3.0], [73.7, -113, 3.5], [73.4, -131, 3.0], [73.0, -151, 3.7], [72.6, -171, 3.0], [72.2, -192, 3.4]]},
   "29 lampes du chemin et des vignes d’en face — vu, places supposées": {"kind": "bulbs", "size": 0.32, "up": 0, "spots": [[112, -66, -30.4], [112, -97, -30.6], [112, -120, -28.8], [112, -141, -26.4], [111, -186, -22.6], [110, -218, -21.4], [134, -88, -24], [150, -121, -17.2], [141, -171, -15.7], [164, -84, -13.9], [166, -150, -9.3], [190, -120, -5]]}
 }
 ```
@@ -377,12 +377,12 @@ Celles du jeu, dans `referentiel/lignes/mulhouse-besancon/decor.json`. Le texte 
 
 **Genres ajoutés à `dressing.ts`**, choix de l'agent :
 
-- `crag` : piliers d'une falaise de calcaire, à cannelures, dans le maillage du sol fin.
+- `bluff` : piliers d'une falaise de calcaire, à cannelures, dans le maillage du sol fin.
 - `scarp` : barre de calcaire vue de loin, piles et failles de largeurs inégales, qui sort du versant et y rentre. 660 triangles.
 - `vines` : une arête continue par rang, au pied sombre ; à moins de 90 m du village, des rameaux en cassent le bord.
 - `clump` : arbre d'un versant lointain, six rameaux en cartes, 12 triangles.
 - `copse` (fourrés de toute hauteur, sans ombre), `battlement` (muret à merlons), `dyke` (muret vu de loin, deux faces et un dessus inégal), `roses`.
-- `shimmer` : le reflet d'une lampe sur de petites vagues, en tirets couchés, inégaux, plus serrés au pied de la lampe (additive glow decals). Il remplace ici `gleam`, dont les rides faisaient des barreaux d'échelle ; `gleam` ne change pas, et reste aux Alpes et à Lille.
+- `glints` : le reflet d'une lampe sur de petites vagues, en tirets couchés, inégaux, plus serrés au pied de la lampe (additive glow decals). Il remplace ici `gleam`, dont les rides faisaient des barreaux d'échelle ; `gleam` ne change pas, et reste aux Alpes et à Lille.
 
 Aucun genre d'un autre village n'a changé.
 
@@ -445,12 +445,12 @@ Limites : 450 000 triangles et 150 appels par vue, vue tournée et vol libre com
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
 | 1 et 2 | tout | halte, style, bâtiments, étages et bras d'eau aux places du plan | — |
-| 3 et 4 | rive d'en face plate, pas de falaise, vignes absentes, piliers en boules | Doubs vidé et reposé à plat ; versant, falaise et talus modelés ; `crag`, `vines`, `dyke` | 405 996 et 133 en vue tournée |
+| 3 et 4 | rive d'en face plate, pas de falaise, vignes absentes, piliers en boules | Doubs vidé et reposé à plat ; versant, falaise et talus modelés ; `bluff`, `vines`, `dyke` | 405 996 et 133 en vue tournée |
 | 5 et 6 | rangs de vigne illisibles, tuiles saumon, arbres d'en face en boules pâles, nuit : lampes et reflets mal placés | rangs tournés vers l'œil et écartés ; tuiles ramenées à l'or ; `copse` sur la rive ; lampes de la galerie et de la rive, reflets posés sur l'eau | — |
 | 7 à 9 | reflets trop forts, lampes cachées par les fourrés, flanc trop nu | reflets divisés par deux, lampes au ras de l'eau, une vingtaine de fourrés de plus, murets d'en face allégés | voir « Le budget » |
 | 10 et 11 | vus de la voie, sous le bras d'eau, ses reflets flottaient dans le ciel ; roche trop blanche | un reflet n'a plus de largeur vu de dessous l'eau (`scene/materials.ts`, tous les `gleam`) ; roche plus ocre | les mêmes |
 | 12 à 14, œil neuf | falaise d'en face en boîte ; fond en boules pâles ; roche beige, ronde et nue ; tuiles trop grosses et trop jaunes ; vigne en tirets ; rive lisse | `scarp` ; collines remodelées, bois en `clump` ; roche grise à fissures verticales, fourrés et broussailles ; `retuiler.mjs` ; `vines` en arêtes ; rive cassée, pierres | voir « Le budget » |
-| 15 et 16, œil neuf | reflets en échelles ; toits trop sombres ; bout de falaise coupé net ; arbres ronds au bord de la vigne | `shimmer` ; couleurs des tuiles mesurées contre la photo ; arbres aux deux bouts de la barre ; `copse` | voir « Le budget » |
+| 15 et 16, œil neuf | reflets en échelles ; toits trop sombres ; bout de falaise coupé net ; arbres ronds au bord de la vigne | `glints` ; couleurs des tuiles mesurées contre la photo ; arbres aux deux bouts de la barre ; `copse` | voir « Le budget » |
 
 ### Ce qui reste, comparé à la photo, du plus visible au moins visible
 

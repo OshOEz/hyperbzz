@@ -1,11 +1,12 @@
 # Les Terrasses du Parfum (19-calanque) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) et pose dans le jeu, de jour et de nuit, le 2026-12-30, en huit tours. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
 
-- **Ligne et lieu** : aucune ligne construite. L'agent propose le flanc sud du **bec de Sormiou**, à environ 10 km au sud de Marseille (section « Le lieu »)
+- **Ligne et lieu** : `nice-valensole`, rive du **lac de Sainte-Croix, presqu'île du Galetas, (959 812 ; 6 305 928)**, façade 23°, regard 203°. Halte `aiguines`, avancée au km 135,2 ; `roumoules` avance au km 150,3. Ni ligne, ni raccord, ni `version` ne changent
 - **Bâtiments** (pièce, modèle, crédits) : auberge, deux maisons et distillerie refaites d'après la photo, tour et atelier d'après les pièces ; `village-calanque-{auberge,tour,maison-carree,maison-longue,distillerie,atelier}.glb`, vus sur leurs quatre côtés. **200 crédits dépensés**
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf. Aucune 3D ne manque
-- **Dernière comparaison** : aucune
+- **Posé** : `referentiel/lignes/nice-valensole/decor.json` fait foi pour le relief et les places ; style `calanque` dans `moteur/src/build/styles.ts`
+- **Dernière comparaison** : 2026-12-30, tour 8, `--place=2.1,47,17.4,2.6,17.9,41.8`, ciels `soleil@16` et `nuit`, par l'agent qui a posé le village
+- **Reste à faire** : la comparaison par un œil neuf, le `ledge` de la tour à poser dans `styles.ts` à la réunion avec le vol libre, l'essai sur téléphone
 
 ## Les pièces
 
@@ -29,7 +30,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 | `village-calanque-distillerie.glb` | 15,48 × 6,40 × 9,97 m | 4 980 | 796 Ko | dans l'angle du L, derrière l'alambic (x 0,3, z 2,1) |
 | `village-calanque-atelier.glb` | 7,33 × 5,50 × 7,28 m | 2 998 | 783 Ko | sur +Z, au milieu, en arc, 2,5 m ; fenêtre bleue et cheminée sur +X |
 
-**Le replat de la tour, où l'abeille se pose** : la plateforme carrée, à y 9,5, tout autour du sommet de pierre ; 1,2 à 1,3 m de large sur chaque face, plate, sans toit au-dessus, bordée d'un parapet de 1 m. Point de pose proposé, côté porte : (0 ; 9,5 ; 1,6), devant elle +Z.
+**Où l'abeille se pose** : sur le sommet de pierre de la tour, pas sur la plateforme (section « Le replat »).
 
 Aucun trou vu. Ce qui s'écarte encore de la photo :
 
@@ -45,52 +46,106 @@ Aucun trou vu. Ce qui s'écarte encore de la photo :
 
 ## Le lieu
 
-Ce que la photo exige : une pointe de calcaire blanc ; une anse turquoise devant ; un versant de roche à gauche ; la mer libre à droite et au fond ; des terrasses juste au-dessus de l'eau. Mesuré sur les altitudes et les bâtiments de l'IGN :
+La photo exige : 1. la mer libre à droite et au fond ; 2. une pointe de calcaire blanc, avec une anse turquoise devant ; 3. un versant de roche blanche à gauche ; 4. des terrasses juste au-dessus de l'eau.
 
-| | **Bec de Sormiou, flanc sud** | Pointe de Castelviel, En-Vau | Cap entre Sormiou et Morgiou |
+**Pourquoi pas la vraie côte** : les lignes ne longent la mer que sur leurs premiers kilomètres (Marseille et Nice, 0 à 12 ; Toulon, 0 à 1). Une ligne a sa première halte au km 0 et la suivante 15 km plus loin au moins : aucun quai ne peut donc desservir un point de la côte qui ressemble à la photo.
+
+Balayé sur les carreaux le long de `marseille-manosque`, `toulon-valensole` et `nice-valensole`, noté sur 7 d'après l'eau, le relief et les maisons :
+
+| | **Sainte-Croix, Galetas : retenu** | Esparron | Bimont | Marseille | Nice |
+|---|---|---|---|---|---|
+| Point | **(959 812 ; 6 305 928)** | (938 090 ; 6 297 170) | (906 150 ; 6 275 470) | (891 770 ; 6 246 990) | (1 044 870 ; 6 297 630) |
+| Note | 5,6, à 200 m de là | 5,5 | 5,2 | 6,8 | 6,7 |
+| Eau | lac, 8 km d'eau libre à droite | lac, l'autre rive à 1 ou 2,5 km ferme la vue | lac | mer | mer |
+| Voie | 267 m | 234 m | non relevé | 259 m, km 2,6 | 97 m, km 1 |
+| Quai possible | oui, au km 135 | oui | oui, mais quatre haltes à déplacer et plus de 25 km entre deux | **non** : halte à 1 003 m, fixée au km 0 | **non** : halte à 756 m, fixée au km 0 |
+
+- **Pourquoi Sainte-Croix** : l'horizon d'eau tombe au bon endroit, la colline est à gauche et la pointe au milieu. Le quai est droit devant la façade : ce qu'on voit du quai est presque la photo, et la voie reste derrière l'appareil.
+- **Ce qu'il perd** : un lac et non la mer, avec des collines basses au fond. La vraie presqu'île est boisée et douce, 13° environ : le versant blanc, la pointe et les terrasses sont modelés.
+- **Maisons** : quatre sont dans `line`, donc retirées. Les plus proches qui restent sont à 310 à 376 m, derrière l'appareil ; dans le champ, aucune à moins de 870 m.
+
+**Le détour, à trancher par OshOEz** (non étudié plus loin). Il apporterait la vraie mer ; la blancheur de la roche à ces deux points n'est pas vérifiée.
+
+| Voie | Ce que ça coûte |
+|---|---|
+| Faire partir la ligne de Nice ou de Marseille à côté du village | la halte de la ville bouge de 0,8 à 1 km, avec le début de la ligne et tous ses raccords ; nouvelle `version` des trajets |
+| Poser le village à Nice sans halte, vu de la voie à 97 m, comme Tuffeau et Zinc | rien ne bouge, mais aucun quai n'y mène ; la ville est tout autour |
+
+### Les haltes déplacées
+
+| Halte | Avant | Après | Sorte |
 |---|---|---|---|
-| Point (Lambert-93) | (897 250 ; 6 236 910), soit 5,4258 E ; 43,2041 N | (903 430 ; 6 236 390) | (898 290 ; 6 237 240) |
-| Mer | à 30 m environ, sur deux côtés | proche | au pied d'à-pics |
-| Sol | 15 à 45 m autour du point, puis 85 à 106 m à 50 m au nord | rocheux | falaises de 130 à 160 m, trop raides |
-| Vue | regard vers 90 à 105° : versant blanc à gauche, mer ouverte à droite et derrière | fermée par les falaises de Cassis, à 4 ou 5 km | ouverte |
-| Bâtiment le plus proche | 628 m | — | — |
+| `aiguines` | 133 420 | **135 200** | `barge` devient **`stilts`** |
+| `roumoules` | 148 440 | **150 300** | `clearing`, inchangée |
 
-- **Bec de Sormiou, recommandé** (choix de l'agent) : c'est la roche et la mer de la photo.
-- **Ce qui gêne** : la pente est très forte, 45 à 100 %. La cour, les restanques et le cap sont à tailler dedans. Le lieu est dans le Parc national des Calanques dans la réalité.
-- L'étape 2 doit encore choisir le point exact, quand la ligne aura un tracé.
+- **Pourquoi deux** : 15 km au moins entre deux haltes. Écarts obtenus : Rougon 22 km ; Aiguines 15,1 ; Roumoules 16,3 ; Valensole. Le trajet `nice` suit la ligne depuis le km 0 : ses mètres sont les mêmes.
+- **Pourquoi pas le mètre 135 000 du plan** : `outils/villages.mjs --controle` l'acceptait, `outils/villages.test.mjs` non. Un arbre y touche un coin de l'auberge des abeilles, et la vue depuis sa chaise s'y arrête à 30° alors que le village est à 79° : aucun bâtiment ne se voyait. Au mètre 135 200, la vue tourne tout autour et fait face au village.
+- **Ce que ça coûte** : le quai est à 410 m du village, au lieu de 289.
+- **Les autres choix au mètre 135 000** : seule la cime (`canopy`) y voit le village, à 289 m ; la ligne aurait alors quatre villages dans les arbres, 33 % en bas et 56 % entre deux, hors de la règle. Du mètre 135 188 au mètre 135 300, `stilts` et `barge` conviennent tous les deux.
+- **Nom** : la halte s'appelle « Turquoise-au-Miel ». Pour porter celui du village, écrire « Terrasses-du-Parfum » : l'outil refuse un nom qui commence par un article. Sans réponse d'OshOEz, garder le nom actuel.
 
 ## L'organisation
 
-Lu sur la photo, à compléter par l'Architecte. Tout s'ordonne autour de la **cour dallée** de l'auberge, au ras de la crique. De là partent quatre chemins : les grandes marches vers l'eau ; l'escalier de gauche, qui dessert la maison longue puis la maison carrée ; celui du centre, vers l'atelier et la
-distillerie, tout en haut ; celui de droite, en deux volées, jusqu'à la tour, seule sur son cap blanc. Des murets de pierre sèche tiennent chaque étage.
+**Ce que la photo montre**
 
-**Caché** : le sol derrière l'auberge, le pied de l'atelier à droite, l'arrière de tout.
+- Tout s'ordonne autour de la **cour dallée** de l'auberge, au ras de la crique. Les bâtiments montent derrière elle en arc : maison longue, maison carrée, distillerie, atelier. La tour est seule sur son cap blanc, à droite.
+- L'eau ferme le bas et la droite ; le versant blanc ferme la gauche. **Vides à garder** : le milieu de la cour, la crique, la mer entre l'atelier et la tour, et tout ce qui est à droite de la tour.
+- **Devant** : les grandes marches descendent de la cour vers l'eau, le quai bas à leur gauche, l'escalier du contrefort à leur droite.
+- **À gauche** : un escalier mène de la cour à la maison longue, un palier puis deux volées à la maison carrée.
+- **Au centre** : un escalier monte vers l'atelier ; un autre, court, vers la cour de l'alambic.
+- **À droite** : deux volées et un sentier mènent de la cour au sommet du cap ; un sentier du haut relie aussi l'atelier à la tour.
+
+**Qui cache quoi** : l'auberge cache le sol derrière elle et le pied de l'escalier du centre ; la maison longue cache la restanque du milieu ; la distillerie cache la côte ; le cap cache le pied de ses propres bornes du fond.
+
+**Supposé** : l'arrière de tout, la forme du cap côté large, les blocs du versant (vus, mais à distance peu sûre).
 
 ## Le plan
 
 - **Relevé** : `docs/villages/releves/19-calanque.json` ; depuis `explorations/e6-atelier` : `node plan.mjs ../../docs/villages/releves/19-calanque.json ../../fabrique/bruts/plans/19-calanque`
-- **Erreur** : 7,7 px sur les repères, 12,8 px en médiane sur les contrôles ; quatre points entre 15 et 18 px, trois sur la tour et un sur la maison carrée
-- **Cadrage de la photo** (`--place`) : `2.2,49.6,18.4,2.6,18`, champ 41,8°
-- **Horizon** : la photo ne montre aucun ciel, il est donc au-dessus de l'image ; le calcul le remet à 65 px, avec l'objectif du jeu. **Dans le jeu, une bande de ciel se verra en haut**, sauf à monter l'appareil. Les bâtiments bougent alors de 1 à 4 m
-- **Niveau 0** : la cour. **La mer est supposée à −2,6 m** : douze marches de 0,22 m, comptées sur les grandes marches
-- Les hauteurs (`up`) sont calculées en gardant à chaque modèle sa taille en mètres ; l'erreur sur elles n'est pas mesurée
+- **Erreur** : 7,2 px sur les repères, 12,9 px en médiane sur les contrôles. Un seul contrôle passe 20 px : le haut droit de l'atelier (44 px), dont la cheminée est sur la droite dans le modèle et cache ce coin
+- **Cadrage de la photo** (`--place`) : `2.1,47,17.4,2.6,17.9`, champ 41,8°
+- **Horizon** : retrouvé à 66 px. La photo ne montre aucun ciel ; **dans le jeu, une bande de ciel et de collines se verra en haut**
+- **Niveau 0** : la cour, à 477,8 m. L'eau est à −2,6, le niveau du lac dessiné (475,2 m)
+- **Hauteurs corrigées le 2026-12-30** : avec les anciennes (tour et atelier 7, maisons 6,8 et 3,1, distillerie 10,7), les escaliers dépassaient 45°. L'erreur du plan a baissé avec les nouvelles
 
-| Bâtiment | Place [droite ; devant] | Sol (`up`) | Angle | Taille du modèle | Taille sur la photo | Hauteur du plan |
-|---|---|---|---|---|---|---|
-| auberge | [−4,2 ; 0] | 0 | 39° | 13,3 × 7 × 7,8 | 13,3 × 7,5 × 9,8 | 7,7 |
-| maison longue | [−14,8 ; −7,6] | 3,1 | −37° | 4,7 × 5,2 × 5,6 | 5,1 × 5,4 × 5,7 | 5,4 |
-| maison carrée | [−22,6 ; −14,3] | 6,8 | −36° | 6,9 × 6 × 5,5 | 6,8 × 6,3 × 5 | 5,9 |
-| distillerie | [−4,5 ; −19,5] | 10,7 | 53° | 15,5 × 6,4 × 10 | 18,8 × 5,8 × 9,3 | 6,4 |
-| tour | [24,9 ; −14,6] | 7 | −65°, porte supposée côté escalier | 4,8 × 13,3 × 4,8 | 4,1 × 13,3 × 4,3 | 12,3 |
-| atelier (`atelier`) | coin avant vers [8,3 ; −9,8] | 7, supposé | à donner | 7,3 × 5,5 × 7,3 | mur de 3,9 m au coin | 5 à 5,5, à vérifier |
+| Bâtiment | Place [droite ; devant] | `up` | Angle | Échelle | Écart mesuré avec la photo, au pied puis au toit |
+|---|---|---|---|---|---|
+| auberge | [−4 ; 0,1] | 0 | 39° | 1,04 | 25 et 13 px ; 21 px |
+| maison longue | [−14,1 ; −7,4] | 2,9 | −37° | 1 | 5 px ; 9 px |
+| maison carrée | [−22,5 ; −16,1] | 6 | −36° | 0,97 | 12 px |
+| distillerie | [−4,9 ; −22,6] | 9,7 | 53° | 1,05 | 18 px ; 20 px |
+| atelier | [8,4 ; −14,4] | 6,5 | −50° | 1,08 | 8 px |
+| tour | [24 ; −15,9] | 5,8 | −65° | 0,88 en largeur, 1 en hauteur | 23 px ; 17 px à la plateforme |
 
-**Ce qui ne passe pas**, pour l'Architecte :
+**Contrôlé par une image** : le plan (relief modelé par `build/land.ts`, modèles, murs, escaliers, plantes, vrai lointain) dessiné au cadrage de la photo, puis fondu avec elle : `overlay-relief.png`, dans `fabrique/bruts/plans/19-calanque`, non versionné, avec `plan-dessus.png`. Les six bâtiments, la cour, les murs, les escaliers, la rive et le cap tombent sur ceux de la photo à 25 px au plus.
 
-| Constat | Arrangement proposé |
-|---|---|
-| Les bâtiments vont à 30 m du centre | Pas de `shrink` : les portes deviendraient trop basses. Modeler le sol sur 45 m |
-| La distillerie est 20 % plus longue sur la photo | La garder telle quelle : agrandie, l'alambic serait trop gros |
-| Le sol de l'atelier et de l'escalier du centre se lit mal | Le déduire des restanques, une fois leurs hauteurs choisies |
+## Le relief
+
+Hauteurs au-dessus de `z` = 477,8 m. `line` a une forme sans creux ; `drained` retire le vrai lac à l'intérieur, et `water` le remet au même niveau.
+
+| Niveau | Hauteur | Bord | Remarque |
+|---|---|---|---|
+| Fond de la crique | −6 | 2,5 m | 3,4 m d'eau |
+| Versant blanc, à gauche | 21, crête à 26 | 15 et 11 m | la paroi de la photo, au-dessus du vrai bois |
+| Pied des roches, tout le tour | −1,2 | 1,1 m | la rive de la photo |
+| Rocher de devant, à gauche | 0,4 | 1,6 m | sépare le bras étroit de la crique |
+| Cap : bas, puis sommet | 2,2, puis 5,8 | 1,8 et 2 m | falaise de 8,4 m |
+| Restanques derrière l'auberge | 2,9 ; 5,4 ; 7,5 ; 9,6 | 0,3 à 0,8 m | un mur devant chacune |
+| Quai | −0,8 | 0,3 m | mur de 2,6 m, pied dans l'eau |
+| Cour | 0 | 0,3 m | |
+
+**Terrassement** : c'est surtout du remblai, le vrai sol étant presque plat. Au centre de chaque bâtiment, il manque 1 m sous l'auberge, 2 m sous la maison longue, 3,8 m sous la maison carrée, 8,6 m sous la tour, 9,3 m sous l'atelier et 11,5 m sous la distillerie ; la tour et l'atelier sont sur ce qui est aujourd'hui le bord du lac.
+
+**Le relief posé est dans `decor.json`.** Ce qui a changé par rapport au plan (choix de l'agent) :
+
+- `crags`, clé nouvelle des niveaux : le bord d'un niveau est fait de blocs verticaux (Voronoi cells), avancés ou reculés, fendus entre eux ; de 0,6 à 4 m selon le niveau. Le rocher de devant n'en a pas : ses pointes lisses se voyaient de trop près.
+- `flat` à 0,3 m : l'écart permis au sol fin. Sous les dalles, il est de 6 cm : sinon le sol passait par-dessus.
+- Le pied des roches recule derrière le mur de la crique, entre les grandes marches et le contrefort.
+- `shore` ne longe que la crique : au pied du cap, l'eau est sombre, comme sur la photo.
+
+**Escaliers** (hauteurs dans les tracés) : 30 à 41°, une largeur de 1,4 à 1,7 m ; grandes marches, 7 m de large en haut et 4 m en bas.
+
+L'ordre compte, le dernier niveau gagne : fond, versant, rives, étages du plus grand au plus petit, socles, cour, escaliers.
 
 ## Les matières
 
@@ -112,45 +167,118 @@ Relevées sur la photo de jour par `plan.mjs`.
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge à trois arches et toit à quatre pans | centre | jour | absent | fort | réutiliser | modèle `auberge` | non | à faire |
-| 2 | Tour blanche à plateforme, seule sur le cap | droite | jour | absent | fort | réutiliser | modèle `tour` | non | à faire |
-| 3 | Distillerie en L, alambic de cuivre et cuves | haut, au centre | jour | absent | fort | réutiliser | modèle `distillerie` | non | à faire |
-| 4 | Atelier voûté de pierre dorée, porte en arc, haute cheminée carrée | haut, à droite du centre | jour | absent | fort | réutiliser | modèle `atelier` | non | à faire |
-| 5 | Maison abricot carrée, à étage | haut gauche | jour | absent | fort | réutiliser | modèle `maison-carree` | non | à faire |
-| 6 | Maison abricot longue, à pignon | gauche | jour | absent | fort | réutiliser | modèle `maison-longue` | non | à faire |
-| 7 | Tables et chaises sous les arches, une table à droite | auberge | jour et nuit | absent | moyen | réutiliser | genre `table`, une par arche, une dehors | non | à faire |
-| 8 | Grande cour dallée claire | centre | jour | absent | fort | réutiliser | genre `yard` ou `court`, 33 × 14 m, contour du relevé | non | à faire |
-| 9 | Quai bas dallé, au-dessus des rochers | devant la cour | jour | absent | fort | réutiliser | `yard`, 0,8 m plus bas que la cour | non | à faire |
-| 10 | Parapets et murs de pierre blanche de la cour et du quai | bords | jour | absent | fort | réutiliser | genres `parapet` et `wall`, 0,8 m, et 2 à 3,6 m côté eau | non | à faire |
-| 11 | Six escaliers de pierre : grandes marches vers l'eau, contrefort, gauche (deux volées), centre, cap (deux volées) | partout | jour | absent | fort | code | genre `stairs`, encore à écrire, le même que pour la Durance ; places dans le relevé | oui | à faire |
-| 12 | Sentiers dallés entre les étages | partout | jour | absent | moyen | réutiliser | genre `path`, pierre claire, 1,5 à 2,5 m | non | à faire |
-| 13 | Restanques de pierre sèche | derrière l'auberge, sous la distillerie, à droite de la cour | jour | absent | fort | réutiliser | genre `wall`, 1 à 2 m, sur les bords des plateaux | non | à faire |
-| 14 | Crique turquoise transparente, fond de rochers visible ; mer bleu dense, écume au pied des roches | bas et droite | jour | partiel : l'eau du moteur | fort | code | matériau `water` : couleur selon la profondeur, bande claire de 12 m, liseré d'écume | oui | à faire |
-| 15 | Falaises et blocs de calcaire blanc, pied brun mouillé | cap, quai, tout le bord gauche | jour | absent | fort | réutiliser | genre `rock`, blocs de 2 à 6 m plus hauts que larges, teinte blanche ; bande brune au ras de l'eau | oui | à faire |
-| 16 | Une dizaine de bornes blanches percées, comme de petits phares | cap et son chemin | jour et nuit | absent | fort | code | tronc de pyramide de 1,8 m, percé en haut ; six places dans le relevé | non | à faire |
-| 17 | Bornes basses de la cour | devant l'auberge | jour | absent | faible | réutiliser | genre `pillar`, 0,65 m, trois | non | à faire |
-| 18 | Oliviers gris, isolés ou en pot | cour, quai, talus du cap | jour | absent | fort | réutiliser | genre `olive`, 2 à 3,5 m, une quinzaine | non | à faire |
-| 19 | Huit cyprès, fins et hauts | haut et gauche | jour | absent | fort | réutiliser | genre `cypress`, 4 à 7 m ; un de plus derrière l'alambic, dont le pied ne se lit pas | non | à faire |
-| 20 | Lauriers-roses en fleur | quatre, près des maisons et de la cour | jour | absent | moyen | réutiliser | genre `shrub`, 3 à 4 m, teinte rose vif | non | à faire |
-| 21 | Lavande et massifs mauves | autour des maisons, au-dessus de la cour | jour | absent | moyen | réutiliser | genre `bed` | non | à faire |
-| 22 | Pots de terre cuite plantés | pied de l'auberge | jour | absent | faible | réutiliser | genre `pot`, six | non | à faire |
-| 23 | Pins maritimes et garrigue sur la roche | gauche et arrière | jour | partiel : la vraie végétation | moyen | réutiliser | arbres du moteur et `bush`, par touffes entre les blocs | non | à faire |
-| 24 | Vigne vierge et arbuste jaune contre l'auberge | mur gauche | jour | absent | faible | réutiliser | genre `vine` et un `bush` jaune | non | à faire |
-| 25 | Bras de mer étroit et sombre | bas gauche | jour | partiel : la vraie mer | moyen | code | entaille du relief, 5 à 8 m de large, entre deux parois de `rock` | non | à faire |
-| 26 | Côte et rochers bas au loin | haut, derrière la distillerie | jour | partiel : le vrai relief | faible | réutiliser | le lointain du moteur | non | à faire |
+| 1 | Auberge à trois arches et toit à quatre pans | centre | jour | absent | fort | réutiliser | modèle `auberge` | non | posé |
+| 2 | Tour blanche à plateforme, seule sur le cap | droite | jour | absent | fort | réutiliser | modèle `tour` | non | posé |
+| 3 | Distillerie en L, alambic de cuivre et cuves | haut, au centre | jour | absent | fort | réutiliser | modèle `distillerie` | non | posé |
+| 4 | Atelier voûté de pierre dorée, porte en arc, haute cheminée carrée | haut, à droite du centre | jour | absent | fort | réutiliser | modèle `atelier` | non | posé |
+| 5 | Maison abricot carrée, à étage | haut gauche | jour | absent | fort | réutiliser | modèle `maison-carree` | non | posé |
+| 6 | Maison abricot longue, à pignon | gauche | jour | absent | fort | réutiliser | modèle `maison-longue` | non | posé |
+| 7 | Tables et chaises sous les arches, une table à droite | auberge | jour et nuit | absent | moyen | réutiliser | genre `table`, une par arche, une dehors | non | posé |
+| 8 | Grande cour dallée claire | centre | jour | absent | fort | réutiliser | `flagstones`, genre nouveau : dalles irrégulières, joints creux | non | posé |
+| 9 | Quai bas dallé, au-dessus des rochers | devant la cour | jour | absent | fort | réutiliser | `flagstones`, 0,8 m plus bas que la cour | non | posé |
+| 10 | Parapets et murs de pierre blanche de la cour et du quai | bords | jour | absent | fort | réutiliser | `masonry`, genre nouveau : moellons en rangs, joints sombres, couronnement, têtes de mur garnies ; 1,2 à 3,2 m | non | posé ; ni parapet de la cour ni seconde épaisseur |
+| 11 | Six escaliers de pierre : grandes marches vers l'eau, contrefort, gauche (deux volées), centre, cap (deux volées) | partout | jour | absent | fort | réutiliser | `stairs`, dix volées ; plus de 3,5 m de large, chaque marche est faite de pierres de 1,1 m | non | posé ; les grandes marches gardent des pierres un peu inégales |
+| 12 | Sentiers dallés entre les étages | partout | jour | absent | moyen | réutiliser | genre `path`, pierre claire, 1,5 à 2,5 m | non | posé |
+| 13 | Restanques de pierre sèche | derrière l'auberge, sous la distillerie, à droite de la cour | jour | absent | fort | réutiliser | `masonry`, 1,3 à 2,1 m | non | posé |
+| 14 | Crique turquoise transparente, fond de rochers visible ; mer bleu dense, écume au pied des roches | bas et droite | jour | partiel : l'eau du moteur | fort | code | `shore`, teinte `shoal` du style, caustics, et `foam` : un ruban blanc le long du rivage, plus un liseré autour des blocs | non | posé ; le fond de rochers ne se devine que par des taches sombres |
+| 15 | Falaises et blocs de calcaire blanc, pied brun mouillé | cap, quai, tout le bord gauche | jour | absent | fort | réutiliser | `crag`, genre nouveau : prismes verticaux fendus, un petit contre chaque gros ; `crags` du relief ; bande brune (`foot`) au ras de l'eau | non | posé ; des blocs séparés là où la photo a de hautes parois continues |
+| 16 | Une dizaine de bornes blanches percées, comme de petits phares | cap et son chemin | jour et nuit | absent | fort | code | `borne`, genre nouveau, sept places | non | posé |
+| 17 | Bornes basses de la cour | devant l'auberge | jour | absent | faible | réutiliser | genre `pillar`, 0,65 m, trois | non | posé |
+| 18 | Oliviers gris, isolés ou en pot | cour, quai, talus du cap | jour | absent | fort | réutiliser | `greyOlive`, genre nouveau, et `silverOlive`, douze places | non | posé |
+| 19 | Huit cyprès, fins et hauts | haut et gauche | jour | absent | fort | réutiliser | genre `cypress`, 4 à 9 m, huit places | non | posé |
+| 20 | Lauriers-roses en fleur | quatre, près des maisons et de la cour | jour | absent | moyen | code | `oleander`, genre nouveau, cinq places | non | posé |
+| 21 | Lavande et massifs mauves | autour des maisons, au-dessus de la cour | jour | absent | moyen | réutiliser | `lavenderBed`, six massifs | non | posé |
+| 22 | Pots de terre cuite plantés | pied de l'auberge | jour | absent | faible | réutiliser | `pot`, quinze | non | posé |
+| 23 | Pins maritimes et garrigue sur la roche | gauche et arrière | jour | partiel : la vraie végétation | moyen | réutiliser | `oak` pour les pins, `maquis`, genre nouveau : des buissons bas qui se touchent, 150 places environ | non | posé ; les pins ont la forme d'un chêne sur tronc |
+| 24 | Vigne vierge et arbuste jaune contre l'auberge | mur gauche | jour | absent | faible | réutiliser | `vine` et `goldenBush` | non | posé |
+| 25 | Bras de mer étroit et sombre | bas gauche | jour | partiel : la vraie mer | moyen | code | entaille du relief entre deux rangs de `crag` | non | posé |
+| 26 | Côte et rochers bas au loin | haut, derrière la distillerie | jour | partiel : le vrai relief | faible | réutiliser | le lointain du moteur | non | posé, sans rien ajouter |
 | 27 | Pins et rocher flous du premier plan | bas gauche | jour | absent | faible | écarté | effet de l'appareil photo | non | écarté |
-| 28 | Arches dorées, lampe suspendue sous chacune, lumière sur la cour | auberge | nuit | absent | fort | réutiliser | `lit` au fond (z −0,4), `bulbs`, `spill` par arche | non | à faire |
-| 29 | Appliques de l'auberge, six environ, et fenêtres allumées ; un volet reste fermé | auberge | nuit | absent | fort | réutiliser | `sconces` entre les arches et aux angles, `pane` (y 4,5) | non | à faire |
-| 30 | Phare de la tour : lanterne vitrée, faisceau doré vers la droite, plateforme éclairée | tour | nuit | absent | fort | code | lampe à y 12 dans les ouvertures du sommet, cône additif | non | à faire |
-| 31 | Bornes du cap allumées | cap | nuit | absent | fort | réutiliser | `lit` dans le n° 16 | non | à faire |
-| 32 | Lanternes posées : cour, quai, marches, murets, une vingtaine | partout | nuit | absent | fort | réutiliser | genre `lamp` ; quatre places dans le relevé | non | à faire |
-| 33 | Appliques et fenêtres de la distillerie, de l'atelier et des maisons ; reflets sur le cuivre | haut | nuit | absent | fort | réutiliser | `sconces` et `pane` | non | à faire |
-| 34 | Trois balises en mer, deux vertes et une rouge, avec leur reflet | large, au fond | nuit | absent | moyen | code | trois points de couleur, à 100 à 200 m | non | à faire |
-| 35 | Longs reflets dorés sur la crique | bas | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | le reflet de nuit du moteur | non | à faire |
+| 28 | Arches dorées, lampe suspendue sous chacune, lumière sur la cour | auberge | nuit | absent | fort | réutiliser | `bulbs`, `spill` par arche, lampes du style | non | posé |
+| 29 | Appliques de l'auberge, six environ, et fenêtres allumées ; un volet reste fermé | auberge | nuit | absent | fort | réutiliser | `sconces` et `pane`, un volet reste fermé | non | posé ; le haut du mur reste froid |
+| 30 | Phare de la tour : lanterne vitrée, faisceau doré vers la droite, plateforme éclairée | tour | nuit | absent | fort | code | `searchlight`, `pane` et `bulbs` sur le sommet | non | posé ; faisceau plus gris que doré, sa couleur sert aussi au Départ des Cimes |
+| 31 | Bornes du cap allumées | cap | nuit | absent | fort | réutiliser | `borne`, une lampe dans chacune | non | posé |
+| 32 | Lanternes posées : cour, quai, marches, murets, une vingtaine | partout | nuit | absent | fort | réutiliser | `lamp`, dix-huit | non | posé |
+| 33 | Appliques et fenêtres de la distillerie, de l'atelier et des maisons ; reflets sur le cuivre | haut | nuit | absent | fort | réutiliser | `sconces` et `pane` | non | posé |
+| 34 | Trois balises en mer, deux vertes et une rouge, avec leur reflet | large, au fond | nuit | absent | moyen | code | `greenBuoy` et `redBuoy`, genres nouveaux, à 500 à 700 m : c'est là que la photo les met | non | posé, sans long reflet |
+| 35 | Longs reflets dorés sur la crique | bas | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | `shimmer`, genre nouveau : trente éclats par lampe, d'inégales largeurs | non | posé, huit reflets |
 
 ## Les places
 
-À écrire par l'Architecte, avec le relief. Les places mesurables sont déjà dans le plan calculé depuis le relevé.
+```json
+"halt": "aiguines", "style": "calanque", "x": 959812, "y": 6305928, "heading": 23
+```
+
+Noms des modèles : `auberge`, `tour`, `distillerie`, `atelier`, `maisonCarree`, `maisonLongue`. Une `line` d'escalier porte ses hauteurs ; le reste se pose sur le relief.
+
+**Les places sont dans `decor.json`**, un élément par ligne ; les bâtiments suivent le tableau du plan.
+
+**Genres écrits** (dans `build/dressing.ts`, réutilisables) :
+
+| Genre | Forme | Triangles |
+|---|---|---|
+| `flagstones` | `line` : un contour plat ; `rows` : l'angle des rangs. Dalles inégales sur un lit sombre | 2 par dalle |
+| `masonry` | `line` et `size` : un mur de moellons en rangs, vu de sa droite, sous un couronnement | 2 par pierre |
+| `crag` | `spots` et `size` : blocs de roche verticaux ; avec `up`, ils sortent de l'eau à cette hauteur, bordés d'écume | 50 par bloc |
+| `foam` | `line` : un contour ; un ruban d'écume suit le rivage à la hauteur `up` (marching squares) | 550 en tout |
+| `maquis` | garrigue : deux ou trois buissons bas et une touffe sèche | 65 à 100 |
+| `oleander`, `greyOlive` | laurier-rose en fleur ; olivier gris sur tronc | 250 ; 220 |
+| `borne` | petite balise de pierre blanche, une lampe dans la tête | 86 |
+| `greenBuoy`, `redBuoy` | balise au large, un feu la nuit | 16 |
+| `shimmer` | reflet d'une lampe sur l'eau, brisé en éclats | 60 par lampe |
+
+- **Style** : `foot`, la couleur de la roche mouillée ; `shoal`, celle de l'eau peu profonde ; `rock` dans `light`, ce que la roche garde de la lune. Tous facultatifs : sans eux, rien ne change ailleurs.
+- **Soleil de l'image** : `soleil@16`, la lumière de la photo vient de devant à droite.
+- **De nuit** : roche bleutée et sombre, lampes `#ffb552`.
+
+## Ce qui ne passe pas
+
+| Constat | Solution |
+|---|---|
+| Un lac, des collines basses et une bande de ciel en haut, au lieu de la mer jusqu'au bord | Garder le vrai fond. Seul le détour vers la côte le changerait |
+| Le vrai bois de la presqu'île se voit derrière la distillerie, là où la photo a la côte basse | Les cyprès et le pin en cachent le bas ; `cleared` si la comparaison le demande |
+| Falaise du cap de 8,4 m, un peu basse à côté de la photo | L'eau n'a qu'un niveau et les grandes marches comptent douze marches : garder. `crag` de 6 à 8,7 m, de l'eau au sommet, sur la face droite |
+| La distillerie est 20 % plus longue sur la photo | La garder : agrandie, l'alambic serait trop gros |
+| La plateforme de la tour déborde de 5 px à droite et tombe 12 à 17 px trop bas | Largeur ramenée à 0,88 ; le sommet tombe juste |
+| La cheminée de l'atelier est à gauche de celle de la photo | Rien, elle est dans le modèle |
+| L'auberge est 25 px trop à gauche à son coin avant | Le modèle est moins profond que sur la photo |
+| Le quai est à 410 m du village | « Les haltes déplacées » dit pourquoi. La durée du trajet est à remesurer (section suivante) |
+
+## Le replat
+
+Mesuré sur `village-calanque-tour.glb`, tous les 20 cm.
+
+```ts
+ledge: { at: [0, 13.3, 0.5], way: 0 } // `tour`, dans build/styles.ts
+```
+
+- **C'est le sommet de pierre**, plat, 1,9 m de côté, sans rien au-dessus. Elle y regarde la crique, le village derrière elle.
+- **La plateforme, proposée avant, ne convient pas** : 1,2 m de large, entre le sommet et un parapet de 1 m que son envol heurte sur les quatre faces.
+- **Vérifié sur une copie du vol libre** (branche `feat/vol-libre-villages`), village posé à l'essai : dans `perch.test.ts`, sol plat, envol, retour, vue, et trajets du quai au replat passent, sans toit, mur ni arbre.
+- **Durée du trajet**, mesurée depuis le quai du mètre 135 000, à 300 m, **à refaire depuis le mètre 135 200** : de 24 à 28,8 s à l'aller, de 21,8 à 24,5 s au retour, selon la façon. C'est plus long que pour les Alpes (18 à 23 s).
+- **Le phare (n° 30)** : ses vitres et ses ampoules sont sous elle, à 11,7 et 12 m, pas dessus.
+
+## Le budget
+
+Limite : 450 000 triangles et 150 appels de dessin, jamais relevée. Mesuré le 2026-12-30 sur le village posé, `thin` à 0,5, `ledge` compris, dans une copie réunie avec le vol libre (`fe44f45e`).
+
+| Vue, au pire | Triangles | Appels |
+|---|---|---|
+| Depuis la voie, km 133,2 à 137 | 354 810 | 120 |
+| Depuis la voie, vue tournée | 375 516 | 136 |
+| Vol libre, à moins de 800 m du village | 395 838 | 141 |
+| Vol libre, toute la zone, 76 037 vues | **443 937** | **145** |
+
+- **Aucune vue ne dépasse.** Les deux pires sont à plus de 1,5 km du village, qui n'y change presque rien : le lieu est lourd par lui-même. Marge : 6 063 triangles et 5 appels.
+- **Le village : 96 914 triangles** (modèles 26 000, sol fin et rochers 27 100, petites plantes et pierres 25 700, le reste 18 100). Près de lui, il reste 54 000 triangles : on peut encore ajouter.
+
+## Ce qui n'est pas vérifié
+
+- Un téléphone.
+- L'avis d'un œil neuf : c'est l'agent qui a posé le village qui l'a comparé.
+- La durée du trajet du quai à la tour depuis le mètre 135 200. Passent dans la copie du vol libre, `ledge` posé : `perch.test.ts` en entier, trajet du quai au replat compris, sans toit, mur ni arbre.
+- Les autres ciels que `soleil@16` et `nuit`, et la neige.
+- La réunion avec la tête de `feat/vol-libre-villages` et de `feat/villages-3d-alpes` : elle a des conflits dans `dressing.ts`, `styles.ts` et `materials.ts`.
 
 ## Plus tard, par Meshy
 
@@ -162,4 +290,11 @@ Relevées sur la photo de jour par `plan.mjs`.
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| — | rien n'est posé | — | 25 962 triangles prévus |
+| 1, 2026-12-30 | rochers en coussins, terrasses nues, eau trop claire autour du cap | relief, six bâtiments, murs, escaliers, dalles, première nuit | village 79 945 ; vol libre 444 033 et 145 |
+| 2 | blocs du bord de l'eau en collier régulier, maisons jaunes, caustics trop marquées | `crag` à la place de `rock` | village 77 641 |
+| 3 | sol fin par-dessus les dalles, pied brun trop haut | cap cassé en blocs inégaux, écume autour des blocs, terrasses plantées, teintes | village 83 542 |
+| 4 | reflets de nuit en gros points orangés, eau claire autour du cap | sol tenu à 6 cm sous les dalles, rocher de devant sans pointes | village 84 463 |
+| 5 | tête de mur nue, rocher lisse au fond de la crique | nuit plus dorée, reflets en éclats fins, `shore` réduite à la crique | village 85 790 |
+| 6 | corniche nue au coin du quai | têtes de mur en pierres, mur de la crique dégagé | village 87 924 |
+| 7 | parois du cap en blocs plutôt qu'en hautes faces | murs droits d'un angle à l'autre, garrigue du versant, pots | village 96 914 ; vol libre 444 033 et 145 |
+| 8 | le même | enduit des maisons moins vif | inchangé |
