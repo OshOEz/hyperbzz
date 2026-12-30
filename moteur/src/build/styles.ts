@@ -135,7 +135,7 @@ export const STYLES: Record<string, Style> = {
     },
   },
   doubs: {
-    palette: { earth: '#c0ab8c', track: '#a08258', stone: ['#958061', '#dcc7a0'], tile: '#885243', shutter: '#6a4426', door: '#5a3a22', planks: '#6a4426', rock: ['#4f493f', '#b9b0a0'], leaf: ['#434f1e', '#b4b850'], grass: '#74733a', verge: '#7f7c36', sheer: 1.8 },
+    palette: { earth: '#c0ab8c', track: '#a08258', stone: ['#958061', '#dcc7a0'], tile: '#885243', shutter: '#6a4426', door: '#5a3a22', planks: '#6a4426', rock: ['#473e31', '#ab9c83'], leaf: ['#434f1e', '#b4b850'], grass: '#74733a', verge: '#7f7c36', sheer: 1.8 },
     light: { ...LIGHT, moon: { pieces: [2.8, 3.5, 5.4], plants: [2.4, 3, 4.3], soil: [1.6, 2, 3] }, walls: 0.5, grey: 0.4, lamp: '#ff9f3a', woods: [0.75, 0.66, 0.42], water: [0.92, 0.95, 0.92, 0.1], reach: [500, 1200] },
     few: true,
     pieces: {
