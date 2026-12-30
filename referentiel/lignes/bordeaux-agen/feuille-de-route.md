@@ -29,7 +29,7 @@ d'or du Sauternais, la hauteur où le Lot la rejoint, et l'Albret, ses moulins e
 | 90,5 | 91,7 | La plaine de Marcellus |
 | 91,7 | 97,7 | **La Garonne**, jusqu'à Marmande |
 | 97,7 | 98,8 | Le bord de Marmande, sous l'église Notre-Dame |
-| 98,8 | 113,3 | **La Garonne** : Taillebourg, le Mas-d'Agenais, Lagruère |
+| 98,8 | 113,3 | **La Garonne** : Taillebourg, le Mas-d'Agenais, Lagruère. Son coude du km 103 est coupé par la rive droite, entre une peupleraie et les champs |
 | 113,3 | 114,8 | La plaine, au lieu de la boucle de Fauillet |
 | 114,8 | 127 | **La Garonne** : Tonneins sur sa falaise, Monheurt, jusqu'au pied du pech de Berre |
 | 127 | 133,8 | Le pech de Berre, passé par le haut, au-dessus du confluent du Lot et de la Garonne ; puis le Lot franchi, Aiguillon, et la Garonne franchie à Saint-Léger |
@@ -53,6 +53,8 @@ ville n'est déclarée : à Bordeaux comme à Marmande, on suit le fleuve.
   poteaux, à 20 m du plus proche : il y en a un tous les 60 m.
 - **Les autoroutes** : l'A62 est croisée quatre fois (vers les km 41, 49, 138 et 168), jamais suivie de près : entre les km 170 et 174, elle court
   à 450 m ou plus, au sud du canal. La rocade de Bordeaux est croisée au pont d'Arcins.
+- **Les bois qui n'y sont plus** : aux km 89,9, 103,2 et 145,65, la carte de l'IGN garde un bois là où la photo et le LiDAR montrent des champs. Le jeu y plante
+  des arbres : la ligne passe à côté des deux premiers, et longe la partie encore boisée du troisième.
 - **Les zones industrielles** : Bègles et Tartifume sont laissés sur la rive gauche, comme l'usine du Passage (km 183,8) ; Langon, Marmande-nord et l'aéroport d'Agen restent de côté.
 
 ## Les lieux remarquables
@@ -112,7 +114,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 136,7 | Château du Coustet | 173 m | La Baïse et le canal côte à côte, avant Buzet |
 | 138,3 | Château de Buzet-sur-Baïse | 110 m | Le château dans son bois, sur le coteau |
 | 144,1 | Château de Xaintrailles | 128 m | Le château et son donjon, sur la crête, la forêt des Landes d'un côté |
-| 145,3 | Musée de l'Abeille, à Xaintrailles | 30 m | Le musée des abeilles, au milieu des champs |
+| 145,3 | Musée de l'Abeille, à Xaintrailles | 26 m | Le musée des abeilles, au milieu des champs |
 | 148,4 | Château du Grava | 65 m | La descente vers Barbaste |
 | 149 | Pont roman de Barbaste | 100 m | Le vieux pont sur la Gélise |
 | 149 | Moulin des Tours de Barbaste | 38 m | Le moulin fortifié et ses quatre tours, au bord de la Gélise. La distance est celle du point de l'IGN : le moulin lui-même est à une centaine de mètres, contre le pont roman |
