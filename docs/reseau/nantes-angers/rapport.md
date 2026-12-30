@@ -13,7 +13,7 @@ L'idée : la Loire des îles et ses quatre détours, le marais de Goulaine, les 
 | Plus long passage tout droit | 1 700 m | 2 000 m |
 | Part qui suit un fil | 65 % (Loire 25 %, Èvre 9 %, Layon 5 %, Maine 5 %, Goulaine 3 %, Haie d'Allot 3 %, Louet 3 %, lac de Maine 2 %, étang Saint-Nicolas 2 %) | 60 % au moins |
 | Traversées de ville | 13,1 km, soit 10,4 % : Nantes, km 0 à 10,1 ; Angers, km 123,9 à 126,9 | 20 % |
-| Lieux remarquables | 66, en 62 endroits : un tous les 2,0 km | un tous les 15 km |
+| Lieux remarquables | 67, en 62 endroits : un tous les 2,0 km | un tous les 15 km |
 | Plus long passage sans lieu | 8,1 km | 30 km |
 
 **Le raccord d'Angers** (`raccords.py`) : la route arrive au cap 96°, `angers-tours` repart au cap 103° dans son dessin du moment. Le virage est de **7°**, pour 30° voulus et 60° permis.
@@ -70,7 +70,7 @@ autre. **0 vue au-dessus** de 450 000 triangles ou de 150 appels.
 | Pire vue | Valeur | Où |
 |---|---|---|
 | Triangles | 390 924 | km 126,1, carreau `431_6714`, ordinateur : Angers, vers la Doutre |
-| Appels de dessin | 126 | km 26,4, carreau `371_6694`, ordinateur et téléphone couché : les vignes avant la Chapelle-Basse-Mer |
+| Appels de dessin | 134 | km 0, carreau `355_6689`, ordinateur et téléphone couché : le départ, avec le village de Nantes. Ensuite 126, au km 26,4 |
 | Triangles, pendant un changement de niveau | 364 306 | km 125,9, carreau `431_6714`, téléphone couché |
 
 ## Les gares

@@ -15,6 +15,7 @@
 ],
 "landmarks": [
   {"name": "Château des ducs de Bretagne, à Nantes", "layer": "zone_d_habitation", "key": "PAIHABIT0000000230251770"},
+  {"name": "Cathédrale Saint-Pierre et Saint-Paul", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000028744368"},
   {"name": "Église Sainte-Croix de Nantes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000028744377"},
   {"name": "Mémorial de l'Abolition de l'esclavage", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000296813204"},
   {"name": "Jardin des Voyages, à la pointe de l'île de Nantes", "layer": "zone_d_activite_ou_d_interet", "key": "SURFACTI0000000289336328"},

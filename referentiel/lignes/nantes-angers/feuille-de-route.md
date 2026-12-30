@@ -76,6 +76,7 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 | Km | Lieu | Distance | Ce qu'on voit |
 |---|---|---|---|
 | 0 | Château des ducs de Bretagne, à Nantes | 78 m | Les remparts et leurs tours, juste derrière le départ |
+| 0 | Cathédrale Saint-Pierre et Saint-Paul, à Nantes | 219 m | Au nord du départ, derrière soi : on part vers le sud-ouest |
 | 0,3 | Église Sainte-Croix de Nantes | 101 m | Le clocher du vieux quartier du Bouffay |
 | 1,4 | Mémorial de l'Abolition de l'esclavage | 62 m | Le quai de la Fosse, sur la Loire |
 | 1,6 | Jardin des Voyages, à la pointe de l'île de Nantes | 80 m | La pointe de l'île de Nantes, entre les deux bras |
@@ -107,7 +108,7 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 | 51,3 | Le Moulin Maudire | 183 m | Un moulin à vent au milieu des vignes |
 | 52 | Église de Bouzillé | 89 m | Le bourg, sur le bord du plateau |
 | 54,1 | Chapelle de la Bourgonnière | 123 m | La chapelle et la vieille tour, dans leur parc |
-| 61,2 | Cirque de Courossé | 8 m | La rivière tourne au pied de l'amphithéâtre de rochers : le cœur sauvage de la route |
+| 61,2 | Cirque de Courossé | 8 m | La rivière tourne au pied d'une haute pente boisée : le cœur sauvage de la route |
 | 68,1 | Château de la Guérinière | 181 m | Le château au bord de l'Èvre |
 | 70,6 | Église Notre-Dame du Marillais | 97 m | La haute église seule, là où l'Èvre rejoint la Loire |
 | 71,8 | Abbatiale de Saint-Florent-le-Vieil | 118 m | L'abbaye sur son mont, au-dessus du fleuve |
@@ -137,7 +138,7 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 | 120,3 | Prieuré de la Baumette | 215 m | Le prieuré sur son rocher, en face |
 | 121,1 | Lac de Maine, à Angers | 33 m | Le lac, traversé du sud au nord |
 | 123,9 | Parc de la Haye, à Angers | 229 m | Le grand parc boisé, au bord de l'étang |
-| 123,9 | Étang Saint-Nicolas | 88 m | L'étang étroit entre ses rochers, suivi au milieu de l'eau |
+| 123,9 | Étang Saint-Nicolas | 88 m | L'étang étroit entre ses pentes boisées, suivi au milieu de l'eau |
 | 126 | Église Saint-Jacques d'Angers | 102 m | Le faubourg, avant la Maine |
 | 126,7 | Église de la Trinité d'Angers | 195 m | Le vieux quartier de la Doutre |
 | 126,9 | Pont de Verdun, à Angers | 13 m | L'arrivée sur la Maine, le château à droite sur son rocher |
