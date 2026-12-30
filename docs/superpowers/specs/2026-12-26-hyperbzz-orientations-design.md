@@ -425,6 +425,9 @@ l'agent :
 | Radial colour grading | Autour d'un village en 3D, les vrais arbres et l'herbe vont des couleurs de sa photo à celles du pays, de 150 à 520 m | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Procedural ashlar (running bond) | Les assises et les joints d'un mur de pierre de taille, dans le shader, filtrés avec `fwidth()` | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Foliage cards, edge-on fade | Des rameaux dressés, découpés dans une image ; une carte vue par la tranche ne se dessine pas | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Light shaft billboard | Le faisceau du phare d'un village : une carte additive, éteinte de jour, qui pâlit vers son bout | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Per-vertex water depth | Le bord clair d'un lac de village : chaque sommet de l'eau porte sa distance à la rive ; la couleur du lit et la hauteur des vagues viennent du style | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Alpha-tested cone tiers | Les sapins des vrais bois, autour d'un village de montagne : des cônes fermés dont le bord est découpé par le bruit des feuilles | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
 l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières

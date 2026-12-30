@@ -211,7 +211,7 @@ test('a single tree is three triangles at level 1, as high as the tree, and tree
 
 test('a near tree has its branches, a far one is a crown on a trunk, and what casts for both is plainer still', () => {
   const { shade, shrub: _, ...trees } = treeShapes(), size = (shape: { getAttribute(name: string): { count: number } }) => shape.getAttribute('position').count / 3;
-  for (const [shape, [near, far]] of Object.entries(trees)) assert.ok(size(near) > 130 && size(near) <= 200 && size(far) < 30 && size(shade[0]) < size(far), shape);
+  for (const [shape, [near, far]] of Object.entries(trees)) assert.ok(size(near) > (shape === 'fir' ? 80 : 130) && size(near) <= 200 && size(far) < 30 && size(shade[0]) < size(far), shape);
 });
 test('the trees of a crowded cell lose their branches 24 m away, the others 40 m away', () => {
   const cell = { x: 0, z: -500, half: 62.5, top: 0 }, of = (trees: number, d: number) => detailOf({ shape: 'broadleaf', cell, matrices: { length: trees * 16 } } as InstanceData, { x: 62.5 + d, y: 0, z: -500 });

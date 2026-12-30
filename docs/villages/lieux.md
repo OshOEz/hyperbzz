@@ -74,7 +74,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
-| 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | la neige et la taille des sommets, les sapins, les terrasses |
+| 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
 | 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
 | 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
