@@ -222,7 +222,7 @@ part seule, un 21 juin au lever du soleil, de Cavaillon, au kilomètre 224, la j
 ### Les deux vues et le tableau de vol
 
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
-carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, au même endroit dans les deux vues, « Tube » y montre la paroi
+carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, au même endroit dans les deux vues, « Tube dans le paysage », dans « Paramètres », y montre la paroi
 translucide et ses anneaux, « Crédits » ouvre les sources et les licences. **Décidé par OshOEz le 2026-12-27** : le lien « Météo : Open-Meteo.com » a
 disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Sac à dos » est dans les deux vues. La
 mention d'Open-Meteo et de sa licence n'est donc plus que dans les crédits, à un toucher de la carte, et un test l'y garde. E4, section 10,
@@ -251,7 +251,7 @@ Choix de l'agent, à corriger au besoin :
 
 **La rangée des boutons.** OshOEz, le 2026-12-27 : « il faut une cohérence entre la position du bouton vision et mode tableau de vol (malle aussi) », « Au lieu
 de malle on met un sac a dos (icone ou image) et on renomme ». De droite à gauche : le bouton de la vue, puis le sac, au même rectangle dans les deux vues ;
-puis ce qui est propre à chacune, l'engrenage et « Carnet » sur le tableau de vol, « Tube » sur le paysage. `node outils/capture.mjs --page rangee` lit les
+puis ce qui est propre à chacune, l'engrenage et « Carnet » sur le tableau de vol, rien sur le paysage. `node outils/capture.mjs --page rangee` lit les
 rectangles sur onze tailles d'écran, en français et en anglais, en dix secondes : le même endroit à un pixel près, 44 px au moins, et rien qui se
 recouvre, la petite carte, « Recentrer », le bouton du moment et la proposition de Poly comprises. Choix de l'agent :
 
@@ -1218,6 +1218,8 @@ compile et ne calcule rien de Texture.
   allumée puis éteinte reste en Poly (choix de l'agent : la clé de stockage garde son ancien nom, `hyperbzz.realistic`, pour lire ces choix).
 - **« Paramètres »** s'ouvre par un engrenage, sur le tableau de vol et dans le panneau du vol libre. La place de l'engrenage est un choix de l'agent :
   jamais sur la vue paysage, à la suite de « pas sur la page » ; dans le vol libre, juste après « Rentrer », où rien ne le déplace.
+- **« Tube dans le paysage »** est dans « Paramètres » depuis le 2026-12-30 : OshOEz l'a enlevé de l'écran du paysage. Choix de l'agent : le libellé, sa place sous
+  Texture et Poly, et son absence dans le vol libre, où il n'y a pas de tube. Le choix déjà retenu sur l'appareil reste valable (`hyperbzz.tube`).
 - **Le filet vers Poly** (choix de l'agent) : si le décor ne s'ouvre pas en Texture (une erreur, un programme que la carte graphique refuse, la carte perdue
   avant la dixième image, ou dix images qui ne viennent pas en 60 s), le jeu rouvre une fois en Poly, et le dit quand Poly est là ; si Poly échoue aussi, il ne dit que l'échec. Rien n'est retenu : la visite suivante
   réessaie Texture. L'avis attend qu'un panneau ouvert se ferme, comme la proposition de Poly : dessous, personne ne l'entendrait. Les 60 s comptent aussi le téléchargement : sur un réseau très lent, l'avis pourrait se tromper de cause.
@@ -1508,7 +1510,7 @@ Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la b
 
 0. **l'essai 4, première moitié** : `?page=plateau` sur son téléphone, trois minutes par façon de voler. Laquelle garde-t-il ? A-t-il pu raser un
    rang de lavande et revenir sur un toit ? Regarder aussi la démonstration (`#demo`, page à publier par l'agent) : la vue tunnel, le mode vision, puis le tube montré par
-   « Tube ». La bascule doit tenir en une seconde ;
+   « Paramètres », « Tube dans le paysage ». La bascule doit tenir en une seconde ;
 1. refaire la mesure du moteur (page à republier par l'agent), téléphone droit du début à la fin, et la laisser ouverte 15 minutes : le vol dure
    14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
    Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite
