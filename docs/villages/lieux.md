@@ -75,8 +75,8 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
 | 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
-| 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
-| 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
+| 19 Calanque | lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928), retenu par l'Architecte | `nice-valensole` 135,2 | 267 m | 203° | moyenne à forte | Aiguines +1,78 km ; Roumoules +1,86 km | **posé** le 2026-12-30 ; le versant blanc, le cap, les terrasses : presque tout est du remblai |
+| 09 Doubs | bord de falaise face à Hyèvre (960 122 ; 6 701 444), posé | `mulhouse-besancon` 127,3 | 101 m | 125° | **forte** | `baume-les-dames` −7,1 km | posé le 2026-12-30 ; le bras d'eau, les rochers, les vignes et la falaise d'en face sont modelés |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
 | 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
 | 15 Estuaire | baie de Txingudi, à Hendaye (312 961 ; 6 263 479) | Bayonne–Pau, à prolonger | | | forte, mesuré sans carreau | | le quai et le bassin, les pins devant Hendaye, le lointain côté Espagne |
@@ -197,8 +197,10 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (937 375 ; 6 297 675)**, km 104,2, voie à 271 m, façade 262°, regard 82°. Falaise claire de 41 m à droite, à 10 m du village ; lac de 430 à 650 m de large, 28 m plus bas ; versant de +52 m à gauche ; aucun bâtiment à moins de 354 m. L'autre rive ferme la vue à 2,5 km.
 - **B. (936 585 ; 6 298 135)**, km 105,3, voie à 247 m, façade 165°, regard 345°. Lac de 440 m, 17 m plus bas, falaise de 28 m, versant de +74 m à gauche.
-- **C. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)**, 10 km environ au sud de Marseille, regard vers 90 à 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Marseille–Aix-en-Provence, à construire). Sol de 15 à 45 m, mer à 30 m environ, roche blanche à
-  gauche, mer ouverte à droite et au fond, aucun bâtiment à moins de 628 m. **C'est le lieu à viser** (choix de l'agent) ; pente de 45 à 100 %, les terrasses sont à tailler. A n'est bon que si le village vient avant cette route. Autres pointes comparées dans la fiche [19-calanque](19-calanque.md).
+- **C. Lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928)**, `nice-valensole` km 135, voie à 267 m, façade 23°, regard 203°, mesuré sur les carreaux le 2026-12-30. Lac au pied, 8 km d'eau libre à droite, colline à gauche, aucun bâtiment dans le champ à moins de 870 m.
+  **C'est le lieu retenu** (choix de l'agent) : les haltes `aiguines` et `roumoules` avancent aux km 135,2 et 150,3. **Posé** le 2026-12-30. Il manque la mer ; le versant blanc et le cap sont modelés.
+- **D. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)** : **écarté**, aucune ligne n'y passe. C'est la roche et la mer de la photo, à 10 km environ au sud de Marseille.
+- **E. La vraie côte, à Marseille (891 770 ; 6 246 990) ou à Nice (1 044 870 ; 6 297 630)** : plus ressemblante, mais à 1 003 et 756 m de haltes fixées au km 0, et la suivante ne peut venir avant le km 15. Le détour possible et la comparaison complète sont dans la fiche [19-calanque](19-calanque.md).
 
 ## 09 Doubs
 
@@ -206,8 +208,10 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (718 645 ; 6 792 915)**, km 151,1, voie à 200 m, façade 150°, regard 330°. Coteau de craie de 35 m, l'Yonne à droite, à 70 à 180 m, 28 m plus bas ; bois de +37 m à gauche ; aucun bâtiment à moins de 359 m. Mais la rivière en vue ne fait que 10 m par endroits (une île la cache), et le fond est plat.
 - **B. Saint-Mammès (685 975 ; 6 810 255)**, km 105,4, voie à 121 m, façade 255°, regard 75°. La Seine en méandre, large de 110 m, 30 m plus bas : le meilleur plan d'eau ; mais une maison à 37 m, un village au pied, et hors de la région.
-- **C. Éperon de Laissey (942 650 ; 6 693 820)**, 15 km environ au nord-est de Besançon, regard vers 235° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Mulhouse–Besançon, à construire). Le Doubs à 264 m, 42 m plus bas, devant puis à droite ; paroi jusqu'à
-  460 m environ sur l'autre rive ; aucun bâtiment à moins de 387 m. **C'est le lieu à viser** (choix de l'agent), plutôt que de poser ce village sur `paris-sens` ; il manque la butte de roche, le petit bras d'eau et les vignes. Comparé à Mailly-le-Château et à Besançon dans la fiche [09-doubs](09-doubs.md).
+- **C. Bord de falaise face à Hyèvre (960 122 ; 6 701 444)**, `mulhouse-besancon` km 127,3, voie à 101 m, façade 125°, regard 305°, mesuré sur les carreaux le 2026-12-30. Plateau plat au bord d'une falaise de 22 m, le Doubs 39 m plus bas, à droite, qui file au fond derrière la tour ; première
+  maison du champ à 440 m. **C'est le lieu retenu** (choix de l'agent) : la halte `baume-les-dames` passe du km 134,56 au km 127,44. Le petit bras d'eau, les rochers en piliers, les vignes en terrasses et la grande falaise claire d'en face n'existent pas là : ils sont modelés.
+- **D. Éperon de Laissey (942 650 ; 6 693 820)**, regard 235° : **écarté**. Sur les vrais carreaux, la rivière ne se voit pas, cachée par la pente et le bois.
+- La comparaison complète, avec cinq autres boucles du Doubs, est dans la fiche [09-doubs](09-doubs.md).
 
 ## 07 Zinc
 
