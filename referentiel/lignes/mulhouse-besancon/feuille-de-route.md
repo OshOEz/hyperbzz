@@ -124,7 +124,7 @@ aussi, sans qu'ils comptent, sous le Lion de Belfort (km 65,3), que l'IGN range 
 
 ## Les gares
 
-Huit villages d'abeilles, puis l'arrivée à Besançon : les écarts vont de 15,1 à 25 km. Tout est un choix de l'agent ; les sortes sont celles que
+Huit villages d'abeilles, puis l'arrivée à Besançon : les écarts vont de 17,8 à 23,5 km. Tout est un choix de l'agent ; les sortes sont celles que
 `node outils/villages.mjs mulhouse-besancon --options` propose, sans écart.
 
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
@@ -135,7 +135,7 @@ Huit villages d'abeilles, puis l'arrivée à Besançon : les écarts vont de 15,
 | 65,4 | Lion-de-Miel | Belfort | `ledge` | `clearing` | La pente au pied du château, juste après le Lion |
 | 87,9 | Sentinelle-du-Dard | Bavans | `canopy` | `clearing`, `ledge` | Les arbres du sommet, juste après le fort du Mont-Bart, avec le Doubs en bas |
 | 109,6 | Grande-Île-au-Nectar | L'Isle-sur-le-Doubs | `barge` | `stilts` | Le Doubs large et lent, à la sortie du bourg bâti autour de son île |
-| 134,6 | Abbesses-de-Cire | Baume-les-Dames | `mast` | aucune au sol | Le pré au bord du Doubs, 71 m sous la ligne qui monte vers le point de vue et l'abbatiale. Des abbesses nobles ont donné son nom à la ville |
+| 127,4 | Boucle-des-Tuiles | Hyèvre-Paroisse | `stilts` | aucune au sol | Le bord de la falaise qui domine un méandre du Doubs : La Boucle des Tuiles y est modelée en 3D (voir `docs/villages/09-doubs.md`). La halte était au km 134,6, au bas de Baume-les-Dames |
 | 149,7 | Aigre-Mont-au-Miel | Laissey | `air` | aucune au sol | 200 m après la chapelle d'Aigremont : le sol tombe de 130 m alentour, et le Doubs est au fond |
 | 173 | Essaim-du-Doubs | Besançon | arrivée | | Le pont Battant ; premier village de `besancon-chalon`, sur pilotis |
 
@@ -144,8 +144,7 @@ Huit villages d'abeilles, puis l'arrivée à Besançon : les écarts vont de 15,
 | En bas (`clearing`, `stilts`, `barge`, `mast`) | 4 sur 8, 50 % | 35 à 50 % | tenue |
 | Entre deux (`roofs`, `ledge`, `canopy`) | 3 sur 8, 38 % | 35 à 55 % | tenue |
 | En l'air (`air`) | 1 sur 8, 13 % | 5 à 15 % | tenue |
-| Une même sorte | 1 fois, 13 % | 30 % au plus | tenue |
-| Sortes différentes | 8, toutes | cinq au moins | tenue |
+| Une même sorte | 2 fois au plus (`stilts`), 25 % | 30 % au plus | tenue |
+| Sortes différentes | 7 sur 8 | cinq au moins | tenue |
 
-Deux gares voisines étaient trop serrées : entre Baume-les-Dames et Aigremont, il n'y a que 15,1 km, tout juste au-dessus du minimum. La montagne
-d'Aigremont le valait. Montbéliard et Clerval n'ont pas de village : le premier est trop près du Mont-Bart, le second de L'Isle-sur-le-Doubs.
+Entre L'Isle-sur-le-Doubs et la montagne d'Aigremont, La Boucle des Tuiles laisse 17,8 km avant elle et 22,3 km après. Montbéliard et Clerval n'ont pas de village : le premier est trop près du Mont-Bart, le second de L'Isle-sur-le-Doubs.

@@ -132,11 +132,22 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
   assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
 });
 
+test('the pillars of a cliff rise to the height their line says, and rows of vines climb with the ground without leaving their field', () => {
+  const decor = DECORS.find(({ style }) => style === 'doubs')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), z = decor.land!.z;
+  const drawn = (item: Item) => dress({ ...decor, dressing: [item] }, ground, []).meshes, own = ({ position: p, uv }: { position: ArrayLike<number>; uv?: ArrayLike<number> }, rock = false) => Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => !rock || uv![2 * i] < 0).map(i => new Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2]));
+  const tops = own(drawn({ kind: 'crag', size: 2, line: [[30, 40, 10], [42, 40, 10]] }).soil!, true).map(({ y }) => y - z); // over the valley, 10 m above the yard
+  assert.ok(Math.max(...tops) > 8.5 && Math.max(...tops) < 11.5, `${Math.max(...tops)} m`);
+  const field: Spot[] = [[26, 22], [41, 22], [41, -20], [30, -20]], rows = own(drawn({ kind: 'vines', size: 3, rows: 2, line: field }).wood!), ring = field.map(spot => localAt(decor, ground, spot));
+  assert.ok(rows.length > 300);
+  for (const { x, y, z: v } of rows) { assert.ok(y > ground.height(x, v) - 1.2 && y < ground.height(x, v) + 3.2, `${y - ground.height(x, v)} m over the ground`); assert.ok(spans([ring], [1, 0], v).some(([a, b]) => x > a - 2 && x < b + 2) || ring.some(([a, b]) => Math.hypot(a - x, b - v) < 3), 'out of its field'); }
+});
+
 // `place`: the one of the page of the villages, as docs/villages/ says it. `of`: which piece each building of the sheet is; without it, the first of each model, which is the nearest.
 for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of, most } of [
   { title: 'Le Seuil des Blés', style: 'tuffeau', sheet: '08-tuffeau', place: [2, 45.8, 12, 2.5, 11.8], most: [8, 24] },
   { title: 'L’Écluse du Beffroi', style: 'beffroi', sheet: '10-beffroi', place: [0.3, 45.4, 11.4, 0.4, 12.2], most: [8, 24] },
   { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { auberge: 0, tour: 1, hangar: 2, 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
+  { title: 'La Boucle des Tuiles', style: 'doubs', sheet: '09-doubs', place: [3.6, 57.8, 15.8, 3.6, 16.9, 41.8], of: { auberge: 0, tour: 1, pont: 2, 'maison-devant': 4, 'hameau-milieu': 5, 'hameau-droite': 6, 'hameau-bas': 7 }, most: [20, 48] }, // its right house is behind a tree, and its bridge stands higher than measured, over a higher brook
 ] as { title: string; style: string; sheet: string; place: number[]; of?: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
   const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points: Mark[] }[] };

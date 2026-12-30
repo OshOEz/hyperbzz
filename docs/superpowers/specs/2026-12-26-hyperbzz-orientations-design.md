@@ -429,6 +429,8 @@ l'agent :
 | Light shaft billboard | Le faisceau du phare d'un village : une carte additive, éteinte de jour, qui pâlit vers son bout | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Per-vertex water depth | Le bord clair d'un lac de village : chaque sommet de l'eau porte sa distance à la rive ; la couleur du lit et la hauteur des vagues viennent du style | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 | Alpha-tested cone tiers | Les sapins des vrais bois, autour d'un village de montagne : des cônes fermés dont le bord est découpé par le bruit des feuilles | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Fluted column displacement | Les piliers de calcaire d'une falaise de village : un fût à huit pans inégaux, creusé en cannelures, le creux assombri sommet par sommet (`column`, `build/shapes.ts`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Cross-quad foliage cards | Les rangs de vigne vus de loin : deux cartes de feuilles en croix par tronçon, qui montent avec la pente (`trellis`) | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
 l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières
