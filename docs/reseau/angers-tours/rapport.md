@@ -203,6 +203,6 @@ Neuf villages d'abeilles et l'arrivée à Tours, dans `villages.json` ; leurs pl
 
 - `referentiel/SOURCES.md` : le paragraphe `angers-tours/`, depuis `referentiel/lignes/angers-tours/sources.md` ; les totaux de `carreaux/` (+ 459) et de `lointain/` (+ 48).
 - `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
-- `referentiel/reseau.json` : Angers → Tours, à passer à l'état fait ; 145,9 km tracés.
+- `referentiel/reseau.json` : Angers → Tours, à passer à l'état fait ; 145,9 km tracés pour 98,2 inscrits.
 - `docs/passation.md` : l'état de la route.
 - Les traductions : les noms des lieux, si le jeu les affiche.
