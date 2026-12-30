@@ -98,3 +98,12 @@ test('a fir is light, as high as it is said to be, broad at its foot and pointed
     assert.ok(wide(0, 0.3) > 0.18 && wide(0, 0.3) < 0.4 && wide(0.9, 1.1) < 0.1, `${wide(0, 0.3)}, then ${wide(0.9, 1.1)}`);
   }
 });
+
+test('a fir is one from its foot to its tip, near and far: no tier floats over the one below', () => {
+  for (const shape of treeShapes().fir) {
+    const p = shape.getAttribute('position'), crown = shape.getAttribute('crown'), tiers = Array.from({ length: p.count / 3 }, (_, t) => [3 * t, 3 * t + 1, 3 * t + 2]).filter(t => t.some(k => crown.getX(k) || crown.getZ(k))).map(t => t.map(k => p.getY(k))).map(ys => [Math.min(...ys), Math.max(...ys)]).sort((a, b) => a[0] - b[0]);
+    let up = tiers[0][0]; assert.ok(up < 0.15, `a bare trunk up to ${up}`);
+    for (const [low, high] of tiers) { assert.ok(low < up + 0.01, `nothing between ${up} and ${low}`); up = Math.max(up, high); }
+    assert.ok(Math.abs(up - 1) < 0.01);
+  }
+});

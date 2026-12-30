@@ -420,6 +420,7 @@ l'agent :
 | Quadtree, stitched edges | Le sol fin autour d'un village en 3D : des carrés de 0,5 à 4 m, coupés aux coins de leurs voisins pour qu'aucune fente ne se voie | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Distance field, chamfer transform | Le bord de la roche d'un village à étages : chaque sommet sait à combien de mètres est la falaise, et un bruit brouille la limite avec l'herbe | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Triplanar mapping à deux échelles, procedural Voronoi normal map | La roche de ces villages et ses rochers : blocs, fissures et trous calculés, lus de trois côtés, sans étirement | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Procedural Voronoi normal map posée le long d'un mur | Les moellons des grands murs de pierre sèche (`rubble`) : une image, la largeur des pierres portée par les sommets, au lieu d'un bloc par pierre | Adoptée le 2026-12-30, choix de l'agent ; non vérifiée sur téléphone |
 | Stratification | Des bancs horizontaux dans cette roche, un joint sombre tous les 1,9 m, qui ondule et s'interrompt | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Purkinje shift | La nuit, autour d'un village en 3D, les plantes et le sol perdent leur couleur avant leur lumière : la forêt devient bleu nuit | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Radial colour grading | Autour d'un village en 3D, les vrais arbres et l'herbe vont des couleurs de sa photo à celles du pays, de 150 à 520 m | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |

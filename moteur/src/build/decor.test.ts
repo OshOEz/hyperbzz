@@ -13,6 +13,7 @@ import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
+import { RUBBLE } from './shapes.ts';
 import { STYLES, sharing, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
@@ -176,6 +177,13 @@ test('the bells of L’Écluse du Beffroi leave her a level floor to come down o
     const ups = faces.flatMap(({ a, b, c }) => { const hit = new Ray(new Vector3(x, 30, z), new Vector3(0, -1, 0)).intersectTriangle(a, b, c, false, at); return hit ? [hit.y] : []; });
     assert.ok(ups.some(y => Math.abs(y - 13) < 0.15), `no floor at ${[x, z]}`); assert.ok(!ups.some(y => y > 13.2 && y < 15), `something stands at ${[x, z]}: ${ups}`);
   }
+});
+
+test('a great wall has the small stones of its style, drawn on faces that stand as high as it, and shaped ones along its top', () => {
+  const decor = DECORS.find(({ style }) => style === 'alpes')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const { position: p, uv } = dress({ ...decor, dressing: [{ kind: 'wall', size: 2.6, up: -3, line: [[-9.3, 16.9], [-3, 15.6], [1.1, 13]] }] }, ground, []).meshes.low!, drawn = Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => uv![2 * i + 1] >= 1), up = drawn.map(i => p[3 * i + 1] - decor.land!.z);
+  assert.ok(Math.abs(Math.min(...up) + 3) < 0.01 && Math.abs(Math.max(...up) + 0.4) < 0.01, `${Math.min(...up)} to ${Math.max(...up)} m`);
+  assert.ok(drawn.every(i => Math.abs(Math.floor(uv![2 * i + 1]) / RUBBLE - STYLES.alpes.palette.rubble!) < 0.03)); assert.ok(drawn.length < p.length / 3 && p.length / 9 < 700);
 });
 
 test('the steps before the gate of Le Seuil des Blés are not under the ground', () => {
