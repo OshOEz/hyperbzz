@@ -32,7 +32,7 @@
 | 279,8 | 296,9 | Le pays des pierres rouges : les allées couvertes, Saint-Malon, la gorge de la Chambre au Loup, l'étang de Trémelin |
 | 296,9 | 315,2 | **Le Meu**, vers l'aval : Montfort, Talensac, Mordelles |
 | 315,2 | 328,5 | On quitte le Meu à Mordelles pour les prés de Moigné, puis les étangs d'Apigné et **la Vilaine**, vers l'amont |
-| 328,5 | 329,9 | Rennes : la tour du Chesne, la place Sainte-Anne, Saint-Aubin, la place du Parlement |
+| 328,5 | 329,8 | Rennes : la tour du Chesne, la place Sainte-Anne, Saint-Aubin, la place du Parlement |
 
 Le contrôle compte comme suivis 77 % de la route ; le minimum est de 60 %. Le canal de Nantes à Brest en fait plus de la moitié à lui seul (41 % de la route),
 l'Élorn 16 %, le Blavet 11 %. Le plus long passage tout droit fait 1,95 km, pour 2 permis. Il y a un lieu tous les 5 km en moyenne ; le plus long silence fait
@@ -59,6 +59,8 @@ l'Élorn 16 %, le Blavet 11 %. Le plus long passage tout droit fait 1,95 km, pou
 | La chapelle Saint-Herbot | à 3 km du km 78 | Il faudrait lâcher les pierres dressées ou Huelgoat |
 | Le Roc'h Trévezel | à 5 km du km 72 | La crête est déjà vue à Tuchenn Kador et au Mont-Saint-Michel |
 | La ville de Carhaix | à 2,8 km du km 116 | Le canal passe au sud, dans les prés |
+| Le camp d'Artus, à Huelgoat | à 905 m du km 82,5 | Un oppidum dans la forêt ; la ligne reste sur le lac et le moulin du Chaos |
+| Les gorges du Daoulas et les allées couvertes de Liscuis | à 1 080 et 910 m du km 155 | Au nord de Bon-Repos ; la ligne reste sur le Blavet et l'abbaye |
 | Les Forges des Salles | à 1,2 km du km 157 | Au fond des bois, loin du lac |
 | L'abbaye de Timadeuc | à 430 m du km 212 | La ligne reste sur l'Oust ; l'abbaye se voit de côté |
 | Le château de Trécesson | à 2,6 km du km 264 | De l'autre côté de la lande, à l'opposé de Tréhorenteuc et du Val sans Retour |
@@ -75,7 +77,7 @@ Seize villages, donc seize écarts, de 16,1 à 24,7 km. Sept sortes différentes
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
 | 0 | Tonnerre-de-Nectar | Brest | dans les arbres | clairière, en corniche, en l'air | Le nœud : les arbres du cours Dajot, au-dessus du port |
-| 24,7 | Lune-de-Miel | Landerneau | clairière | dans les arbres, en corniche, en l'air | Un pré au bord de l'Élorn, 200 m avant le pont de Rohan et ses maisons. La lune est celle de Landerneau, celle du dicton |
+| 24,7 | Lune-au-Pollen | Landerneau | clairière | dans les arbres, en corniche, en l'air | Un pré au bord de l'Élorn, 200 m avant le pont de Rohan et ses maisons. La lune est celle de Landerneau, celle du dicton |
 | 45,8 | Enclos-de-Propolis | Locmélar | dans les arbres | en l'air | Dans le bois au-dessus de l'Élorn, au pays des enclos paroissiaux |
 | 65,8 | Lande-aux-Butineuses | Saint-Rivoal | en corniche | en l'air | Sur la pente nue du Mont-Saint-Michel, 40 m avant la chapelle, tout le Yeun Elez dessous |
 | 82,1 | Chaos-de-Cire | Huelgoat | barge | sur pilotis, en l'air | Au bout du lac, 200 m avant le moulin où l'eau plonge entre les rochers |
@@ -134,7 +136,7 @@ de l'IGN : le château en ruine de la Roche-Maurice (km 29,5, à 200 m environ),
 | 81,8 | Lac de Huelgoat | 161 m | Le lac, au pied du bourg de Huelgoat |
 | 82,3 | Moulin du Chaos, à Huelgoat | 4 m | Le moulin, à l'endroit où l'eau plonge entre les rochers géants |
 | 86,9 | Milin Arc'hant | 20 m | Un moulin sur le Fao, au fond de la forêt |
-| 88,5 | Moulin Kervinniou | 16 m | Un moulin sur l'Aulne, un kilomètre après l'arrivée du Fao |
+| 88,5 | Moulin Kervinniou | 8 m | Un moulin sur l'Aulne, un kilomètre après l'arrivée du Fao |
 | 105,3 | Église Notre-Dame-de-l'Assomption de Cléden-Poher | 81 m | L'église de l'enclos, au milieu du bourg, sur le plateau entre l'Aulne et le canal |
 | 112,3 | Écluse de Kergoat | 2 m | Une écluse de la montée vers Glomel |
 | 116,9 | Écluse de Kergoutois | 28 m | Une écluse au milieu des prés |

@@ -61,7 +61,7 @@ Faite le 2026-12-30, avant les villages, puis reprise du km 83,8 au km 88,9. La 
 Trois autres écarts, au km 40,4 (7 m à droite), au km 84,1 (9 m à gauche) et au km 87,6 (3 m à droite), reprennent la longueur ajoutée par les premiers. La ligne entière ne gagne que 2,3 m : les kilomètres de la feuille de route restent justes à 100 m près. La reprise vient de l'écart du km 85,7 : à 25 m, il faisait tourner le tracé de 30,2°, et le moteur n'en veut pas plus de 30. Le plus fort virage est maintenant de 27,9°.
 
 **La recherche des arbres gênants** a été faite tous les 2 m sur toute la ligne, avec les arbres que le moteur plante : sous l'abeille et ses ailes, sur le trajet de la caméra à l'abeille, et autour de la caméra. Après : aucun
-passage. `toits.mjs` : 0 toit traversé. **Il reste dix-neuf endroits, en forêt, où une cime est à moins de 3 m sous elle** ; les plus serrés sont au km 113,4 (1,4 m), au km 27,2 (1,5 m) et au km 236,9 (1,6 m).
+passage. `toits.mjs` : 0 toit traversé. **Il reste dix-neuf endroits, en forêt, où une cime est à moins de 3 m sous elle** ; les plus serrés, dans l'axe, sont au km 113,4 (1,4 m ; 0,5 m en cherchant jusqu'à 2 m de côté), au km 27,2 (1,5 m) et au km 236,9 (1,6 m).
 
 ## Le profil du vol
 
@@ -70,6 +70,7 @@ Val sans Retour.
 
 - **Les deux grands pics sont vrais** : Tuchenn Kador (km 63,4) et le Mont-Saint-Michel (km 65,8, 347 m). Celui du km 7,4 (86 m) est la pointe de Plougastel, celui du km 10,9 (45 m) les deux ponts, celui du km 105 le bourg de Cléden-Poher, celui du
   km 269 le haut de la forêt de Paimpont.
+- **Une bosse, au km 241,5** : le vol monte de 54 à 100 m, puis revient à 48 m. Elle est vraie : entre l'Oust et l'Yvel, le sol monte de 29 à 73 m.
 - **Une marche**, au barrage de Guerlédan (km 165) : le vol monte de 20 m, puis descend de 50 m. Elle est voulue ; mais la bosse vient en partie des 200 m sans aucun relevé, où la fabrique suppose 20 m d'arbres. À l'image, rien ne choque.
 - **Quinze pentes à 15 %**, la limite du vol, toutes sur des reliefs vrais : la pointe de Plougastel (km 6,6 et 7,7 à 7,9), le bord du Drennec (58,5), Tuchenn Kador (62,5 à 62,9 et 64 à 64,1), le Mont-Saint-Michel (65,3 et 65,4), Tréhorenteuc (262,3).
 - **Très bas sur l'eau**, à 5,5 m, sur la rade et l'estuaire, du km 1 au km 20 hors des deux pics.
@@ -149,8 +150,9 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 | Défaut | Proposition |
 |---|---|
 | **Des éclats blancs en ligne sur l'eau** : la Penfeld, le pont de l'Iroise, Landerneau, le canal, Josselin, Rennes | Déjà signalés sur d'autres routes. À régler dans le moteur, pour tout le réseau |
-| **L'eau qui monte sur la berge, en dents**, à l'embouchure de la Penfeld (km 0,3) | Là où le contour de l'eau et le relief ne coïncident pas. Le tracé n'y est pour rien |
+| **L'eau qui monte sur la berge, en dents**, à l'embouchure de la Penfeld (km 0,3) et à Landerneau (km 24,7) | Là où le contour de l'eau et le relief ne coïncident pas. Le tracé n'y est pour rien |
 | **Les châteaux ressemblent à des immeubles** : Brest, Josselin | Défaut connu du moteur |
+| **Aucun rocher au chaos de Huelgoat** (km 82,4) : à l'image, une forêt | Le moteur n'a pas de rochers. Le tracé n'y est pour rien |
 | **Le pont de l'Iroise sans pylônes** | Un modèle à part, si le jeu en veut un : c'est le plus grand monument du départ |
 | **Une nappe verte lisse à la place des arbres**, près de l'abeille, à Huelgoat (km 82,2) | Le carreau simplifié trop proche, déjà signalé sur `rennes-angers` |
 | **Un arbre très haut au km 42,25** : sa cime dépasse l'abeille de 13 m, à 10 ou 20 m sur sa gauche. Il remplit un coin de l'image sur ordinateur, sans la cacher | Rien à faire, ou un écart plus large |

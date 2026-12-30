@@ -1,6 +1,6 @@
 [
   { "id": "brest", "s": 0, "name": "Tonnerre-de-Nectar", "place": "Brest", "kind": "canopy" },
-  { "id": "landerneau", "s": 24720, "name": "Lune-de-Miel", "place": "Landerneau", "kind": "clearing" },
+  { "id": "landerneau", "s": 24720, "name": "Lune-au-Pollen", "place": "Landerneau", "kind": "clearing" },
   { "id": "locmelar", "s": 45840, "name": "Enclos-de-Propolis", "place": "Locmélar", "kind": "canopy" },
   { "id": "saint-rivoal", "s": 65760, "name": "Lande-aux-Butineuses", "place": "Saint-Rivoal", "kind": "ledge" },
   { "id": "huelgoat", "s": 82100, "name": "Chaos-de-Cire", "place": "Huelgoat", "kind": "barge" },
