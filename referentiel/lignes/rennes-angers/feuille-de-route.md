@@ -61,7 +61,7 @@ tout le réseau.
 | Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
 |---|---|---|---|---|---|
 | 0 | Pans-de-Bois-au-Pollen | Rennes | clairière | sur les toits, en l'air | Le nœud : la place du Parlement-de-Bretagne, un grand sol nu au milieu des toits |
-| 23,4 | Méandre-au-Pollen | Châteaubourg | sur pilotis | clairière, dans les arbres, en l'air | Sur la Vilaine, 700 m après l'église du bourg, là où la rivière tourne |
+| 23,4 | Méandre-des-Butineuses | Châteaubourg | sur pilotis | clairière, dans les arbres, en l'air | Sur la Vilaine, 700 m après l'église du bourg, là où la rivière tourne |
 | 39 | Marches-de-Propolis | Vitré | sur les toits | en l'air | Sur les vieux toits, 60 m après le château. Les « marches » sont celles de Bretagne, la frontière que la route franchit |
 | 63,9 | Basilique-au-Nectar | La Guerche-de-Bretagne | clairière | sur les toits, dans les arbres, en l'air | Au pied du château du Temple ; la basilique est 1 km plus loin, devant soi |
 | 88,8 | Haie-Vive-aux-Essaims | Craon | dans les arbres | en l'air | Dans une haie entre deux champs, 900 m après le château de la Nicoullière. Le bourg de Craon est à 2,6 km |
@@ -138,6 +138,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 143,1 | **Château de l'Isle-Briand** | 180 m | Le château et son grand parc, entre la Mayenne et l'Oudon |
 | 152,3 | Château de Montriou | 75 m | Le château et ses jardins |
 | 156,9 | **Château du Plessis-Bourré** | 149 m | Le château blanc posé au milieu de ses larges douves |
+| 162 | Confluence du Loir et de la Sarthe | 606 m | Le Loir rejoint la Sarthe, à gauche : la première des deux confluences qui font la Maine |
 | 168,8 | Île d'Amour | 46 m | Une petite île de la Sarthe, le long de l'île Saint-Aubin |
 | 171 | Pont Jean-Moulin | 41 m | L'entrée d'Angers par la Maine |
 | 172,7 | Église Sainte-Thérèse d'Angers | 81 m | L'église, au début du grand arc |
@@ -150,6 +151,8 @@ Le plus long passage sans lieu déclaré fait 17,1 km, de La Guerche à la Rince
 
 - la Roche-aux-Fées, à 13 km de la ligne : l'aller et retour en ajouterait 25, et la route n'a plus que 1,6 km de marge ;
 - Châteaugiron, à 7,5 km : il fallait choisir entre lui et la Vilaine, qui mène à Vitré ;
+- la collégiale de Champeaux, à 3,5 km, et le château de l'Espinay, à 2,3 km, au km 30,6 : un aller et retour dépasserait la marge ;
+- l'église de La Roë, à 2,5 km, au km 77,3, dans le plus long passage sans lieu : même raison ;
 - les étangs de Carcraon (3,1 km) et de Marcillé (9 km) : Carcraon coûte 6 km de plus ;
 - le château de Mortier-Crolle, à 10 km au sud, et le musée Robert-Tatin, à 7,6 km au nord ;
 - le bourg du Lion-d'Angers, vu de loin : on passe de l'autre côté de l'Isle-Briand ;

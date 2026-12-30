@@ -138,7 +138,7 @@
   {"from":"Dijon","to":"Chalon-sur-Saône","km":98.0,"state":"reviewed"}]},
  {"number":15,"name":"La Bretagne","legs":[
   {"from":"Brest","to":"Rennes","km":220.4,"state":"todo"},
-  {"from":"Rennes","to":"Angers","km":116.0,"state":"todo"}]},
+  {"from":"Rennes","to":"Angers","km":174.1,"state":"reviewed"}]},
  {"number":16,"name":"La Normandie","legs":[
   {"from":"Caen","to":"Le Mans","km":143.9,"state":"todo"},
   {"from":"Le Mans","to":"Tours","km":120.8,"state":"reviewed"}]},
