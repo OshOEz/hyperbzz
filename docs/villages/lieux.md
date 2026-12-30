@@ -78,7 +78,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
 | 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
 | 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
-| 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
+| 18 Occitanie | étang de Bages-Sigean, île Sainte-Lucie (703 345 ; 6 216 870), retenu par l'Architecte | `perpignan-narbonne` 64,9 | 187 m | 285° | **forte** | Port-la-Nouvelle +2,1 km | le terre-plein du hameau, pris sur l'étang ; la garrigue et sa crête, devant la vraie colline |
 | 15 Estuaire | baie de Txingudi, à Hendaye (312 961 ; 6 263 479) | Bayonne–Pau, à prolonger | | | forte, mesuré sans carreau | | le quai et le bassin, les pins devant Hendaye, le lointain côté Espagne |
 | 11 Craie | plateau de Varengeville (554 749 ; 6 981 752) | Dieppe–Rouen, à construire | | | forte, mesuré sans carreau | | la falaise à pic, les haies qui cachent les maisons du sud |
 | 13 Bocage | vallée de l'Argos, à Chazé-sur-Argos (409 627 ; 6 734 670) | Rennes–Angers, à construire | | | forte, mesuré sans carreau | | les berges resserrées, les haies, les routes |
@@ -227,7 +227,6 @@ Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coord
 | Village | La photo exige | 1re zone | 2e zone |
 |---|---|---|---|
 | 14 Vosges | coteau de vignes en terrasses, grès rose, forêt de sapins au-dessus, vallée à gauche | **Guebwiller** (7,21 ; 47,91) : vignes très pentues sur murs de grès rose, forêt au-dessus | Andlau (7,42 ; 48,39), sous les châteaux |
-| 18 Occitanie | étang à gauche avec îlots, garrigue rocheuse à droite, chaîne basse au loin | **Peyriac-de-Mer**, étang de Bages-Sigean (2,96 ; 43,09) | Leucate, côté étang (3,03 ; 42,91) |
 | 15 Estuaire | bassin de pierre, eau à droite, bancs de sable, pins et vignes, Pyrénées au fond | **Hendaye**, baie de Txingudi (−1,78 ; 43,36), 25 km au sud-ouest de Bayonne | Talmont-sur-Gironde (−0,91 ; 45,54), sans montagne |
 | 11 Craie | falaises blanches à droite et au fond, mer, prairie et pommiers sur le plateau | **Varengeville-sur-Mer** (1,00 ; 49,91), à 8 km de Dieppe | Étretat (0,20 ; 49,71), loin des lignes prévues |
 | 13 Bocage | petite rivière sous un pont, haies, prés plats, ardoise | **Segré**, vallée de l'Oudon (−0,87 ; 47,69) : bocage et pays d'ardoise | Asnières-sur-Vègre (−0,24 ; 47,89) : vrai pont ancien, mais loin des lignes prévues |
