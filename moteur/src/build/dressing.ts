@@ -237,7 +237,7 @@ const KINDS: Record<string, Draw> = {
   dyke(item, heaps, place) { stones(heaps, place, lineOf(item, place), item.size ?? 1.5, 0.95); },
   /** A wall of small squared sandstones in courses, `size` metres high, under a thick coping: two triangles a stone, over the dark face that shows in its joints. It holds what is on its left as one walks: there, only its last two courses are faced. Tufts here and there at its foot. */
   sandstone(item, { low }, place) {
-    const { height, rnd, palette } = place, { size: high = 1 } = item, line = lineOf(item, place), half = 0.27, cap = 0.2, courses = Math.max(1, Math.round((high - cap) / 0.33)), each = (high - cap) / courses, beds = Array.from({ length: courses + 1 }, (_, c) => each * (c + (c % courses ? (rnd() - 0.5) * 0.45 : 0))), dark = new Color(palette.stone[0]).multiplyScalar(0.5);
+    const { height, rnd, palette } = place, { size: high = 1 } = item, line = lineOf(item, place), half = 0.27, cap = 0.2, courses = Math.max(1, Math.round((high - cap) / 0.37)), each = (high - cap) / courses, beds = Array.from({ length: courses + 1 }, (_, c) => each * (c + (c % courses ? (rnd() - 0.5) * 0.45 : 0))), dark = new Color(palette.stone[0]).multiplyScalar(0.5);
     const tone = () => new Color(palette.stone[0]).lerp(new Color(palette.stone[1]), rnd() ** 0.7).multiplyScalar(lerp(0.78, 1.12, rnd()));
     line.slice(1).forEach((q, i) => {
       const p = line[i], yaw = Math.atan2(p[1] - q[1], q[0] - p[0]), long = lengthOf([p, q]), along = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), right = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
@@ -246,7 +246,7 @@ const KINDS: Record<string, Draw> = {
         const out = right.clone().multiplyScalar(way), first = way > 0 ? 0 : Math.max(0, courses - 2), face = (a: number, b: number, from: number, to: number, off: number) => { const rim = [at(a, from, way * off), at(b, from, way * off), at(b, to, way * off), at(a, to, way * off)]; return way > 0 ? rim : [rim[1], rim[0], rim[3], rim[2]]; };
         slab(low, face(-0.1, long + 0.1, first * each - (first ? 0 : 0.3), high - 0.05, half - 0.05), dark, out);
         for (let c = first; c < courses; c++) for (let u = -0.12 + (c % 2 ? -0.2 * rnd() : 0), wide = 0; u < long + 0.05; u += wide) {
-          wide = lerp(0.38, 0.86, rnd()); const end = Math.min(u + wide, long + 0.14); if (end - u < 0.1) break;
+          wide = lerp(0.42, 0.98, rnd()); const end = Math.min(u + wide, long + 0.14); if (end - u < 0.1) break;
           stoneFace(low, face(u + 0.02, end - 0.02, beds[c] + 0.015, beds[c + 1] - 0.02, half + (rnd() - 0.4) * 0.05).map(v => v.add(new Vector3(0, (rnd() - 0.5) * 0.03, 0))), tone(), out);
         }
       }
@@ -659,7 +659,7 @@ const KINDS: Record<string, Draw> = {
   /** The firs of a far slope, too far to be drawn one by one by the land, and only from the village: along its line, whose points carry their heights, about `size` metres high, their tips over the crowns of the real wood. */
   firs(item, { low }, place) {
     const { height, rnd } = place, { size = 14 } = item, [dark, light] = LEAVES.farFir;
-    walk(lineOf(item, place), () => size * lerp(0.22, 0.38, rnd()), (x, z, yaw) => { const off = (rnd() - 0.5) * size * 1.4, tone = lerp(0.7, 1.2, rnd()); farFir(low, new Vector3(x + Math.sin(yaw) * off, height(x, z) + (rnd() - 0.5) * 2, z + Math.cos(yaw) * off), size * lerp(0.72, 1.2, rnd()), [dark, light].map(c => `#${new Color(c).multiplyScalar(tone).getHexString()}`) as [string, string], rnd); });
+    walk(lineOf(item, place), () => size * lerp(0.26, 0.42, rnd()), (x, z, yaw) => { const off = (rnd() - 0.5) * size * 1.4, tone = lerp(0.7, 1.2, rnd()); farFir(low, new Vector3(x + Math.sin(yaw) * off, height(x, z) + (rnd() - 0.5) * 2, z + Math.cos(yaw) * off), size * lerp(0.72, 1.2, rnd()), [dark, light].map(c => `#${new Color(c).multiplyScalar(tone).getHexString()}`) as [string, string], rnd); });
   },
   /** A yew cut in a cone. */
   yew: each((at, h, { solid, crowns }, rnd) => { cypress(solid, at, h, LEAVES.box, rnd, 0.19); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
