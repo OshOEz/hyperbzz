@@ -153,10 +153,14 @@ export function ball(heap: Heap, middle: Vector3, r: number, colours: Palette, r
   core(heap, middle, new Vector3(r, r * 0.92, r).multiplyScalar(0.86), new Color(colours[0]), 0.05);
   leafage(heap, middle, new Vector3(r, r * 0.95, r), Math.round(clamp(r * 34, 8, 44)), Math.max(0.2, r * 0.62), colours, rnd, 'leaf', 0.08);
 }
-/** A stretch of a row of vines seen from afar, `h` metres high, from `a` to `b` on the ground: two cards that cross at its ends, no trunk. */
-export function trellis(heap: Heap, a: Vector3, b: Vector3, h: number, colours: Palette, rnd: Rnd): void {
-  const way = b.clone().sub(a), out = new Vector3(way.z, 0, -way.x).normalize(), foot = a.clone().lerp(b, 0.5), round = from(foot.clone().setY(foot.y - h * 0.2), 0.7);
-  for (const side of [-1, 1]) card(heap, foot.clone().addScaledVector(out, -side * h * 0.16), way.clone().multiplyScalar(1.3).addScaledVector(out, side * h * 0.2), new Vector3(0, h, 0).addScaledVector(out, side * h * 0.3), mixed(...colours, rnd()), rnd, { sprig: 'leaf', large: true, low: 0.6, high: 1.1, sway: [0, 0.1], round });
+/** A stretch of a row of vines seen from some way off, from `a` to `b` on the ground, `ha` metres high then `hb`: a ridge without a gap, darker at its foot. `leafy`: two cards of leaves that break its edge. */
+export function trellis(heap: Heap, a: Vector3, b: Vector3, ha: number, hb: number, colours: Palette, rnd: Rnd, leafy: boolean): void {
+  const way = b.clone().sub(a), out = new Vector3(way.z, 0, -way.x).normalize(), paint = mixed(...colours, lerp(0.55, 0.9, rnd())), up = (p: Vector3, h: number, side: number) => p.clone().addScaledVector(out, side * 0.14).setY(p.y + h);
+  for (const side of [-1, 1]) {
+    const [p, q, r, s] = [a.clone().addScaledVector(out, side * 0.5), b.clone().addScaledVector(out, side * 0.5), up(b, hb, side), up(a, ha, side)], low = out.clone().multiplyScalar(side), high = low.clone().multiplyScalar(0.5).add(UP).normalize();
+    for (const [at, n, shade] of [[p, low, 0.42], [q, low, 0.42], [r, high, 1.1], [p, low, 0.42], [r, high, 1.1], [s, high, 1.1]] as const) corner(heap, at, n, FULL, FULL, paint, shade);
+    if (leafy) card(heap, a.clone().lerp(b, 0.5).addScaledVector(out, side * 0.12).setY((a.y + b.y) / 2 + 0.35), way.clone().multiplyScalar(1.1), new Vector3(0, 1.6, 0).addScaledVector(out, side * 0.45), mixed(...colours, lerp(0.4, 1, rnd())), rnd, { sprig: 'bough', low: 0.7, high: 1.15, sway: [0, 0.1], round: () => high });
+  }
 }
 /** A vine of a row that goes along `yaw`, `h` metres high: a bent trunk, and shoots that hang on both sides of it, as wide as the row lets them. */
 export function vine(heap: Heap, at: Vector3, h: number, yaw: number, colours: Palette, rnd: Rnd): void {
@@ -187,6 +191,11 @@ export function thicket(heap: Heap, at: Vector3, h: number, colours: Palette, rn
   const wide = h * lerp(0.5, 0.7, rnd()), middle = at.clone().add(new Vector3(0, h * 0.4, 0));
   core(heap, middle, new Vector3(wide * 0.6, h * 0.3, wide * 0.6), new Color(colours[0]), 0.1);
   boughs(heap, middle, new Vector3(wide, h * 0.5, wide), 11, h * 0.7, colours, rnd, 0.15, from(middle, 0.3));
+}
+/** Trees of a hillside, seen from afar: six large boughs, and nothing behind them. */
+export function clump(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const middle = at.clone().add(new Vector3(0, h * 0.42, 0));
+  boughs(heap, middle, new Vector3(h * 0.5, h * 0.4, h * 0.5), 6, h * 0.8, colours, rnd, 0.1, from(middle, 0.3));
 }
 /** A wild bush of the mountains, `h` metres tall: a few stems that lean apart from one foot, each with its own clump of leaves and a bare shoot over it, so that it is never a ball. */
 export function scrub(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {

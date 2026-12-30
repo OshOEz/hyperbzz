@@ -34,15 +34,17 @@ for (const decor of DECORS) {
   /** To the right and to the front of the middle, for who corrects decor.json. */
   const seen = ([x, z]: P) => { const a = decor.heading * Math.PI / 180, e = x - middle[0], n = middle[1] - z; return [n * Math.sin(a) - e * Math.cos(a), e * Math.sin(a) + n * Math.cos(a)].map(v => v.toFixed(1)).join('; '); };
 
-  test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile and in nobody's field, tree or house`, () => {
+  test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile unless it says its height, and in nobody's field, tree or house`, () => {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
     for (const [name, { position: p, uv }] of Object.entries(meshes)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
-      assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
       for (const { rings } of [...local.buildings, ...rows]) if (spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b)) wrong.push(`in a building or a field, at ${seen([x, z])}`);
     }
+    const low = decor.dressing.filter(({ up, line = [] }) => up === undefined && line.every(spot => spot.length < 3)); // what stands on the ground of this tile, which knows no height beyond its edge: only what says its own may be there
+    for (const [name, { position: p, uv }] of Object.entries(dress({ ...decor, dressing: low }, ground, pieces).meshes)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) assert.ok(p[i] > 0 && p[i] < SIDE && p[i + 2] < 0 && p[i + 2] > -SIDE, `out of its tile, at ${seen([p[i], p[i + 2]])}`);
+    for (const { foot } of pieces) for (const [x, z] of foot) assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
     for (const { shape, matrices } of instances) if (shape !== 'shade' && shape !== 'row') for (let i = 0; i < matrices.length; i += 16) {
       const plant = [matrices[i + 12], matrices[i + 14]];
       for (const p of squares.values()) if (away(plant, p) < 1) wrong.push(`on a ${shape}, at ${seen(p)}`);
@@ -52,7 +54,7 @@ for (const decor of DECORS) {
 
   if (ground.grid.finer) test(`${decor.style}: nothing is drawn of the bare earth and of the boulders where the cliff hides them`, () => {
     const corners = (name: 'earth' | 'soil', seen: (at: number, uv: Float32Array, p: Float32Array) => boolean) => { const { uv, position: p } = meshes[name]!; return Array.from({ length: p.length / 9 }, (_, t) => [0, 1, 2].some(k => seen(3 * t + k, uv!, p))); };
-    const earth = corners('earth', (at, uv) => uv[2 * at] > 0.06), soil = corners('soil', (at, uv, p) => uv[2 * at] >= 0 || p[3 * at + 1] > ground.height(p[3 * at], p[3 * at + 2]) - 0.06);
+    const earth = corners('earth', (at, uv) => uv[2 * at] > 0.06), soil = corners('soil', (at, uv, p) => uv[2 * at] >= 0 || p[3 * at] < 0 || p[3 * at + 2] > 0 || p[3 * at + 1] > ground.height(p[3 * at], p[3 * at + 2]) - 0.06);
     assert.ok(earth.length > 100 && soil.length > 1000); assert.ok(earth.every(Boolean)); assert.ok(soil.every(Boolean));
   });
 
@@ -141,6 +143,16 @@ test('the pillars of a cliff rise to the height their line says, and rows of vin
   const field: Spot[] = [[26, 22], [41, 22], [41, -20], [30, -20]], rows = own(drawn({ kind: 'vines', size: 3, rows: 2, line: field }).wood!), ring = field.map(spot => localAt(decor, ground, spot));
   assert.ok(rows.length > 300);
   for (const { x, y, z: v } of rows) { assert.ok(y > ground.height(x, v) - 1.2 && y < ground.height(x, v) + 3.2, `${y - ground.height(x, v)} m over the ground`); assert.ok(spans([ring], [1, 0], v).some(([a, b]) => x > a - 2 && x < b + 2) || ring.some(([a, b]) => Math.hypot(a - x, b - v) < 3), 'out of its field'); }
+});
+
+test('the bar of limestone keeps under the height its line says and hangs below it, a battlement stands as high as its size, and a clump costs under 15 triangles', () => {
+  const decor = DECORS.find(({ style }) => style === 'doubs')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), z = decor.land!.z;
+  const drawn = (item: Item) => dress({ ...decor, dressing: [item] }, ground, []).meshes, heights = (p: ArrayLike<number>, keep = (_: number) => true) => Array.from({ length: p.length / 3 }, (_, i) => i).filter(keep).map(i => p[3 * i + 1] - z);
+  const { position, uv } = drawn({ kind: 'scarp', size: 20, line: [[30, 40, 30], [70, 40, 30]] }).soil!, bar = heights(position, i => uv![2 * i] < 0); // over the valley, 30 m above the yard
+  assert.ok(Math.max(...bar) > 27 && Math.max(...bar) <= 30.5 && Math.min(...bar) < 14, `${Math.min(...bar)} to ${Math.max(...bar)} m`);
+  const wall = heights(drawn({ kind: 'battlement', size: 1.2, line: [[0, 0, 30], [8, 0, 30]] }).solid!.position);
+  assert.ok(Math.max(...wall) > 31 && Math.max(...wall) < 31.5, `${Math.max(...wall)} m`);
+  assert.ok(drawn({ kind: 'clump', spots: [[0, 0, 12]] }).wood!.position.length / 9 < 15);
 });
 
 // `place`: the one of the page of the villages, as docs/villages/ says it. `of`: which piece each building of the sheet is; without it, the first of each model, which is the nearest.
