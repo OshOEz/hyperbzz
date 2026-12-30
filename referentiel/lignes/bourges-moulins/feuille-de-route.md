@@ -105,3 +105,31 @@ douves d'Ainay-le-Vieil, les trois tours du nord de Bourbon-l'Archambault, le po
 la caserne du Centre du costume, l'âge et le style des églises, la nef sans transept de Bourges.
 
 Vus depuis la ligne : un calcul sur le relief et la hauteur des arbres et des toits, à la hauteur de vol prévue, trouve une vue dégagée sur chacun des lieux du tableau.
+
+## Les villages d'abeilles
+
+Neuf villages, plus l'arrivée. Les noms sont inventés, les places calculées par `outils/villages.mjs` (choix de l'agent). Le premier et l'arrivée sont fixés pour tout le réseau.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Vitrail-de-Miel | Bourges | `clearing` | `roofs`, `canopy` | Le nœud, au pied de la cathédrale et de ses vitraux |
+| 16,8 | Nénuphar-au-Nectar | Saint-Just | `canopy` | `clearing` | Dans les arbres des deux rives du canal de Berry, sous le village |
+| 32,1 | Cadran-d’Alvéoles | Dun-sur-Auron | `roofs` | aucune | Sur les toits de la vieille ville, à une centaine de mètres de la tour de l'Horloge |
+| 48,6 | Dentelle-de-Cire | Meillant | `clearing` | `canopy` | Au bord du parc du château, dont la tour est sculptée comme une dentelle |
+| 64,8 | Théâtre-des-Essaims | Drevant | `air` | `clearing`, `stilts` | Suspendu à 30 m au-dessus du canal, le théâtre romain à côté |
+| 80,5 | Chênaie-de-Miel | Saint-Bonnet-Tronçais | `barge` | `stilts` | Au milieu de l'étang de Saint-Bonnet, la forêt tout autour |
+| 97,8 | Bocage-au-Pollen | Theneuille | `roofs` | `clearing` | Sur deux grands toits isolés, 300 m avant l'église |
+| 114,6 | Trois-Tours-de-Propolis | Bourbon-l'Archambault | `stilts` | `barge` | Sur l'étang, 800 m avant la forteresse et ses trois tours |
+| 129,6 | Prieurale-de-Cire | Souvigny | `canopy` | `clearing` | Dans quatre arbres au milieu des prés, 1,9 km avant la prieurale |
+| 144,6 | Jacquemart-au-Nectar | Moulins | arrivée | | Le pont Régemortes |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 44 % (4) | 44 % (4) | 11 % (1) | deux fois, 22 % | 6 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | 5 au moins |
+
+- **Aucun écart à la proposition de l'outil.**
+- **Neuf villages, pour six au moins** : un près de chaque grand lieu. Les écarts vont de 15,0 à 17,3 km.
+- **Les voisins** : `orleans-bourges` et `tours-bourges` ne doivent pas finir par une clairière, et `moulins-roanne` ne doit pas commencer dans les arbres. Aucune des trois n'a encore ses villages.
+
+Dit de mémoire, donc à vérifier avant de l'écrire dans le jeu : le jacquemart de Moulins et les nénuphars du canal, que disent les noms des villages.
