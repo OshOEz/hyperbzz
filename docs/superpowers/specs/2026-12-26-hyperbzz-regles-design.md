@@ -281,7 +281,7 @@ fixes : **Vision**, **Carnet**, **Sac à dos** et **Paramètres**, un engrenage 
 l'agent, 2026-12-27). La **Carte** s'ouvre depuis le paysage, par la petite carte. « Vision » et
 « Sac à dos » sont au même endroit dans les deux vues (OshOEz, 2026-12-27). Un cinquième bouton, plus
 gros, propose toujours une seule chose à faire. « Plateau » s'y ajoute quand le vol libre est ouvert,
-et le lien « Crédits » est en bas à gauche.
+et le lien « Crédits » est en bas de « Paramètres » (OshOEz, 2026-12-30).
 
 Un **autoradio**, un texte discret centré tout en haut de l'écran, dit « Radio off » (OshOEz, 2026-12-28). Le toucher déroule les stations :
 Lofi Girl radio, Lofi Girl Christmas radio, Synthwave radio, Cyberpunk radio. Celle qu'on choisit se lance, et son titre
@@ -374,7 +374,7 @@ Coût : moyen.
 
 ### 6.1 Le Tableau de vol
 
-Six valeurs, lisibles sans toucher. Sous elles, « Crédits » nomme la source de la météo et sa licence. Le lien
+Six valeurs, lisibles sans toucher. « Crédits », dans « Paramètres », nomme la source de la météo et sa licence. Le lien
 « Météo : Open-Meteo.com » qui les accompagnait a été enlevé par OshOEz le 2026-12-27.
 
 | Valeur | Exemple | Source |
