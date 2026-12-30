@@ -177,7 +177,7 @@ const cloudsOver = (noise: DataTexture) => (c: Vec3): Vec3 => {
 const LUMINANCE = vec3(0.2126, 0.7152, 0.0722);
 const WOODS = { reach: [150, 520], moon: 0.65 } as const; // metres from the middle of a village: as far as the real woods look like its own, and where nothing of it is left. Their plain crowns send back less of the moon than its cut out ones (choix de l'agent)
 /** The light of the village of ours in sight, see Light in build/styles.ts. `around`: where its middle is, x and z, and how much the land around takes after it, 0 to 1. */
-const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), wheat: uniform(new Vector4(1, 1, 1, 0)), around: uniform(new Vector3()), reach: uniform(new Vector2(...WOODS.reach)) };
+const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), water: uniform(new Vector3(1, 1, 1)), wheat: uniform(new Vector4(1, 1, 1, 0)), around: uniform(new Vector3()), reach: uniform(new Vector2(...WOODS.reach)) };
 /** Purkinje shift: at night, colours go before light does. */
 const faded = (c: Vec3): Vec3 => mix(c, vec3(dot(c, LUMINANCE)), U.night.mul(air.grey));
 const moonlit = (c: Vec3): Vec3 => faded(c).mul(mix(vec3(1), air.moon.plants.mul(WOODS.moon), U.night));
@@ -256,8 +256,8 @@ export function createMaterials(textured = false): Materials {
   const n = mix(layer(U.flow, 0), layer(U.flow.add(0.5), 37.3), fract(U.flow).sub(0.5).abs().mul(2)), slope = n.yz.sub(0.5).mul(1.5), normal = normalize(vec3(slope.x.negate(), 1, slope.y.negate()));
   const view = normalize(cameraPosition.sub(positionWorld)), fresnel = pow(float(1).sub(max(dot(view, normal), 0)), 4).mul(0.75).add(0.06), mirrored = view.negate().reflect(normal);
   const foam = smoothstep(0.6, 0.67, n.x.add(smoothstep(0.4, 0.02, flow.z).mul(0.3)).add(flow.w.mul(1.6)).sub(0.06)),
-    deep = smoothstep(0.05, 0.8, flow.z), tint = (real ? real.bed(deep) : mix(color('#5fe0cc'), color('#1382b4'), deep)).mul(n.x.mul(0.7).add(0.65));
-  water.colorNode = cloudShadow(mix(tint, color('#f4fffb'), real ? foam.mul(0.35) : foam).mul(U.light))
+    deep = smoothstep(0.05, 0.8, flow.z), tint = (real ? real.bed(deep) : mix(color('#5fe0cc'), color('#1382b4'), deep)).mul(n.x.mul(0.7).add(0.65)).mul(real ? mix(vec3(1), vec3(0.25, 0.5, 1.2), U.night) : vec3(1)); // at night the bed is no longer green: deep water is as blue as what it mirrors (choix de l'agent)
+  water.colorNode = cloudShadow(mix(tint.mul(mix(vec3(1), air.water, nearby())), color('#f4fffb'), real ? foam.mul(0.35) : foam).mul(U.light))
     .add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel))
     .add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 180).mul(2.2)));
 
@@ -290,8 +290,8 @@ export function createBuilt() {
   const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), rock = rockTexture(noise), clouds = cloudsOver(noise);
   /** Moonlight: `moon` lets the darkest channel outlive the toe of the tone mapping. */
   const outdoors = (c: Vec3, moon: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), moon, U.night));
-  const light = ({ earth, glow, moon, walls, grey, lamp, woods, wheat, reach = WOODS.reach }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
-    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; if (woods) air.woods.value.set(...woods); air.wheat.value.set(...(wheat ?? [1, 1, 1]), wheat ? 1 : 0); air.around.value.set(x, z, woods ? share : 0); air.reach.value.set(...reach);
+  const light = ({ earth, glow, moon, walls, grey, lamp, woods, wheat, water = [1, 1, 1], reach = WOODS.reach }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
+    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; if (woods) air.woods.value.set(...woods); air.water.value.set(...water); air.wheat.value.set(...(wheat ?? [1, 1, 1]), wheat ? 1 : 0); air.around.value.set(x, z, woods ? share : 0); air.reach.value.set(...reach);
     for (const what of ['pieces', 'plants', 'soil'] as const) air.moon[what].value.set(...moon[what]);
   };
   light();
@@ -370,11 +370,15 @@ export function createBuilt() {
       material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(sin(U.beat.z.add(p.x.add(p.z).mul(3))).mul(0.05).mul(U.windForce)).mul(sway)));
       return material;
     })(),
-    /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye, three times as bright. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres. */
+    /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye, three times as bright. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres.
+     * `light`: over 0, a glint: how high a lamp hangs over the water of its foot. It lies where the eye sees that lamp mirrored, stretched towards the eye and broken by the ripples (light streaks on water). */
     glow: (() => {
       const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, side: DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), off = attribute<'vec2'>('corner', 'vec2'), near = max(float(1).sub(dot(uv(), uv())), 0);
-      material.positionNode = positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz);
-      material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(step(1e-4, off.length()).mul(2).add(1)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep); // the fog dims it, and adds nothing
+      const high = attribute<'float'>('light', 'float'), glint = step(1e-4, high), eye = cameraPosition.sub(modelPosition), over = max(eye.y.sub(positionLocal.y), 0.5), way = eye.xz.sub(positionLocal.xz), far = max(way.length(), 0.01), along = way.div(far), share = high.div(high.add(over)), left = far.mul(share.oneMinus());
+      const stretch = min(left.mul(left.add(over)).div(over).mul(0.1), left.mul(0.06).add(6)).mul(off.y), wide = off.x.mul(left.mul(0.02).add(1)), lying = positionLocal.add(vec3(way.x, 0, way.y).mul(share)).add(vec3(along.x, 0, along.y).mul(stretch)).add(vec3(along.y.negate(), 0, along.x).mul(wide));
+      material.positionNode = mix(positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz), lying, glint);
+      const at = varying(lying.xz), ripples = smoothstep(0.38, 0.62, texture(noise, vec2(dot(at, varying(along)).div(4).add(sin(U.beat.z).mul(0.012)), dot(at, varying(vec2(along.y.negate(), along.x))).div(14))).r);
+      material.colorNode = mix(float(1), ripples, varying(glint)).mul(vertexColor().rgb.mul(near.mul(near)).mul(step(1e-4, off.length()).mul(2).add(1)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep)); // the fog dims it, and adds nothing
       return material;
     })(),
     dispose() { for (const thing of [noise, sprigs, rubble, rock, this.earth, this.dressed, this.glow]) thing.dispose(); },

@@ -3,10 +3,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { Vector3 } from 'three';
 import { Grid, decodeTile, type Tile } from '../../../commun/tile.ts';
 import { DECORS } from './decor.ts';
-import { Ground, Sheet, localise, mulberry32, type Local } from './ground.ts';
+import { Ground, SIDE, Sheet, localise, mulberry32, type Local } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
+import { fir } from './shapes.ts';
 import { canopy, realTrees, treeInstances, treeShapes, type Stand } from './trees.ts';
 
 const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300))), stand = (shape: Stand['shape'], x: number): Stand => ({ shape, x, z: -500.3, height: 9 });
@@ -86,4 +88,13 @@ test('a false tree is planted nowhere, and all the others stand as they did with
   const tile = tileOf('690_6807'), dry = { ...tile, basins: [] }, planted = (of: typeof tile) => buildTile(of, 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shade').flatMap(({ shape, matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => [shape, ...m.subarray(i * 16, i * 16 + 16)].join()));
   const count = (of: typeof tile) => realTrees(localise(of)).filter(Boolean).length, there = planted(tile), all = new Set(planted(dry)), lone = count(dry) - count(tile);
   assert.ok(there.every(one => all.has(one))); assert.ok(lone > 100 && all.size - there.length > lone); // and those of its woods
+});
+
+test('a fir is light, as high as it is said to be, broad at its foot and pointed at its tip', () => {
+  for (const h of [1.6, 12]) {
+    const heap = new Sheet('sheet', SIDE).at(500, -500); fir(heap, new Vector3(500, 100, -500), h, ['#2c3a1c', '#8f9c4c'], mulberry32(3));
+    const { position: p } = heap, wide = (from: number, to: number) => { let most = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] - 100 >= from * h && p[i + 1] - 100 <= to * h) most = Math.max(most, Math.hypot(p[i] - 500, p[i + 2] + 500)); return most / h; }, tops = p.filter((_, i) => i % 3 === 1);
+    assert.ok(p.length / 9 < 260, `${p.length / 9} triangles`); assert.ok(Math.abs(Math.max(...tops) - 100 - 1.02 * h) < 0.05 * h);
+    assert.ok(wide(0, 0.3) > 0.18 && wide(0, 0.3) < 0.4 && wide(0.9, 1.1) < 0.1, `${wide(0, 0.3)}, then ${wide(0.9, 1.1)}`);
+  }
 });

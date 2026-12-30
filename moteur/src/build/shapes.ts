@@ -6,8 +6,8 @@ import { clamp, lerp, put, type Sheet, type Triple } from './ground.ts';
 /** Triangles on their way. uv: in the picture of the sprigs. flow: the normal, then the light of the lamps. The alpha of a colour: how much the wind moves it. */
 export type Heap = ReturnType<Sheet['at']>;
 export type Rnd = () => number;
-/** The cells of the picture of the sprigs, two by two, `ROWS` high. `bough`: clumps of small leaves, lit from above; its cards stand up, and one seen edge-on is not drawn (scene/materials.ts). */
-export const SPRIGS = { leaf: 0, blossom: 1, lavender: 2, straw: 3, bough: 4 } as const, ROWS = 3;
+/** The cells of the picture of the sprigs, two by two, `ROWS` high. `bough`: clumps of small leaves, lit from above; its cards stand up. `needle`: a flat bough of a fir, from its foot to its tip. A card of these two is not drawn when it is seen edge-on (scene/materials.ts). */
+export const SPRIGS = { leaf: 0, blossom: 1, lavender: 2, straw: 3, bough: 4, needle: 5 } as const, ROWS = 3;
 type Sprig = keyof typeof SPRIGS;
 /** A white and full place of that picture, for all that is not a leaf. */
 export const FULL = 2 / 512;
@@ -186,6 +186,21 @@ export function cypress(heap: Heap, at: Vector3, h: number, colours: Palette, rn
     const t = (i + rnd()) / 40, a = i * 2.4 + rnd(), out = new Vector3(Math.cos(a), 0, Math.sin(a)), size = h * lerp(0.2, 0.11, t), foot = at.clone().addScaledVector(out, wide(t) * 0.75).setY(at.y + h * t * 0.93 - size * 0.3);
     card(heap, foot, new Vector3(-out.z, 0, out.x).multiplyScalar(size), new Vector3(0, size * 1.3, 0).addScaledVector(out, -size * 0.12), mixed(...colours, rnd()), rnd, { sprig: 'leaf', low: 0.65, high: 1, sway: [0.4 * t, 0.4 * t], round: p => p.clone().sub(at).setY(0).normalize().add(new Vector3(0, 0.25, 0)).normalize() });
   }
+}
+/** A fir that stands alone: whorls of flat boughs that droop, shorter and shorter up to its tip, over a dark core that hides its trunk. About 230 triangles, whatever its height `h`. */
+export function fir(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const wide = h * lerp(0.2, 0.27, rnd()), turn = rnd() * 7, whorls = 11, round = (p: Vector3) => p.clone().sub(at).setY(0).normalize().add(new Vector3(0, 0.55, 0)).normalize(), rise = (t: number) => at.y + h * lerp(0.1, 0.93, t);
+  rod(heap, at.clone().setY(at.y - 0.3), at.clone().setY(at.y + h * 0.3), h * 0.022, h * 0.016, 4, '#4d3f33', { shade: 0.8 });
+  for (const t of [0, 0.3, 0.6]) rod(heap, at.clone().setY(rise(t) - h * 0.02), at.clone().setY(Math.min(rise(t + 0.5), at.y + h)), wide * (1 - t) * 0.5, 0, 6, colours[0], { shade: 0.8, sway: [0.1 * t, 0.1 + 0.3 * t] });
+  for (let w = 0; w < whorls; w++) {
+    const t = w / whorls, count = w < 5 ? 9 : 7, reach = wide * (1 - t) ** 0.85 + h * 0.03, droop = lerp(0.62, 0.15, t);
+    for (let i = 0; i < count; i++) {
+      const a = turn + w * 0.4 + (i + (rnd() - 0.5) * 0.6) / count * 2 * Math.PI, out = new Vector3(Math.cos(a), 0, Math.sin(a)), long = reach * lerp(0.8, 1.2, rnd()), lean = droop + (rnd() - 0.5) * 0.35, roll = (rnd() - 0.5) * 1.1;
+      const up = out.clone().multiplyScalar(Math.cos(lean)).add(new Vector3(0, -Math.sin(lean), 0)), side = new Vector3(-out.z, 0, out.x), across = side.multiplyScalar(Math.cos(roll)).addScaledVector(up.clone().cross(side).normalize(), Math.sin(roll)), lit = rnd() * 0.7 + t * 0.3;
+      card(heap, at.clone().setY(rise(t) + h * 0.05 * rnd()).addScaledVector(out, long * 0.08), across.multiplyScalar(Math.max(long * 0.85, h * 0.09)), up.multiplyScalar(long), mixed(...colours, lit), rnd, { sprig: 'needle', low: 0.6, high: 1.15, sway: [0.1 * t, 0.15 + 0.25 * t], round });
+    }
+  }
+  for (const a of [turn, turn + 1.57]) card(heap, at.clone().setY(at.y + h * 0.84), new Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(h * 0.09), new Vector3(0, h * 0.18, 0), mixed(...colours, 0.8), rnd, { sprig: 'needle', sway: [0.3, 0.45], round });
 }
 /** A plant whose sprigs all rise from its foot and open: lavender, dry grass. `count`: cards around the one of its middle; every other one goes to `fine`. */
 export function tuft(heap: Heap, at: Vector3, h: number, wide: number, colour: Color, rnd: Rnd, sprig: Sprig, count: number, fine = heap): void {

@@ -124,18 +124,22 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
   assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
 });
 
-test('Le Seuil des Blés lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it', () => {
+// `place`: the one of the page of the villages, as docs/villages/ says it. `of`: which piece is meant, for a name of the sheet that is not one of its models.
+for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of, most } of [
+  { title: 'Le Seuil des Blés', style: 'tuffeau', sheet: '08-tuffeau', place: [2, 45.8, 12, 2.5, 11.8], of: {}, most: [8, 24] },
+  { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
+] as { title: string; style: string; sheet: string; place: number[]; of: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
-  const { buildings } = JSON.parse(readFileSync(new URL('../../../docs/villages/releves/08-tuffeau.json', import.meta.url), 'utf8')) as { buildings: { name: string; points: Mark[] }[] };
-  const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
-  const pieces = placed(decor, ground, name => modelOf(STYLES.tuffeau.pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [2, 45.8]), [a, b] = localAt(decor, ground, [0, 0]);
-  frame(camera, 1536, 864); // `--place=2,45.8,12,2.5,11.8`, as pages/village.ts reads it
-  camera.position.set(x, decor.land!.z + 12, z); camera.rotation.set(-11.8 * Math.PI / 180, Math.atan2(x - a, z - b) - 2.5 * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
+  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; points: Mark[] }[] };
+  const decor = DECORS.find(one => one.style === style)!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const pieces = placed(decor, ground, name => modelOf(STYLES[style].pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [right, front]), [a, b] = localAt(decor, ground, [0, 0]);
+  frame(camera, 1536, 864); if (fov) camera.fov = fov; camera.updateProjectionMatrix();
+  camera.position.set(x, decor.land!.z + up, z); camera.rotation.set(-down * Math.PI / 180, Math.atan2(x - a, z - b) - turn * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
   const off = buildings.flatMap(({ name, points }) => {
-    const piece = pieces.find(one => one.name === name)!;
+    const piece = pieces[of[name] ?? decor.pieces.findIndex(one => one.name === name)];
     return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
   }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));
-  assert.ok(mean < 8 && worst.away < 24, `${mean} px off, and ${worst.away} for one of ${worst.name}`);
+  assert.ok(mean < most[0] && worst.away < most[1], `${mean} px off, and ${worst.away} for one of ${worst.name}: ${JSON.stringify(off)}`);
 });
 
 test('the steps before the gate of Le Seuil des Blés are not under the ground', () => {

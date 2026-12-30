@@ -160,6 +160,17 @@ test('woods are planted where the picture shows them, shared between the tiles, 
   assert.deepEqual(mine.map(({ trees }) => trees.length), [1, 1]);
   assert.ok(buildTile(mine[0], 0).instances.length > 0);
 });
+test('`conifers`: the woods of a village and the real ones of its tile are of conifers, as many and at the same place', () => {
+  const rings = [[[500_700, 6_500_700], [500_900, 6_500_700], [500_900, 6_500_900], [500_700, 6_500_900]] as Point[]], tile = { ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 100, rings }] }, land = { woods: [{ line: box(0, 0, 40, 40), height: 9, trees: 20 }] };
+  const [leafy, firs] = [land, { ...land, conifers: true as const }].map(more => landed(tile, [village(more)]).woods);
+  assert.deepEqual(firs, leafy.map(wood => ({ ...wood, kind: 'Forêt fermée de conifères' }))); assert.equal(firs.length, 2);
+});
+test('along its `shore` the water of a village is shallow, deep 7 metres further, and it covers as much', () => {
+  const line = box(0, 0, 40, 30), shapeOf = (shore?: Spot[]) => { const { position: p, flow } = buildTile({ ...landed(plain(), [village({ levels: [{ up: -2, line, fade: 1 }], water: [{ up: -1, line, shore }] })]) }, 0).meshes.find(({ layer }) => layer === 'water')!; let size = 0; for (let i = 0; i < p.length; i += 9) size += Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 6] - p[i]) * (p[i + 5] - p[i + 2])) / 2; return { size, deep: Array.from({ length: p.length / 3 }, (_, i) => flow![4 * i + 2]) }; };
+  const plainly = shapeOf(), clear = shapeOf([[-20, 15], [20, 15]]);
+  near(clear.size, plainly.size, 1); assert.ok(plainly.deep.every(d => d === 1));
+  near(Math.min(...clear.deep), 0.3, 0.01); near(Math.max(...clear.deep), 1, 1e-6);
+});
 test('a wood cut by the outline keeps as many trees to the hectare', () => {
   const rings = [[[500_400, 6_500_300], [500_800, 6_500_300], [500_800, 6_500_700], [500_400, 6_500_700]] as Point[]], { woods } = landed({ ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 1600, rings }] }, [village({})]);
   assert.ok(woods.length > 1); near(woods.reduce((sum, { trees }) => sum + trees, 0), 1600 * (1 - 200 * 200 / 400 ** 2), 5); // 200 m of its 400, both ways

@@ -1,4 +1,4 @@
-// The picture of the sprigs that the cards of build/shapes.ts show, painted once by code: leaves, almond blossom, lavender, straw, boughs. Its alpha cuts them out.
+// The picture of the sprigs that the cards of build/shapes.ts show, painted once by code: leaves, almond blossom, lavender, straw, boughs, needles. Its alpha cuts them out.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three/webgpu';
 import { lerp, mulberry32 } from '../build/ground.ts';
 import { ROWS, SPRIGS } from '../build/shapes.ts';
@@ -57,6 +57,11 @@ export function sprigTexture(): DataTexture {
         const b = rnd() * 7, far = Math.sqrt(rnd()), up = Math.sin(b) * far, tone = lerp(0.42, 1.1, (up + 1) / 2) * between(0.8, 1.1);
         dab({ x: x + Math.cos(b) * far * wide, y: y + up * wide * 0.8, long: between(5, 8.5), thin: between(2.8, 4.4), turn: rnd() * 7, colour: [235 * tone, 245 * tone, 205 * tone] });
       }
+    }
+    if (name === 'needle') { // a twig, and shorter ones on both sides that point to its tip, all in needles: broad near its foot, pointed at its end
+      const needles = (x0: number, y0: number, x1: number, y1: number, long: number) => { const turn = Math.atan2(y1 - y0, x1 - x0), n = Math.hypot(x1 - x0, y1 - y0) / 3; for (let k = 0; k <= n; k++) for (const side of [-1, 1]) { const t = k / n, a = turn + side * between(0.5, 1), tone = between(0.6, 1.08); dab({ x: lerp(x0, x1, t) + Math.cos(a) * long * 0.8, y: lerp(y0, y1, t) + Math.sin(a) * long * 0.8, long, thin: 2.3, turn: a, colour: [225 * tone, 240 * tone, 205 * tone] }); } };
+      for (let k = 0; k < 13; k++) { const t = k / 13, side = k % 2 ? 1 : -1, y = CELL * lerp(0.05, 0.84, t), long = CELL * lerp(0.46, 0.12, t) * between(0.8, 1.05), a = side * between(0.75, 1); needles(CELL / 2, y, CELL / 2 + Math.sin(a) * long, y + Math.cos(a) * long * 0.8, 8); }
+      line(CELL / 2, 2, CELL / 2, CELL * 0.8, 2.4, hue('#8a6f52')); needles(CELL / 2, 4, CELL / 2, CELL * 0.92, 9);
     }
     for (let v = 0; v < CELL; v++) for (let u = 0; u < CELL; u++) { const i = ((bottom + v) * SIZE + left + u) * 4; if (data[i + 3]) { for (let k = 0; k < 3; k++) sum[k] += data[i + k]; sum[3]++; } }
     for (let v = 0; v < CELL; v++) for (let u = 0; u < CELL; u++) { const i = ((bottom + v) * SIZE + left + u) * 4; if (!data[i + 3]) for (let k = 0; k < 3; k++) data[i + k] = sum[k] / sum[3]; }
