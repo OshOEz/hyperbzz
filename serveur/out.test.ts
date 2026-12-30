@@ -5,7 +5,8 @@ import test, { after, mock } from 'node:test';
 import type { State } from '../commun/api.ts';
 import type { Line } from '../commun/line.ts';
 import { HOUR } from '../commun/sun.ts';
-import { villagesEvery } from '../commun/villages.fake.ts';
+import type { Town } from '../commun/towns.ts';
+import { sameWay, villagesEvery } from '../commun/villages.fake.ts';
 import { CALM, type Weather } from '../commun/weather.ts';
 import { createAdmin } from './admin.ts';
 import { createHttp } from './http.ts';
@@ -16,13 +17,14 @@ import { createWorld } from './world.ts';
 const PEPPER = 'a pepper for the tests, long enough', KEY = 'a key for the tests, long enough', MORNING = Date.parse('2026-06-21T07:52:03.456Z');
 const end = (s: number, lon: number, lat: number) => ({ s, x: 0, y: 0, z: 0, lon, lat, heading: 157 });
 const line: Line = { id: 'short', version: 3, length: 50_000, points: [end(0, 5.7, 44.2), end(50_000, 5.98, 43.84)] }; // two hours of flight
+const towns: Town[] = [{ id: 'lyon', name: 'Lyon', tier: 'main', lon: 4.832, lat: 45.7578, region: '84', bee: 'Test', item: 'pot', open: true }];
 const FINE: Weather = { ...CALM, temperature: 10, windSpeed: 23.9 };
 
 /** A server, a hive and its first bee, at rest. `sky.now` is the weather of every cell. */
 async function setup() {
   const clock = { t: MORNING }, now = () => clock.t, store = await openStore(await freshDatabase()), sky = { now: FINE as Weather | null }; // null: the weather service is down
   const source = async (cell: string) => { const { now } = sky; if (!now) throw new Error('HTTP 503'); return { cell, start: Math.floor(clock.t / HOUR - 240) * HOUR, hours: Array.from({ length: 288 }, () => now) }; };
-  const world = await createWorld({ store, source, now, random: Math.random, line, places: [], villages: villagesEvery(line, 25_000) }), admin = createAdmin({ key: KEY, now, store, world, line, villages: [], build: null });
+  const world = await createWorld({ store, source, now, random: Math.random, journeys: sameWay(towns, line, villagesEvery(line, 25_000)), towns }), admin = createAdmin({ key: KEY, now, store, world, journeys: new Map(), build: null });
   const server = createHttp({ store, world, pepper: PEPPER, now, admin }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   after(() => { server.close(); server.closeAllConnections(); });
@@ -31,11 +33,13 @@ async function setup() {
     const response = await fetch(`${origin}/api/${path}`, { method, headers: { Origin: origin, Cookie: cookie, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
     return { status: response.status, body: (response.status === 204 ? null : await response.json()) as State, cookie: response.headers.get('set-cookie')?.split(';')[0] ?? '' };
   };
-  const { cookie } = await call('POST', 'hive', { body: { pseudo: 'Miellette' } }), post = (path: string, body?: unknown) => () => call('POST', path, { cookie, body });
-  const state = () => call('GET', 'state', { cookie });
+  const { cookie } = await call('POST', 'hive', { body: { pseudo: 'Miellette', town: 'lyon' } });
+  let rank = 1; // the bee that the player looks at: the last one she sent
+  const post = (path: string, body?: unknown) => () => call('POST', `bees/${rank}/${path}`, { cookie, body }), state = () => call('GET', `bees/${rank}`, { cookie });
+  const sister = async () => { assert.equal((await call('POST', 'bees', { cookie, body: { town: 'lyon' } })).status, 201); rank++; };
   /** Another sky: the weather is read again after three hours, behind the first answer. */
   const under = async (weather: Weather) => { sky.now = weather; clock.t += 3 * HOUR; await state(); };
-  return { clock, store, call, sky, under, out: post('out'), leave: post('depart', { village: 'end' }), sister: post('sister'), state };
+  return { clock, store, call, sky, under, out: post('out'), leave: post('depart', { village: 'end' }), sister, state };
 }
 type Game = Awaited<ReturnType<typeof setup>>;
 const flying = async (game: Game) => { await game.leave(); game.clock.t += HOUR / 2; return game; };
@@ -89,9 +93,9 @@ test('one bee out in June, her sister there under the December rain: the plateau
 test('the way out of one hive opens nothing for another', async () => {
   const game = await arrived(await setup());
   assert.equal((await game.out()).status, 200);
-  const { cookie } = await game.call('POST', 'hive', { body: { pseudo: 'Butineuse' } });
-  await game.call('POST', 'depart', { cookie, body: { village: 'end' } }); game.clock.t += 3 * HOUR;
-  const { body } = await game.call('GET', 'state', { cookie });
+  const { cookie } = await game.call('POST', 'hive', { body: { pseudo: 'Butineuse', town: 'lyon' } });
+  await game.call('POST', 'bees/1/depart', { cookie, body: { village: 'end' } }); game.clock.t += 3 * HOUR;
+  const { body } = await game.call('GET', 'bees/1', { cookie });
   assert.deepEqual([body.flight.phase, body.plateau!.outAt], ['arrived', null]);
 });
 test('a sky that nobody knows holds her back no more than another', async () => {
@@ -106,7 +110,7 @@ test('a sky that nobody knows holds her back no more than another', async () => 
 test('the way out asks for the cookie of a hive: neither nothing nor the session of the panel opens it', async () => {
   const log = mock.method(console, 'error', () => {}), game = await arrived(await setup()), session = await game.call('POST', 'admin/session', { body: { key: KEY } });
   assert.equal(session.status, 204);
-  for (const cookie of ['', session.cookie]) assert.equal((await game.call('POST', 'out', { cookie })).status, 401);
+  for (const cookie of ['', session.cookie]) assert.equal((await game.call('POST', 'bees/1/out', { cookie })).status, 401);
   assert.equal((await game.state()).body.plateau!.outAt, null);
   log.mock.restore();
 });

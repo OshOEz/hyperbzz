@@ -1,0 +1,9 @@
+[
+  { "id": "le-mans", "s": 0, "name": "Plantagenêt-de-Cire", "place": "Le Mans", "kind": "stilts" },
+  { "id": "teloche", "s": 23560, "name": "Rhonne-au-Miel", "place": "Teloché", "kind": "clearing" },
+  { "id": "saint-vincent-du-lorouer", "s": 44880, "name": "Chênes-au-Nectar", "place": "Saint-Vincent-du-Lorouër", "kind": "canopy" },
+  { "id": "marcon", "s": 69480, "name": "Varennes-aux-Essaims", "place": "Marçon", "kind": "barge" },
+  { "id": "saint-paterne-racan", "s": 88940, "name": "Roche-aux-Alvéoles", "place": "Saint-Paterne-Racan", "kind": "ledge" },
+  { "id": "semblancay", "s": 104340, "name": "Choisille-au-Pollen", "place": "Semblançay", "kind": "clearing" },
+  { "id": "tours", "s": 120796.3, "name": "Tuffeau-au-Miel", "place": "Tours", "end": true }
+]

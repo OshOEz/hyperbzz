@@ -38,6 +38,10 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
   en anglais.
 - Aucun texte affiché au joueur n'est écrit en dur : tout passe par les fichiers de
   traduction, en français et en anglais.
+- Un texte d'interface dit une donnée ou une action, en le moins de mots possible : ni ce que fait
+  l'abeille (« Elle se pose dans »), ni ce que fait un bouton, ni un calcul (« 25 − 13 = »), ni ce que
+  l'écran montre déjà. Un malus s'écrit signé, avec sa cause : « Vent de face, −13 km/h ». Le détail
+  attend une touche. Les répliques des abeilles gardent leur ton.
 - Pour le rendu 3D, nomme la technique précise (« flow map », « particle system »), jamais un
   adjectif (« plus beau », « cinématique »). Le lexique est en section 7.1 du document
   d'orientations ; complète-le quand tu adoptes une technique.
@@ -46,6 +50,8 @@ Il n'y a aucune échéance : on vise le meilleur jeu, pas le plus vite livré.
 - La référence visuelle « Weatherglass » est une inspiration : ne copie pas son code, son
   auteur et sa licence sont inconnus.
 - Un tronçon dit ce qu'il y a et où, jamais comment le dessiner.
+- Un village d'abeilles en 3D se fait avec le skill `.claude/skills/creer-village/SKILL.md` ; sa fiche est dans
+  `docs/villages/`.
 
 ## Travailler avec le mainteneur
 

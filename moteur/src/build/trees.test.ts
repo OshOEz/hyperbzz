@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Grid, decodeTile, type Tile } from '../../../commun/tile.ts';
-import { Ground, Sheet, localise, type Local } from './ground.ts';
+import { DECORS } from './decor.ts';
+import { Ground, Sheet, localise, mulberry32, type Local } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { canopy, realTrees, treeInstances, type Stand } from './trees.ts';
 
@@ -29,6 +30,19 @@ test('so do the closed woods and the hedges, seen from afar', () => {
   assert.ok(growths('Forêt fermée de conifères').every(v => v === 0));
   for (const kind of ['Verger', 'Forêt fermée de feuillus', null]) assert.ok(growths(kind).every(v => v > 0.1 && v < 0.9), String(kind));
   assert.equal(new Set(growths('Forêt fermée mixte').map(v => v === 0)).size, 2);
+});
+test('around Les Balcons de la Durance a dense group of trees is cut in four, and none of them moves, turns or changes its girth', () => {
+  const { x, y, land } = DECORS.find(({ style }) => style === 'durance')!, many = land!.crowd! + 1, trees = Array.from({ length: many }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
+  const grown = (east: number) => treeInstances(new Ground(new Grid(x - 200 + east, y - 200, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer');
+  const looks = (groups: ReturnType<typeof grown>) => groups.flatMap(({ matrices }) => Array.from({ length: matrices.length / 16 }, (_, k) => matrices.subarray(k * 16, k * 16 + 16).join())).sort();
+  const [here, away] = [grown(0), grown(5000)];
+  assert.deepEqual([here.length, away.length], [4, 1]);
+  assert.deepEqual(looks(here), looks(away));
+});
+test('around Les Pavillons de Zinc a dense group is cut in four as far as `crowdWithin` says, and is whole further on', () => {
+  const { x, y, land } = DECORS.find(({ style }) => style === 'zinc')!, trees = Array.from({ length: land!.crowd! + 1 }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
+  const groups = (east: number) => treeInstances(new Ground(new Grid(x - 187.5 + east, y - 187.5, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer').length;
+  assert.deepEqual([0, land!.crowdWithin! - 1, land!.crowdWithin! + 1].map(groups), [4, 4, 1]);
 });
 
 /* ---------- the false trees ---------- */
