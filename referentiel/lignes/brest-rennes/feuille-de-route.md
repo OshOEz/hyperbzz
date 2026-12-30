@@ -35,7 +35,7 @@
 | 328,5 | 329,9 | Rennes : la tour du Chesne, la place Sainte-Anne, Saint-Aubin, la place du Parlement |
 
 Le contrôle compte comme suivis 77 % de la route ; le minimum est de 60 %. Le canal de Nantes à Brest en fait plus de la moitié à lui seul (41 % de la route),
-l'Élorn 16 %, le Blavet 11 %. Le plus long passage tout droit fait 1,9 km, pour 2 permis. Il y a un lieu tous les 5 km en moyenne ; le plus long silence fait
+l'Élorn 16 %, le Blavet 11 %. Le plus long passage tout droit fait 1,95 km, pour 2 permis. Il y a un lieu tous les 5 km en moyenne ; le plus long silence fait
 17,7 km, sur l'Oust, avant Josselin. Une seule traversée de ville est déclarée : Rennes (km 327,7 à 329,6).
 
 ## Ce que le tracé évite
@@ -67,6 +67,40 @@ l'Élorn 16 %, le Blavet 11 %. Le plus long passage tout droit fait 1,9 km, pour
 | L'étang et le site de Boutavent | à 1,3 km du km 290 | Il faudrait un demi-tour en épingle |
 
 La route a environ 7 km de reste avant la longueur permise.
+
+## Les gares et les villages d'abeilles
+
+Seize villages, donc seize écarts, de 16,1 à 24,7 km. Sept sortes différentes. Les places et les noms sont un choix de l'agent, sauf les deux noms des nœuds, fixés pour tout le réseau.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Tonnerre-de-Nectar | Brest | dans les arbres | clairière, en corniche, en l'air | Le nœud : les arbres du cours Dajot, au-dessus du port |
+| 24,7 | Lune-de-Miel | Landerneau | clairière | dans les arbres, en corniche, en l'air | Un pré au bord de l'Élorn, 200 m avant le pont de Rohan et ses maisons. La lune est celle de Landerneau, celle du dicton |
+| 45,8 | Enclos-de-Propolis | Locmélar | dans les arbres | en l'air | Dans le bois au-dessus de l'Élorn, au pays des enclos paroissiaux |
+| 65,8 | Lande-aux-Butineuses | Saint-Rivoal | en corniche | en l'air | Sur la pente nue du Mont-Saint-Michel, 40 m avant la chapelle, tout le Yeun Elez dessous |
+| 82,1 | Chaos-de-Cire | Huelgoat | barge | sur pilotis, en l'air | Au bout du lac, 200 m avant le moulin où l'eau plonge entre les rochers |
+| 105,3 | Poher-au-Miel | Cléden-Poher | sur les toits | clairière, dans les arbres, en l'air | Sur un toit du bourg, à côté de l'église et de son enclos |
+| 123,2 | Folgoat-au-Nectar | Paule | clairière | dans les arbres, en l'air | Dans un pré au bord du canal, 100 m après la chapelle Notre-Dame de Folgoat |
+| 143,3 | Menhir-de-Miel | Mellionnec | en l'air | clairière, sur pilotis, dans les arbres, en corniche | Suspendu au flanc de la vallée du Doré, 100 m après le menhir d'Hacadour ; le sol tombe de 46 m tout près |
+| 161,8 | Vallée-Noyée-de-Miel | Saint-Aignan | sur pilotis | barge, en l'air | Au milieu du lac de Guerlédan, entre ses deux versants de forêt |
+| 185,2 | Grosses-Tours-au-Pollen | Pontivy | sur les toits | clairière, en l'air | Sur les toits de Pontivy, devant les tours rondes du château des Rohan |
+| 208,5 | Bonne-Rencontre-des-Essaims | Rohan | sur pilotis | dans les arbres, en l'air | Sur l'Oust, juste après la chapelle Notre-Dame de Bonne-Encontre |
+| 231,4 | Roncier-de-Miel | Josselin | sur les toits | clairière, sur pilotis, en l'air | Sur un toit de la rive droite, 100 m avant le château. Le nom vient de la basilique, Notre-Dame du Roncier |
+| 248,6 | Étang-Ducal-au-Nectar | Ploërmel | barge | sur pilotis, en l'air | Sur l'étang au Duc |
+| 272,7 | Brocéliande-au-Miel | Paimpont | dans les arbres | clairière, en l'air | Dans les arbres de la rive, avec l'étang et l'abbaye de Paimpont 300 m devant soi |
+| 294,8 | Schiste-Rouge-au-Miel | Iffendic | en l'air | clairière, dans les arbres | Au bord du plateau, 2 km après l'étang de Trémelin, là où le sol tombe de 40 m vers le Meu |
+| 311 | Bourdon-sur-Meu | Mordelles | sur pilotis | clairière, en l'air | Sur le Meu, 150 m après le château d'Artois |
+| 329,8 | Pans-de-Bois-au-Pollen | Rennes | le bout : on n'y dort pas | — | Le nœud : la place du Parlement |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 7, soit 44 % | 7, soit 44 % | 2, soit 13 % | 19 % au plus | 7 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | cinq au moins |
+
+**Le seul écart à la proposition de l'outil** est à Brest : il propose une corniche. Ses planchers y entreraient jusqu'à 13 m dans les arbres et les bâtiments ; le village est donc dans les arbres.
+
+La Roche-Maurice (km 29,6), Sizun (km 52,1), l'abbaye de Bon-Repos (km 155,6) et la gorge de la Chambre au Loup (km 290,2) n'ont pas de village : y poser une gare laissait un écart de moins de 15 km ou de plus de 25 km ailleurs, ou
+nommait une commune à plus de 3 km. Aucun emblème.
 
 ## Les lieux remarquables
 
@@ -107,12 +141,12 @@ de l'IGN : le château en ruine de la Roche-Maurice (km 29,5, à 200 m environ),
 | 123,1 | Chapelle Notre-Dame de Folgoat | 224 m | Une chapelle près de l'eau |
 | 137,8 | Pont Keryegu | 43 m | Un pont sur le canal |
 | 143,2 | Menhir d'Hacadour | 78 m | Un menhir au-dessus du canal, dans la vallée du Doré |
-| 155,6 | Abbaye de Bon-Repos | 50 m | L'abbaye au bord de l'eau, à l'entrée des gorges |
+| 155,6 | Abbaye de Bon-Repos | 41 m | L'abbaye au bord de l'eau, à l'entrée des gorges |
 | 162,1 | Lac de Guerlédan | 46 m | Le lac étroit et sinueux entre deux versants de forêt et de lande |
 | 165,3 | Barrage de Guerlédan | 71 m | Le barrage : la vallée tombe d'un coup sous la ligne |
-| 168,9 | Le Trou de Pies | 256 m | Une petite retenue près du Blavet |
+| 168,9 | Le Trou de Pies | 255 m | Une petite retenue près du Blavet |
 | 173,1 | Chapelle Saint-André | 295 m | Une chapelle au-dessus de la vallée |
-| 184,9 | Moulin des Récollets, à Pontivy | 82 m | Le moulin sur le Blavet, avant la ville |
+| 185 | Moulin des Récollets, à Pontivy | 82 m | Le moulin sur le Blavet, avant la ville |
 | 185,2 | Château des Rohan, à Pontivy | 200 m | Le château et ses grosses tours rondes, au bord de Pontivy |
 | 193,5 | Chapelle Saint-Dédreno | 150 m | Une chapelle près du canal qui remonte vers l'est |
 | 196 | Pont du Brouz | 15 m | Un pont du canal, au milieu des champs |
@@ -121,10 +155,10 @@ de l'IGN : le château en ruine de la Roche-Maurice (km 29,5, à 200 m environ),
 | 213,7 | Chapelle Saint-Maudan | 279 m | Une chapelle dans la vallée de l'Oust |
 | 231,4 | Basilique Notre-Dame du Roncier, à Josselin | 221 m | La basilique et son clocher, derrière le château |
 | 231,5 | Château de Josselin | 74 m | Les trois tours du château, plantées dans le rocher au bord de l'Oust |
-| 235,4 | Chapelle de Saint-Gobrien | 227 m | Une chapelle au-dessus de l'Oust |
+| 235,4 | Chapelle de Saint-Gobrien | 222 m | Une chapelle au-dessus de l'Oust |
 | 239,7 | Moulin de Guillac | 65 m | Le moulin où l'on quitte l'Oust pour l'Yvel |
 | 249 | Étang au Duc, à Ploërmel | 156 m | Le grand lac de Ploërmel, traversé du sud au nord |
-| 254,7 | Moulin de Trégadoret | 123 m | Un moulin sur l'Yvel |
+| 254,8 | Moulin de Trégadoret | 124 m | Un moulin sur l'Yvel |
 | 258,2 | Église Saint-Pierre de Néant-sur-Yvel | 289 m | Le village au bord de l'Yvel, dernier avant la lande |
 | 260,9 | Butte aux Tombes | 108 m | La première butte de lande rouge |
 | 262 | Église Sainte-Onenne de Tréhorenteuc | 103 m | Le village au bord de Brocéliande et son église aux images du Graal |
@@ -132,26 +166,26 @@ de l'IGN : le château en ruine de la Roche-Maurice (km 29,5, à 200 m environ),
 | 267 | Étang de Châtenay | 219 m | Un étang à la lisière de la forêt |
 | 273 | Abbaye de Paimpont | 255 m | L'abbaye au bout de son étang, au milieu de la forêt |
 | 273,1 | Étang de Paimpont | 34 m | L'eau devant l'abbaye, traversée dans sa longueur |
-| 274,6 | Étang Bleu | 16 m | Un étang caché dans les arbres |
+| 274,6 | Étang Bleu | 17 m | Un étang caché dans les arbres |
 | 279,1 | Château de Comper | 124 m | Le château de la fée Viviane, dit la légende, au bord de son étang |
 | 282,8 | Tombeau des Anglais | 63 m | Une allée couverte dans les bois |
 | 284,1 | Tombeau de Merlin | 203 m | Ce qui reste d'une allée couverte : la tombe de l'enchanteur, dit la légende |
 | 286,2 | Église de Saint-Malon-sur-Mel | 243 m | Le village entre la forêt et la gorge |
-| 292,9 | Étang de Trémelin | 25 m | Un grand étang aux rives boisées |
+| 292,9 | Étang de Trémelin | 24 m | Un grand étang aux rives boisées |
 | 296,7 | Moulin du Breil | 61 m | Un moulin, à l'arrivée sur le Meu |
 | 301,5 | Écomusée du pays de Montfort | 234 m | Une tour de la petite ville, au-dessus du Meu |
 | 302,8 | Abbaye Saint-Jacques de Montfort | 176 m | L'abbaye de l'autre côté de la rivière |
 | 307,1 | Moulin du Guern, à Talensac | 151 m | Un moulin sur le Meu |
 | 310,8 | Château d'Artois, à Mordelles | 81 m | Le château et son parc, près du Meu |
-| 314,5 | Moulin de Mordelles | 30 m | Le moulin dans la petite ville |
+| 314,5 | Moulin de Mordelles | 31 m | Le moulin dans la petite ville |
 | 320,4 | Église Saint-Melaine de Moigné | 126 m | Le village, avant la Vilaine |
 | 323,5 | Moulin d'Apigné | 218 m | Le moulin, au milieu des étangs d'Apigné |
-| 327,7 | Jardin Jean Guy | 127 m | Le premier jardin de la ville |
+| 327,7 | Jardin Jean Guy | 128 m | Le premier jardin de la ville |
 | 328,6 | Tour du Chesne, sur les remparts de Rennes | 74 m | Une tour des anciens remparts |
 | 328,6 | Cathédrale Saint-Pierre de Rennes | 220 m | Les deux tours de la cathédrale, au milieu de la vieille ville |
-| 329,4 | Couvent de Bonne-Nouvelle, dit des Jacobins | 73 m | Le grand couvent, au nord de la vieille ville |
+| 329,4 | Couvent de Bonne-Nouvelle, dit des Jacobins | 72 m | Le grand couvent, au nord de la vieille ville |
 | 329,4 | Église Saint-Aubin de Rennes | 114 m | L'église de la place Sainte-Anne |
 | 329,6 | Basilique Saint-Sauveur de Rennes | 222 m | Le dernier dôme avant la place du Parlement |
 
 Dits de mémoire, donc à vérifier avant de les écrire dans le jeu : les légendes (la noce de pierre, Viviane, Merlin, le Val sans Retour), les images du Graal à Tréhorenteuc, les trois
-tours de Josselin, les maisons du pont de Rohan, les 400 m entre les pylônes du pont de l'Iroise. Le nom de rivière d'Argent, donné au Fao dans la forêt de Huelgoat, est à vérifier aussi.
+tours de Josselin, les maisons du pont de Rohan, les 400 m entre les pylônes du pont de l'Iroise, la lune de Landerneau et le tonnerre de Brest, les enclos paroissiaux. Le nom de rivière d'Argent, donné au Fao dans la forêt de Huelgoat, est à vérifier aussi.
