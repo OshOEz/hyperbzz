@@ -53,6 +53,31 @@ chemin restent à moins de 30 m de la ligne ; l'IGN n'en donne pas la hauteur.
 - une carrière à ciel ouvert à Chenillé-Changé (km 133,2), à 500 m au sud-est de la ligne : le relief de l'IGN y descend à 12,6 m sous le niveau de la mer. La photo aérienne montre
   bien la fosse : ce n'est pas un trou des données.
 
+## Les gares et les villages d'abeilles
+
+Huit villages, donc huit écarts, de 15,5 à 25,0 km. Six sortes différentes, toutes celles que propose `outils/villages.mjs`. Les places et les noms sont un choix de l'agent, sauf les deux noms des nœuds, fixés pour
+tout le réseau.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Pans-de-Bois-au-Pollen | Rennes | clairière | sur les toits, en l'air | Le nœud : la place du Parlement-de-Bretagne, un grand sol nu au milieu des toits |
+| 23,4 | Méandre-au-Pollen | Châteaubourg | sur pilotis | clairière, dans les arbres, en l'air | Sur la Vilaine, 700 m après l'église du bourg, là où la rivière tourne |
+| 39 | Marches-de-Propolis | Vitré | sur les toits | en l'air | Sur les vieux toits, 60 m après le château. Les « marches » sont celles de Bretagne, la frontière que la route franchit |
+| 63,9 | Basilique-au-Nectar | La Guerche-de-Bretagne | clairière | sur les toits, dans les arbres, en l'air | Au pied du château du Temple ; la basilique est 1 km plus loin, devant soi |
+| 88,8 | Haie-Vive-aux-Essaims | Craon | dans les arbres | en l'air | Dans une haie entre deux champs, 900 m après le château de la Nicoullière. Le bourg de Craon est à 2,6 km |
+| 113,8 | Chaland-au-Miel | Château-Gontier-sur-Mayenne | barge | sur pilotis, en l'air | Sur la Mayenne, qui s'ouvre d'un coup, 200 m après le château de Mirwault. Le chaland est un bateau à fond plat |
+| 132,9 | Panorama-au-Nectar | Chenillé-Champteussé | en l'air | sur pilotis, barge, en corniche | Suspendu au-dessus de la Mayenne, devant le château du Haut Rocher et 300 m avant le panorama du coteau de la Vierge |
+| 156,8 | Grandes-Douves-de-Cire | Écuillé | dans les arbres | en l'air | Dans le bois, 100 m avant le château du Plessis-Bourré et ses larges douves |
+| 174,1 | Ardoise-au-Miel | Angers | le bout : on n'y dort pas | — | Le nœud : le pont de Verdun |
+
+| | En bas | Entre deux | En l'air | Une même sorte | Sortes différentes |
+|---|---|---|---|---|---|
+| Obtenu | 4, soit 50 % | 3, soit 38 % | 1, soit 13 % | 25 % au plus | 6 |
+| Fourchette, 8 villages et plus | 35 à 50 % | 35 à 55 % | 5 à 15 % | 30 % au plus | cinq au moins |
+
+L'étang de la Rincerie (km 82), le château de Bréon (km 105,5) et la vieille ville de Craon (km 91,4) n'ont pas de village : y poser une gare laissait un écart de moins de 15 km ou de plus de 25 km ailleurs, ou privait de la sienne une des villes
+de la frontière. Aucun emblème.
+
 ## Les lieux remarquables
 
 La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici que les lieux d'une nature que le contrôle accepte.
@@ -82,13 +107,13 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 48 | Étang d'Ardouin et château du Plessis | 111 m | L'étang, et le château derrière lui |
 | 53,5 | Motte du bois du Pinel | 8 m | Une vieille motte, cachée dans les arbres |
 | 54,5 | Église de Saint-Germain-du-Pinel | 57 m | Le village sur le plateau |
-| 61,2 | Église d'Availles-sur-Seiche | 128 m | Le village au bord de la Seiche |
+| 61,2 | Église d'Availles-sur-Seiche | 127 m | Le village au bord de la Seiche |
 | 63,9 | Château du Temple | 78 m | Le château, à l'entrée de La Guerche |
-| 64,9 | Basilique de La Guerche-de-Bretagne | 163 m | La grande église de la petite ville |
+| 64,9 | Basilique de La Guerche-de-Bretagne | 165 m | La grande église de la petite ville |
 | 82 | Étang de la Rincerie | 70 m | Un long étang, traversé d'ouest en est |
 | 87,9 | Château de la Nicoullière | 97 m | Le château au milieu des champs |
 | 90,7 | Prieuré Saint-Clément de Craon | 138 m | Le prieuré, à l'entrée de la ville |
-| 91,4 | Église Saint-Nicolas de Craon | 103 m | L'église au-dessus de l'Oudon |
+| 91,4 | Église Saint-Nicolas de Craon | 102 m | L'église au-dessus de l'Oudon |
 | 91,9 | **Château de Craon** | 34 m | Le château, ses jardins et son parc au bord de l'Oudon |
 | 97,4 | Jardin du Grand Boulay | 183 m | Un jardin dans la campagne |
 | 105,2 | Étang de Bréon | 95 m | L'étang devant le château |
@@ -107,11 +132,11 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 132,9 | Château du Haut Rocher | 79 m | Le château au-dessus de l'eau |
 | 133,2 | Panorama du coteau de la Vierge | 147 m | Le belvédère de Chenillé, sur la rive gauche, juste avant le village |
 | 133,4 | Moulin Bouin, à Chenillé-Changé | 58 m | Le moulin du village |
-| 136,2 | Moulin Neuf | 150 m | Le moulin, après Chambellay |
+| 136,2 | Moulin Neuf | 151 m | Le moulin, après Chambellay |
 | 138,9 | Moulin Rideau | 72 m | Le moulin au bord des prés |
 | 139,6 | Moulin de l'Écluse | 25 m | Le moulin de Montreuil-sur-Maine |
 | 143,1 | **Château de l'Isle-Briand** | 180 m | Le château et son grand parc, entre la Mayenne et l'Oudon |
-| 152,3 | Château de Montriou | 76 m | Le château et ses jardins |
+| 152,3 | Château de Montriou | 75 m | Le château et ses jardins |
 | 156,9 | **Château du Plessis-Bourré** | 149 m | Le château blanc posé au milieu de ses larges douves |
 | 168,8 | Île d'Amour | 46 m | Une petite île de la Sarthe, le long de l'île Saint-Aubin |
 | 171 | Pont Jean-Moulin | 41 m | L'entrée d'Angers par la Maine |
