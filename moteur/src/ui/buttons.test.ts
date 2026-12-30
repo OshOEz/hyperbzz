@@ -20,7 +20,7 @@ test('the row ends with the bag and the button of the view, in both views, and t
   const { page } = fakePage(), { toggle } = createButtons(fr, () => {}, () => {}, () => {}, () => {}), nav = page.body.all('nav')[0];
   const row = () => nav.all('button').filter(b => !b.hidden).map(b => b.id);
   assert.deepEqual(row(), ['credits', 'logbook', 'settings', 'trunk', 'vision']);
-  toggle(); assert.deepEqual(row(), ['tube', 'trunk', 'vision']);
+  toggle(); assert.deepEqual(row(), ['trunk', 'vision']);
   assert.deepEqual(nav.all('button').at(-1)!.all('span').map(name => name.textContent), ['Vision', 'Tableau de vol']);
 });
 test('the profile has its medallion on the card, with its name for a screen reader, and none in the demonstration', () => {
@@ -64,6 +64,26 @@ test('the settings have their gear on the card and in the free flight, not over 
   assert.equal(free.hidden, false); // its own panel shows and hides it
   free.click(); assert.equal(opened(), 2);
   assert.doesNotMatch(page.body.all('nav')[0].textContent, /Mode|Texture|Poly/);
+});
+test('the settings of the card show the tube over the landscape at once, and the device remembers it', () => {
+  const { page, storage } = fakePage(), open = () => {
+    const buttons = createButtons(fr, () => {}); page.body.all('button').filter(b => b.id === 'settings').at(-1)!.click();
+    const box = page.body.all('dialog').at(-1)!.all('input').at(-1)!;
+    return { buttons, box, set(on: boolean) { box.checked = on; box.onchange!(); } };
+  };
+  const { buttons, box, set } = open();
+  buttons.toggle(); assert.deepEqual([box.checked, buttons.view], [false, 'vision']);
+  set(true); assert.deepEqual([buttons.view, storage.getItem('hyperbzz.tube')], ['vision-tube', '1']);
+  assert.equal(open().box.checked, true); // the next visit
+  set(false); assert.deepEqual([buttons.view, storage.getItem('hyperbzz.tube')], ['vision', '0']);
+  Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('refused'); }, configurable: true });
+  const refused = open(); refused.buttons.toggle();
+  refused.set(true); assert.equal(refused.buttons.view, 'vision-tube'); // as long as the page
+});
+test('there is no tube in the free flight, and its settings do not speak of it', () => {
+  const { page } = fakePage(); createFreePanel(fr, () => {});
+  page.body.all('button').find(b => b.ariaLabel === 'Paramètres')!.click();
+  assert.equal(page.body.all('dialog')[0].all('input').length, 2);
 });
 test('in the free flight the gear comes right after the way home, before anything whose width changes', () => {
   const { page } = fakePage(); createFreePanel(fr, () => {});

@@ -139,11 +139,6 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 :is(nav, #free) button.gear { width: 2.75rem; padding: 0.35rem; }
 .gear svg { display: block; width: 100%; fill: var(--lavender); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .gear circle { fill: var(--paper); }
-[role=switch] { display: flex; align-items: center; gap: 0.5rem; }
-[role=switch] i { position: relative; width: 2.6rem; height: 1.4rem; box-sizing: border-box; border: var(--line); border-radius: 1rem; background: #fff; }
-[role=switch] i::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--ink); }
-[role=switch][aria-checked=true] i { background: var(--honey); }
-[role=switch][aria-checked=true] i::after { left: auto; right: 0.15rem; }
 
 /* The way back to the usual view (main.ts), at the top right. On a phone it comes under the strips that the page has there, and moves nothing. */
 #recentre { position: fixed; z-index: 1; top: calc(0.5rem + env(safe-area-inset-top)); right: var(--right); width: 2.75rem; height: 2.75rem; padding: 0.5rem; border: var(--line); border-radius: 50%; background: #e6e1f1b3; touch-action: manipulation; }
@@ -389,7 +384,7 @@ body[data-free] .radio { position: fixed; top: calc(12rem + env(safe-area-inset-
 #news { margin: 0; }
 #news:not(:empty) { position: relative; z-index: 1; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
 [data-view=vision] #news:not(:empty), body:is([data-game=none], [data-game=birth]) #news:not(:empty) { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
-body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #tube, nav #logbook, nav #profile, nav #trunk) { display: none; }
+body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #logbook, nav #profile, nav #trunk) { display: none; }
 body:not([data-game=deck])[data-game][data-view=tunnel] .sheet:not(.panel) { display: contents; }
 body:not([data-game=deck])[data-game] .sheet:not(.panel) > :not(.margin) { display: none; }
 body:not([data-game=deck])[data-game] .margin { z-index: 2; } /* the sheet that holds it makes no layer any more */

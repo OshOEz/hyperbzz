@@ -1544,7 +1544,7 @@ if (options.page === 'rangee') {
     const took = await page.evaluate(async (view) => {
       const press = (id, when) => { if (when) document.querySelector(id).click(); }, began = performance.now();
       press('#vision', (document.body.dataset.view === 'tunnel') !== (view === 'tunnel'));
-      press('#tube', view !== 'tunnel' && (document.querySelector('#tube').ariaChecked === 'true') !== (view === 'vision-tube'));
+      press('#settings', true); press('.settings [role=switch]', document.querySelector('.settings [role=switch]').checked !== (view === 'vision-tube')); press('dialog[open] > button', true);
       globalThis.asleep = false;
       await new Promise(requestAnimationFrame); // served after the picture of the same frame
       globalThis.asleep = true;
