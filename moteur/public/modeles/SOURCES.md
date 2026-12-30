@@ -17,7 +17,7 @@
 | `village-alpes-*.glb`, 5 fichiers | Images de la tour et du hangar fournies par OshOEz, faites avec une IA ; celles de l'auberge et des deux chalets refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, lauzes recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-calanque-*.glb`, 6 fichiers | Images de la tour et de l'atelier fournies par OshOEz, faites avec une IA, la seconde reprise à la main ; celles de l'auberge, des deux maisons et de la distillerie refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-doubs-*.glb`, 6 fichiers | Images de la tour et de la maison fournies par OshOEz, faites avec une IA ; celles de l'auberge, du pont, de la maison haute et de la terrasse refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles jaunes recolorées, texture et relief recuits, jour du parapet de la terrasse bouché | CC BY 4.0, « Hyperbzz et ses contributeurs » |
-| `village-vosges-*.glb`, 6 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; le replat de la tour est ajouté sur l'image ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
+| `village-vosges-*.glb`, 6 fichiers | Images refaites avec Meshy depuis la photo d'ambiance fournie par OshOEz, faite avec une IA ; le replat de la tour est ajouté sur l'image ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles recolorées, texture et relief recuits | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-occitanie-*.glb`, 5 fichiers | Images de la tour, de la maison et de la porte fournies par OshOEz, faites avec une IA ; celles de l'auberge et de la maison longue refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, 2 600 pour la maison longue, mise en mètres, tuiles recolorées, texture et relief recuits. | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-estuaire-*.glb`, 5 fichiers | Images de l'auberge, de la tour et de la maison basse fournies par OshOEz, faites avec une IA ; celle des deux autres maisons refaite avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, tuiles et volets recolorés, lanterne de la tour rétrécie, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
 | `village-craie-*.glb`, 5 fichiers | Image de l'auberge fournie par OshOEz, faite avec une IA ; celles de la tour, du pressoir, de la chaumière et de la maison refaites avec Meshy depuis la photo d'ambiance ; 3D « générée avec Meshy, puis modifiée » : allégée à 8 000 triangles au plus, mise en mètres, chaumes recolorés, texture et relief recuits. Pas encore posés dans le jeu | CC BY 4.0, « Hyperbzz et ses contributeurs » |
@@ -287,6 +287,18 @@ node batiment.mjs maison-tuiles.glb       village-vosges-maison.glb       --tria
 node batiment.mjs tour-ardoise.glb        village-vosges-tour.glb         --triangles 6000 --height 15.5
 node batiment.mjs cave.glb                village-vosges-cave.glb         --triangles 1600 --height 3.2
 ```
+
+Puis, après la pose, sur ces fichiers mêmes : le soleil du jeu tournait leurs tuiles à l'orange vif, elles sont ramenées au brun de la photo.
+
+```
+node tuiles.mjs village-vosges-auberge.glb      village-vosges-auberge.glb      128,86,68,0,1,1.15
+node tuiles.mjs village-vosges-manoir.glb       village-vosges-manoir.glb       104,72,56,0,1,1.15
+node tuiles.mjs village-vosges-maison-haute.glb village-vosges-maison-haute.glb 112,80,58,0,1,1.1
+node tuiles.mjs village-vosges-maison.glb       village-vosges-maison.glb       74,58,50,0,1,1.2
+node tuiles.mjs --thatch village-vosges-tour.glb village-vosges-tour.glb 84,95,109,0,1,1.15,0.66
+```
+
+La dernière rend à la tour son ardoise gris-bleu : elle sortait brune. `0.66` ne prend que ce qui est au-dessus des deux tiers de la hauteur, pour laisser le grès.
 
 Ceux de la Porte des Étangs, avec les mêmes réglages ; `--brick` recolore les murs de brique de la maison et de la porte :
 

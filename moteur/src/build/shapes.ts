@@ -118,6 +118,11 @@ export function crag(heap: Heap, foot: Vector3, wide: number, high: number, unde
 const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
 /** A flat stone, from its rim in turn, seen from above, or from where `way` points. */
 export function slab(heap: Heap, rim: Vector3[], colour: Color, way = UP): void { for (let k = 1; k + 1 < rim.length; k++) for (const p of [rim[0], rim[k], rim[k + 1]]) corner(heap, p, way, FULL, FULL, colour, 1); }
+/** The face of one squared stone, from its corners in turn, that looks `out`: two triangles, that its normals swell. */
+export function stoneFace(heap: Heap, rim: Vector3[], colour: Color, out: Vector3): void {
+  const middle = rim.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(rim.length);
+  for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, rim[k], rim[k].clone().sub(middle).normalize().multiplyScalar(0.5).add(out).normalize(), FULL, FULL, colour, k < 2 ? 0.82 : 1);
+}
 /** A round flat top. */
 export function disc(heap: Heap, middle: Vector3, r: number, colour: Color | string): void {
   const up = new Vector3(0, 1, 0), paint = new Color(colour), rim = (k: number) => middle.clone().add(new Vector3(Math.cos(k / 4 * Math.PI) * r, 0, -Math.sin(k / 4 * Math.PI) * r));
@@ -131,11 +136,11 @@ function core(heap: Heap, middle: Vector3, size: Vector3, colour: Color, sway: n
 const CORE = new IcosahedronGeometry(1, 0), ROUND = new IcosahedronGeometry(1, 1);
 
 /* ---------- what grows ---------- */
-type Leafy = { sprig: Sprig; large?: boolean; low?: number; high?: number; sway?: [number, number]; round: (p: Vector3) => Vector3 };
-/** A card that stands on the middle of its foot. `large`: it shows the middle of its sprig alone, whose leaves are then larger. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
-function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, large = false, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
+type Leafy = { sprig: Sprig; large?: boolean; tip?: number; low?: number; high?: number; sway?: [number, number]; round: (p: Vector3) => Vector3 };
+/** A card that stands on the middle of its foot. `large`: it shows the middle of its sprig alone, whose leaves are then larger. `tip`: how much of its width is left at its top. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
+function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, large = false, tip = 1, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
   const cell = SPRIGS[sprig], flip = rnd() < 0.5, [edge, wide] = large ? [0.14, 0.72] : [0.03, 0.94];
-  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, s - 0.5).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + edge + wide * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + edge + wide * t) / ROWS }; });
+  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, (s - 0.5) * (t ? tip : 1)).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + edge + wide * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + edge + wide * t) / ROWS }; });
   for (const k of [0, 1, 2, 0, 2, 3]) { const { p, n, u, v, t } = corners[k]; corner(heap, p, n, u, v, colour, t ? high : low, sway[t]); }
 }
 const from = (middle: Vector3, lift = 0.35) => (p: Vector3) => p.clone().sub(middle).normalize().add(new Vector3(0, lift, 0)).normalize();
@@ -187,6 +192,27 @@ export function vine(heap: Heap, at: Vector3, h: number, yaw: number, colours: P
   const head = at.clone().add(new Vector3((rnd() - 0.5) * 0.16, h * 0.45, (rnd() - 0.5) * 0.16)), heart = head.clone().setY(at.y + h * 0.6), round = from(heart, 0.6), way = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(h * 0.27);
   rod(heap, at.clone().setY(at.y - 0.1), head, h * 0.035, h * 0.028, 3, '#5b442e', { shade: 0.9 });
   for (const side of [-1, 1]) leafage(heap, heart.clone().addScaledVector(way, side * lerp(0.7, 1.3, rnd())).setY(heart.y + (rnd() - 0.5) * 0.2 * h), new Vector3(h * 0.26, h * 0.3, h * 0.26), 4, h * 0.4, colours, rnd, 'leaf', 0.15, round);
+}
+/** A stretch of a row of vines from some way off, `h` metres high, from `a` to `b` on the ground: two cards that lean on one another, gold at their top and dark at their foot, so that each row stands out from the next. */
+export function vineBand(heap: Heap, a: Vector3, b: Vector3, h: number, [dark, light]: Palette, rnd: Rnd): void {
+  const way = b.clone().sub(a), out = new Vector3(way.z, 0, -way.x).normalize(), foot = a.clone().lerp(b, 0.5), round = from(foot.clone().setY(foot.y - h * 0.2), 0.7);
+  for (const side of [-1, 1]) card(heap, foot.clone().addScaledVector(out, side * h * 0.38), way.clone().multiplyScalar(1.25), new Vector3(0, h, 0).addScaledVector(out, -side * h * 0.5), mixed(dark, light, lerp(0.35, 1, rnd())), rnd, { sprig: 'leaf', large: true, low: 0.2, high: 1.3, sway: [0, 0.1], round });
+}
+/** An old vine of a row that goes along `yaw`, `h` metres high: a bare trunk, and a small round crown that leaves a gap before the next one, `long` metres further. 16 triangles. */
+export function stock(heap: Heap, at: Vector3, h: number, long: number, yaw: number, [dark, light]: Palette, rnd: Rnd): void {
+  const way = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), side = new Vector3(Math.sin(yaw), 0, Math.cos(yaw)), wide = Math.min(long, 1.3) * lerp(0.95, 1.25, rnd()), heart = at.clone().add(new Vector3((rnd() - 0.5) * 0.16, h * 0.52, (rnd() - 0.5) * 0.16)), round = from(at.clone().setY(at.y + h * 0.42), 0.5);
+  rod(heap, at.clone().setY(at.y - 0.1), heart, h * 0.045, h * 0.034, 3, '#6b4d33', { shade: 1 });
+  const leaf = (up: number, across: Vector3, tall: number, lean: number, t: number, low: number, high: number) => card(heap, at.clone().setY(at.y + h * up).addScaledVector(side, -lean * 0.5), across, new Vector3(0, h * tall, 0).addScaledVector(side, lean), mixed(dark, light, t), rnd, { sprig: 'leaf', low, high, sway: [0.05, 0.18], round });
+  for (const k of [-1, 1]) leaf(lerp(0.2, 0.34, rnd()), way.clone().multiplyScalar(wide).addScaledVector(side, k * wide * 0.4), lerp(0.6, 0.78, rnd()), k * 0.25, lerp(0.35, 0.95, rnd()), 0.55, 1.25);
+  leaf(0.24, side.clone().multiplyScalar(wide * 0.9).addScaledVector(way, (rnd() - 0.5) * 0.5), 0.72, 0, lerp(0.2, 0.7, rnd()), 0.5, 1.15);
+  leaf(0.58, way.clone().multiplyScalar(wide * 0.75).addScaledVector(side, wide * (rnd() - 0.5)), lerp(0.36, 0.46, rnd()), (rnd() - 0.5) * 0.5, 1, 0.95, 1.35);
+  leaf(0.56, side.clone().multiplyScalar(wide * 0.7).addScaledVector(way, wide * (rnd() - 0.5) * 0.8), 0.34, 0.3, 0.9, 0.9, 1.3);
+}
+/** A fir of a far slope, whose tip and ragged edge alone are seen: two crossed boughs that stand on their foot, over a dark core. Seven triangles. */
+export function farFir(heap: Heap, at: Vector3, h: number, [dark, light]: Palette, rnd: Rnd): void {
+  const turn = rnd() * 7, wide = h * lerp(0.5, 0.68, rnd()), tone = mixed(dark, light, rnd() ** 1.5 * 0.8), round = (p: Vector3) => p.clone().sub(at).setY(0).normalize().add(new Vector3(0, 0.6, 0)).normalize();
+  rod(heap, at, at.clone().setY(at.y + h * 0.8), wide * 0.34, 0, 3, dark, { shade: 0.9 });
+  for (const a of [turn, turn + 1.57]) card(heap, at, new Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(wide), new Vector3(0, h, 0), tone, rnd, { sprig: 'needle', tip: 0.34, low: 0.5, high: 1.15, round });
 }
 /** An oak that stands alone: a full crown, wider than high, of lobes that hide its limbs. */
 export function oak(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {

@@ -5,6 +5,7 @@ import grenobleSisteron from '../../../referentiel/lignes/grenoble-sisteron/deco
 import lilleAmiens from '../../../referentiel/lignes/lille-amiens/decor.json' with { type: 'json' };
 import lyonValensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
 import mulhouseBesancon from '../../../referentiel/lignes/mulhouse-besancon/decor.json' with { type: 'json' };
+import strasbourgMulhouse from '../../../referentiel/lignes/strasbourg-mulhouse/decor.json' with { type: 'json' };
 import niceValensole from '../../../referentiel/lignes/nice-valensole/decor.json' with { type: 'json' };
 import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/decor.json' with { type: 'json' };
 import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
@@ -12,7 +13,7 @@ import type { Grid } from '../../../commun/tile.ts';
 import type { Ground, MeshData, P, Triple } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
-export const DECORS = [...lyonValensole, ...chartresParis, ...grenobleSisteron, ...lilleAmiens, ...mulhouseBesancon, ...niceValensole, ...perpignanNarbonne] as Decor[];
+export const DECORS = [...lyonValensole, ...chartresParis, ...grenobleSisteron, ...lilleAmiens, ...mulhouseBesancon, ...niceValensole, ...perpignanNarbonne, ...strasbourgMulhouse] as Decor[];
 /** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */
