@@ -101,7 +101,7 @@
   {"from":"Angers","to":"Tours","km":145.9,"state":"reviewed"},
   {"from":"Tours","to":"Bourges","km":140.2,"state":"todo"},
   {"from":"Bourges","to":"Moulins","km":144.6,"state":"reviewed"},
-  {"from":"Moulins","to":"Roanne","km":86.1,"state":"todo"},
+  {"from":"Moulins","to":"Roanne","km":132.1,"state":"reviewed"},
   {"from":"Roanne","to":"Lyon","km":103.0,"state":"reviewed"}]},
  {"number":5,"name":"Le Rhin et le Doubs","legs":[
   {"from":"Strasbourg","to":"Mulhouse","km":154.8,"state":"reviewed"},
