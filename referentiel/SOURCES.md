@@ -296,3 +296,14 @@ toit qui n'existe pas ; le mur de scène, à côté, garde ses 36,5 m, qui sont 
 | `839_6397` | 839800, 6397335, une usine | 75,5 m | 6 m |
 | `846_6493` | 846421, 6493975, à Vienne, près de la ligne | 26 m | 12 m |
 | `846_6493` | 846664, 6493447, le théâtre antique de Vienne | 33,5 m | 0,5 m |
+
+De même, le 2026-12-30, sur les routes du sud et des Alpes : la BD TOPO donne à ces bâtiments au moins 8 m de trop. Chacun prend la hauteur médiane mesurée par le LiDAR HD
+sur son emprise, arrondie au demi-mètre. Ne sont corrigés que les plus visibles depuis la ligne, là où rien dans le relevé n'approche la hauteur donnée.
+
+| Carreau corrigé | Bâtiment (Lambert-93) | Avant | Après |
+|---|---|---|---|
+| `915_6447` | 915246, 6447013, un bâtiment d’activité, `grenoble-sisteron` km 15,9 | 23,5 m | 7 m |
+| `915_6446` | 915940, 6446498, `grenoble-sisteron` km 16,8 | 23,5 m | 7 m |
+| `944_6388` | 944220, 6388611, `gap-sisteron` km 0,6 | 13,5 m | 4,5 m |
+| `943_6378` | 943073, 6378140, un château, `gap-sisteron` km 14,1 | 25 m | 14,5 m |
+| `938_6330` | 938814, 6330023, `sisteron-valensole` km 28,1 | 19,5 m | 9 m |
