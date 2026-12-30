@@ -1,16 +1,17 @@
 {
  "picture": "../../../explorations/e6-atelier/bruts/villages/16-volcan/ambiance/16-volcan-jour.png",
  "horizon": 105,
+ "horizon_sure": true,
  "middle": [650, 560],
  "buildings": [
   {"name":"auberge", "model":"village-volcan-auberge", "up":0, "marks":{"foot-front-left":[223, 600], "foot-front-right":[486, 544], "foot-back-left":[116, 553], "roof-front-left":[223, 438], "roof-front-right":[490, 397]}, "checks":{"roof-back-left":[108, 424], "top-front-left":[178, 321], "top-front-right":[424, 295]}},
   {"name":"tour", "model":"village-volcan-tour", "up":11, "marks":{"foot-front-left":[423, 248], "foot-front-right":[481, 240], "foot-back-left":[387, 238], "top-front-left":[423, 53], "top-front-right":[466, 54]}, "checks":{"top-back-left":[397, 60]}, "points":[{"at":[1.5, 9.6, 2.2], "px":[484, 85], "check":true}]},
-  {"name":"maison", "model":"village-volcan-maison", "up":-1, "marks":{"foot-front-left":[612, 654], "foot-front-right":[741, 624], "foot-back-left":[529, 615], "roof-front-left":[613, 571], "roof-front-right":[749, 547]}, "checks":{"roof-back-left":[522, 551], "top-front-left":[582, 490]}},
-  {"name":"enclos", "model":"village-volcan-enclos", "up":-1, "points":[{"at":[-1.57, 0, 5.29], "px":[1000, 636]}, {"at":[1.49, 0, 5.29], "px":[1049, 620]}, {"at":[-2.07, 3.8, -4.54], "px":[806, 510]}, {"at":[-2.15, 0, -4.79], "px":[808, 572]}, {"at":[-4.54, 0, 2.15], "px":[915, 632], "check":true}], "note":"rond : son angle se lit sur les marches"},
-  {"name":"maison-basse-1", "model":"village-volcan-maison-basse", "up":2, "marks":{"foot-front-left":[569, 431], "foot-front-right":[643, 410], "roof-front-left":[570, 389], "roof-front-right":[647, 368]}, "note":"toit de lauzes brunes, contre l’escalier"},
-  {"name":"maison-basse-2", "model":"village-volcan-maison-basse", "up":3, "marks":{"foot-front-left":[705, 402], "foot-front-right":[763, 381], "roof-front-left":[709, 360], "roof-front-right":[767, 338]}, "checks":{"roof-back-left":[621, 344]}, "note":"toit d’ardoise sur la photo"},
-  {"name":"maison-basse-3", "model":"village-volcan-maison-basse", "up":1, "marks":{"foot-front-left":[844, 470], "foot-front-right":[895, 445], "roof-front-left":[849, 425], "roof-front-right":[898, 400]}, "checks":{"roof-back-left":[761, 411]}, "note":"toit d’ardoise sur la photo"},
-  {"name":"maison-basse-4", "model":"village-volcan-maison-basse", "up":0.5, "marks":{"foot-front-left":[761, 515], "foot-front-right":[819, 495], "roof-front-left":[760, 470], "roof-front-right":[823, 447]}, "checks":{"roof-back-left":[684, 460]}, "note":"toit de lauzes brunes"}
+  {"name":"maison", "model":"village-volcan-maison", "up":-1.2, "marks":{"foot-front-left":[612, 654], "foot-front-right":[741, 624], "foot-back-left":[529, 615], "roof-front-left":[613, 571], "roof-front-right":[749, 547]}, "checks":{"roof-back-left":[522, 551], "top-front-left":[582, 490]}},
+  {"name":"enclos", "model":"village-volcan-enclos", "up":-0.4, "points":[{"at":[-1.57, 0, 5.29], "px":[1000, 636]}, {"at":[1.49, 0, 5.29], "px":[1049, 620]}, {"at":[-2.07, 3.8, -4.54], "px":[806, 510]}, {"at":[-2.15, 0, -4.79], "px":[808, 572]}, {"at":[-4.54, 0, 2.15], "px":[915, 632], "check":true}], "note":"rond : son angle se lit sur les marches"},
+  {"name":"maison-basse-1", "model":"village-volcan-maison-basse", "up":3.6, "marks":{"foot-front-left":[569, 431], "foot-front-right":[643, 410], "roof-front-left":[570, 389], "roof-front-right":[647, 368]}, "note":"toit de lauzes brunes, contre l’escalier"},
+  {"name":"maison-basse-2", "model":"village-volcan-maison-basse", "up":3.8, "marks":{"foot-front-left":[705, 402], "foot-front-right":[763, 381], "roof-front-left":[709, 360], "roof-front-right":[767, 338]}, "checks":{"roof-back-left":[621, 344]}, "note":"toit d’ardoise sur la photo"},
+  {"name":"maison-basse-3", "model":"village-volcan-maison-basse", "up":2, "marks":{"foot-front-left":[844, 470], "foot-front-right":[895, 445], "roof-front-left":[849, 425], "roof-front-right":[898, 400]}, "checks":{"roof-back-left":[761, 411]}, "note":"toit d’ardoise sur la photo"},
+  {"name":"maison-basse-4", "model":"village-volcan-maison-basse", "up":1.4, "marks":{"foot-front-left":[761, 515], "foot-front-right":[819, 495], "roof-front-left":[760, 470], "roof-front-right":[823, 447]}, "checks":{"roof-back-left":[684, 460]}, "note":"toit de lauzes brunes"}
  ],
  "ground": [
   {"kind":"yard", "note":"1 terrasse dallée devant l’auberge", "up":0, "line":[[258, 590], [330, 566], [420, 556], [486, 545], [530, 540], [525, 575], [420, 612], [345, 600], [305, 606]]},
