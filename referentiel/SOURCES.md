@@ -307,3 +307,33 @@ sur son emprise, arrondie au demi-mètre. Ne sont corrigés que les plus visible
 | `944_6388` | 944220, 6388611, `gap-sisteron` km 0,6 | 13,5 m | 4,5 m |
 | `943_6378` | 943073, 6378140, un château, `gap-sisteron` km 14,1 | 25 m | 14,5 m |
 | `938_6330` | 938814, 6330023, `sisteron-valensole` km 28,1 | 19,5 m | 9 m |
+| `1042_6297` | 1042967, 6297745, `nice-valensole` km 2,8 | 20,5 m | 6 m |
+| `1040_6295` | 1040421, 6295415, `nice-valensole` km 6,3 | 31 m | 16 m |
+| `1017_6292` | 1017017, 6292434, `nice-valensole` km 40,6 | 20,5 m | 11 m |
+| `1016_6292` | 1016790, 6292464, `nice-valensole` km 40,8 | 25 m | 13,5 m |
+| `1016_6292` | 1016698, 6292473, `nice-valensole` km 40,8 | 17 m | 6,5 m |
+| `1016_6292` | 1016601, 6292515, `nice-valensole` km 40,8 | 21,5 m | 10 m |
+| `1016_6292` | 1016677, 6292408, `nice-valensole` km 40,9 | 17,5 m | 6,5 m |
+| `1016_6292` | 1016575, 6292427, `nice-valensole` km 40,9 | 25 m | 14,5 m |
+| `1016_6292` | 1016584, 6292162, `nice-valensole` km 41,1 | 16,5 m | 6 m |
+| `1016_6292` | 1016433, 6292093, `nice-valensole` km 41,2 | 26,5 m | 16 m |
+| `1016_6291` | 1016278, 6291748, `nice-valensole` km 41,3 | 24 m | 12 m |
+| `1016_6292` | 1016240, 6292295, une église, `nice-valensole` km 41,4 | 24 m | 12 m |
+| `1016_6292` | 1016063, 6292125, `nice-valensole` km 41,5 | 21 m | 11,5 m |
+| `1010_6290` | 1010752, 6290967, `nice-valensole` km 47,5 | 14 m | 4,5 m |
+| `958_6310` | 958964, 6310621, `nice-valensole` km 139,8 | 21 m | 11,5 m |
+| `937_6230` | 937189, 6230415, `toulon-valensole` km 2,1 | 17 m | 7 m |
+| `945_6238` | 945622, 6238577, `toulon-valensole` km 15,7 | 15,5 m | 5,5 m |
+| `945_6239` | 945848, 6239571, `toulon-valensole` km 16,8 | 14,5 m | 4,5 m |
+| `948_6260` | 948052, 6260916, un château, `toulon-valensole` km 49,1 | 24,5 m | 12,5 m |
+| `948_6260` | 948073, 6260914, une chapelle, `toulon-valensole` km 49,1 | 26 m | 15,5 m |
+| `893_6245` | 893197, 6245623, `marseille-manosque` km 1,2 | 22 m | 6,5 m |
+| `892_6245` | 892554, 6245612, la terrasse au pied de Notre-Dame de la Garde, `marseille-manosque` km 1,2 | 23 m | 9 m |
+| `892_6245` | 892370, 6245631, `marseille-manosque` km 1,3 | 16 m | 5,5 m |
+| `892_6245` | 892308, 6245942, `marseille-manosque` km 1,6 | 14,5 m | 5 m |
+| `891_6246` | 891813, 6246407, un fort en étoile, `marseille-manosque` km 2,2 | 25 m | 8,5 m |
+| `892_6247` | 892529, 6247700, `marseille-manosque` km 3,4 | 32 m | 20 m |
+| `891_6250` | 891415, 6250475, `marseille-manosque` km 6,3 | 22 m | 6,5 m |
+| `891_6250` | 891394, 6250502, `marseille-manosque` km 6,3 | 21 m | 7,5 m |
+| `890_6252` | 890933, 6252540, `marseille-manosque` km 8,3 | 27 m | 3,5 m |
+| `902_6271` | 902006, 6271013, un bâtiment d’activité, `marseille-manosque` km 53,1 | 12,5 m | 4 m |
