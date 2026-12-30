@@ -30,7 +30,14 @@ Les deux bouts sont les nœuds `nantes` et `angers` de `noeuds.json`.
 
 ## Corrections
 
-Aucun carreau n'a été retouché à la main. La fabrique n'a annoncé aucun mètre de la ligne sans hauteur connue.
+Une, à la main, le 2026-12-30 : pour un point partagé par deux carreaux, le service de l'IGN a donné deux altitudes. Le carreau du sud prend celle de son voisin, pour que les bords
+se joignent, comme dans `referentiel/SOURCES.md`.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `369_6692` | bord nord, 520 m à l'est du coin | 4,2 m | 4,5 m |
+
+La fabrique n'a annoncé aucun mètre de la ligne sans hauteur connue.
 
 ## Ce que ces sources font de faux
 

@@ -59,7 +59,8 @@ Le vol va de 5 m (km 3,7, sur la Loire) à 118 m (km 57,8, sur le plateau des Ma
 | Poids | 32,0 Mo (31,1 de carreaux, 0,8 de lointain), soit 0,25 Mo par km |
 | Carreau le plus lourd | `432_6713`, à Angers : 287 Ko |
 
-LiDAR HD : quelques trous, comblés par le MNS corrélé dans 36 carreaux. Le détail est dans `referentiel/lignes/nantes-angers/sources.md`.
+LiDAR HD : quelques trous, comblés par le MNS corrélé dans 36 carreaux. Un point du relief est corrigé à la main au bord du
+carreau `369_6692`, de 4,2 à 4,5 m, pour joindre son voisin. Le détail est dans `referentiel/lignes/nantes-angers/sources.md`.
 
 ## Le budget du moteur
 
