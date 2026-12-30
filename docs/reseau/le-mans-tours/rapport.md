@@ -162,7 +162,7 @@ Six villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille de
 
 | Km | Village | Sorte | Maisons | Pièces | Autoroute ou route à deux chaussées la plus proche |
 |---|---|---|---|---|---|
-| 0 | Plantagenêt-de-Cire, au Mans | `stilts` | 7 | 286 | 39 m, en ville : le nœud est fixé |
+| 0 | Plantagenêt-de-Cire, au Mans | `air` | 3 | 164 | 32 m, en ville : le nœud est fixé |
 | 23,6 | Rhonne-au-Miel, à Teloché | `clearing` | 7 | 180 | aucune dans les carreaux voisins |
 | 44,9 | Chênes-au-Nectar, à Saint-Vincent-du-Lorouër | `canopy` | 7 | 263 | aucune |
 | 69,5 | Varennes-aux-Essaims, à Marçon | `barge` | 7 | 235 | 1,5 km |
@@ -172,19 +172,21 @@ Six villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille de
 
 Ces distances ne comptent que les routes des neuf carreaux autour du village.
 
-**Répartition** : quatre villages en bas, deux entre deux, aucun en l'air, cinq sortes différentes, la même deux fois au plus. Dans la fourchette des routes de 4 à 7 villages.
+**Répartition** : trois villages en bas, deux entre deux, un en l'air, cinq sortes différentes, la même deux fois au plus. Dans la fourchette des routes de 4 à 7 villages.
 
 `planchers.mjs`, un outil d'atelier hors du dépôt : « free » aux six lignes.
 
 **Ce qui n'a pas tenu, ou se paie :**
 
-- **Au Mans, trois choses**, que le nœud impose : le bord des carreaux est à 888 m pour 900 (« note, not refused ») ; une rue à deux chaussées passe à 39 m ; et 286 pièces, au-dessus des 280 souhaitées
-  mais sous la limite de 320. Une clairière en aurait 260, mais avec une passerelle de 20 m et une vue bornée, et le lieu est la rivière.
-- **Un écart à la proposition de l'outil**, à Saint-Paterne-Racan : `ledge` au lieu de `air`. La raison est dans la feuille de route. Ses maisons serrent un bâtiment et la vue ne fait pas le tour.
-- **Des maisons sont sous le tube** au Mans et à Semblançay, plus de 40 m plus bas. Rien ne se touche.
+- **Au Mans, deux choses**, que le nœud impose : le bord des carreaux est à 888 m pour 900 (« note, not refused ») ; une rue à deux chaussées passe à 32 m.
+- **Au Mans, le village est passé des pilotis à l'air.** Vu dans le jeu, un pont routier traversait le village : la tour et l'auberge d'un côté, cinq maisons de l'autre. Le nœud ne bouge pas. Une clairière en
+  ferait deux de suite avec Teloché, et en corniche une maison entre dans un obstacle. En l'air, le village passe au-dessus du pont et montre la ville ; il n'a que trois maisons. Revu dans le jeu.
+- **Deux écarts à la proposition de l'outil**, un de plus que le cahier ne le permet : `air` au Mans au lieu de `stilts`, et `ledge` à Saint-Paterne-Racan au lieu de `air`. Les raisons sont dans la feuille de route.
+  À Saint-Paterne-Racan, les maisons serrent un bâtiment et la vue ne fait pas le tour.
+- **Des maisons sont sous le tube** à Semblançay, plus de 40 m plus bas. Rien ne se touche.
 - Aucun `mast`, aucune sorte neuve proposée, aucun emblème.
 
-Les six vues de dessus (`--image`) ont été regardées : rien de mal posé. Aucun village n'a été vu dans le jeu.
+Les six vues de dessus (`--image`) ont été regardées. Les six villages et la gare d'arrivée ont aussi été vus dans le jeu, à la descente, à l'arrêt et de dehors.
 
 ## Ce qui se voit dans le jeu
 
@@ -237,7 +239,7 @@ nœuds n'ont pas changé, 10 et 1 degrés ; `node outils/check.mjs` est vert. Ci
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- L'arrivée elle-même, du km 119,7 au km 120,8, n'a pas été vue : la page de mesure ne va pas plus loin.
+- L'arrivée en vol, du km 119,7 au km 120,8, n'a pas été vue, sauf la gare : la page de mesure ne va pas plus loin.
 - La hauteur des câbles.
 - La marche en hauteur aux deux nœuds.
 - Les arbres dans l'eau n'ont pas été comptés sur toute la route. Le moteur les filtre ; ce qu'il en reste n'a été cherché que sur les images, et au km 119,6.
@@ -251,6 +253,6 @@ nœuds n'ont pas changé, 10 et 1 degrés ; `node outils/check.mjs` est vert. Ci
   auront apporté d'ici là) ; la ligne « `le-mans-tours/villages.json` et `sites.json` : villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` » ; au tableau des
   corrections du relief, la ligne de `sources.md`.
 - `referentiel/reseau.json` : Le Mans → Tours, à passer à l'état fait ; 120,8 km tracés pour 81,7 inscrits.
-- `caen-le-mans` : son dernier village ne doit pas être sur pilotis. `tours-bourges` : son premier ne doit être ni une clairière, ni une pente.
+- `caen-le-mans` : son dernier village ne doit pas être en l'air. `tours-bourges` : son premier ne doit être ni une clairière, ni une pente.
 - `docs/passation.md` : l'état de la route, les 145 appels aux km 36,48 et 56, les 46 m sous les cimes, le ciel à travers les bois lointains.
 - Les traductions : les noms des lieux et des villages, si le jeu les affiche.
