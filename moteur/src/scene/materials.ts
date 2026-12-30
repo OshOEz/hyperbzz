@@ -259,7 +259,7 @@ export function createMaterials(textured = false): Materials {
   const foam = smoothstep(0.6, 0.67, n.x.add(smoothstep(0.4, 0.02, flow.z).mul(0.3)).add(flow.w.mul(1.6)).sub(0.06)),
     deep = smoothstep(0.05, 0.8, flow.z), tint = (real ? real.bed(deep) : mix(color('#5fe0cc'), color('#1382b4'), deep)).mul(n.x.mul(0.7).add(0.65)).mul(real ? mix(vec3(1), vec3(0.25, 0.5, 1.2), U.night) : vec3(1)); // at night the bed is no longer green: deep water is as blue as what it mirrors (choix de l'agent)
   // Over a pale bed, clear water is the colour of its village: brighter along the lines where the ripples gather the light, a net drawn from the contours of their noise (caustics), and darker over the rocks of the bed.
-  const net = smoothstep(0.05, 0, n.x.sub(0.5).abs()).mul(0.55).add(0.75), rocky = smoothstep(0.42, 0.62, texture(noise, positionWorld.xz.div(21)).r).mul(0.5).oneMinus(), clear = smoothstep(0.97, 0.35, deep).mul(nearby()).mul(air.shoal.w);
+  const net = smoothstep(0.035, 0, n.x.sub(0.5).abs()).add(smoothstep(0.05, 0, texture(noise, positionWorld.xz.add(n.yz.mul(3)).div(4.3)).r.sub(0.5).abs())).mul(0.24).add(0.84), rocky = smoothstep(0.42, 0.62, texture(noise, positionWorld.xz.div(21)).r).mul(0.5).oneMinus(), clear = smoothstep(0.97, 0.35, deep).mul(nearby()).mul(air.shoal.w);
   const own = tint.mul(mix(vec3(1), air.water.xyz.mul(deep.oneMinus().mul(1.6).add(1)), nearby())), shoal = air.shoal.xyz.mul(net).mul(rocky).mul(mix(vec3(1), vec3(0.25, 0.5, 1.2), U.night));
   water.colorNode = cloudShadow(mix(mix(own, shoal, clear), color('#f4fffb'), real ? foam.mul(0.35) : foam).mul(U.light))
     .add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel))
@@ -345,8 +345,8 @@ export function createBuilt() {
       const soft = texture(noise, p.xz.div(26)).r, wander = texture(noise, p.xz.div(7)).r.mul(0.6).add(texture(noise, p.xz.div(1.9)).r.mul(0.4)), patina = texture(noise, vec2(p.x.add(p.z).div(31), p.y.div(17))).r;
       const bed = fract(p.y.div(1.9).add(soft.mul(2.4)).add(small.r.mul(0.18))), ledge = smoothstep(0, 0.16, bed).mul(smoothstep(1, 0.93, bed)).oneMinus().mul(by.y.oneMinus()).mul(smoothstep(0.4, 0.6, patina)); // the joint between two beds, open here and closed there
       const tone = smoothstep(0.2, 0.62, large.r.mul(0.6).add(small.r.mul(0.4)).add(patina.sub(0.5).mul(0.3))), cracks = large.a.mul(small.a.mul(0.3).add(0.7)).mul(ledge.mul(0.55).oneMinus());
-      const wet = uniform(new Color(tide?.foot ?? hollow)), washed = smoothstep(1, 0.25, p.y.sub(uniform(tide?.level ?? -1e6)).sub(patina.mul(1.1)).add(0.3)); // water level: the foot is nearly bare of light
-      const stone = mix(mix(dark, light, tone), wet.mul(tone.mul(0.7).add(0.45)), washed).mul(mix(vec3(1), vec3(0.66, 0.68, 0.7), smoothstep(0.42, 0.7, patina))).mul(cracks.mul(0.85).add(0.15)).mul(uv().y).toVar(), shown = smoothstep(-0.12, 0.12, wander.sub(0.2).sub(uv().x.mul(0.62)));
+      const wet = uniform(new Color(tide?.foot ?? hollow)), washed = smoothstep(1.3, 0.1, p.y.sub(uniform(tide?.level ?? -1e6)).sub(patina.mul(1.7)).add(0.65)); // water level: the foot is nearly bare of light
+      const stone = mix(mix(dark, light, tone), wet.mul(tone.mul(0.9).add(0.45)), washed).mul(mix(vec3(1), vec3(0.66, 0.68, 0.7), smoothstep(0.42, 0.7, patina))).mul(cracks.mul(0.85).add(0.15)).mul(uv().y).toVar(), shown = smoothstep(-0.12, 0.12, wander.sub(0.2).sub(uv().x.mul(0.62)));
       const slopes = (k: 0 | 1) => vec3(0, zy[k].b.sub(0.5), zy[k].g.sub(0.5)).mul(by.x).add(vec3(xz[k].g.sub(0.5), 0, xz[k].b.sub(0.5)).mul(by.y)).add(vec3(xy[k].g.sub(0.5), xy[k].b.sub(0.5), 0).mul(by.z));
       material.colorNode = mix((land as MeshLambertNodeMaterial).colorNode as Vec3, outdoors(stone, air.moon.pieces).mul(mix(vec3(1), air.rock, U.night)), shown);
       material.normalNode = transformNormalToView(normalize(mix(facet, smooth.sub(slopes(0).mul(4.5)).sub(slopes(1).mul(2.2)).add(vec3(0, ledge.mul(-0.5), 0)), shown)));

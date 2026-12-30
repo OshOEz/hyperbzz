@@ -136,15 +136,15 @@ export const STYLES: Record<string, Style> = {
   },
   calanque: {
     few: true,
-    palette: { earth: '#dcc6a4', track: '#cdb592', stone: ['#c4a57e', '#f7e2c4'], tile: '#d98a4e', shutter: '#1390dc', door: '#1390dc', planks: '#8a6240', rock: ['#a8917c', '#fbf4ea'], foot: '#5a4326', leaf: ['#566028', '#c0c66a'], grass: '#8f8652', verge: '#9d925c', sheer: 1.2 },
-    light: { earth: 0.9, glow: [0.17, 0.17, 0.26], moon: { pieces: [2.6, 3.2, 5], plants: [2, 2.6, 3.8], soil: [2.3, 2.2, 2.6] }, walls: 0.5, grey: 0.4, lamp: '#ffa23c', rock: [0.75, 0.85, 0.85], shoal: [0.01, 0.42, 0.55], woods: [0.85, 0.75, 0.6], water: [0.03, 0.75, 3, 0.5], reach: [400, 1000] },
+    palette: { earth: '#dcc6a4', track: '#cdb592', stone: ['#c4a57e', '#f7e2c4'], tile: '#d98a4e', shutter: '#1390dc', door: '#1390dc', planks: '#8a6240', rock: ['#a8917c', '#fbf4ea'], foot: '#85745a', leaf: ['#566028', '#c0c66a'], grass: '#8f8652', verge: '#9d925c', sheer: 1.5 },
+    light: { earth: 0.9, glow: [0.17, 0.17, 0.26], moon: { pieces: [2.6, 3.2, 5], plants: [2, 2.6, 3.8], soil: [2.3, 2.2, 2.6] }, walls: 0.5, grey: 0.4, lamp: '#ffb552', rock: [0.52, 0.66, 0.78], shoal: [0.01, 0.42, 0.55], woods: [0.85, 0.75, 0.6], water: [0.03, 0.75, 3, 0.5], reach: [400, 1000] },
     pieces: {
-      auberge: { file: 'village-calanque-auberge.glb', most: 8000, rubble: 0, tint: [1.32, 1.3, 1.3, 0.2], metal: [1.6, 1.8, 2, 0], lamps: [[-3.75, 1.7, 0.9, 2.6], [0, 1.7, 0.9, 2.6], [3.75, 1.7, 0.9, 2.6], [-1.85, 2.5, 3.85, 1.2], [1.85, 2.5, 3.85, 1.2], [-6, 2.6, 3.85, 1.2], [6, 2.6, 3.85, 1.2], [-6.7, 2.6, 1.2, 1.3]] },
-      tour: { file: 'village-calanque-tour.glb', most: 6000, rubble: 0, tint: [1.3, 1.27, 1.22, 0.1], lamps: [[0, 12, 1.3, 1.9], [1.3, 12, 0, 1.9], [0, 12, -1.3, 1.9], [-1.3, 12, 0, 1.9], [0, 10.4, 1.7, 1.9], [1.7, 10.4, 0, 1.9], [0, 2.3, 1.6, 1.8], [0, 7.5, 1.4, 1]] },
-      distillerie: { file: 'village-calanque-distillerie.glb', most: 5000, rubble: 0, tint: [1.3, 1.27, 1.2, 0.1], lamps: [[-6.4, 1.9, 0.45, 1.5], [-3.2, 1.9, 0.5, 1.7], [-1.2, 1.8, 0.6, 1.9], [1.9, 1.9, 0.5, 1.8], [3.6, 1.8, 2.6, 1.7], [5.4, 1.9, 5.05, 1.5], [2.2, 1.6, 2.6, 1.4], [-4, 1.4, 1.9, 1.4]] },
-      atelier: { file: 'village-calanque-atelier.glb', most: 3000, rubble: 0, tint: [1.15, 1.1, 1.02, 0.05], metal: [0.9, 1, 1.1, 0], lamps: [[-1.5, 2, 3.5, 1.6], [1.5, 2, 3.5, 1.6], [3.1, 2, 2.4, 1.6]] },
-      maisonCarree: { file: 'village-calanque-maison-carree.glb', most: 3000, rubble: 0, tint: [1.12, 1.55, 1.4, 0.08], metal: [1, 1.15, 1.2, 0], lamps: [[-1.2, 2.2, 2.7, 1.5], [1.2, 2.2, 2.7, 1.5], [3.1, 2, 0.4, 1.5], [3.1, 3.4, 0, 1.2]] },
-      maisonLongue: { file: 'village-calanque-maison-longue.glb', most: 3000, rubble: 0, tint: [1.12, 1.55, 1.4, 0.08], metal: [1, 1.15, 1.2, 0], lamps: [[-0.9, 2, 2.75, 1.5], [2.2, 2.4, 0.9, 1.5], [0.9, 2.6, 2.75, 1.2]] },
+      auberge: { file: 'village-calanque-auberge.glb', most: 8000, rubble: 0, tint: [1.4, 1.4, 1.48, 0.2], metal: [3, 3.4, 4.2, 0], lamps: [[-3.75, 1.7, 0.9, 2.6], [0, 1.7, 0.9, 2.6], [3.75, 1.7, 0.9, 2.6], [-1.85, 2.5, 3.85, 1.2], [1.85, 2.5, 3.85, 1.2], [-6, 2.6, 3.85, 1.2], [6, 2.6, 3.85, 1.2], [-6.7, 2.6, 1.2, 1.3]] },
+      tour: { file: 'village-calanque-tour.glb', most: 6000, rubble: 0, tint: [1.36, 1.36, 1.36, 0.1], lamps: [[0, 12, 1.3, 1.9], [1.3, 12, 0, 1.9], [0, 12, -1.3, 1.9], [-1.3, 12, 0, 1.9], [0, 10.4, 1.7, 1.9], [1.7, 10.4, 0, 1.9], [0, 2.3, 1.6, 1.8], [0, 7.5, 1.4, 1]] },
+      distillerie: { file: 'village-calanque-distillerie.glb', most: 5000, rubble: 0, tint: [1.58, 1.58, 1.55, 0.1], lamps: [[-6.4, 1.9, 0.45, 1.5], [-3.2, 1.9, 0.5, 1.7], [-1.2, 1.8, 0.6, 1.9], [1.9, 1.9, 0.5, 1.8], [3.6, 1.8, 2.6, 1.7], [5.4, 1.9, 5.05, 1.5], [2.2, 1.6, 2.6, 1.4], [-4, 1.4, 1.9, 1.4]] },
+      atelier: { file: 'village-calanque-atelier.glb', most: 3000, rubble: 0, tint: [1.6, 1.62, 1.42, 0.05], metal: [0.9, 1, 1.1, 0], lamps: [[-1.5, 2, 3.5, 1.6], [1.5, 2, 3.5, 1.6], [3.1, 2, 2.4, 1.6]] },
+      maisonCarree: { file: 'village-calanque-maison-carree.glb', most: 3000, rubble: 0, tint: [1.2, 1.36, 1.42, 0.2], metal: [1, 1.15, 1.2, 0], lamps: [[-1.2, 2.2, 2.7, 1.5], [1.2, 2.2, 2.7, 1.5], [3.1, 2, 0.4, 1.5], [3.1, 3.4, 0, 1.2]] },
+      maisonLongue: { file: 'village-calanque-maison-longue.glb', most: 3000, rubble: 0, tint: [1.2, 1.36, 1.42, 0.2], metal: [1, 1.15, 1.2, 0], lamps: [[-0.9, 2, 2.75, 1.5], [2.2, 2.4, 0.9, 1.5], [0.9, 2.6, 2.75, 1.2]] },
     },
   },
 };

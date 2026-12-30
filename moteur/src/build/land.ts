@@ -6,7 +6,7 @@ import { Ground, SIDE, area, clamp, clip, hash, lerp, nearest, signedArea, smoot
 import { FIR_WOOD } from './trees.ts';
 
 const SLOPE = 60; // metres around that land where the real relief comes back (choix de l'agent)
-const FINE = { reach: 46, soft: 8, grain: 0.5, most: 4, flat: 0.3, same: 0.02 }; // metres: how far from its middle the ground of a village is drawn finely, over how many it goes back to that of the tile, between two readings, the side of the largest square, how far a square may be from what it joins, and what nobody sees (choix de l'agent)
+const FINE = { reach: 46, soft: 8, grain: 0.5, most: 4, flat: 0.3, same: 0.02, paved: 0.06 }; // metres: how far from its middle the ground of a village is drawn finely, over how many it goes back to that of the tile, between two readings, the side of the largest square, how far a square may be from what it joins, what nobody sees, and what the flagstones still hide (choix de l'agent)
 const BLOCK = 20, UNDER = 0.5; // metres: the side of what goes down as one, that of a cell of the plainer relief (FAR_STEP), and how far under the fine ground it goes: nearer, the two would flicker from afar
 const CRAG = { wide: 1.8, grows: 0.45, crack: 0.45, deep: 0.8 }; // metres: how wide the blocks of a cliff are, and how much more for each metre they stand out; how wide a crack is, and how far back it goes for each of these metres (choix de l'agent)
 type Sides = ((p: P) => number)[];
@@ -76,6 +76,7 @@ function carved(decor: Decor, real: Grid, shape: Shape): Grid {
   /** Every point from one corner of a square to the other one. */
   const each = (i: number, j: number, size: number, use: (at: number, u: number, v: number) => void) => { for (let v = 0; v <= size; v++) for (let u = 0; u <= size; u++) use((j + v) * across + i + u, u / size, v / size); };
   const fixed = new Uint8Array(z.length).fill(1), moved = new Uint8Array(z.length); // the edge of the fine ground is that of the tile
+  const paved = decor.dressing.filter(({ kind }) => kind === 'flagstones').map(({ line = [] }) => line.map(spot => spotAt(decor, spot as Spot))), floor = z.map((_, at) => (paved.some(line => spans([line], [1, 0], y0 - Math.floor(at / across) * grain).some(([a, b]) => x0 + (at % across) * grain >= a && x0 + (at % across) * grain <= b)) ? 1 : 0));
   for (let at = 0; at < z.length; at++) {
     const x = x0 + (at % across) * grain, y = y0 - Math.floor(at / across) * grain, was = old.height(x, y), share = clamp((Math.min(reach - Math.hypot(x - decor.x, y - decor.y), Math.min(x - west, west + SIDE - x, y - south, north - y) - BLOCK) / soft), 0, 1);
     z[at] = share ? lerp(was, shape(x, y, base.height(x, y)), share) : was;
@@ -88,7 +89,7 @@ function carved(decor: Decor, real: Grid, shape: Shape): Grid {
   const joined: [i: number, j: number, size: number][] = [];
   const join = (i: number, j: number, size: number): void => {
     const on = facet(i, j, size); let whole = true;
-    if (size > 1) each(i, j, size, (at, u, v) => { if (Math.abs(z[at] - on(u, v)) > (fixed[at] ? same : flat)) whole = false; });
+    if (size > 1) each(i, j, size, (at, u, v) => { if (Math.abs(z[at] - on(u, v)) > (fixed[at] ? same : floor[at] ? Math.min(FINE.paved, flat) : flat)) whole = false; });
     if (whole) joined.push([i, j, size]); else for (const u of [0, size / 2]) for (const v of [0, size / 2]) join(i + u, j + v, size / 2);
   };
   for (const { i, j, own } of blocks) if (own) for (let v = 0; v < n; v += most / grain) for (let u = 0; u < n; u += most / grain) join(i * n + u, j * n + v, most / grain);
