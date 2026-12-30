@@ -12,7 +12,7 @@ import type { Weather } from '../../../commun/weather.ts';
 import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease } from '../build/ground.ts';
 import { ROWS, SPRIGS } from '../build/shapes.ts';
-import { LIGHT, type Lamp, type Light, type Rock, type Tint } from '../build/styles.ts';
+import { LIGHT, PLAIN, type Lamp, type Light, type Rock, type Tint } from '../build/styles.ts';
 import { SIZE, sprigTexture } from './foliage.ts';
 import { createSurfaces } from './surfaces.ts';
 
@@ -322,9 +322,9 @@ export function createBuilt() {
   return {
     /** Lights all that is drawn as this village wants it, and the land around `x` and `z` by `share`: two villages are never in one picture (REACH, build/decor.ts). */
     light,
-    /** `map` and `normalMap`: those of the model, whose `_ao` says how much of the sky each corner sees (baked ambient occlusion): it dims the day and the moon, never the lamps. `stone`: 1 for a building, 0 for what is all wood. `metal` and `ashlar`: see Model. Smooth normals, unlike the rest of the land. */
-    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], tint: Tint = [1, 1, 1, 0], stone = 1, metal = tint, ashlar = 0): MeshLambertNodeMaterial {
-      const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), own = texture(map).rgb, blue = smoothstep(0.82, 1.02, own.b.div(max(own.r, 0.001))), dyed = mix(uniform(new Vector4(...tint)), uniform(new Vector4(...metal)), blue), albedo = mix(own, vec3(dot(own, LUMINANCE)), dyed.w).mul(dyed.xyz); // uniforms: written in the shader, each tint would be one more to compile
+    /** `map` and `normalMap`: those of the model, whose `_ao` says how much of the sky each corner sees (baked ambient occlusion): it dims the day and the moon, never the lamps. `dye`: the tint of each piece, that pieces of one model may differ by it. `stone`: 1 for a building, 0 for what is all wood. `metal` and `ashlar`: see Model. Smooth normals, unlike the rest of the land. */
+    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], stone = 1, metal?: Tint, ashlar = 0): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), own = texture(map).rgb, blue = smoothstep(0.82, 1.02, own.b.div(max(own.r, 0.001))), dyed = mix(attribute<'vec4'>('dye', 'vec4'), uniform(new Vector4(...metal ?? PLAIN)), blue.mul(uniform(metal ? 1 : 0))), albedo = mix(own, vec3(dot(own, LUMINANCE)), dyed.w).mul(dyed.xyz); // uniforms: written in the shader, each tint would be one more to compile
       const seen = walled(albedo, uniform(stone), blue.oneMinus().mul(uniform(ashlar))).toVar(), open = attribute<'float'>('_ao', 'float');
       material.colorNode = outdoors(seen, air.moon.pieces).mul(open).mul(mix(float(1), mix(air.walls, float(1), max(normalWorldGeometry.y, 0)), U.night));
       material.emissiveNode = lit(seen, lamps, normalGeometry).add(bounced(seen.mul(open), normalGeometry));
