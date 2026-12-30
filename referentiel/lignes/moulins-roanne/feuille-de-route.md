@@ -109,4 +109,30 @@ de nom à une église, celui du tableau est fait avec le nom du village.
 
 ## Les villages d'abeilles
 
-Pas encore posés.
+Huit villages d'abeilles, puis l'arrivée. Ce sont des choix de l'agent, noms compris ; ceux de Moulins et de Roanne sont fixés pour tout le réseau. Leurs places sont dans `sites.json`.
+
+| Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Jacquemart-au-Nectar | Moulins | `stilts` | `barge`, `air` | Dans l'Allier, au pied du pont Régemortes : le départ. Pas de `canopy`, `bourges-moulins` finit par là |
+| 16 | Barreaux-de-Cire | Neuilly-le-Réal | `clearing` | `canopy`, `air` | Dans un pré, 100 m avant l'étang des Barreaux, qui lui donne son nom |
+| 31,7 | Deux-Châteaux-au-Miel | Saint-Pourçain-sur-Besbre | `air` | `clearing`, `roofs`, `canopy` | Suspendu au-dessus du village, entre le château de Beauvoir, 900 m plus tôt, et celui de Thoury, 600 m plus loin ; le sol tombe de 23 m vers la Besbre |
+| 47,1 | Canal-des-Butineuses | Diou | `ledge` | `clearing`, `air` | Sur le talus du canal latéral, la Loire de l'autre côté |
+| 62,6 | Vouzance-au-Nectar | Molinet | `canopy` | `clearing`, `air` | Dans une haie de grands arbres, 100 m avant le pont-canal qui passe la Vouzance |
+| 79,8 | Chevet-de-Cire | Paray-le-Monial | `stilts` | `clearing`, `air` | Dans la Bourbince, 100 m après la basilique, posée sur la rive gauche du vol ; le nom vient de son chevet |
+| 96,6 | Huit-Pans-de-Miel | Anzy-le-Duc | `clearing` | `air` | Dans le pré sous l'église, 100 m avant elle, avec l'Arconce en bas ; le nom vient de son clocher à huit pans |
+| 116,1 | Sornin-au-Pollen | Pouilly-sous-Charlieu | `canopy` | `clearing`, `air` | Dans les arbres de la rive de la Loire, 350 m avant l'embouchure du Sornin |
+| 132,1 | Port-Nectar | Roanne | arrivée | | Le pont du Coteau ; premier village de `roanne-lyon`, qui est `air` |
+
+Les écarts entre deux villages : 16 ; 15,7 ; 15,4 ; 15,5 ; 17,3 ; 16,8 ; 19,5 ; 15,9 km.
+
+| | Obtenu | Fourchette, pour 8 villages et plus |
+|---|---|---|
+| En bas (`stilts` et `clearing`, deux fois chacun) | 4 villages, 50 % | 35 à 50 % |
+| Entre deux (`canopy` deux fois, `ledge`) | 3 villages, 38 % | 35 à 55 % |
+| En l'air | 1 village, 13 % | 5 à 15 % |
+| Une même sorte | deux fois au plus, 25 % | 30 % au plus |
+| Sortes différentes | 5 | cinq au moins |
+
+**Une sorte s'écarte de ce que l'outil propose, à Moulins** : il propose `barge`. Vue dans le moteur, l'arrière de la barge entre dans le tablier du pont Régemortes. Sur pilotis, au même endroit, le village en est dégagé.
+
+Pas de village à Digoin ni à Semur : le pont-canal de Digoin est à 12,8 km de la basilique de Paray, et Semur est à 6,8 km d'Anzy, pour un écart de 15 km au moins. On a gardé Paray, et Anzy, où l'on se pose plus près de l'église.
