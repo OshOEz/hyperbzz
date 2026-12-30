@@ -35,8 +35,8 @@ for (const decor of DECORS) {
 
   test(`${decor.style}: its buildings stand in their circle or on its own land, as what dresses it, on one tile and in nobody's field, tree or house`, () => {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
-    const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
-    for (const [name, { position: p, uv }] of Object.entries(meshes)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
+    const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = [], near = decor.dressing.filter(({ kind }) => kind !== 'firs'), laid = near.length < decor.dressing.length ? dress({ ...decor, dressing: near }, ground, pieces).meshes : meshes; // the firs of a far slope stand in the real woods, beyond its land; one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
+    for (const [name, { position: p, uv }] of Object.entries(laid)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
       assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
@@ -148,6 +148,7 @@ for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of
   { title: 'L’Écluse du Beffroi', style: 'beffroi', sheet: '10-beffroi', place: [0.3, 45.4, 11.4, 0.4, 12.2], most: [8, 24] },
   { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { auberge: 0, tour: 1, hangar: 2, 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
   { title: 'La Boucle des Tuiles', style: 'doubs', sheet: '09-doubs', place: [3.6, 57.8, 15.8, 3.6, 16.9, 41.8], of: { auberge: 0, tour: 1, pont: 2, 'maison-devant': 4, 'hameau-milieu': 5, 'hameau-droite': 6, 'hameau-bas': 7 }, most: [20, 48] }, // its right house is behind a tree, and its bridge stands higher than measured, over a higher brook
+  { title: 'Les Caves du Grès Rose', style: 'vosges', sheet: '14-vosges', place: [0.4, 53.7, 13.8, 0.4, 8, 41.8], of: { auberge: 0, manoir: 1, 'maison-haute': 2, 'maison-droite': 3, 'maison-gauche': 4, 'maison-fond': 5, tour: 6, 'cave-1': 7, 'cave-2': 8, 'cave-3': 9, 'cave-4': 10, 'cave-5': 11 }, most: [9, 24] }, // its left house stands aside of the one of the picture, on purpose
 ] as { title: string; style: string; sheet: string; place: number[]; of?: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
   const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points: Mark[] }[] };
@@ -168,6 +169,13 @@ test('the quays of L’Écluse du Beffroi stand whole over their canals: water o
   const { position: p, uv } = dress(decor, ground, placed(decor, ground, name => modelOf(STYLES.beffroi.pieces[name].file))).meshes.earth!;
   for (const spot of [[-8, 1], [-4, 4], [3, -12], [10.5, 16.5]] as Spot[]) { const [x, z] = localAt(decor, ground, spot); assert.ok(Array.from({ length: p.length / 3 }, (_, i) => i).some(i => Math.hypot(p[3 * i] - x, p[3 * i + 2] - z) < 0.6 && Math.abs(p[3 * i + 1] - z0 - 0.12) < 0.05 && uv![2 * i] === 1), `a hole at ${spot}`); }
   for (const spot of [[-9, 12], [2, 30], [14, -3], [22, -15], [17.6, 14.5]] as Spot[]) assert.ok(ground.height(...localAt(decor, ground, spot)) < z0 - 2, `no water at ${spot}`);
+});
+
+test('the stairs of Les Caves du Grès Rose climb from the foot of their line to its head, and its walls and rows stand on the ground', () => {
+  const decor = DECORS.find(({ style }) => style === 'vosges')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), pieces = placed(decor, ground, name => modelOf(STYLES.vosges.pieces[name].file)), z = decor.land!.z;
+  const span = (kind: string) => decor.dressing.filter(item => item.kind === kind).map(item => { const { low } = dress({ ...decor, dressing: [item] }, ground, pieces).meshes, ys = Array.from({ length: low!.position.length / 3 }, (_, i) => low!.position[3 * i + 1] - z); return { item, least: ys.reduce((a, b) => Math.min(a, b)), most: ys.reduce((a, b) => Math.max(a, b)) }; });
+  for (const { item: { line = [] }, least, most } of span('steps')) { const ups = line.map(spot => spot[2]!); assert.ok(least > Math.min(...ups) - 1 && most < Math.max(...ups) + 1.2, `${JSON.stringify(line)}: from ${least} to ${most}`); }
+  for (const { item: { line = [], size = 0 }, least, most } of span('vinerow')) { const ups = line.map(([right, front]) => ground.height(...localAt(decor, ground, [right, front])) - z); assert.ok(least > Math.min(...ups) - 6 && most < Math.max(...ups) + size * 1.4 + 6, `${JSON.stringify(line)}: from ${least} to ${most}`); }
 });
 
 test('the bells of L’Écluse du Beffroi leave her a level floor to come down on, a metre around them and open to the sides', () => {
