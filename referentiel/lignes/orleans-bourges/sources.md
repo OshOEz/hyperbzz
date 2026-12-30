@@ -30,8 +30,15 @@ km 18,4. Aucun carreau ne reste sans arbre connu.
 
 ## Carreaux
 
-488 carreaux, dont 479 nouveaux et 9 déjà apportés par `bourges-moulins`, autour de Bourges. 100 carrés lointains, dont 22 nouveaux ; les 78 autres étaient déjà dans `dev`.
+488 carreaux, dont 479 nouveaux et 9 déjà apportés par `bourges-moulins`, autour de Bourges. 100 carrés lointains, dont 20 nouveaux ; les 80 autres étaient déjà dans `dev`.
 
 ## Corrections
 
-Aucune, à la main. La fabrique n'a annoncé aucun trou du relief.
+Une, à la main, le 2026-12-30 : pour un point partagé par deux carreaux, le service de l'IGN a donné deux altitudes. Un des deux carreaux prend celle de son voisin, pour que les bords se joignent,
+comme dans `referentiel/SOURCES.md`. Les deux carreaux sont nouveaux.
+
+| Carreau corrigé | Point | Avant | Après |
+|---|---|---|---|
+| `658_6737` | bord est, 850 m au sud du coin nord | 126,3 m | 126,4 m |
+
+La fabrique n'a annoncé aucun trou du relief.

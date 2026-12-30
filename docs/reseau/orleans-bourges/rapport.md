@@ -92,12 +92,12 @@ dans l'eau, aucun trou, aucun bâtiment flottant. Deux choses y ressemblent sans
 | Ligne | 1 515 points ; 135 passages de commune, 152 reliefs, 120 bâtiments, 86 eaux |
 | Emplacements d'objets | 448 (127 berges, 45 toits, 276 arbres) ; plus grand écart 2 983 m, à partir du km 23,5, sur la Loire |
 | Carreaux | 488, 26,6 Mo : 479 nouveaux, 9 partagés avec `bourges-moulins` |
-| Carrés lointains | 100, 1,0 Mo : 22 nouveaux, 78 partagés avec `dev` |
+| Carrés lointains | 100, 1,0 Mo : 20 nouveaux, 80 partagés avec `dev` |
 | Poids ajouté à `dev` | 25,3 Mo (25,1 de carreaux, 0,2 de lointain), soit **0,17 Mo par km** |
 | Carreau le plus lourd | `654_6664`, à Bourges : 265 Ko, déjà dans `dev` ; le plus lourd des nouveaux est `618_6756`, à Orléans : 214 Ko |
 | Durées | 2 min pour la ligne, 1 h 19 pour les carreaux, sans relance |
 
-LiDAR HD : des points comblés par le MNS corrélé dans deux carreaux, `628_6751` et `629_6752`, du km 16,7 au km 16,9 et du km 17,9 au km 18,4, sur la Loire. Aucun carreau sans arbre connu, aucune correction à la main.
+LiDAR HD : des points comblés par le MNS corrélé dans deux carreaux, `628_6751` et `629_6752`, du km 16,7 au km 16,9 et du km 17,9 au km 18,4, sur la Loire. Aucun carreau sans arbre connu. Un point du relief corrigé à la main, de 0,1 m, au bord du carreau `658_6737`, à 850 m de la ligne, pour joindre son voisin : le détail est dans `sources.md`.
 
 ## Le budget du moteur
 
@@ -193,7 +193,7 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 
 ## À reporter dans les fichiers communs
 
-- `referentiel/SOURCES.md` : le paragraphe `orleans-bourges/`, depuis `referentiel/lignes/orleans-bourges/sources.md` ; les totaux de `carreaux/` (+ 479) et de `lointain/` (+ 22).
+- `referentiel/SOURCES.md` : le paragraphe `orleans-bourges/`, depuis `referentiel/lignes/orleans-bourges/sources.md` ; les totaux de `carreaux/` (+ 479) et de `lointain/` (+ 20) ; au tableau des corrections du relief, la ligne de `sources.md`.
 - `referentiel/SOURCES.md`, pour `villages.json` et `sites.json` : « villages inventés pour Hyperbzz ; places calculées depuis les carreaux par `outils/villages.mjs` ».
 - `referentiel/reseau.json` : Orléans → Bourges, à passer à l’état fait ; 151,4 km tracés pour 103,5 inscrits.
 - `docs/passation.md` : l'état de la route.
