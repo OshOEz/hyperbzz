@@ -168,6 +168,7 @@ Les écarts entre deux villages : 23,8 ; 21,2 ; 20,6 ; 20 ; 23,9 ; 18,9 ; 17 ; 1
   et sa zone industrielle. Sainte-Croix-du-Mont, Verdelais et Malagar le remplacent.
 - **Le château de la Brède** : à 7,7 km du fleuve, au-delà de l'autoroute.
 - **Le château de Benauge** : à 5,2 km de Cadillac, dans l'Entre-deux-Mers.
+- **Clermont-Dessous**, village perché : à 2,2 km du km 171,2.
 - **Vianne** et ses remparts : à 3,9 km. Le musée de l'Abeille et Xaintrailles sont sur l'autre versant, il fallait choisir.
 - **Le canal par Damazan** : 8 km plus court, mais presque droit, et sans le confluent du Lot.
 - **La cathédrale Saint-André de Bordeaux et le centre d'Agen** : à 750 m et à 1,1 km de la ligne, vus de loin.

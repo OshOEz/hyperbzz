@@ -176,6 +176,9 @@ Aucune droite n'a eu besoin d'une ligne dans `ALLOWED`.
 
 - **L'`id` `bordeaux` et le nom « Cannelé-de-Cire »** : le fichier des nœuds n'a pas Bordeaux. Ils sont inventés ici, uniques aujourd'hui sur toutes les routes, et à y ajouter. Le cannelé
   est un gâteau, pas une marque ; la cire d'abeille dont on graisse ses moules est du savoir commun, pas vérifié.
+- **La Garonne n'est pas annoncée avant le km 23,3**, alors que la ligne la suit dès le km 0,5. `WIDTHS`, dans `fabrique/line.py`, ne lit que deux classes de largeur et ignore « Entre 50 et 250 m » et
+  « Entre 250 et 1250 m ». Trouvé par la relecture ; c'est la fabrique, pas la route.
+- **Le pont de Camélat, km 182** : le vol passe à 3,2 m au-dessus du tablier, la plus petite marge de la route. Rien n'est traversé.
 - **Les 23 premiers kilomètres** : près d'une heure à 25 km/h, presque toute sur le fleuve, dont deux longs plats à 5,5 m de l'eau et 11,8 km sans objet. Grand ou monotone, à juger en volant.
 - **Le km 98**, à trois appels de la limite : tout ajout au décor l'y fera passer. À remesurer si le moteur change.
 - **La longueur**, à 2,5 km de la limite : aucun autre lieu ne tient sans en abandonner un.
