@@ -30,6 +30,8 @@ export type Tile = {
   hedges: { height: number; trees: number; line: Point[] }[];
   roads: { kind: string; width: number; level: number; line: Point[] }[]; // level 1 and more: a bridge
   trees: { x: number; y: number; height: number }[];
+  /** Its lone trees are firs: a village says so, see `conifers` in decor.ts. */
+  firs?: true;
 };
 
 /** Name of a tile from its south-west corner, in kilometres. */

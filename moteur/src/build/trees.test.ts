@@ -14,13 +14,13 @@ import { canopy, realTrees, treeInstances, treeShapes, type Stand } from './tree
 const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300))), stand = (shape: Stand['shape'], x: number): Stand => ({ shape, x, z: -500.3, height: 9 });
 
 test('each tree says what the season does to it, the same near and far: 0 for an evergreen, a share between for what loses its leaves', () => {
-  for (const shape of ['conifer', 'broadleaf', 'fruit'] as const) for (const x of [410, 433.3, 471.7]) {
+  for (const shape of ['conifer', 'fir', 'broadleaf', 'fruit'] as const) for (const x of [410, 433.3, 471.7]) {
     const sheet = new Sheet('ground', 1000), [{ data }] = treeInstances(flat, [stand(shape, x)], () => 0.5);
     canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand(shape, x)], sheet, false);
     const far = new Set(sheet.meshes()[0].color.filter((_, i) => i % 4 === 3));
     assert.equal(far.size, 1);
     assert.ok(Math.abs([...far][0] / 255 - data[3]) < 1 / 255, `${shape}: ${data[3]} near, ${[...far][0] / 255} far`);
-    if (shape === 'conifer') assert.equal(data[3], 0); else assert.ok(data[3] > 0.1 && data[3] < 0.9, `${shape}: ${data[3]}`);
+    if (shape === 'conifer' || shape === 'fir') assert.equal(data[3], 0); else assert.ok(data[3] > 0.1 && data[3] < 0.9, `${shape}: ${data[3]}`);
   }
 });
 test('so do the closed woods and the hedges, seen from afar', () => {

@@ -4,7 +4,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 
 - **Ligne et lieu** : `grenoble-sisteron`, rive est du **lac du Sautet, (931 252 ; 6 416 386)**, façade 332°, regard 152°. Halte `sautet`, km 60,6, **qui ne bouge pas** ; ni ligne, ni raccord, ni `version` ne changent (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge et deux chalets refaits d'après la photo, tour et hangar d'après les pièces ; `village-alpes-{auberge,tour,hangar,chalet-bas,chalet-long}.glb`, vus sur leurs quatre côtés. **158 crédits dépensés**
-- **Reste à faire** : la pose (étape 5) d'après « Le relief » et « Les places » ; un genre `fir` à écrire ; trois lignes dans le trajet du quai à la tour (section « Le replat »). Aucune 3D ne manque
+- **Reste à faire** : la pose (étape 5) d'après « Le relief » et « Les places » ; un genre `fir` à écrire. Aucune 3D ne manque
 - **Dernière comparaison** : aucune
 
 ## Les pièces
@@ -323,18 +323,7 @@ ledge: { at: [1.9, 6.63, -0.55], way: 90 } // `tour`, dans build/styles.ts
 
 - **Dans le jeu** : (931 255,3 ; 6 416 370,2), plancher à 774,6 m, 1,3 m de libre au moins tout autour ; elle regarde le lac, cap 297°, et le village est derrière elle.
 - **Vérifié sur une copie du vol libre** (branche `feat/vol-libre-villages`), village posé à l'essai : `perch.test.ts` passe pour ce replat (sol plat, envol et retour sans rien toucher, vue dégagée).
-- **Du quai au replat** : les cinq façons de sortir et les quatre façons de rentrer passent, sans toit, ni mur, ni arbre, ni station, **avec trois lignes à ajouter**. Sans elles, elle traverse la rambarde : le dernier bout est tout droit. Le vol libre passe déjà au-dessus, les actes non. Ajouter un point au-dessus de la rambarde, 1,8 m devant elle et 1,3 m plus haut :
-
-```ts
-// moteur/src/acts/act.ts
-export const over = ({ place: [right, up, ahead], yaw }: Ledge): Place => [right - 1.8 * Math.sin(yaw), up + 1.3, ahead + 1.8 * Math.cos(yaw)];
-// exit.ts, toLedge : avant le dernier point, qui passe de there + 1.4 à there + 1.5
-{ ...lands, at: there + 0.8, place: over(ledge), yaw: turned(yaw, way), posture: 'hover', say: undefined }
-// join.ts, fromLedge : avant celui de stretches + 1
-{ ...stands, at: stretches + 0.5, place: over(ledge), posture: 'hover', say: undefined }
-```
-
-  Les cinq tours de Lyon–Valensole restent vertes avec ces lignes, et `ledge.test.ts` aussi.
+- **Du quai au replat** : les cinq façons de sortir et les quatre façons de rentrer passent, sans toit, ni mur, ni arbre, ni station, à la rambarde près : le vol libre règle ce point pour tous les villages.
 
 ## Le budget
 

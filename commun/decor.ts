@@ -26,7 +26,7 @@ export type Decor = {
    * With `levels`, `z` is only the 0 of all the heights, and `line` says what is emptied. Each level is laid over those before it, the last one wins: flat inside its `line`, or `size` metres wide along a `way` that climbs from point
    * to point. It joins what is already there over `fade` metres: 0.3 for a cliff, 2 for a bank, 25 for a hill. `water`: still, `up` metres over `z`, over a level that is its bed; `dry`: its islands; `shore`: where it is shallow, and clear over 7 metres from there. `woods`: how many trees, and how tall.
    * `thin`: the share of their trees that the real woods of its tile keep, all of them when left out: what a village costs beside a forest.
-   * `conifers`: all its woods are of conifers, and the real ones of its tile.
+   * `conifers`: all its woods are of firs, with the real ones of its tile and its lone trees.
    * `flat`: how many metres its fine ground may be off, 0.3 when left out: less where low steps stand on it.
    * `crowd`: how many real trees of one shape may stand together, within 600 m of it, before they are cut in four groups: the smaller, the fewer keep their near shape, for more draw calls. As everywhere when left out. `crowdWithin`: nearer than those 600 m, in metres, where the calls run short.
    * `drained`: the real streams and ponds go from inside `line` too. Left out: they stay. `cleared`: outlines without a hollow, however far, where the real woods alone go, so that what is behind them is seen, as a river from its hillside.

@@ -266,10 +266,11 @@ const KINDS: Record<string, Draw> = {
   ring({ spots = [] }, { low: solid }, { on, rnd, palette }) { for (const [right, front, size] of spots) for (let i = 0; i < 7; i++) { const a = (i + rnd() * 0.5) / 7 * 2 * Math.PI, wide = lerp(0.2, 0.34, rnd()); block(solid, on(right + Math.cos(a) * size, front + Math.sin(a) * size, -0.05), [wide * 1.3, wide * 0.8, wide], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, rough: 0.3, worn: true, foot: 0.55 }); } },
   /** A stone on its end, `size` metres high. */
   menhir({ spots = [] }, { solid }, { on, rnd, palette }) { for (const [right, front, size] of spots) block(solid, on(right, front, -0.1), [size * 0.32, size + 0.1, size * 0.24], stoneOf(rnd, palette), rnd, { yaw: rnd() * 7, roll: (rnd() - 0.5) * 0.12, rough: 0.35, foot: 0.65 }); },
-  /** Boulders of the rock of the village: one on each spot, as high as it says, and one after the other along the line, about `size` metres high. */
+  /** Boulders of the rock of the village: one on each spot, as high as it says, `size` times as wide when it is given, then deep in the ground, for a slope; and one after the other along the line, about `size` metres high. */
   rock(item, { soil, crowns }, place) {
     const { height, on, rnd } = place, { spots = [], line = [], size = 1 } = item;
-    const one = (at: Vector3, h: number, yaw: number) => { boulder(soil, at.clone().add(new Vector3(0, h * 0.4, 0)), new Vector3(h * lerp(0.6, 0.8, rnd()), h * 0.6, h * lerp(0.5, 0.65, rnd())), yaw, rnd); if (h > 2) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); };
+    const deep = spots.length > 0 && item.size !== undefined, wide = deep ? size : 1, foot = deep ? 0.1 : 0.4;
+    const one = (at: Vector3, h: number, yaw: number) => { boulder(soil, at.clone().add(new Vector3(0, h * foot, 0)), new Vector3(h * wide * lerp(0.6, 0.8, rnd()), h * (1 - foot), h * wide * lerp(0.5, 0.65, rnd())), yaw, rnd); if (h > 2) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); };
     for (const [right, front, h] of spots) one(on(right, front), h, rnd() * 7);
     if (line.length) walk(lineOf(item, place), () => size * lerp(0.75, 1.1, rnd()), (x, z, yaw) => one(new Vector3(x, height(x, z), z), size * lerp(0.7, 1.15, rnd()), yaw + (rnd() - 0.5) * 0.8));
   },

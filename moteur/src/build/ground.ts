@@ -531,7 +531,7 @@ export function localise({ ground, sources: _, ...tile }: Tile): Local {
   const point = ([x, y]: Point): Point => [x - ground.x, ground.y - y], ring = (r: Point[]) => r.map(point);
   const lines = <T extends { line: Point[] }>(list: T[]) => list.map(o => ({ ...o, line: ring(o.line) })), shapes = <T extends { rings: Point[][] }>(list: T[]) => list.map(o => ({ ...o, rings: o.rings.map(ring) }));
   return {
-    buildings: shapes(tile.buildings), streams: lines(tile.streams), basins: shapes(tile.basins).map(basin => (basin.shore ? { ...basin, shore: ring(basin.shore) } : basin)), crops: shapes(tile.crops), woods: shapes(tile.woods),
+    firs: tile.firs, buildings: shapes(tile.buildings), streams: lines(tile.streams), basins: shapes(tile.basins).map(basin => (basin.shore ? { ...basin, shore: ring(basin.shore) } : basin)), crops: shapes(tile.crops), woods: shapes(tile.woods),
     hedges: lines(tile.hedges), roads: lines(tile.roads), trees: tile.trees.map(({ x, y, height }) => ({ x: x - ground.x, z: ground.y - y, height })),
   };
 }
