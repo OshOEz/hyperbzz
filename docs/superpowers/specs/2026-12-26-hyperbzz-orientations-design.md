@@ -420,12 +420,16 @@ l'agent :
 | Quadtree, stitched edges | Le sol fin autour d'un village en 3D : des carrés de 0,5 à 4 m, coupés aux coins de leurs voisins pour qu'aucune fente ne se voie | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Distance field, chamfer transform | Le bord de la roche d'un village à étages : chaque sommet sait à combien de mètres est la falaise, et un bruit brouille la limite avec l'herbe | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Triplanar mapping à deux échelles, procedural Voronoi normal map | La roche de ces villages et ses rochers : blocs, fissures et trous calculés, lus de trois côtés, sans étirement | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Procedural Voronoi normal map posée le long d'un mur | Les moellons des grands murs de pierre sèche (`rubble`) : une image, la largeur des pierres portée par les sommets, au lieu d'un bloc par pierre | Adoptée le 2026-12-30, choix de l'agent ; non vérifiée sur téléphone |
 | Stratification | Des bancs horizontaux dans cette roche, un joint sombre tous les 1,9 m, qui ondule et s'interrompt | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Purkinje shift | La nuit, autour d'un village en 3D, les plantes et le sol perdent leur couleur avant leur lumière : la forêt devient bleu nuit | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Radial colour grading | Autour d'un village en 3D, les vrais arbres et l'herbe vont des couleurs de sa photo à celles du pays, de 150 à 520 m | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Procedural ashlar (running bond) | Les assises et les joints d'un mur de pierre de taille, dans le shader, filtrés avec `fwidth()` | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Light streaks (stretched mirror billboards) | La nuit, le reflet de chaque lampe sur un canal : une carte posée au point miroir, étirée vers l'œil et brisée par les rides | Adoptée le 2026-12-29 pour L'Écluse du Beffroi (choix de l'agent) ; non vérifiée sur téléphone |
 | Foliage cards, edge-on fade | Des rameaux dressés, découpés dans une image ; une carte vue par la tranche ne se dessine pas | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Light shaft billboard | Le faisceau du phare d'un village : une carte additive, éteinte de jour, qui pâlit vers son bout | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Per-vertex water depth | Le bord clair d'un lac de village : chaque sommet de l'eau porte sa distance à la rive ; la couleur du lit et la hauteur des vagues viennent du style | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Alpha-tested cone tiers | Les sapins des vrais bois, autour d'un village de montagne : des cônes fermés dont le bord est découpé par le bruit des feuilles | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
 l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières

@@ -10,6 +10,7 @@ import { DURANCE } from './durance.fake.ts';
 import { Cover, EVEN, Ground, SIDE, Sheet, area, pen, soil, spans, strip, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
+import { FIR_WOOD } from './trees.ts';
 
 const sizeOf = ([outer, ...holes]: Point[][]) => area(outer) - holes.reduce((sum, hole) => sum + area(hole), 0);
 const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring => ring.map(([x, y]) => new Vector2(x, y))), all = [outer, ...holes].flat(); return ShapeUtils.triangulateShape(outer, holes).reduce((sum, [a, b, c]) => sum + Math.abs((all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[c].x - all[a].x) * (all[b].y - all[a].y)) / 2, 0); };
@@ -140,6 +141,8 @@ test('a flight climbs step by step from its foot to its head, a boulder is as hi
   assert.ok(light(lit.low!) > 0 && light(dark.low!) === 0);
   const alone = of({ kind: 'rock', spots: [[0, 0, 3]] }), beside = of({ kind: 'rock', spots: [[0, 0, 3]] }, { kind: 'lantern', spots: [[2.6, 0, 1]] });
   near(Math.max(...ups(alone.soil!.position)), 103, 0.35); assert.ok(alone.soil!.uv!.every((v, i) => i % 2 || v === -1));
+  const sunk = of({ kind: 'rock', size: 1.5, spots: [[0, 0, 3]] }), wide = (p: Float32Array) => { const xs = [...p].filter((_, i) => i % 3 === 0); return Math.max(...xs) - Math.min(...xs); }; // with a `size`: wider, as high, and deep enough for a slope
+  near(Math.max(...ups(sunk.soil!.position)), 103, 0.45); assert.ok(Math.min(...ups(sunk.soil!.position)) < 99); assert.ok(wide(sunk.soil!.position) > 1.3 * wide(alone.soil!.position));
   assert.ok(light(beside.soil!) > 0 && light(alone.soil!) === 0);
 });
 test('water lies flat over its bed, around its islands, cut at the edge of each tile, and none of the real one goes', () => {
@@ -174,6 +177,17 @@ test('woods are planted where the picture shows them, shared between the tiles, 
   assert.equal(mine.reduce((sum, { woods }) => sum + woods[0].trees, 0), 300);
   assert.deepEqual(mine.map(({ trees }) => trees.length), [1, 1]);
   assert.ok(buildTile(mine[0], 0).instances.length > 0);
+});
+test('`conifers`: the woods of a village and the real ones of its tile are of firs, as many and at the same place', () => {
+  const rings = [[[500_700, 6_500_700], [500_900, 6_500_700], [500_900, 6_500_900], [500_700, 6_500_900]] as Point[]], tile = { ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 100, rings }] }, land = { woods: [{ line: box(0, 0, 40, 40), height: 9, trees: 20 }] };
+  const [leafy, firs] = [land, { ...land, conifers: true as const }].map(more => landed(tile, [village(more)]).woods);
+  assert.deepEqual(firs, leafy.map(wood => ({ ...wood, kind: FIR_WOOD }))); assert.equal(firs.length, 2);
+});
+test('along its `shore` the water of a village is shallow, deep 7 metres further, and it covers as much', () => {
+  const line = box(0, 0, 40, 30), shapeOf = (shore?: Spot[]) => { const { position: p, flow } = buildTile({ ...landed(plain(), [village({ levels: [{ up: -2, line, fade: 1 }], water: [{ up: -1, line, shore }] })]) }, 0).meshes.find(({ layer }) => layer === 'water')!; let size = 0; for (let i = 0; i < p.length; i += 9) size += Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 6] - p[i]) * (p[i + 5] - p[i + 2])) / 2; return { size, deep: Array.from({ length: p.length / 3 }, (_, i) => flow![4 * i + 2]) }; };
+  const plainly = shapeOf(), clear = shapeOf([[-20, 15], [20, 15]]);
+  near(clear.size, plainly.size, 1); assert.ok(plainly.deep.every(d => d === 1));
+  near(Math.min(...clear.deep), 0.3, 0.01); near(Math.max(...clear.deep), 1, 1e-6);
 });
 test('a wood cut by the outline keeps as many trees to the hectare', () => {
   const rings = [[[500_400, 6_500_300], [500_800, 6_500_300], [500_800, 6_500_700], [500_400, 6_500_700]] as Point[]], { woods } = landed({ ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 1600, rings }] }, [village({})]);

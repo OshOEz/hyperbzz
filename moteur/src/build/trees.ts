@@ -7,21 +7,23 @@ import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
 type Tree = Exclude<Shape, 'row' | 'shade'>;
 const COLOURS: Record<Tree, [low: string, high: string]> = {
-  broadleaf: ['#2f6a35', '#8fc04c'], broadleafWide: ['#28603a', '#7fb552'], fruit: ['#5f8450', '#b3c67a'], conifer: ['#1f4f3a', '#5a9150'], shrub: ['#35682f', '#7fae4c'],
+  broadleaf: ['#2f6a35', '#8fc04c'], broadleafWide: ['#28603a', '#7fb552'], fruit: ['#5f8450', '#b3c67a'], conifer: ['#1f4f3a', '#5a9150'], fir: ['#1c3f2e', '#64904a'], shrub: ['#35682f', '#7fae4c'],
 };
 /**
  * What the season does to a plant, one number that goes with its colour, near and far: 0 for an evergreen, which never changes; from 0.2 to 0.8
  * for what turns, from yellow to russet by `luck`, then loses its leaves; 1 for all the rest, where only the grass pales.
  */
-const habitOf = (shape: Tree, luck: number) => (shape === 'conifer' ? 0 : lerp(0.2, 0.8, luck));
+const habitOf = (shape: Tree, luck: number) => (shape === 'conifer' || shape === 'fir' ? 0 : lerp(0.2, 0.8, luck));
 const luckAt = (x: number, z: number) => hash(Math.round(x * 4), Math.round(z * 4)); // the same for a tree and for the facets that stand for it far away
 
 type Wood = { floor: string; mix: Tree[] };
-const LEAFY: Tree[] = ['broadleaf'];
+const LEAFY: Tree[] = ['broadleaf'], FIRS: Tree[] = ['fir'];
+export const FIR_WOOD = 'Sapinière'; // not of BD TOPO: a village with `conifers` gives it to the woods around
 const WOODS: Record<string, Wood> = { // by the nature BD TOPO gives
   'Verger': { floor: '#c2b06c', mix: ['fruit'] },
   'Forêt fermée mixte': { floor: '#5f8240', mix: ['broadleaf', 'conifer'] },
   'Forêt fermée de conifères': { floor: '#5f8240', mix: ['conifer'] },
+  [FIR_WOOD]: { floor: '#5f8240', mix: FIRS },
   'Lande ligneuse': { floor: '#8f9c4e', mix: LEAFY },
   'Forêt ouverte': { floor: '#7f9a4c', mix: LEAFY },
 };
@@ -98,6 +100,18 @@ const farTree = (tree: Tree, y: number, r: number, squash: Triple, seed: number)
   paint(blob(r, 0, 0.12, seed, [0, y, 0], squash), shaded(COLOURS[tree], y - r * 0.8, y + r * 0.8), 0.1, seed),
 ]);
 
+/** Firs: closed cones one above the other, each cut as a ball of leaves is, so that the edge of its boughs is ragged. */
+const firTree = (tiers: number, sides: number) => merge([paint(spike(0.3), bark, 0.12, 1), paint(merge(Array.from({ length: tiers }, (_, i) => {
+  const t = tiers > 1 ? i / (tiers - 1) : 0, foot = lerp(0.08, tiers > 2 ? 0.72 : 0.4, t), r = lerp(0.29, tiers > 2 ? 0.1 : 0.19, t), // two cones alone overlap by a third: apart, the upper one would float over the lower one
+    tall = i === tiers - 1 ? 1 - foot : lerp(1.7, 1.45, t) * 0.6 / tiers, g = new ConeGeometry(1, 1, sides, 1).rotateY(i * 2.4), p = g.getAttribute('position'), crown = new Float32Array(p.count * 4);
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), z = p.getZ(k), out = Math.hypot(x, z) > 0.5, up = p.getY(k) > 0, far = out ? 1 + (hash(Math.round(x * 50) * 512 + i, Math.round(z * 50)) - 0.5) * 0.3 : 0;
+    p.setXYZ(k, x * r * far, foot + (up ? tall : out ? (far - 1) * -0.12 : tall * 0.3), z * r * far); // the longer a bough, the lower it hangs
+    crown.set(out ? [x * far, 0, z * far] : [0, up ? 0.8 : -0.8, 0], k * 4);
+  }
+  return g.setAttribute('crown', new BufferAttribute(crown, 4));
+})), shaded(COLOURS.fir, 0.1, 1.1), 0.12, 5)]);
+
 /** What casts the shadow of a tree (shadow proxy): a double pyramid of six sides over a trunk, fifteen triangles in the place of the twenty-three of its far shape. */
 const shade = () => merge([
   paint(new ConeGeometry(0.05, 1.12, 3, 1, true).translate(0, 0.06, 0), bark, 0, 1), // it starts under the ground, for a conifer, whose shade is raised
@@ -124,6 +138,7 @@ export function treeShapes(): Record<Tree, [BufferGeometry, BufferGeometry]> & R
       fractalTree({ depth: 1, kids: 4, spread: 1, length: 0.55, leaf: 0.22, squash: [1.3, 0.6, 1.3], colours: COLOURS.conifer, crown: { r: 0.3, y: 0.98 }, seed: 13 }),
       farTree('conifer', 0.74, 0.36, [1.15, 0.7, 1.15], 13),
     ],
+    fir: [firTree(6, 7), firTree(2, 5)],
     shrub: [shrub(), shrub()],
     shade: [shade()],
   };
@@ -156,8 +171,8 @@ export const realTrees = (local: Pick<Local, 'trees' | 'basins' | 'roads'>, hold
 
 /** Single trees, and trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. The `unreal` ones too, as a wood of the BD TOPO goes over its river: nobody shows them, but they take their random numbers, or a village 400 m away would get other crowns, and other places for its homes. */
 export function stands(local: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
-  const { trees, woods, hedges } = local, holds = footing(local), real = realTrees(local, holds), out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
-  trees.forEach((tree, i) => out.push({ shape: pick(LEAFY), ...tree, unreal: !real[i] })); // the species is unknown
+  const { trees, woods, hedges } = local, lone = local.firs ? FIRS : LEAFY, holds = footing(local), real = realTrees(local, holds), out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
+  trees.forEach((tree, i) => out.push({ shape: pick(lone), ...tree, unreal: !real[i] })); // the species is unknown
   for (const { kind, rings, height, trees: count } of woods) {
     if (!count) continue;
     const { mix } = woodOf(kind), list = isClosed(rings, count) ? closed : out, pitch = Math.sqrt((area(rings[0]) - rings.slice(1).reduce((sum, r) => sum + area(r), 0)) / count);
@@ -171,7 +186,7 @@ export function stands(local: Local, busy: Cover, rnd: () => number): { trees: S
   for (const { line, height, trees: count } of hedges) { // a continuous foot of shrubs, and the counted trees at even steps
     const free = ([x, z]: number[]) => !busy.at(x, z);
     for (const [x, z] of along(line, 2.4).filter(free)) out.push({ shape: 'shrub', x, z, height: clamp(height * 0.35, 1.6, 3.4) * lerp(0.8, 1.2, rnd()), unreal: !holds(x, z) });
-    if (count) for (const [x, z] of along(line, lengthOf(line) / count).filter(free)) out.push({ shape: pick(LEAFY), x, z, height: height * lerp(0.8, 1.15, rnd()), unreal: !holds(x, z) });
+    if (count) for (const [x, z] of along(line, lengthOf(line) / count).filter(free)) out.push({ shape: pick(lone), x, z, height: height * lerp(0.8, 1.15, rnd()), unreal: !holds(x, z) });
   }
   return { trees: out, closed };
 }
@@ -210,7 +225,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
   }));
 }
 
-const CONIFER = [0.9, 0.33]; // of the shade of a broad-leaved tree as tall: how wide that of a conifer is, and how far up it starts
+const RAISED: Partial<Record<Tree, readonly [width: number, low: number]>> = { conifer: [0.9, 0.33], fir: [0.55, 0] }; // of the shade of a broad-leaved tree as tall: how wide that of a conifer is, and how far up it starts
 const CROWD = 300; // trees: a cell of shades with more is cut in four (choix de l'agent)
 /** Adds what casts the shadows of the trees: every kind of tree together, in cells twice as wide, for a third of the draw calls of the shadow map. */
 function withShades(trees: InstanceData[]): InstanceData[] {
@@ -225,7 +240,7 @@ function withShades(trees: InstanceData[]): InstanceData[] {
     let tallest = 0;
     from.forEach(([tree, k], i) => {
       matrices.set(tree.matrices.subarray(k * 16, k * 16 + 16), i * 16); data.set(tree.data.subarray(k * 4, k * 4 + 4), i * 4);
-      if (tree.shape === 'conifer') { const [width, low] = CONIFER; for (const n of [0, 2, 8, 10]) matrices[i * 16 + n] *= width; matrices[i * 16 + 5] *= 1 - low; matrices[i * 16 + 13] += low * tree.data[k * 4]; } // a narrower crown, higher up
+      const raised = RAISED[tree.shape as Tree]; if (raised) { const [width, low] = raised; for (const n of [0, 2, 8, 10]) matrices[i * 16 + n] *= width; matrices[i * 16 + 5] *= 1 - low; matrices[i * 16 + 13] += low * tree.data[k * 4]; } // a narrower crown, higher up
       tallest = Math.max(tallest, tree.data[k * 4]); cell.top = Math.max(cell.top, tree.cell.top);
     });
     return { shape: 'shade' as const, cell, ...boundsOf(matrices, tallest), matrices, data };

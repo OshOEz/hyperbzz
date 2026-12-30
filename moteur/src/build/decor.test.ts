@@ -13,6 +13,7 @@ import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
+import { RUBBLE } from './shapes.ts';
 import { STYLES, sharing, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
@@ -132,18 +133,24 @@ test('a wall of cut stone climbs with its line: its foot and its coping keep to 
   assert.ok(uv!.every((v, i) => i % 2 || v >= 1));
 });
 
-for (const [name, style, file, [right, front, up, look, down]] of [['Le Seuil des Blés', 'tuffeau', '08-tuffeau', [2, 45.8, 12, 2.5, 11.8]], ['L’Écluse du Beffroi', 'beffroi', '10-beffroi', [0.3, 45.4, 11.4, 0.4, 12.2]]] as [string, string, string, number[]][]) test(`${name} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
+// `place`: the one of the page of the villages, as docs/villages/ says it. `of`: which piece each building of the sheet is; without it, the first of each model, which is the nearest.
+for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of, most } of [
+  { title: 'Le Seuil des Blés', style: 'tuffeau', sheet: '08-tuffeau', place: [2, 45.8, 12, 2.5, 11.8], most: [8, 24] },
+  { title: 'L’Écluse du Beffroi', style: 'beffroi', sheet: '10-beffroi', place: [0.3, 45.4, 11.4, 0.4, 12.2], most: [8, 24] },
+  { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { auberge: 0, tour: 1, hangar: 2, 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
+] as { title: string; style: string; sheet: string; place: number[]; of?: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
   type Mark = { at: [number, number, number]; px: [number, number] };
-  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${file}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points: Mark[] }[] };
+  const { buildings } = JSON.parse(readFileSync(new URL(`../../../docs/villages/releves/${sheet}.json`, import.meta.url), 'utf8')) as { buildings: { name: string; model: string; points: Mark[] }[] };
   const decor = DECORS.find(one => one.style === style)!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
   const pieces = placed(decor, ground, name => modelOf(STYLES[style].pieces[name].file)), camera = new PerspectiveCamera(), [x, z] = localAt(decor, ground, [right, front]), [a, b] = localAt(decor, ground, [0, 0]);
-  frame(camera, 1536, 864); // `--place=`, as pages/village.ts reads it
-  camera.position.set(x, decor.land!.z + up, z); camera.rotation.set(-down * Math.PI / 180, Math.atan2(x - a, z - b) - look * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
-  const off = buildings.filter(({ model }, i) => buildings.findIndex(one => one.model === model) === i && model !== 'village-beffroi-maison-longue').flatMap(({ name, model, points }) => { // the first of each model is the nearest; that long house has its foot hidden
-    const piece = pieces.find(one => STYLES[style].pieces[one.name].file === `${model}.glb`)!;
+  frame(camera, 1536, 864); if (fov) camera.fov = fov; camera.updateProjectionMatrix();
+  camera.position.set(x, decor.land!.z + up, z); camera.rotation.set(-down * Math.PI / 180, Math.atan2(x - a, z - b) - turn * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld();
+  // The long house of the Beffroi has its foot hidden.
+  const off = buildings.filter(({ model }, i) => of || (buildings.findIndex(one => one.model === model) === i && model !== 'village-beffroi-maison-longue')).flatMap(({ name, model, points }) => {
+    const piece = of ? pieces[of[name]] : pieces.find(one => STYLES[style].pieces[one.name].file === `${model}.glb`)!;
     return points.map(({ at, px: [u, v] }) => { const seen = new Vector3(...at).multiply(new Vector3(...piece.sides)).applyAxisAngle(new Vector3(0, 1, 0), piece.yaw).add(new Vector3(piece.x, piece.y, piece.z)).project(camera); return { name, away: Math.hypot((seen.x + 1) * 768 - u, (1 - seen.y) * 432 - v) }; });
   }), mean = off.reduce((sum, { away }) => sum + away, 0) / off.length, worst = off.reduce((one, other) => (other.away > one.away ? other : one));
-  assert.ok(mean < 8 && worst.away < 24, `${mean} px off, and ${worst.away} for one of ${worst.name}`);
+  assert.ok(mean < most[0] && worst.away < most[1], `${mean} px off, and ${worst.away} for one of ${worst.name}: ${JSON.stringify(off)}`);
 });
 
 test('the quays of L’Écluse du Beffroi stand whole over their canals: water on three sides, no hole in the paving', () => {
@@ -159,6 +166,13 @@ test('the bells of L’Écluse du Beffroi leave her a level floor to come down o
     const ups = faces.flatMap(({ a, b, c }) => { const hit = new Ray(new Vector3(x, 30, z), new Vector3(0, -1, 0)).intersectTriangle(a, b, c, false, at); return hit ? [hit.y] : []; });
     assert.ok(ups.some(y => Math.abs(y - 13) < 0.15), `no floor at ${[x, z]}`); assert.ok(!ups.some(y => y > 13.2 && y < 15), `something stands at ${[x, z]}: ${ups}`);
   }
+});
+
+test('a great wall has the small stones of its style, drawn on faces that stand as high as it, and shaped ones along its top', () => {
+  const decor = DECORS.find(({ style }) => style === 'alpes')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const { position: p, uv } = dress({ ...decor, dressing: [{ kind: 'wall', size: 2.6, up: -3, line: [[-9.3, 16.9], [-3, 15.6], [1.1, 13]] }] }, ground, []).meshes.low!, drawn = Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => uv![2 * i + 1] >= 1), up = drawn.map(i => p[3 * i + 1] - decor.land!.z);
+  assert.ok(Math.abs(Math.min(...up) + 3) < 0.01 && Math.abs(Math.max(...up) + 0.4) < 0.01, `${Math.min(...up)} to ${Math.max(...up)} m`);
+  assert.ok(drawn.every(i => Math.abs(Math.floor(uv![2 * i + 1]) / RUBBLE - STYLES.alpes.palette.rubble!) < 0.03)); assert.ok(drawn.length < p.length / 3 && p.length / 9 < 700);
 });
 
 test('the steps before the gate of Le Seuil des Blés are not under the ground', () => {
