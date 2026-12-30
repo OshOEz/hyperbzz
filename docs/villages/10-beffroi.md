@@ -538,17 +538,18 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 | 2 | place nue, aucun treuil ni barque | pavés et bandes claires, quais de bois, treuil, barques, bollards, arbres, massifs ; halte au km 19,6 | — |
 | 3 à 5 | nuit éteinte, eau sans reflets, pavés trop lâches | lampes, vitres, longs reflets sur l'eau ; pavés serrés ; briques et ardoises aux teintes de la photo | 512 737 et 135 |
 | 6 et 7 | porche qui semble muré, quais bruns en trop gros blocs, eau qui perçait les terrasses, maison du fond aux murs nus | porche assombri dans sa texture ; quais en pierres de 0,4 m, grises à beiges ; canal en une seule nappe plate ; labours de gauche remplacés par des prés ; maison du fond sous tuiles | 441 548 et 144 |
-| 8 | la nuit, eau du premier plan vert foncé, comme de l'herbe ; reflets courts et jaunes | lit de l'eau tourné vers le bleu la nuit (`materials.ts`, toutes les eaux du jeu en mode Texture), reflets plus longs et orangés ; aucun triangle | les mêmes |
+| 8 | la nuit, eau du premier plan vert foncé, comme de l'herbe ; reflets courts et jaunes | lit de l'eau tourné vers le bleu la nuit (`materials.ts`, toutes les eaux du jeu en mode Texture), reflets plus longs et orangés ; aucun triangle | 444 966 et 139, après la fusion de la collection |
 
 ### Le budget
 
-Compté le 2026-12-29, à l'heure la plus lourde ; les limites sont 450 000 triangles et 150 appels de dessin.
+À l'heure la plus lourde ; les limites sont 450 000 triangles et 150 appels de dessin. Les quatre premières lignes sont comptées le 2026-12-30 avec la tenue la plus lourde de la collection (18 appels, 21 094 triangles) ; les autres le 2026-12-29, avec celle d'avant : ajouter 2 appels et 1 014 triangles.
 
 | Où | Triangles au plus | Appels au plus |
 |---|---|---|
-| Vol libre autour du village, 2 989 872 vues, tous les 10 m et 5°, à 3 et 8 m de haut | 441 548 | 144 |
-| Ligne, km 18,4 à 21 | 429 339 (km 19,605) | 150 (km 19,297) |
-| Ligne, km 19 à 20,2, vue tournée | 417 378 (km 19,5) | 149 (km 19,3) |
+| Vol libre autour du village, 2 989 872 vues, tous les 10 m et 5°, à 3 et 8 m de haut | 444 966 | 139 |
+| Ligne, km 18,4 à 21 | 409 644 (km 19,1) | 143 (km 19,66) |
+| Même endroit, vue tournée | 431 115 (km 19,1) | 143 (km 19,3) |
+| Assise à la halte, vue tournée, sortie et retour | 368 568 | 124 |
 | Ligne, km 0 à 1 ; vue tournée au km 0 | 382 996 ; 436 779 | 129 ; 135 |
 | Ligne, km 149 à 149,5 ; vue tournée | 389 136 ; 383 709 | 112 ; 121 |
 | Ligne, km 150,3 à 153 | 447 130 (km 152,55) | 119 |
@@ -562,7 +563,7 @@ Ce qui a été retiré ou allégé pour y arriver, choix de l'agent :
 - **les blocs en relief des quais** : des faces de pierre à deux triangles, 12 600 de moins ; de près, le bord du mur est droit ;
 - **l'eau drapée de la Deûle** : le même canal, au même contour et à la même hauteur, en une seule nappe plate entre le village et 330 m ; 15 000 de moins de derrière ;
 - **les ruisseaux et fossés** de cette zone, cachés depuis la photo (`drained`) ;
-- **les vrais bois** de la tuile du village, hors du cadre de la photo : 30 % d'arbres en moins (`thin` 0,7), en groupes plus petits à moins de 600 m (`crowd` 75) ;
+- **les vrais bois** de la tuile du village, hors du cadre de la photo : 30 % d'arbres en moins (`thin` 0,7), en groupes plus petits à moins de 300 m (`crowd` 110, `crowdWithin` 300) ;
 - **les routes, chemins et ruisseaux** de toute la carte : là où le sol est régulier, deux triangles d'un bout à l'autre au lieu d'un pavage ; jamais plus de 8 cm au-dessus du sol, jamais sous les champs.
 
 ### Le vrai paysage et ce qui est modelé

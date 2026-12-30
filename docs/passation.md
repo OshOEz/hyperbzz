@@ -716,6 +716,8 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **Les Trois Restanques sont posées à la halte de Gervans** ([fiche](villages/02-coteaux.md)), sur `feat/villages-3d-coteaux`, pas poussé : terrasses, vignes, verger et nuit au cadrage de la photo, avec le vrai Rhône. Écarts et budget dans la fiche.
 - **L'Écluse du Beffroi est posée à la halte de Don**, sur `lille-amiens` ([fiche](villages/10-beffroi.md)), sur `feat/villages-3d-beffroi`, pas poussé : place, écluse, quais, quatre bras d'eau et nuit au cadrage de la photo, avec le vrai canal de la Deûle. La
   halte passe du km 17,5 au km 19,6. Écarts et budget dans la fiche.
+  **Ne pas envoyer cette branche vers `dev` sans un recalage en base** : la ligne est en service, et `villageAt` compare les mètres exactement. Une abeille posée au mètre 17 500, ou en vol vers lui, se retrouverait sans auberge.
+  Un seul trajet passe par Don, celui de Lille (`lille`, version 2) : la halte y passe du mètre 17 500 au mètre 19 600, calculé par `journeyOf`. Sa longueur et ses autres haltes ne changent pas.
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
