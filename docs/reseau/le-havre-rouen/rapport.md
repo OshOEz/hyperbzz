@@ -86,6 +86,9 @@ Pour le reste, l'eau de la mer et de l'estuaire est bien là du km 0 au km 25, s
 
 - **Répartition** : trois villages en bas, deux entre deux, un en l'air ; six sortes, toutes différentes. Dans la fourchette, sans phrase d'écart. Ce sont les sortes que l'outil propose. Les écarts vont de 15,4 à 22,8 km.
 - **Les planchers** : `planchers.mjs` répond « free » pour les six, et chaque vue de dessus a été regardée.
+- **Vus dans le jeu**, à la descente, à l'arrêt et de dehors : les six villages et la gare d'arrivée, à Rouen.
+- **Au Havre, un défaut reste** : une allée de gravier passe sous la tour et sous une maison, et recouvre leurs planchers. C'est un nœud, sa place est fixe, et la seule autre sorte permise est l'air, déjà pris
+  à Tancarville. Y remédier demande de changer aussi Tancarville : à trancher.
 - **Les grandes routes** : aucune gare n'est à moins de 100 m d'une autoroute, d'une bretelle ou d'une route à deux chaussées. La plus proche est à 196 m, à Sandouville ; l'autoroute la plus proche, à 431 m de la même gare.
 - **Le dernier village est `stilts`**, le premier de `rouen-paris` est `clearing` : pas de répétition. Aucun `mast`. Aucune route n'arrive au Havre.
 - **Ce qui n'a pas tenu** : à Tancarville, onze places essayées pour une corniche (`ledge`) mettent toutes des planchers dans les arbres de la falaise ; le village est en l'air.
@@ -167,8 +170,8 @@ Les défauts, tous hors de ce qu'une route a le droit de modifier :
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- L'arrivée sur la place de la Cathédrale n'a pas été vue : la dernière image est au km 113,2.
-- Les villages ont été vus de dessus et mesurés, pas regardés dans le jeu. Leurs noms ont été comparés aux villages déjà écrits du réseau, pas à tous les vrais lieux.
+- L'arrivée en vol sur la place de la Cathédrale n'a pas été vue, seulement sa gare : la dernière image est au km 113,2.
+- Les noms des villages ont été comparés aux villages déjà écrits du réseau, pas à tous les vrais lieux.
 - Que le mascaret remontait la Seine et que la forêt de Brotonne est une hêtraie sont écrits de mémoire, comme la colonne « Ce qu'on voit » de la feuille de route.
 - Les câbles ne sont ni dans les carreaux ni dans le jeu : la nature des « arbres » du km 98 n'est pas tranchée.
 - Les images sont de jour, sans nuit ni pluie, en rendu logiciel. Aucune photo aérienne n'a été comparée au jeu.

@@ -118,7 +118,7 @@ Huit villages d'abeilles, puis l'arrivée. Ce sont des choix de l'agent, noms co
 | 31,7 | Deux-Châteaux-au-Miel | Saint-Pourçain-sur-Besbre | `air` | `clearing`, `roofs`, `canopy` | Suspendu au-dessus du village, entre le château de Beauvoir, 900 m plus tôt, et celui de Thoury, 600 m plus loin ; le sol tombe de 23 m vers la Besbre |
 | 47,1 | Canal-des-Butineuses | Diou | `ledge` | `clearing`, `air` | Sur le talus du canal latéral, la Loire de l'autre côté |
 | 62,6 | Vouzance-au-Nectar | Molinet | `canopy` | `clearing`, `air` | Dans une haie de grands arbres, 100 m avant le pont-canal qui passe la Vouzance |
-| 79,8 | Chevet-de-Cire | Paray-le-Monial | `stilts` | `clearing`, `air` | Dans la Bourbince, 100 m après la basilique, posée sur la rive gauche du vol ; le nom vient de son chevet |
+| 78,7 | Chevet-de-Cire | Paray-le-Monial | `roofs` | `clearing`, `air` | Sur un long toit au bord de la Bourbince, 1 km avant la basilique ; le nom vient de son chevet. À 79,8, sur pilotis dans la rivière, la tour était à 27 m du quai, sans rien entre les deux |
 | 96,6 | Huit-Pans-de-Miel | Anzy-le-Duc | `clearing` | `air` | Dans le pré sous l'église, 100 m avant elle, avec l'Arconce en bas ; le nom vient de son clocher à huit pans |
 | 116,2 | Sornin-au-Pollen | Pouilly-sous-Charlieu | `canopy` | `clearing`, `air` | Dans les arbres de la rive de la Loire, 350 m avant l'embouchure du Sornin |
 | 132,1 | Port-Nectar | Roanne | arrivée | | Le pont du Coteau ; premier village de `roanne-lyon`, qui est `air` |
@@ -126,15 +126,15 @@ Huit villages d'abeilles, puis l'arrivée. Ce sont des choix de l'agent, noms co
 **Deux villages portent le nom de la commune voisine.** Barreaux-de-Cire est dans la commune de Chapeau : la gare, les maisons et le bord de l'étang. Sornin-au-Pollen est dans celle de Saint-Nizier-sous-Charlieu, 340 m avant que
 la ligne entre dans Pouilly-sous-Charlieu. L'outil accepte une commune survolée à moins de 3 km, et c'est le nom qu'elle donne à la gare.
 
-Les écarts entre deux villages : 16 ; 15,7 ; 15,4 ; 15,5 ; 17,3 ; 16,8 ; 19,6 ; 15,9 km.
+Les écarts entre deux villages : 16 ; 15,7 ; 15,4 ; 15,5 ; 16,1 ; 17,9 ; 19,6 ; 15,9 km.
 
 | | Obtenu | Fourchette, pour 8 villages et plus |
 |---|---|---|
-| En bas (`stilts` et `clearing`, deux fois chacun) | 4 villages, 50 % | 35 à 50 % |
-| Entre deux (`canopy` deux fois, `ledge`) | 3 villages, 38 % | 35 à 55 % |
+| En bas (`clearing` deux fois, `stilts`) | 3 villages, 38 % | 35 à 50 % |
+| Entre deux (`canopy` deux fois, `ledge`, `roofs`) | 4 villages, 50 % | 35 à 55 % |
 | En l'air | 1 village, 13 % | 5 à 15 % |
 | Une même sorte | deux fois au plus, 25 % | 30 % au plus |
-| Sortes différentes | 5 | cinq au moins |
+| Sortes différentes | 6 | cinq au moins |
 
 **Une sorte s'écarte de ce que l'outil propose, à Moulins** : il propose `barge`. Vue dans le moteur, l'arrière de la barge entre dans le tablier du pont Régemortes. Sur pilotis, au même endroit, le village en est dégagé.
 

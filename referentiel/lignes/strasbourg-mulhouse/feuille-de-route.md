@@ -155,11 +155,11 @@ commune est celle où la gare est posée. Les autres sortes sont celles que l'ou
 | 61,4 | Grès-Rose-au-Miel | Orschwiller | `air` | `canopy`, `ledge` | Suspendu au-dessus de la forêt, 140 m avant le Haut-Koenigsbourg et ses murs roses ; le sol tombe de 132 m autour |
 | 77,9 | Vendange-au-Nectar | Kaysersberg Vignoble | `canopy` | `clearing` | Sur les petits arbres d'un pré, au bord de la Weiss, 760 m après l'église de Kaysersberg, au pied des vignes |
 | 96,9 | Petite-Venise-au-Miel | Colmar | `roofs` | `clearing` | Sur les toits des deux rives de la Lauch, dans la vieille ville, 400 m avant la collégiale |
-| 117,1 | Demi-Lune-de-Cire | Neuf-Brisach | `clearing` | `roofs`, `ledge` | Dans l'herbe, au pied du rempart sud-est, à la sortie de la ville de Vauban. La demi-lune est un ouvrage de ces remparts |
+| 117,4 | Demi-Lune-de-Cire | Neuf-Brisach | `clearing` | `canopy` | Dans un pré bordé d'arbres, 280 m après le rempart sud-est, à la sortie de la ville de Vauban. La demi-lune est un ouvrage de ces remparts |
 | 132,7 | Grienle-au-Nectar | Oberentzen | `stilts` | `canopy` | Sur l'étang du Grienle, entre l'Ill et le canal Vauban |
 | 154,8 | Propolis-sur-Ill | Mulhouse | arrivée | | La place de la Réunion ; premier village de `mulhouse-besancon` |
 
-Les écarts entre deux villages : 20,8 ; 16,3 ; 24,2 ; 16,5 ; 19 ; 20,2 ; 15,6 ; 22,1 km. Sept villages auraient suffi ; le huitième permet d'en donner un à Sainte-Odile, au
+Les écarts entre deux villages : 20,8 ; 16,3 ; 24,2 ; 16,5 ; 19 ; 20,5 ; 15,3 ; 22,1 km. Sept villages auraient suffi ; le huitième permet d'en donner un à Sainte-Odile, au
 Haut-Koenigsbourg, à Kaysersberg et à Colmar.
 
 **Un seul écart à la proposition de l'outil**, au mont Sainte-Odile : il propose `ledge`, mais `planchers.mjs` trouve alors les planchers dans les arbres de la pente, aux trois places

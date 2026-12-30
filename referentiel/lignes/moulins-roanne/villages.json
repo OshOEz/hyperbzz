@@ -4,7 +4,7 @@
   { "id": "saint-pourcain-sur-besbre", "s": 31720, "name": "Deux-Châteaux-au-Miel", "place": "Saint-Pourçain-sur-Besbre", "kind": "air" },
   { "id": "diou", "s": 47080, "name": "Canal-des-Butineuses", "place": "Diou", "kind": "ledge" },
   { "id": "molinet", "s": 62560, "name": "Vouzance-au-Nectar", "place": "Molinet", "kind": "canopy" },
-  { "id": "paray-le-monial", "s": 79820, "name": "Chevet-de-Cire", "place": "Paray-le-Monial", "kind": "stilts" },
+  { "id": "paray-le-monial", "s": 78680, "name": "Chevet-de-Cire", "place": "Paray-le-Monial", "kind": "roofs" },
   { "id": "anzy-le-duc", "s": 96600, "name": "Huit-Pans-de-Miel", "place": "Anzy-le-Duc", "kind": "clearing" },
   { "id": "pouilly-sous-charlieu", "s": 116160, "name": "Sornin-au-Pollen", "place": "Pouilly-sous-Charlieu", "kind": "canopy" },
   { "id": "roanne", "s": 132095, "name": "Port-Nectar", "place": "Roanne", "end": true }
