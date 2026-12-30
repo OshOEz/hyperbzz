@@ -98,7 +98,7 @@
   {"from":"Nîmes","to":"Avignon","km":64.9,"state":"reviewed"}]},
  {"number":4,"name":"La Loire","legs":[
   {"from":"Nantes","to":"Angers","km":127.0,"state":"reviewed"},
-  {"from":"Angers","to":"Tours","km":98.2,"state":"todo"},
+  {"from":"Angers","to":"Tours","km":145.9,"state":"reviewed"},
   {"from":"Tours","to":"Bourges","km":140.2,"state":"todo"},
   {"from":"Bourges","to":"Moulins","km":144.6,"state":"reviewed"},
   {"from":"Moulins","to":"Roanne","km":86.1,"state":"todo"},
