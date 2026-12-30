@@ -13,7 +13,7 @@ import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
-import { RUBBLE } from './shapes.ts';
+import { BRICK, RUBBLE } from './shapes.ts';
 import { STYLES, sharing, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
 import { modelOf } from './views.ts';
@@ -175,6 +175,15 @@ test('a great wall has the small stones of its style, drawn on faces that stand 
   const { position: p, uv } = dress({ ...decor, dressing: [{ kind: 'wall', size: 2.6, up: -3, line: [[-9.3, 16.9], [-3, 15.6], [1.1, 13]] }] }, ground, []).meshes.low!, drawn = Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => uv![2 * i + 1] >= 1), up = drawn.map(i => p[3 * i + 1] - decor.land!.z);
   assert.ok(Math.abs(Math.min(...up) + 3) < 0.01 && Math.abs(Math.max(...up) + 0.4) < 0.01, `${Math.min(...up)} to ${Math.max(...up)} m`);
   assert.ok(drawn.every(i => Math.abs(Math.floor(uv![2 * i + 1]) / RUBBLE - STYLES.alpes.palette.rubble!) < 0.03)); assert.ok(drawn.length < p.length / 3 && p.length / 9 < 700);
+});
+
+test('a rampart has bricks up to its coping, its buttresses stand higher than it, and the bushes of a slope keep inside their outline', () => {
+  const decor = DECORS.find(({ style }) => style === 'occitanie')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))));
+  const heightsOf = (spots: [number, number, number][]) => { const { low, solid } = dress({ ...decor, dressing: [{ kind: 'rampart', size: 3, line: [[0, 10], [8, 10]], spots }] }, ground, []).meshes, up = [low!, solid!].map(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => p[3 * i + 1] - decor.land!.z)); return { brick: Math.max(...up[0].filter((_, i) => low!.uv![2 * i + 1] >= BRICK)), top: Math.max(...up.flat()) }; };
+  const plain = heightsOf([]), held = heightsOf([[4, 10, 4]]);
+  assert.ok(plain.brick > 2.4 && plain.brick < 3 && plain.top > 2.9 && plain.top < 3.3 && held.top > 3.8, JSON.stringify([plain, held]));
+  const { position: p } = dress({ ...decor, dressing: [{ kind: 'brush', size: 1, line: [[0, 0], [30, 0], [30, 30], [0, 30]] }] }, ground, []).meshes.wood!, [x, z] = localAt(decor, ground, [15, 15]);
+  assert.ok(p.length > 900 && p.every((v, i) => i % 3 !== 0 || Math.hypot(v - x, p[i + 2] - z) < 24));
 });
 
 test('the steps before the gate of Le Seuil des Blés are not under the ground', () => {

@@ -5,7 +5,7 @@ import type { Node, TextureNode } from 'three/webgpu';
 import { DAY } from '../../../commun/sun.ts';
 import { Grid } from '../../../commun/tile.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { fields, floorOf, rowShapes, rows } from '../build/crops.ts';
+import { WILD, fields, floorOf, rowShapes, rows } from '../build/crops.ts';
 import { Ground, Sheet, bare, type Local } from '../build/ground.ts';
 import { canopy, treeInstances, treeShapes, type Stand } from '../build/trees.ts';
 import { LIGHT, STYLES } from '../build/styles.ts';
@@ -68,6 +68,13 @@ test(`${look}: the real wheat takes the colours of a village that asks for it, l
     for (const [a, b] of [[gone[k], own[k]], [lavender[0][k], lavender[1][k]], [meadow[0][k], meadow[1][k]]]) assert.ok(far(a, b) < 1e-9, `${a}; ${b}`);
   }
 });
+test(`${look}: the garrigue turns to the blue of the moon at night, and no other field does`, () => {
+  const { light } = createBuilt(); on(JULY); light(STYLES.occitanie.light!, 0, 0, 1);
+  const blue = (code: string, contrast: number) => [0, 1].map(night => { U.night.value = night; const c = colourAt(materials.sheet, { color: [...floorOf(code), 1], uv: [0, contrast], position: [0, 0, 0] }); U.night.value = 0; return c[2] / c[0]; }), [[day, moon], [noon, dusk]] = [blue('GAR', WILD), blue('BTH', 0)];
+  light(); // before any assertion: the other tests share these uniforms
+  assert.ok(moon > 2 * day && Math.abs(dusk / noon - 1) < 0.01, `${day} to ${moon}; ${noon} to ${dusk}`);
+});
+
 test(`${look}: the snow whitens what looks up, and not the walls`, () => {
   const point: Point = { color: [...floorOf('BTH'), 1] };
   on(Date.UTC(2026, 0, 15), 30);
