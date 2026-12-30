@@ -69,7 +69,7 @@ document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés 
 ```ts
 land?: { z: number; line: Spot[]; crops: […];                                          // z : l'altitude du 0 du plan ; line : ce qui est vidé
   drained?: true;                                                                       // l'eau vraie part aussi de `line`
-  levels?: { up: number; line: Spot[]; fade: number }                                   // un étage : plat dans son contour, creux permis
+  levels?: { up: number; line: Spot[]; fade: number; crags?: number }                   // un étage : plat dans son contour, creux permis
          | { way: [droite, devant, haut][]; size: number; fade: number }[];             // un sentier ou une rampe
   water?: { up: number; line: Spot[]; dry?: Spot[][]; shore?: Spot[] }[];               // une eau plate, sa hauteur, ses îles et sa rive
   conifers?: true;                                                                      // tous les arbres du carreau sont des sapins
@@ -81,6 +81,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 |---|---|
 | **Étages** | Avec `levels`, `z` n'aplanit plus tout `line` : chaque étage pose sa hauteur, **le dernier de la liste gagne**. On écrit donc du plus large au plus précis : le versant, la butte, les bancs, les terrasses |
 | **Raccord, falaise** | `fade` : les mètres où l'étage rejoint ce qui est déjà là. 0,3 fait une falaise, 2 un talus, 25 une colline. Linéaire sous 6 m, `smoothstep` au-delà |
+| **Falaise en blocs** | **`crags`** : le bord de l'étage est fait de blocs verticaux (Voronoi cells), chacun avancé ou reculé de tant de mètres au plus, avec des fentes entre eux (Les Terrasses du Parfum, choix de l'agent) |
 | **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur. **`drained: true`** retire de `line` les ruisseaux et les plans d'eau réels, coupés au bord : pour un ruisseau que la photo ne montre pas |
 | **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
 | **Vue ouverte** | **`cleared`** : loin de `line` aussi, les vrais bois partent de ces contours, et eux seuls : le vrai fleuve se voit alors depuis le coteau (Les Trois Restanques, choix de l'agent) |
@@ -115,6 +116,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `stairs`, `litStairs` | `line` : **toute la volée, du pied à la tête**, chaque point avec sa hauteur ; `size` : la largeur, 1,6 m par défaut. Marches de 0,2 m. `litStairs` pose une lampe toutes les quatre marches | 20 par marche ; 4 par lampe |
 | `vineyard` | `line` : un rang ; `size` : la hauteur d'un cep. Un cep tous les 0,75 à 1,1 m, tronc nu et feuilles qui retombent. Les piquets d'une vigne palissée sont des `post` | 22 par cep |
 | `wall` de 1,4 m et plus | pierres deux fois plus grosses et plus épaisses : un mur de soutènement, à rangs de 0,36 m ; ni bande sombre à son pied ni cœur sombre : la roche de la terrasse est derrière | 10 par pierre |
+| `wall` de 1,4 m et plus, style avec `rubble` | les mêmes murs en petits moellons, larges de `rubble` mètres : dessinés sur les faces, seul le couronnement est en vraies pierres | 45 par mètre environ |
 | `heath` | `line` : un contour. La lande sèche d'un village à niveaux, peinte sur son sol fin : elle tient sur les pentes jusqu'à la roche, là où `undergrowth` s'efface | aucun |
 | `lantern` | `spots` : une lanterne sur son pied, de la hauteur dite, allumée la nuit | 74 |
 | `tree` | un arbre à feuilles, seul | 148 |
@@ -123,6 +125,9 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `silverOlive` | un olivier bas et argenté, sa couronne presque au ras du sol | 210 |
 | `goldenBush`, `goldenTree` | un buisson, ou un arbre rond, doré comme un genêt | 77 ; 240 |
 | `tuft` | une touffe d'herbe sèche | 12 |
+| `scrub`, `hay` | une broussaille à tiges écartées, dans les verts du style ; une touffe d'herbe jaune | 30 à 48 ; 10 |
+| `ropeway`, `mast` | `line` : un câble qui pend entre deux points, `rows` lanternes ; `spots` : des mâts à feu rouge, de la hauteur dite | 520 pour onze lanternes ; 70 |
+| `gleam` avec `rows` | chaque reflet de lampe brisé en `rows` traînées inégales | 2 par traînée |
 | `ledge` | `line` et `size` : une file de longs rochers bas, qui se touchent | selon la longueur |
 | `paving` | avec `size` : des dalles le long de `line`, sur un lit de la couleur `track` ; sans `size` : dans le contour | selon la surface |
 | `meadow` | un contour, `size` la hauteur : paille, feuilles grises, petits buissons, quelques fleurs pâles | selon la surface |

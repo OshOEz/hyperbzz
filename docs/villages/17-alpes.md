@@ -1,12 +1,12 @@
 # Le Départ des Cimes (17-alpes) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) et pose dans le jeu, de jour et de nuit, le 2026-12-30, en cinq tours. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) et pose dans le jeu, de jour et de nuit, le 2026-12-30, en cinq tours ; comparaison et corrections par un œil neuf le même jour, tour 6. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
 
 - **Ligne et lieu** : `grenoble-sisteron`, rive est du **lac du Sautet, (931 252 ; 6 416 386)**, façade 332°, regard 152°. Halte `sautet`, km 60,6, **qui ne bouge pas** ; ni ligne, ni raccord, ni `version` ne changent (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge et deux chalets refaits d'après la photo, tour et hangar d'après les pièces ; `village-alpes-{auberge,tour,hangar,chalet-bas,chalet-long}.glb`, vus sur leurs quatre côtés. **158 crédits dépensés**
 - **Posé** : `referentiel/lignes/grenoble-sisteron/decor.json` fait foi pour le relief et les places ; style `alpes` dans `moteur/src/build/styles.ts`
-- **Dernière comparaison** : 2026-12-30, tour 5, `--place=-0.1,45.8,0.8,-0.1,-0.2,41.8`, ciels `soleil@16` et `nuit`, par l'agent qui a posé le village. `build/decor.test.ts` tient les coins des bâtiments à moins de 22 px en moyenne et 75 au pire sur 1 536
-- **Reste à faire** : la comparaison par un œil neuf, le choix d'OshOEz sur la neige des sommets (n° 18), l'essai sur téléphone
+- **Dernière comparaison** : 2026-12-30, tour 6, par un agent neuf, `--place=-0.1,45.8,0.8,-0.1,-0.2,41.8`, ciels `soleil@16` et `nuit`. `build/decor.test.ts` tient les coins des bâtiments à moins de 22 px en moyenne et 75 au pire sur 1 536
+- **Reste à faire** : le choix d'OshOEz sur la neige des sommets (n° 18), l'essai sur téléphone
 
 ## Les pièces
 
@@ -179,7 +179,7 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 3 | Lac : turquoise au bord, bleu au large, reflets des murs | bas et droite | jour | partiel : l'eau du moteur | fort | réutiliser | matériau `water`, eau peu profonde claire sur 5 à 8 m le long de la rive | oui | fait ; pas de reflet des murs |
 | 4 | Gros blocs gris de la rive, 1 à 4 m, et galets entre eux | bas gauche, et toute la pointe droite | jour | absent | fort | réutiliser | genre `rock`, vingt environ, places du relevé, puis la file jusqu'à la pointe | oui | fait |
 | 5 | Hangar à bateaux et sa rampe, au ras de l'eau | centre droit, en bas | jour | absent | fort | réutiliser | modèle `hangar` ; le bout de la rampe est sous l'eau | non | fait |
-| 6 | Grand mur de pierre sèche qui porte la terrasse de l'auberge | sous l'auberge | jour | absent | fort | réutiliser | genre `wall`, 2,6 m de haut, retour vers le fond à gauche | non | fait ; pierres plus grosses que sur la photo |
+| 6 | Grand mur de pierre sèche qui porte la terrasse de l'auberge | sous l'auberge | jour | absent | fort | réutiliser | genre `wall`, 2,6 m de haut, retour vers le fond à gauche | non | fait : `rubble` du style, pierres de 36 cm |
 | 7 | Murs du quai, de part et d'autre du hangar | bas centre et droite | jour | absent | fort | réutiliser | `wall`, 2,1 m, pied dans l'eau | non | fait |
 | 8 | Deux escaliers de pierre : quai à terrasse, puis montée au chalet du haut ; bouts de marches à gauche de l'auberge | centre | jour | absent | fort | réutiliser | genre `stairs`, quatre volées | oui | fait |
 | 9 | Sentiers de terre claire | quai, et entre les chalets | jour | absent | moyen | réutiliser | genre `path`, 1,5 à 2 m | non | fait ; lacet de gauche non dessiné |
@@ -189,17 +189,17 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 13 | Cinq chalets, deux sortes | dispersés sur la pente | jour | absent | fort | réutiliser | `chalet-bas` trois fois, `chalet-long` deux fois | non | fait |
 | 14 | Deux petits toits derrière l'auberge, à moitié cachés | haut gauche, et contre la tour | jour | absent | faible | réutiliser | `chalet-bas`, reculé ; on n'en voit que le toit | non | fait |
 | 15 | Appentis bas contre le chalet de devant | centre | jour | absent | faible | réutiliser | genre `annex` et `awning`, bois sombre | non | fait : `annex`, sans auvent |
-| 16 | Buissons, touffes d'herbe jaune, fleurs sauvages | talus, bord des murs | jour | absent | moyen | réutiliser | `bush` et `undergrowth`, teinte jaune à ajouter | non | fait ; sans fleurs |
+| 16 | Buissons, touffes d'herbe jaune, fleurs sauvages | talus, bord des murs | jour | absent | moyen | réutiliser | `bush` et `undergrowth`, teinte jaune à ajouter | non | fait : `scrub` et `hay` ; sans fleurs |
 | 17 | Versant raide à barres de rocher gris | gauche et derrière | jour | partiel : le vrai relief | fort | réutiliser | le vrai versant de la rive, `rock` en plus près du village | oui | fait près du village ; pas de barres sur le vrai versant |
 | 18 | Cirque de sommets enneigés et glacier | fond droit | jour | partiel : le vrai relief, sans neige | fort | code | blanc sur les pentes douces au-dessus d'une altitude, dans le lointain | oui | à trancher par OshOEz, sur l’image ; rien n’est ajouté |
 | 19 | Pointe rocheuse claire et versants bleus sur l'autre rive | droite | jour | partiel : le vrai relief | moyen | réutiliser | le lointain du moteur | non | fait : le vrai fond, plus bas et plus pâle |
-| 20 | Chaîne de balises pendues à un fil, de la montagne au plus haut sommet, mât rouge | fond droit | jour et nuit | absent | moyen | code | un fil et une dizaine de points orange, un point rouge ; loin, donc sans volume | non | fait en court : `lightway` de 16 m entre deux mâts, sans point rouge ; il s’arrête avant le sommet |
+| 20 | Chaîne de balises pendues à un fil, de la montagne au plus haut sommet, mât rouge | fond droit | jour et nuit | absent | moyen | code | un fil et une dizaine de points orange, un point rouge ; loin, donc sans volume | non | fait en court : `ropeway`, onze lanternes sur un câble qui pend, entre deux `mast` à feu rouge ; il s’arrête à la pointe, pas au sommet |
 | 21 | Phare de la tour : lampe au sommet, faisceau blanc vers la droite, chambre éclairée | tour | nuit | absent | fort | code | cône additif depuis y 12, `lit` dans les ouvertures (y 8 à 10) | non | fait : `searchlight` |
 | 22 | Fenêtres de l'auberge allumées, galerie dorée, quatre appliques au rez-de-chaussée, porte claire | auberge | nuit | absent | fort | réutiliser | `pane`, `lit` au fond de la galerie (z 5,2, y 2,9 à 4,7), `sconces` autour des fenêtres (y 1,4, x ± 2,3), `spill` devant la porte | non | fait |
 | 23 | Hangar éclairé : deux appliques dedans, deux dehors entre les fenêtres, nappe sur la rampe | hangar | nuit | absent | fort | réutiliser | `sconces`, `lit` au fond (z 1,4), `spill` sur la rampe | non | fait |
 | 24 | Lanternes basses le long des sentiers, des escaliers et des clôtures, une quinzaine | partout | nuit | absent | fort | réutiliser | genre `lamp` ; les plus lisibles sont dans le relevé | non | fait : 20 `lamp` |
 | 25 | Fenêtres des chalets allumées | cinq chalets et deux toits | nuit | absent | fort | réutiliser | `pane` ; deux ou trois par façade | non | fait |
-| 26 | Reflets dorés du hangar et du quai sur l'eau | bas droite | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | le reflet de nuit du moteur | non | fait : `gleam`, onze reflets, plus réguliers que sur la photo |
+| 26 | Reflets dorés du hangar et du quai sur l'eau | bas droite | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | le reflet de nuit du moteur | non | fait : `gleam` avec `rows`, chaque lampe en trois traînées inégales |
 | 27 | Petites lumières sur la pointe de l'autre rive | droite | nuit | absent | faible | réutiliser | `bulbs`, quatre ou cinq | non | plus tard : l’autre rive est hors de `line`, où l’habillage doit tenir |
 | 28 | Pleine lune | haut droit | nuit | absent | faible | écarté | le ciel de nuit du jeu reste commun à toute la ligne, décision d'OshOEz du 2026-12-28 | non | écarté |
 
@@ -212,9 +212,13 @@ Relevées sur la photo de jour par `plan.mjs`.
 Noms des modèles : `auberge`, `tour`, `hangar`, `chaletBas`, `chaletLong`. **Les places sont dans `decor.json`**, un élément par ligne ; les bâtiments suivent la colonne « Retenu » du plan, sauf le chalet de gauche, à 13,2 m. Le lacet du chalet de gauche n'est pas dessiné : d'en bas, c'était une bande claire sur l'herbe (choix de l'agent).
 
 - **`fir`** (genre d'habillage) : un sapin seul, onze étages de cartes de feuillage à aiguilles, 222 triangles. Il servira aux Vosges.
-- **`fir`** (forme d'arbre de `build/trees.ts`) : les vrais bois, par `conifers`. Six cônes fermés au bord déchiqueté par l'alpha test, 87 triangles de près contre 200 pour `conifer`, dont la couronne ronde ne ressemblait pas à la photo. Les autres lignes gardent `conifer`.
+- **`fir`** (forme d'arbre de `build/trees.ts`) : les vrais bois, par `conifers`. Six cônes fermés au bord déchiqueté par l'alpha test, deux de loin, qui se recouvrent, 87 triangles de près contre 200 pour `conifer`, dont la couronne ronde ne ressemblait pas à la photo. Les autres lignes gardent `conifer`.
 - **`rock` avec `size` et `spots`** : des blocs `size` fois plus larges, enfoncés dans le sol. Sans cela, leur pied dépassait des talus.
-- **`searchlight`** : le faisceau du phare. **`gleam`** : les reflets étirés des lampes, repris du Beffroi mot pour mot.
+- **`rubble`** (palette du style) : la largeur, en mètres, des pierres de ses grands murs, ceux de 1,4 m et plus. Leurs faces portent une image de moellons (Voronoi et normal mapping) et seul le couronnement est fait de vraies pierres : 1 456 triangles au lieu de 2 980. Un style sans `rubble` garde ses murs.
+- **`scrub`** et **`hay`** : des broussailles à trois ou quatre tiges écartées, jamais rondes, dans trois verts, et des touffes d'herbe jaune.
+- **`ropeway`** et **`mast`** : le câble et ses lanternes, `rows` de nombre ; les mâts de bois et leur feu rouge.
+- **`searchlight`** : le faisceau du phare. **`gleam`** : les reflets étirés des lampes, ceux du Beffroi ; `rows` les brise en plusieurs traînées sur une eau qui bouge.
+- **`meadows`** (lumière du style) : les prés autour prennent la teinte des bois ; sans cela, ils brillaient entre les sapins.
 - **Eau** : `Light.water` du style donne la couleur du lit et la hauteur des vagues autour du village.
 
 ## Ce qui ne passe pas
@@ -222,7 +226,8 @@ Noms des modèles : `auberge`, `tour`, `hangar`, `chaletBas`, `chaletLong`. **Le
 | Constat | Solution |
 |---|---|
 | Sommets à 9–15° au lieu de 20 | Garder le vrai fond (décision d'OshOEz). Le lieu en réserve donne 14 à 17° |
-| Ni neige ni glacier | Blanc sur les pentes douces au-dessus de 1 900 m dans le lointain (n° 18), code commun à toute la ligne : à demander à OshOEz |
+| Ni neige ni glacier | Essai fait le 2026-12-30, non gardé : du blanc dans le lointain, au-dessus de 1 850 m environ et sur les pentes douces (n° 18). La règle vaudrait pour toutes les lignes, voir « L'essai de neige » : à OshOEz de trancher |
+| Un reste du vrai lac, coupé par le contour du village, montait sur la rive à droite de la pointe | Un premier niveau, à −6, aplanit cette rive |
 | Vrai bois de feuillus, la photo a des sapins | `conifers` : tous les arbres du carreau deviennent des sapins, au même endroit ; 32 `fir` plus fins dans `line` |
 | Le sentier du haut passe 7,5 m au-dessus et 2,4 m derrière le chalet de devant | Paroi de rocher, cachée par le toit ; buissons et un sapin entre l'auberge et ce chalet, comme sur la photo. Garder 1,8 m de `fade` |
 | La tour est sur 6 m de remblai | Butte de rocher, `rock` au pied ; le chalet de devant en cache le bas |
@@ -256,14 +261,16 @@ Limites : 450 000 triangles et 150 appels par vue, tenue la plus lourde comprise
 | Les mêmes 19 vues, **sans le village** | 458 292 | 156 | **11** |
 | Les mêmes 19 vues, village de 78 661 triangles | 457 539 | 156 | 11 |
 
-**Mesuré village posé, tour 5**, par `countLine` de `outils/budget-vues.mjs`, tous les 100 m, cinq écrans :
+**Mesuré village posé, tour 6**, par `countLine` de `outils/budget-vues.mjs`, tous les 100 m, cinq écrans :
 
 | Compte | Triangles au plus | Appels au plus | Vues de trop |
 |---|---|---|---|
-| Le village seul | 77 624 (limite 78 000) : 38 974 pour les dix bâtiments, 38 650 d'habillage et de sol | — | — |
-| Le long de la voie, km 59 à 62,5 | 377 051 | 119 | 0 |
-| Le même, vue tournée, km 59,6 à 61,8 | 383 037 | 119 | 0 |
-| Autour du village, à 3 et 8 m du sol, 2 989 872 vues (`outils/budget-villages.mjs`) | 440 536 | 135 au plus | 0 |
+| Le village seul : 38 974 de bâtiments, 38 399 d'habillage et de sol | 77 373 | – | – |
+| Le long de la voie, km 59 à 62,5 | 351 736 | 118 | 0 |
+| Le même, vue tournée | 360 047 | 118 | 0 |
+| Autour du village, `countVillages`, 2 989 872 vues | 435 000 (seuil de l'outil, jamais dépassé) | 135 | 0 |
+
+La zone entière du vol libre n'a pas été recomptée à ce tour.
 
 - Avant la pose : les trois premières lignes du premier tableau comptent un village de 108 875 triangles, plus lourd que les plus lourds déjà posés. Le plan nu en fait 68 143, dont 38 970 pour les dix bâtiments, en 10 appels.
 - **À tenir : 78 000 triangles au plus pour tout le village**, soit 39 000 d'habillage. Alors il n'ajoute aucune vue de trop.
@@ -276,7 +283,31 @@ Limites : 450 000 triangles et 150 appels par vue, tenue la plus lourde comprise
 - La vue depuis le quai de la halte, à 193 m ; la neige sur les sapins et sur les toits ; les autres heures du jour.
 - Aucun téléphone.
 - Au loin, à la limite du carreau 931_6416, les bois du carreau voisin gardent leurs vraies essences : la couture n'a pas été regardée.
-- Entre les bois coupés, derrière les chalets, quelques facettes de terre claire se voient depuis le lac, à droite ; pas au cadrage de la photo.
+- Entre les bois coupés, quelques facettes de terre claire se voient encore : une derrière le chalet de droite, deux depuis le lac.
+
+## Ce que l'œil neuf laisse
+
+Du plus au moins visible, aucun n'est repris à ce tour :
+
+1. L'eau ne reflète pas les murs, et son bord est moins vert et moins clair que sur la photo.
+2. Les sommets du fond sont bas, pâles et à grandes facettes (vrai relief, un point tous les 250 m).
+3. La pierre de l'auberge a des joints plus noirs que celle de la photo : c'est l'image du modèle.
+4. Les rochers sont plus lisses que sur la photo, sans lichen ni bas mouillé.
+5. Le versant de gauche a moins d'arbustes et de sapins proches que la photo : le budget du village est presque plein.
+
+## L'essai de neige
+
+Essayé le 2026-12-30, **non gardé dans le code** : OshOEz décide. Règle générale, sur le seul relief lointain : blanc selon l'altitude et la pente (masque de neige par altitude et pente, bord brisé par un bruit).
+
+| Neige à partir de | Au cadrage de la photo | Lignes qui verraient de la neige |
+|---|---|---|
+| 1 850 m environ | un liseré sur les plus hautes crêtes : ces sommets n'ont que 1 700 à 2 180 m | 11 |
+| 1 600 m environ | crêtes blanches à gauche et à droite, bien visibles, sans le glacier de la photo | 14 |
+
+- **À 1 600 m**, hors Grenoble-Sisteron : surtout Annecy-Grenoble, Gap-Sisteron, Sisteron-Valensole, Nice-Valensole, Toulouse-Carcassonne et Perpignan-Narbonne ; de plus loin, Lyon-Valensole, Toulon-Valensole, Marseille-Manosque, Carcassonne-Narbonne, Montpellier-Avignon, Clermont-Saint-Étienne et Limoges-Clermont.
+- Compte fait sur le relief, un point tous les 2 km, neige large de 10° au moins, brume ignorée : aucune image de ces lignes n'a été prise.
+- Limite : les carreaux proches de la voie ne blanchissent pas ; un sommet qui passe du lointain au proche perdrait sa neige.
+- **Recommandé** (choix de l'agent) : 1 600 m, si OshOEz veut de la neige ; elle serait là en toute saison.
 
 ## Plus tard, par Meshy
 
@@ -294,3 +325,4 @@ Limites : 450 000 triangles et 150 appels par vue, tenue la plus lourde comprise
 | 3 | blocs en piliers au pied visible, vagues hachées, pierre crème, herbe nue à gauche | forme `fir` des vrais bois, roche grise, talus du chalet de gauche ouvert, reflets plus fins | village 75 633 |
 | 4 | eau encore claire, vitres basses de l'auberge faibles | blocs larges et enfoncés, eau calmée, bois et pierre plus gris, buissons du premier plan, mur du quai prolongé | village 77 422 |
 | 5 | sommets sans neige (n° 18) ; pas de reflet des murs dans l'eau | eau plus sombre, vitres basses plus grandes, trois lanternes | village 77 624 ; 377 051 et 119 ; vue tournée : 383 037 et 119 |
+| 6, œil neuf | murs en gros blocs réguliers ; sapins lointains en deux morceaux, dont le haut flottait ; rocher tranché ; buissons en boules ; balises sans support ; reflets identiques ; bosse d'eau à droite | `rubble`, forme lointaine de `fir`, rochers plus larges au pied, `scrub` et `hay`, `ropeway` et `mast`, `gleam` brisé, `meadows` | village 77 373 ; 351 736 et 118 ; vue tournée : 360 047 et 118 |

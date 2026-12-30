@@ -248,6 +248,19 @@ node tuiles.mjs --glazed village-doubs-maison.glb       village-doubs-maison.glb
 node tuiles.mjs --glazed village-doubs-maison-haute.glb village-doubs-maison-haute.glb 180,132,34,0,1
 ```
 
+Enfin, au passage de l'œil neuf : des triangles en moins, puis des tuiles redessinées une à une, petites et au mètre, à la place de celles de Meshy.
+
+```
+node reduire.mjs  village-doubs-auberge.glb      auberge.glb      --triangles 6800
+node reduire.mjs  village-doubs-tour.glb         tour.glb         --triangles 4400
+node reduire.mjs  village-doubs-maison.glb       maison.glb       --triangles 2200
+node reduire.mjs  village-doubs-maison-haute.glb maison-haute.glb --triangles 1800
+node retuiler.mjs auberge.glb      village-doubs-auberge.glb      0.4,0.32
+node retuiler.mjs tour.glb         village-doubs-tour.glb         0.4,0.32
+node retuiler.mjs maison.glb       village-doubs-maison.glb       0.36,0.28
+node retuiler.mjs maison-haute.glb village-doubs-maison-haute.glb 0.42,0.32
+```
+
 `terrasse-pleine.glb` est le brut `terrasse.glb` dont un jour du parapet a été bouché ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
 
 ```js

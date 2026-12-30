@@ -13,6 +13,8 @@ type Sprig = keyof typeof SPRIGS;
 export const FULL = 2 / 512;
 /** Added to `u`: a stone cut smooth, whose own grain hardly shows (scene/materials.ts). */
 const CUT = 1;
+/** Added to `v`: the stones of a wall of rubble, so many for a width of one metre (scene/materials.ts). */
+export const RUBBLE = 20;
 type Palette = readonly [dark: string, light: string];
 
 const mixed = (a: string, b: string, t: number) => new Color(a).lerp(new Color(b), Math.min(1, Math.max(0, t)));
@@ -47,9 +49,13 @@ export function rod(heap: Heap, a: Vector3, b: Vector3, ra: number, rb: number, 
   const around = Array.from({ length: sides + 1 }, (_, i) => { const t = i / sides * 2 * Math.PI; return side.clone().multiplyScalar(Math.cos(t)).addScaledVector(other, Math.sin(t)); });
   for (let i = 0; i < sides; i++) for (const [k, end] of [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]) corner(heap, (end ? b : a).clone().addScaledVector(around[k], end ? rb : ra), around[k], FULL, FULL, paint, shade, sway[end]);
 }
+/** A stretch of a wall of rubble, from its corners in turn, that looks `out`: the material draws its stones, `stone` metres wide each (`dressed` in scene/materials.ts). `low` and `high`: how light it is at its foot and at its top. */
+export function rubble(heap: Heap, corners: Vector3[], out: Vector3, colour: Color, stone: number, low: number, high: number): void {
+  for (const k of [0, 1, 2, 0, 2, 3]) corner(heap, corners[k], out, FULL, FULL + Math.max(1, Math.round(stone * RUBBLE)), colour, k < 2 ? low : high);
+}
 const BOULDERS = [0, 1, 2].map(detail => new IcosahedronGeometry(1, detail)); // 20, 80 and 180 triangles
-/** A boulder for the heap of the ground, whose material makes it rock (`soil` in scene/materials.ts): a rounded block cut by a few planes, that goes straight down into the ground, `size` its half sides. What it has under its foot is left out. */
-export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number, rnd: Rnd): void {
+/** A boulder for the heap of the ground, whose material makes it rock (`soil` in scene/materials.ts): a rounded block cut by a few planes, that goes straight down into the ground, `size` its half sides. What it has under its foot is left out. `taper`: how much wider it is at its foot, and narrower at its top, for one that no plane slices from top to bottom. */
+export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number, rnd: Rnd, taper = 0): void {
   const p = BOULDERS[size.y < 0.4 ? 0 : size.y < 1.1 ? 1 : 2].getAttribute('position'), square = (v: number) => Math.sign(v) * Math.abs(v) ** 0.7, nameOf = (v: Vector3) => v.toArray().map(k => k.toFixed(2)).join();
   const cuts = Array.from({ length: 9 }, () => ({ way: new Vector3(rnd() - 0.5, (rnd() - 0.4) * 0.8, rnd() - 0.5).normalize(), at: lerp(0.62, 0.95, rnd()) })), points = new Map<string, { at: Vector3; normal: Vector3 }>();
   const corners = Array.from({ length: p.count }, (_, i) => {
@@ -58,6 +64,7 @@ export function boulder(heap: Heap, middle: Vector3, size: Vector3, yaw: number,
     const at = new Vector3(square(n.x), square(n.y), square(n.z)), point = { at, normal: new Vector3() };
     for (const cut of cuts) at.addScaledVector(cut.way, -0.9 * Math.max(0, at.dot(cut.way) - cut.at));
     if (n.y < 0) { const out = Math.max(0.3, Math.hypot(at.x, at.z)); at.set(at.x / out, at.y * 1.7, at.z / out); }
+    const wide = 1 - taper * clamp(at.y, -1, 1); at.x *= wide; at.z *= wide;
     at.multiplyScalar(lerp(0.96, 1.04, rnd())).multiply(size).applyAxisAngle(UP, yaw);
     points.set(name, point); return point;
   });
@@ -87,6 +94,20 @@ export function column(heap: Heap, top: Vector3, r: number, deep: number, rnd: R
   for (let i = 0; i + 1 < rings.length; i++) for (let k = 0; k < sides; k++) { const [a, b, c, d] = [rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][k], rings[i + 1][(k + 1) % sides]]; face([a, c, b], i, k); face([b, c, d], i, k + 1); }
   const heart = rings[0].reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(sides).add(new Vector3(0, r * 0.16, 0));
   for (let k = 0; k < sides; k++) face([rings[0][k], rings[0][(k + 1) % sides], heart], 0, k, true);
+}
+/** An upright block of a cliff for the same heap: a prism of seven uneven sides, `high` metres over its foot and about `wide` across, whose top is worn and leans. It goes on straight down, `under` metres: it stands in the water, or in the slope behind it. About 50 triangles, half as many as show of a boulder. */
+export function crag(heap: Heap, foot: Vector3, wide: number, high: number, under: number, rnd: Rnd): Vector3[] {
+  const sides = 7, turn = rnd() * 7, long = lerp(0.85, 1.25, rnd()), lean = [rnd() - 0.5, rnd() - 0.5].map(v => v * 0.7), rim = Array.from({ length: sides }, (_, i) => { const a = (i + (rnd() - 0.5) * 0.7) / sides * 2 * Math.PI, r = wide / 2 * lerp(0.78, 1.18, rnd()); return [Math.cos(a) * r * long, Math.sin(a) * r / long]; });
+  const rings = [[-under, 1.12], [high * lerp(0.3, 0.6, rnd()), lerp(0.96, 1.1, rnd())], [high * lerp(0.74, 0.9, rnd()), lerp(0.86, 1, rnd())], [high, lerp(0.5, 0.78, rnd())]].map(([up, share], ring) => rim.map(([x, z]) => {
+    const s = share * lerp(0.9, 1.1, rnd()), [u, v] = [x * s, z * s]; return new Vector3(u, 0, v).applyAxisAngle(UP, turn).setY(up + (ring > 1 ? u * lean[0] + v * lean[1] + (rnd() - 0.5) * 0.2 * wide : 0)).add(foot);
+  }));
+  const top = foot.clone().setY(foot.y + high * 1.03), face = (all: Vector3[]) => {
+    const flat = all[1].clone().sub(all[0]).cross(all[2].clone().sub(all[0])).normalize();
+    for (const p of all) { const n = new Vector3(p.x - foot.x, (p.y - foot.y - high * 0.6) * 0.9, p.z - foot.z).normalize().multiplyScalar(0.35).add(flat).normalize(); put(heap, p.x, p.y, p.z, WHITE); heap.uv.push(-1, lerp(0.5, 1, clamp((p.y - foot.y) / high, 0, 1))); heap.flow.push(n.x, n.y, n.z, 0); }
+  };
+  for (let r = 0; r < 3; r++) for (let i = 0; i < sides; i++) { const k = (i + 1) % sides, [a, b, c, d] = [rings[r][i], rings[r][k], rings[r + 1][k], rings[r + 1][i]]; if (rnd() < 0.5) { face([a, d, c]); face([a, c, b]); } else { face([a, d, b]); face([b, d, c]); } }
+  for (let i = 0; i < sides; i++) face([rings[3][i], top, rings[3][(i + 1) % sides]]);
+  return rings[0].map((p, i) => p.clone().lerp(rings[1][i], (foot.y - p.y) / (rings[1][i].y - p.y)));
 }
 const UP = new Vector3(0, 1, 0), WHITE = new Color('#ffffff');
 /** A flat stone, from its rim in turn, seen from above, or from where `way` points. */
@@ -151,10 +172,14 @@ export function ball(heap: Heap, middle: Vector3, r: number, colours: Palette, r
   core(heap, middle, new Vector3(r, r * 0.92, r).multiplyScalar(0.86), new Color(colours[0]), 0.05);
   leafage(heap, middle, new Vector3(r, r * 0.95, r), Math.round(clamp(r * 34, 8, 44)), Math.max(0.2, r * 0.62), colours, rnd, 'leaf', 0.08);
 }
-/** A stretch of a row of vines seen from afar, `h` metres high, from `a` to `b` on the ground: two cards that cross at its ends, no trunk. */
-export function trellis(heap: Heap, a: Vector3, b: Vector3, h: number, colours: Palette, rnd: Rnd): void {
-  const way = b.clone().sub(a), out = new Vector3(way.z, 0, -way.x).normalize(), foot = a.clone().lerp(b, 0.5), round = from(foot.clone().setY(foot.y - h * 0.2), 0.7);
-  for (const side of [-1, 1]) card(heap, foot.clone().addScaledVector(out, -side * h * 0.16), way.clone().multiplyScalar(1.3).addScaledVector(out, side * h * 0.2), new Vector3(0, h, 0).addScaledVector(out, side * h * 0.3), mixed(...colours, rnd()), rnd, { sprig: 'leaf', large: true, low: 0.6, high: 1.1, sway: [0, 0.1], round });
+/** A stretch of a row of vines seen from some way off, from `a` to `b` on the ground, `ha` metres high then `hb`: a ridge without a gap, darker at its foot. `leafy`: two cards of leaves that break its edge. */
+export function trellis(heap: Heap, a: Vector3, b: Vector3, ha: number, hb: number, colours: Palette, rnd: Rnd, leafy: boolean): void {
+  const way = b.clone().sub(a), out = new Vector3(way.z, 0, -way.x).normalize(), paint = mixed(...colours, lerp(0.55, 0.9, rnd())), up = (p: Vector3, h: number, side: number) => p.clone().addScaledVector(out, side * 0.14).setY(p.y + h);
+  for (const side of [-1, 1]) {
+    const [p, q, r, s] = [a.clone().addScaledVector(out, side * 0.5), b.clone().addScaledVector(out, side * 0.5), up(b, hb, side), up(a, ha, side)], low = out.clone().multiplyScalar(side), high = low.clone().multiplyScalar(0.5).add(UP).normalize();
+    for (const [at, n, shade] of [[p, low, 0.42], [q, low, 0.42], [r, high, 1.1], [p, low, 0.42], [r, high, 1.1], [s, high, 1.1]] as const) corner(heap, at, n, FULL, FULL, paint, shade);
+    if (leafy) card(heap, a.clone().lerp(b, 0.5).addScaledVector(out, side * 0.12).setY((a.y + b.y) / 2 + 0.35), way.clone().multiplyScalar(1.1), new Vector3(0, 1.6, 0).addScaledVector(out, side * 0.45), mixed(...colours, lerp(0.4, 1, rnd())), rnd, { sprig: 'bough', low: 0.7, high: 1.15, sway: [0, 0.1], round: () => high });
+  }
 }
 /** A vine of a row that goes along `yaw`, `h` metres high: a bent trunk, and shoots that hang on both sides of it, as wide as the row lets them. */
 export function vine(heap: Heap, at: Vector3, h: number, yaw: number, colours: Palette, rnd: Rnd): void {
@@ -204,6 +229,21 @@ export function thicket(heap: Heap, at: Vector3, h: number, colours: Palette, rn
   const wide = h * lerp(0.5, 0.7, rnd()), middle = at.clone().add(new Vector3(0, h * 0.4, 0));
   core(heap, middle, new Vector3(wide * 0.6, h * 0.3, wide * 0.6), new Color(colours[0]), 0.1);
   boughs(heap, middle, new Vector3(wide, h * 0.5, wide), 11, h * 0.7, colours, rnd, 0.15, from(middle, 0.3));
+}
+/** Trees of a hillside, seen from afar: six large boughs, and nothing behind them. */
+export function clump(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const middle = at.clone().add(new Vector3(0, h * 0.42, 0));
+  boughs(heap, middle, new Vector3(h * 0.5, h * 0.4, h * 0.5), 6, h * 0.8, colours, rnd, 0.1, from(middle, 0.3));
+}
+/** A wild bush of the mountains, `h` metres tall: a few stems that lean apart from one foot, each with its own clump of leaves and a bare shoot over it, so that it is never a ball. */
+export function scrub(heap: Heap, at: Vector3, h: number, colours: Palette, rnd: Rnd): void {
+  const turn = rnd() * 7, stems = h < 1 ? 3 : 4, round = from(at.clone().add(new Vector3(0, h * 0.25, 0)), 0.3);
+  for (let k = 0; k < stems; k++) {
+    const a = turn + k * 2.4 + rnd() * 0.8, tall = h * (k ? lerp(0.38, 0.8, rnd()) : 1), out = new Vector3(Math.cos(a), 0, Math.sin(a)), lean = k ? lerp(0.25, 0.65, rnd()) * h : 0.08 * h, r = tall * lerp(0.26, 0.4, rnd());
+    const tip = at.clone().addScaledVector(out, lean).add(new Vector3(0, tall, 0)), shoot = tip.clone().sub(at).normalize(), across = new Vector3(-out.z, 0, out.x);
+    boughs(heap, at.clone().lerp(tip, 0.55), new Vector3(r, tall * 0.42, r), 4, tall * 0.62, colours, rnd, 0.2, round);
+    card(heap, at.clone().lerp(tip, 0.45), across.multiplyScalar(tall * 0.42), shoot.multiplyScalar(tall * 0.6), mixed(...colours, lerp(0.5, 1, rnd())), rnd, { sprig: 'leaf', low: 0.7, high: 1.1, sway: [0.15, 0.45], round });
+  }
 }
 /** A ball of stone, on a pillar. */
 export function knob(heap: Heap, middle: Vector3, r: number, colour: string | Color): void {
