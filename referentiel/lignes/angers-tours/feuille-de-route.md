@@ -3,11 +3,10 @@
 **L'idée** : du noir au blanc. On quitte Angers par les trous d'eau de ses ardoisières, puis on remonte la Loire et ses affluents dans le pays de la pierre blanche, de
 confluence en confluence, avec presque toujours un château ou une abbaye au bord de l'eau.
 
-145,9 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long du tracé ; la fabrication peut les décaler de quelques
-centaines de mètres.
+145,9 km, soit 1,55 fois le vol d'oiseau. Tout ce tracé est un choix de l'agent. Les kilomètres se comptent le long de la ligne fabriquée.
 
-- **Départ** : le pont de Verdun à Angers, sur la Maine, au cap 103°. La route qui arrive à Angers finit donc au mieux entre 73° et 133°.
-- **Arrivée** : le pont Wilson à Tours, au cap 106°. `tours-bourges`, dans son dessin du moment, repart au cap 110° : le virage est de **5°**. Le virage est pris sur le
+- **Départ** : le pont de Verdun à Angers, sur la Maine, au cap 103°. `nantes-angers` y arrive au cap 96° (virage de 7°), `rennes-angers` au cap 101° (2°).
+- **Arrivée** : le pont Wilson à Tours, au cap 105°. `tours-bourges`, dans son dessin du moment, repart au cap 110° : le virage est de **5°**. Le virage est pris sur le
   coteau de Saint-Cyr : on longe la rive nord, puis on revient sur le fleuve en descendant vers le pont.
 
 ## Les tronçons
@@ -109,8 +108,38 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 Le plus long passage sans lieu déclaré fait 11,2 km, d'Azay-le-Rideau à la pile de Cinq-Mars : le plateau, ses vignes, puis les prés de la Loire.
 
 La vue depuis la ligne a été calculée sur le relief et la hauteur des arbres et des toits de l'IGN, à la hauteur de vol attendue : chaque lieu, ou une bonne part de lui, est en vue. Les
-moins dégagés sont le pont de Clan, l'église de Saint-Germain-sur-Vienne, le moulin du Val Hulin et le Pont Neuf, en vue sur 100 à 300 m seulement. La colonne « ce qu'on voit » reste une description : elle n'a
-pas été vérifiée à l'image.
+moins dégagés sont le pont de Clan, l'église de Saint-Germain-sur-Vienne, le moulin du Val Hulin et le Pont Neuf, en vue sur 100 à 300 m seulement. La colonne « ce qu'on voit » décrit le vrai lieu ; le jeu
+dessine les châteaux et les églises comme de grands immeubles. Vus à l'image : Angers, Gennes, Cunault, Saumur, Turquant, Chinon, Ussé, l'Islette, Azay et Luynes. Montsoreau, Candes et Fontevraud
+passent sur le côté, hors de la vue droit devant.
+
+## Les villages
+
+Neuf villages d'abeilles, puis l'arrivée. Ce sont des choix de l'agent, noms compris ; ceux d'Angers et de Tours sont fixés pour tout le réseau. Leurs places sont dans `sites.json`.
+
+| Km | Nom | Commune | Sorte | Autres sortes possibles | Pourquoi là |
+|---|---|---|---|---|---|
+| 0 | Ardoise-au-Miel | Angers | `barge` | `stilts`, `air` | Sur la Maine, au pied de la vieille ville : le départ. Pas de `canopy`, `nantes-angers` finit par là |
+| 18,4 | Blason-de-Cire | Blaison-Saint-Sulpice | `clearing` | `canopy`, `air` | Dans un pré du village, 100 m avant l'église ; le nom joue sur celui de Blaison |
+| 33,4 | Dolmen-au-Miel | Gennes-Val-de-Loire | `air` | `clearing`, `roofs`, `canopy` | Suspendu au bord de la colline, 100 m après l'église : le sol tombe de 46 m vers la Loire. Le nom vient des dolmens du pays |
+| 48,5 | Manège-au-Nectar | Saumur | `stilts` | `barge`, `air` | Dans la Loire, 300 m avant le vieux pont, le château devant ; le nom vient de l'école de cavalerie |
+| 63,5 | Écailles-de-Miel | Fontevraud-l'Abbaye | `canopy` | `clearing`, `roofs`, `air` | Dans les arbres, 300 m avant l'abbaye ; le nom vient des toits en écailles de ses cuisines |
+| 81,9 | Cabernet-au-Miel | Chinon | `ledge` | `clearing`, `stilts`, `barge`, `air` | Sur la berge raide de la Vienne, 400 m avant le prieuré de Saint-Louans et 2 km avant la forteresse ; le nom est celui du raisin |
+| 96,9 | Fuseau-de-Cire | Rigny-Ussé | `canopy` | `clearing`, `air` | Dans les arbres de l'Indre, 200 m avant le château, qu'on dit celui de la Belle au bois dormant |
+| 112 | Reflets-de-Nectar | Azay-le-Rideau | `clearing` | `air` | Dans un pré de l'Indre, 400 m avant le château posé sur l'eau |
+| 127,2 | Potager-au-Pollen | Villandry | `ledge` | `clearing`, `stilts`, `air` | Sur la pente au-dessus du Cher, 500 m après le château et ses jardins en carrés |
+| 145,9 | Tuffeau-au-Miel | Tours | arrivée | | Le pont Wilson ; premier village de `tours-bourges` |
+
+Les écarts entre deux villages : 18,4 ; 15 ; 15,1 ; 15,1 ; 18,3 ; 15 ; 15,1 ; 15,2 ; 18,7 km. C'est neuf villages, le plus que la règle permette ici : avec huit, il fallait laisser Ussé ou Fontevraud.
+
+| | Obtenu | Fourchette, pour 8 villages et plus |
+|---|---|---|
+| En bas (`clearing` deux fois, `barge`, `stilts`) | 4 villages, 44 % | 35 à 50 % |
+| Entre deux (`canopy` et `ledge`, deux fois chacun) | 4 villages, 44 % | 35 à 55 % |
+| En l'air | 1 village, 11 % | 5 à 15 % |
+| Une même sorte | deux fois au plus, 22 % | 30 % au plus |
+| Sortes différentes | 6 | cinq au moins |
+
+Toutes les sortes sont celles que l'outil propose.
 
 ## Ce que le tracé évite
 
@@ -138,3 +167,9 @@ dans la vallée de l'Indre (105,9 et 108,7), sur le plateau d'Azay (117 et 117,7
 | Château de Langeais | 4,2 km | Il est en aval : il faudrait revenir en arrière après Azay |
 | Saché | 5,7 km | Plus haut sur l'Indre ; la route est à 4,7 km de la longueur permise |
 | Cathédrale Saint-Gatien de Tours | 800 m après l'arrivée | À la route suivante |
+
+## Dit de mémoire
+
+Rien ici n'a été vérifié sur le web. Les noms, les natures et les distances viennent de la BD TOPO ; le reste est à vérifier avant de l'écrire dans le jeu : la pile de Cinq-Mars dite romaine, le dôme des Ardilliers,
+les caves de Souzay et les maisons creusées de Turquant, les toits en écailles des cuisines de Fontevraud, le cabernet de Chinon, la légende d'Ussé, les jardins en carrés de Villandry, l'ancien port de Savonnières,
+les deux tours de la collégiale Saint-Mexme.
