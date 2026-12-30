@@ -140,7 +140,7 @@ Sept villages d'abeilles et l'arrivée à Carcassonne, dans `villages.json` ; le
 
 - **Répartition** : quatre villages en bas (57 %), deux entre deux (29 %), un en l'air (14 %) ; cinq sortes différentes, `clearing` et `canopy` deux fois chacune. La règle pour quatre à sept villages est
   tenue. Les sortes sont celles que l'outil propose, sauf à Moussoulens. Avec cette ligne, le réseau de cet arbre est à 46 %, 40 % et 13 %.
-- **Écarts** : 22,3 ; 25,0 ; 15,1 ; 15,1 ; 19,8 ; 15,4 ; 18,6 km. Le deuxième touche presque la limite haute (24 980 m), et trois autres la limite basse.
+- **Écarts** : 22,3 ; 25,0 ; 15,1 ; 15,1 ; 19,8 ; 15,4 ; 18,5 km. Le deuxième touche presque la limite haute (24 980 m), et trois autres la limite basse.
 - **Ce qui n'a pas tenu** : pas de gare aux lacs des Cammazes et du Lampy, à l'abbaye de Villelongue ni à Montolieu, tous à moins de 15 km de Saint-Ferréol ou de Saissac. Saissac a été
   préféré pour son éperon : le sol tombe de 135 m autour. À Naurouze, le village est 400 m avant l'obélisque, sur l'eau, et non à son pied : plus loin, l'écart dépasserait 25 km.
 - **Une gare déplacée de 100 m** : à 112 560 m, à Moussoulens, la vue au repos, tournée de 40 degrés, entrait de 5,6 m dans un arbre. `--controle` ne le voyait pas ; le test de

@@ -125,7 +125,7 @@ balances ») passe avec cette route.
 **Ce qui n'a pas tenu, ou se paie :**
 
 - **Pas de grand mât.** Il tenait à Sion, mais le réseau en permet dix et les a déjà.
-- **Un écart à la proposition de l'outil**, le seul permis : `roofs` à Bourmont au lieu de `ledge`. L'outil propose `ledge` sur toute la butte, mais `planchers.mjs` y trouve les planchers
+- **Deux écarts à la proposition de l'outil**, un de plus que l'usage : `roofs` à Nancy, expliqué dans la feuille de route, et `roofs` à Bourmont au lieu de `ledge`. L'outil propose `ledge` sur toute la butte, mais `planchers.mjs` y trouve les planchers
   dans les arbres, aux seize places essayées. De même au Point Triple et à Sion. À l'agent principal de dire si `--controle` doit refuser ce cas.
 - **À Langres, `ledge` ne tient qu'à peu de places** : ailleurs, les planchers sont dans les arbres ou la vue est bouchée. La gare ne peut pas glisser librement.
 - **Fer-à-Cheval-au-Miel n'a que trois maisons** : un village en l'air en a toujours peu.
