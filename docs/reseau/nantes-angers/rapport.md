@@ -99,7 +99,7 @@ note. `planchers.mjs` : « free » partout ; de 158 à 271 boîtes, sous les 280
 
 ## Ce qui se voit dans le jeu
 
-Vingt-cinq points de départ essayés au moteur le 2026-12-30, et leurs images regardées. Six sont ici. Aucun trou dans le sol, aucun arbre dans une rivière.
+Vingt-sept points de départ essayés au moteur le 2026-12-30, et leurs images regardées. Six sont ici. Aucun trou dans le sol, aucun arbre dans une rivière.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -116,13 +116,13 @@ La carte entière est dans `carte.jpg`, le profil dans `controle.jpg`.
 
 - **La serre du km 21,96 : cela se voit.** Vers le km 21,9, l'abeille est à moitié enfoncée dans un grand toit blanc qui remplit l'écran. `toits.mjs` : 63 m de toit traversés, 2,2 m sous le faîte.
 - **La tour de la Bourgonnière, km 54,1 : rien à reprendre.** L'abeille passe au-dessus des toits du domaine ; la tour, à 30 m sur la droite, n'est pas traversée et ne se voit pas dans l'image.
-- **Le km 107,38 : rien à reprendre.** L'abeille sort des arbres et du rocher de Saint-Offange, puis survole un pré.
+- **Le km 107,38 : rien à reprendre.** L'abeille passe au-dessus des arbres du rocher de Saint-Offange, puis survole un pré. Rien n'est traversé.
 
 ## Les défauts, et ce qu'il faudrait
 
 | Défaut | Proposition |
 |---|---|
-| **La serre traversée**, km 21,96 | Dans `trace.json`, décaler vers l'ouest les points d'indice 149 à 152 (comptés depuis 0), latitudes inchangées : longitudes -1.38315 → **-1.38364**, -1.38323 → **-1.38422**, -1.3833 → **-1.38429**, -1.38338 → **-1.38387**. Soit 37, 75, 75 et 37 m. La ligne passe alors à 23 m du mur, et à 17 m au moins de tout autre bâtiment de plus de 3 m. Calculé sur le dessin des bâtiments, **pas fabriqué**. Il faudrait refaire la ligne, puis les carreaux, et reprendre le `s` de tous les villages après Goulaine. Non fait : la consigne était de ne pas redessiner. Autre remède : un toit plat ou plus bas, dans le moteur, pour les bâtiments très larges |
+| **La serre traversée**, km 21,96 | Dans `trace.json`, décaler vers l'ouest les points d'indice 149 à 152 (comptés depuis 0), latitudes inchangées : longitudes -1.38315 → **-1.38364**, -1.38323 → **-1.38422**, -1.3833 → **-1.38429**, -1.38338 → **-1.38387**. Soit 37, 75, 75 et 37 m. La ligne passe alors à 23 m du mur, et à 17 m de la serre suivante (8 m aujourd'hui). Calculé sur le dessin des bâtiments, **pas fabriqué**. Il faudrait refaire la ligne, puis les carreaux, et reprendre le `s` de tous les villages après Goulaine. Non fait : la consigne était de ne pas redessiner. Autre remède : un toit plat ou plus bas, dans le moteur, pour les bâtiments très larges |
 | **Le marais de Goulaine peint en lac**, km 13,5 à 18,3 et 19,7 à 20,6 | Le contour de l'IGN contient le château et 40 bâtiments, et des haies sortent de l'eau. Le tracé n'y est pour rien. Ne pas peindre en eau pleine les surfaces « Marais » intermittentes, dans le moteur ou la fabrique : à décider pour tout le réseau. Le village du km 17,4 est une barge sur cette eau : il serait à revoir |
 | **Une maison dans la Loire**, à Nantes, 250 m après le km 1,5 | Un objet de 51 m sur 38 que la BD TOPO range parmi les bâtiments ; sans doute un bateau ou un ponton. Mineur |
 | **Des éclats blancs sur l'eau**, km 117 et 124,4 | Peut-être le ruban du cours d'eau qui perce la surface de l'étang ou de la rivière ; cause non cherchée. Défaut du moteur, mineur |
