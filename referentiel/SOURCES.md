@@ -337,3 +337,27 @@ sur son emprise, arrondie au demi-mètre. Ne sont corrigés que les plus visible
 | `891_6250` | 891394, 6250502, `marseille-manosque` km 6,3 | 21 m | 7,5 m |
 | `890_6252` | 890933, 6252540, `marseille-manosque` km 8,3 | 27 m | 3,5 m |
 | `902_6271` | 902006, 6271013, un bâtiment d’activité, `marseille-manosque` km 53,1 | 12,5 m | 4 m |
+| `772_6280` | 772655, 6280422, `montpellier-avignon` km 2,5 | 23,5 m | 4,5 m |
+| `772_6282` | 772101, 6282422, `montpellier-avignon` km 4,9 | 15 m | 5 m |
+| `710_6245` | 710524, 6245568, `narbonne-montpellier` km 32 | 14,5 m | 3 m |
+| `711_6246` | 711058, 6246195, `narbonne-montpellier` km 32,8 | 16 m | 3,5 m |
+| `711_6246` | 711060, 6246202, `narbonne-montpellier` km 32,8 | 19,5 m | 6 m |
+| `715_6247` | 715046, 6247576, `narbonne-montpellier` km 37,7 | 19,5 m | 1,5 m |
+| `717_6249` | 717009, 6249297, `narbonne-montpellier` km 40,5 | 29,5 m | 12 m |
+| `720_6247` | 720115, 6247166, `narbonne-montpellier` km 44,4 | 19,5 m | 5 m |
+| `720_6247` | 720119, 6247165, `narbonne-montpellier` km 44,4 | 19,5 m | 5,5 m |
+| `720_6247` | 720151, 6247154, `narbonne-montpellier` km 44,4 | 20 m | 2,5 m |
+| `720_6247` | 720666, 6247213, `narbonne-montpellier` km 44,9 | 19,5 m | 3,5 m |
+| `721_6247` | 721410, 6247130, `narbonne-montpellier` km 45,6 | 20 m | 5 m |
+| `721_6247` | 721853, 6247002, `narbonne-montpellier` km 46,1 | 22,5 m | 2 m |
+| `721_6246` | 721867, 6246996, `narbonne-montpellier` km 46,1 | 17,5 m | 2,5 m |
+| `721_6246` | 721909, 6246975, `narbonne-montpellier` km 46,2 | 20 m | 3 m |
+| `721_6246` | 721924, 6246972, `narbonne-montpellier` km 46,2 | 17 m | 2,5 m |
+| `722_6246` | 722185, 6246840, `narbonne-montpellier` km 46,5 | 22,5 m | 2,5 m |
+| `722_6246` | 722250, 6246810, `narbonne-montpellier` km 46,5 | 19,5 m | 2,5 m |
+| `722_6246` | 722257, 6246807, `narbonne-montpellier` km 46,5 | 21 m | 2,5 m |
+| `722_6246` | 722256, 6246805, `narbonne-montpellier` km 46,5 | 22,5 m | 2,5 m |
+| `722_6246` | 722261, 6246805, `narbonne-montpellier` km 46,5 | 21,5 m | 2 m |
+| `722_6246` | 722280, 6246796, `narbonne-montpellier` km 46,6 | 24,5 m | 2,5 m |
+| `754_6256` | 754957, 6256655, `narbonne-montpellier` km 94,8 | 26,5 m | 16,5 m |
+| `755_6256` | 755558, 6256103, `narbonne-montpellier` km 95,6 | 21 m | 3 m |
