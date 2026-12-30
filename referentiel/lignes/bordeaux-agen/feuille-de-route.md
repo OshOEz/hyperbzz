@@ -89,7 +89,7 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 49,6 | Château de Malle, à Preignac | 62 m | Le château, ses deux tours rondes et ses jardins |
 | 53,1 | Château de Taste, à Sainte-Croix-du-Mont | 206 m | La hauteur au-dessus de la Garonne qu'on vient de franchir |
 | 56 | Basilique Notre-Dame de Verdelais | 93 m | La basilique dans son vallon |
-| 57,3 | Domaine de Malagar, à Saint-Maixant | 64 m | La maison et ses vignes, la vallée devant soi |
+| 57,3 | Domaine de Malagar, à Saint-Maixant | 65 m | La maison et ses vignes, la vallée devant soi |
 | 59,7 | Église Saint-Sauveur de Saint-Macaire | 191 m | La cité médiévale sur son rocher, au bord du fleuve |
 | 65,4 | Pont Gustave-Eiffel, à Castets | 35 m | Le pont de fer sur la Garonne |
 | 65,5 | Château du Hamel, à Castets | 98 m | Le château au-dessus de la Garonne ; le canal commence juste après, à l'écluse |
@@ -102,13 +102,13 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 | 87,8 | Château de Sauvin, à Meilhan | 131 m | Le château au-dessus du canal |
 | 89,1 | Église Saint-Barthélemy de Tersac | 37 m | La petite église seule, contre le canal |
 | 97,8 | Église Notre-Dame de Marmande | 232 m | L'église au bord de la vieille ville |
-| 97,8 | Jardin du cloître de Marmande | 194 m | Le jardin taillé, contre l'église |
+| 97,8 | Jardin du cloître de Marmande | 195 m | Le jardin taillé, contre l'église |
 | 109,7 | Collégiale Saint-Vincent du Mas-d'Agenais | 171 m | Le bourg perché entre le canal et le fleuve |
 | 117,6 | Pont de Tonneins | 22 m | Le pont sur la Garonne |
 | 118 | Église Notre-Dame de Tonneins | 243 m | La ville au bord de sa falaise |
 | 119,1 | Jardin des Sensations, à Tonneins | 161 m | Le jardin, dans le coude du fleuve |
 | 128,1 | Pech de Berre | 82 m | La butte entre le Lot et la Garonne : le sol monte à 160 m sous la ligne, contre 30 m au bord de l'eau |
-| 128,3 | Table d'orientation du pech de Berre | 77 m | Le Lot et la Garonne se rejoignent en bas. Le plus grand point de vue de la route |
+| 128,3 | Table d'orientation du pech de Berre | 78 m | Le Lot et la Garonne se rejoignent en bas. Le plus grand point de vue de la route |
 | 130,9 | Château Lunac, à Aiguillon | 54 m | L'entrée dans la petite ville, le Lot derrière soi |
 | 131,1 | Château ducal d'Aiguillon | 48 m | Le grand château au milieu des toits |
 | 136,7 | Château du Coustet | 173 m | La Baïse et le canal côte à côte, avant Buzet |
@@ -133,6 +133,35 @@ La distance est celle du milieu du lieu à la ligne, vu du dessus. Ne sont ici q
 
 Le plus long passage sans lieu remarquable fait 11,9 km, de Marmande au Mas-d'Agenais : la Garonne y est seule, entre ses peupliers.
 
+## Les villages d'abeilles
+
+Neuf villages, tous choisis par l'agent. Le nom d'Agen est celui fixé pour tout le réseau ; celui de Bordeaux est inventé ici, car aucune route n'y arrive encore. Les sortes sont
+celles que propose `outils/villages.mjs --options`, sauf une, à Meilhan : une clairière y aurait fait trois `clearing` sur neuf, une de trop, et le bourg serré sur sa
+terrasse appelle les toits.
+
+| Km | Village | Commune | Sorte | Autres sortes possibles | Pourquoi |
+|---|---|---|---|---|---|
+| 0 | Cannelé-de-Cire | Bordeaux | `clearing` | | Sur le quai, devant la place de la Bourse. Le cannelé est le gâteau de la ville, et son moule se graisse à la cire d'abeille |
+| 23,8 | Vieux-Fort-aux-Essaims | Langoiran | `roofs` | `clearing`, `canopy` | Sur les toits du pied du coteau, 900 m avant le château en ruine |
+| 45 | Liquoreux-de-Miel | Sauternes | `canopy` | `clearing` | Dans les arbres au milieu des vignes, 300 m après Lafaurie-Peyraguey et 600 m avant Yquem |
+| 65,6 | Écluse-au-Nectar | Castets et Castillon | `barge` | `clearing`, `stilts` | Sur la Garonne, au pied du château du Hamel, là où le canal latéral commence |
+| 85,6 | Terrasse-de-Cire | Meilhan-sur-Garonne | `roofs` | `clearing` | Sur les toits du bourg, au bord de sa terrasse, le canal et le fleuve en bas |
+| 109,5 | Mas-des-Alvéoles | Le Mas-d'Agenais | `stilts` | `barge` | Au milieu de la Garonne, 200 m avant la collégiale |
+| 128,4 | Pech-du-Dard | Nicole | `air` | `clearing`, `canopy`, `ledge` | Suspendu 100 m après la table d'orientation : le sol tombe de 108 m autour, le Lot et la Garonne se rejoignent en bas |
+| 145,4 | Mémoire-d’Essaim | Xaintrailles | `clearing` | | Dans un champ, 100 m après le musée de l'Abeille |
+| 164,3 | Auvignon-en-Cire | Montesquieu | `canopy` | `clearing` | Dans les arbres de l'Auvignon, 150 m après le moulin de Berguefave |
+| 184,6 | Pruneau-au-Miel | Agen | arrivée | | Le pont-canal ; premier village de `agen-toulouse` |
+
+Les écarts entre deux villages : 23,8 ; 21,2 ; 20,6 ; 20 ; 23,9 ; 18,9 ; 17 ; 18,9 ; 20,4 km.
+
+| | Obtenu | Fourchette, pour 8 villages et plus |
+|---|---|---|
+| En bas (`clearing` deux fois, `barge`, `stilts`) | 4 villages, 44 % | 35 à 50 % |
+| Entre deux (`roofs` et `canopy`, deux fois chacun) | 4 villages, 44 % | 35 à 55 % |
+| En l'air | 1 village, 11 % | 5 à 15 % |
+| Une même sorte | deux fois au plus, 22 % | 30 % au plus |
+| Sortes différentes | 6 | cinq au moins |
+
 ## Laissés de côté
 
 - **Le château de Roquetaillade** : à 6,8 km du km 46. Le détour a été dessiné : 6 km de plus, et un retour de 7 km presque tout droit par Langon, son échangeur
@@ -147,7 +176,7 @@ La route est à 2,5 km de la longueur permise (1,6 fois le vol d'oiseau, soit 18
 
 ## Dit de mémoire
 
-À vérifier avant de l'écrire dans le jeu : les quatre tours du moulin de Barbaste, les deux tours rondes de Malle, les murs crénelés de
+À vérifier avant de l'écrire dans le jeu : la cire dont on graisse les moules à cannelés, les quatre tours du moulin de Barbaste, les deux tours rondes de Malle, les murs crénelés de
 Lafaurie-Peyraguey, la falaise de Tonneins, les peupliers de la Garonne, les bateaux qui remontaient le fleuve, le pont Simone-Veil dit le plus récent, le pont de Camélat dit nouveau, le donjon de Langoiran et celui de Xaintrailles.
 
 Retrouvés dans une encyclopédie en ligne à la relecture : le clocher tors de Sérignac (détruit en 1922, puis reconstruit), le pont suspendu de La Réole, l'aile
