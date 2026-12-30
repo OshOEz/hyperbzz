@@ -88,7 +88,7 @@ La distance est celle du milieu du lieu au tracé, vu du dessus. Ne sont ici que
 | 13,5 | Pont d'Embreil | 193 m | Le seuil du marais |
 | 16,9 | Château de Goulaine | 129 m | Le château entre ses vignes et le marais |
 | 19 | Butte de la Roche | 253 m | La butte qui domine le marais, juste après l'eau |
-| 24 | Plan d'eau du Chêne | 61 m | Le petit lac au pied des coteaux |
+| 24 | Plan d'eau du Chêne | 42 m | Le petit lac au pied des coteaux |
 | 24,9 | Chapelle Saint-Barthélemy | 86 m | La chapelle au milieu des vignes |
 | 27,2 | Église de la Chapelle-Basse-Mer | 76 m | Le bourg au bord du coteau, la plaine de la Loire à gauche |
 | 30,8 | Pont Moron, sur la Divatte | 296 m | La vallée étroite de la Divatte, traversée d'un trait |
