@@ -109,8 +109,8 @@ qu'un niveau de détail en remplace un autre. La mesure de la veille, avec le mo
 | Triangles, pendant un changement de niveau | 353 705 | km 145,8, téléphone couché |
 | Appels, pendant un changement de niveau | 143 au plus | c'était au km 29,24, qui n'en demande plus que 136 ; la nouvelle pire vue n'a pas été cherchée |
 
-**Ce qui fait ces appels.** Un bois se dessine par morceaux : un appel par morceau et par sorte d'arbre, et d'autres pour les ombres. Quand l'abeille arrive à 250 m environ d'un nouveau carreau boisé, tous ses
-morceaux s'ajoutent d'un coup, avant que ceux du carreau quitté ne sortent de l'image. Au km 107,24, les 150 appels sont : 58 pour les arbres (25 du carreau `555_6310` qu'on quitte, 33 de `556_6310` où l'on entre), 25 pour les
+**Ce qui fait ces appels.** Un bois se dessine par cases de 250 m, en plusieurs appels chacune, et d'autres pour les ombres. Les arbres d'une case apparaissent tous ensemble, à une distance fixe
+de l'abeille : l'image gagne alors 20 à 40 appels en un mètre, avant que les arbres qu'elle quitte n'en sortent. Au km 107,24, les 150 appels sont : 58 pour les arbres (25 du carreau `555_6310` qu'on quitte, 33 de `556_6310` où l'on entre), 25 pour les
 reliefs, les routes, les eaux et les toits, 19 pour les ombres, 11 pour le lointain, et 37 toujours comptés (l'abeille, sa tenue, le ciel, le tube). Au km 29,24, c'est le bois du vallon d'Agre : 50 appels d'arbres sur 152 avant, 47 sur 145 maintenant.
 
 Sur un téléphone debout, rien ne dépasse : 137 appels au plus, au km 66,3. Au même endroit, sur ordinateur, 149 appels : l'autre passage tout près de la limite.
@@ -153,7 +153,7 @@ Les neuf vues de dessus (`--image`) ont été regardées : hors la rue de Montau
 ## Ce qui se voit dans le jeu
 
 Treize images prises au moteur le 2026-12-29 (km 0,4, 28,6, 34, 46,9, 51,2, 81,6, 95,3, 105,2, 107,25, 111,2, 121,8, 145,8 et 147), toutes regardées. Six ont été reprises le 2026-12-30
-avec le moteur du jour, et regardées aussi : ce sont celles d'ici. Après la correction du tracé, `km-107.jpg` a été refaite, et trois autres prises aux km 29,24, 75,8 et 105,22 : au km 105,2, l'abeille longe maintenant le bois, au-dessus d'un pré ; aux trois autres, elle passe au-dessus des cimes. Aucun arbre dans l'eau, aucun trou dans le sol, aucun bâtiment flottant, aucune erreur de console sur les six dernières.
+avec le moteur du jour, et regardées aussi : ce sont celles d'ici. Après la correction du tracé, `km-107.jpg` a été refaite, et trois autres prises aux km 29,24, 75,8 et 105,22 : au km 105,2, l'abeille longe maintenant le bois, au-dessus d'un champ ; aux trois autres, elle passe au-dessus des cimes. Aucun arbre dans l'eau, aucun trou dans le sol, aucun bâtiment flottant, aucune erreur de console sur les six dernières.
 
 | Image | Ce qu'on voit |
 |---|---|
@@ -203,7 +203,7 @@ Relancés après la correction et la reprise de `dev` : `make.py trace` ne repro
 - L'arrivée elle-même : la dernière image est au km 147. Le pont Neuf n'a pas été vu.
 - Les données brutes ont encore 18 628 arbres dans l'eau, sur 384 955. Le moteur les filtre ; ce qu'il en reste n'a été cherché que sur les images.
 - Les ponts coupés par le bord d'un carreau, qui se dessinent en V, n'ont pas été cherchés.
-- Les distances aux pylônes, aux immeubles et aux clochers, dans la feuille de route, datent du dessin du tracé : elles n'ont pas été remesurées, sauf le long des trois passages corrigés : un seul pylône y est à moins de 150 m, à 62 m (km 76,3).
+- Les distances aux pylônes, aux immeubles et aux clochers, dans la feuille de route, datent du dessin du tracé : elles n'ont pas été remesurées, sauf le long des trois passages corrigés : un seul pylône y est à moins de 150 m, à plus de 60 m de la ligne (km 76,3).
 - Les faits dits de mémoire, listés à la fin de la feuille de route.
 - Que les noms de villages ne soient pas déjà ceux de vrais lieux : aucune recherche n'a été faite. Ils sont uniques dans le réseau, routes voisines comprises.
 - Les images sont de jour, sans nuit ni pluie, prises sur une machine chargée : leurs temps d'image ne disent rien d'un téléphone.
