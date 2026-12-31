@@ -213,7 +213,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
     const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })).filter(({ unreal }) => !unreal), whole = shape === 'shrub' || grown.length <= Math.min(MANY[shape] ?? THICK, crowdAt(ground.grid, cell)); // their looks are drawn before the cut, which then moves none
     return [...Map.groupBy(grown, ({ x, z }) => { const { x: right, z: down } = cellAt(x, z, cell.half); return whole ? '' : `${right}|${down}`; }).values()].map(list => ({ shape, cell: whole ? cell : cellAt(list[0].x, list[0].z, cell.half), list }));
   });
-  return withShades(groups.map(({ shape, cell, list }) => {
+  return withShades(ground, groups.map(({ shape, cell, list }) => {
     const matrices = new Float32Array(list.length * 16), data = new Float32Array(list.length * 4);
     let tallest = 0;
     list.forEach(({ x, z, height, girth, turn }, i) => {
@@ -227,14 +227,15 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
 }
 
 const RAISED: Partial<Record<Tree, readonly [width: number, low: number]>> = { conifer: [0.9, 0.33], fir: [0.55, 0] }; // of the shade of a broad-leaved tree as tall: how wide that of a conifer is, and how far up it starts
+const CROWD = 300; // trees: around the village of an arrival, a cell of shades with more is cut in four (choix de l'agent)
 /** Adds what casts the shadows of the trees: every kind of tree together, in cells twice as wide, for far fewer draw calls of the shadow map. */
-function withShades(trees: InstanceData[]): InstanceData[] {
+function withShades(ground: Ground, trees: InstanceData[]): InstanceData[] {
   type Pool = { cell: Cell; from: [InstanceData, number][] };
   const pools = new Map<string, Pool>();
-  for (const tree of trees) if (tree.shape !== 'shrub') for (let k = 0; k < tree.matrices.length / 16; k++) {
-    const cell = cellAt(tree.matrices[k * 16 + 12], tree.matrices[k * 16 + 14], 2 * INSTANCE_CELL), key = `${cell.x}|${cell.z}`, pool = pools.get(key);
-    if (pool) pool.from.push([tree, k]); else pools.set(key, { cell, from: [[tree, k]] });
-  }
+  const add = (cell: Cell, from: [InstanceData, number]) => { const key = `${cell.x}|${cell.z}|${cell.half}`, pool = pools.get(key); if (pool) pool.from.push(from); else pools.set(key, { cell, from: [from] }); };
+  const at = ([{ matrices }, k]: [InstanceData, number], side: number) => cellAt(matrices[k * 16 + 12], matrices[k * 16 + 14], side);
+  for (const tree of trees) if (tree.shape !== 'shrub') for (let k = 0; k < tree.matrices.length / 16; k++) add(at([tree, k], 2 * INSTANCE_CELL), [tree, k]);
+  for (const [key, { cell, from }] of [...pools]) if (from.length > CROWD && nearArrival(ground.grid, cell)) { pools.delete(key); for (const tree of from) add(at(tree, INSTANCE_CELL), tree); }
   return [...trees, ...[...pools.values()].map(({ cell, from }) => {
     const matrices = new Float32Array(from.length * 16), data = new Float32Array(from.length * 4);
     let tallest = 0;
