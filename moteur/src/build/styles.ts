@@ -144,7 +144,7 @@ export const STYLES: Record<string, Style> = {
       auberge: { file: 'village-doubs-auberge.glb', most: 8000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-6.7, 2.3, 4.5, 1.6], [-2.6, 2.3, 4.5, 1.8], [1.8, 2.3, 4.5, 1.8], [5.4, 2.3, 4.5, 1.6]] },
       tour: { file: 'village-doubs-tour.glb', most: 6000, rubble: 0, tint: [0.78, 0.74, 0.7, 0], lamps: [[0, 12.2, 2.4, 2.2], [-2.4, 12.2, 0, 2.2], [2.4, 12.2, 0, 2.2], [0, 12.2, -2.4, 2.2], [-1.1, 2, 1.7, 2], [1.1, 2, 1.7, 2]] },
       pont: { file: 'village-doubs-pont.glb', most: 3000, rubble: 0, lamps: [[-2.6, 1.6, 0, 2.4], [2.6, 1.6, 0, 2.4], [0, 3, 0, 2.4]] },
-      terrasse: { file: 'village-doubs-terrasse.glb', ledge: { at: [3.4, 4.2, 1.2], way: 90 }, most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
+      terrasse: { file: 'village-doubs-terrasse.glb', ledge: { at: [2.8, 4.2, 1.2], way: 90 }, most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
       maison: { file: 'village-doubs-maison.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-0.9, 1.7, 3.1, 1.4], [0.9, 1.7, 3.1, 1.4]] },
       maisonHaute: { file: 'village-doubs-maison-haute.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-2.8, 1.2, 3.9, 1.6], [0.8, 1.6, 3.9, 1.4]] },
     },
