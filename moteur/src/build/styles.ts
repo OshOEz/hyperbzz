@@ -71,7 +71,7 @@ export const STYLES: Record<string, Style> = {
     light: { earth: 0.7, glow: [0.16, 0.12, 0.09], moon: { pieces: [2, 2.3, 3.2], plants: [3.6, 3.9, 5], soil: [2.6, 2.6, 3.4] }, walls: 0.5, grey: 0.4, lamp: '#ff9636', woods: [0.8, 0.5, 0.32], reach: [420, 900] },
     pieces: {
       auberge: { file: 'village-montelimar-auberge.glb', most: 8000, rubble: 0.5, tint: [0.78, 0.68, 0.55, 0.3], lamps: [[-3.6, 1.6, 0.7, 3.4], [-0.5, 1.6, 0.7, 3.4], [3, 1.6, 0.7, 3.6], [5.4, 1.9, 3.3, 2], [7.2, 2, 3.3, 2], [-10.3, 1.9, 3.6, 2.1], [-11.4, 1.8, -0.6, 2.1]] },
-      tour: { file: 'village-montelimar-tour.glb', ledge: { at: [0, 9.02, 1.75], way: 0 }, most: 4000, rubble: 0.4, tint: [0.78, 0.68, 0.55, 0.25], lamps: [[0, 9.8, 0.9, 2.2], [0.4, 9.4, 1.6, 1.8], [-0.9, 6, 1.1, 1.5], [-1.5, 3, -0.4, 1.5]] },
+      tour: { file: 'village-montelimar-tour.glb', ledge: { at: [0, 9.02, 1.66], way: 0 }, most: 4000, rubble: 0.4, tint: [0.78, 0.68, 0.55, 0.25], lamps: [[0, 9.8, 0.9, 2.2], [0.4, 9.4, 1.6, 1.8], [-0.9, 6, 1.1, 1.5], [-1.5, 3, -0.4, 1.5]] },
       maison: { file: 'village-montelimar-maison.glb', most: 2000, rubble: 0.5, tint: [0.86, 0.75, 0.6, 0.15], lamps: [[-2.3, 1.9, 2.7, 1.9], [1, 1.1, 2.7, 1.9], [3.1, 1.8, 0.4, 2]] },
       four: { file: 'village-montelimar-four.glb', most: 3000, rubble: 0.4, tint: [0.82, 0.73, 0.58, 0.15], lamps: [[0.9, 0.8, 2.1, 2.5], [-1.9, 1.2, 0.6, 2.6], [1.9, 3.5, -0.8, 1.5]] },
     },
