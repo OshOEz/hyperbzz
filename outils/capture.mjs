@@ -1318,7 +1318,7 @@ if (options.page === 'rangee') {
     await click('#vision'); await picture('paysage', 'deck', 'Lucie', 3000); await click('#vision');
     await store.saveDraws(1, 1, caught((await store.hive(1)).draws, clock.t)); // or a second object shines the same day, and takes the place of « Voir Flo »
     await goTo(clock.t + 40 * 60_000); await picture('voir', 'deck', 'Voir Flo');
-    await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('body[data-game=waiting]:not([data-pass])', { timeout: 180_000 }); await ready(page); await picture('flo', 'waiting', 'L’Envol'); await holds('Flo', ['Lucie, en vol', 'Flo, peut partir *']);
+    await page.waitForTimeout(1000); await click('#moment button'); await page.waitForSelector('body[data-game=waiting]:not([data-pass])', { timeout: 180_000 }); await ready(page); await picture('flo', 'waiting', 'Choisir la première halte'); await holds('Flo', ['Lucie, en vol', 'Flo, peut partir *']);
     await passTo(0, 'Lucie');
     await arrives(1);
     await picture('arrivee', 'arrived', 'Lucie est arrivée[^]*Dans le Sac à dos[^]*Tu la retrouveras au Plateau', 500); await next();
@@ -1478,14 +1478,14 @@ if (options.page === 'rangee') {
     await page.waitForTimeout(1000);
     await click('#moment button');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
-    await picture('soeur', 'waiting', 'Plateau[^]*L’Envol', 4000);
+    await picture('soeur', 'waiting', 'Plateau[^]*Choisir la première halte', 4000);
     await rowFits('plateau, the four buttons');
     await click('#plateau'); await picture('visite', 'waiting', 'Rentrer', 6000); await page.keyboard.press('Escape'); // over the plateau, and back at Lyon
     await page.waitForTimeout(3000); await ready(page); await takesOff();
     await touch('touchStart', 120, 640); await touch('touchMove', 96, 640); await page.waitForTimeout(8000); await touch('touchEnd');
-    await picture('village', 'waiting', 'Rentrer[^]*L’Envol : choisis une halte[^]*Tour \\d+ m');
+    await picture('village', 'waiting', 'Rentrer[^]*Choisir la première halte[^]*Tour \\d+ m');
     await page.evaluate(() => document.querySelector('#free .home').click());
-    await picture('village-retour', 'waiting', 'L’Envol[^]*Pose le doigt sur l’image', 4000);
+    await picture('village-retour', 'waiting', 'Choisir la première halte[^]*Pose le doigt sur l’image', 4000);
     await checkShaders(page, 'plateau');
     await page.context().close();
 
@@ -1513,11 +1513,11 @@ if (options.page === 'rangee') {
     const edge = await open('telephone', { depart: 2315 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
     console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
     await edge.evaluate(() => { globalThis.paused = false; });
-    if (await said(edge, 'elle fait demi-tour')) {
+    if (await said(edge, 'Bord du plateau')) {
       const turning = await drawn();
       await edge.waitForFunction((count) => globalThis.drawn >= count, turning + 4, { polling: 50, timeout: 180_000 }); // well into the turn, which lasts thirteen
       await shot(edge, 'demi-tour');
-      await edge.waitForFunction(() => !/demi-tour/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 180_000 }); await shot(edge, 'demi-tour-fini');
+      await edge.waitForFunction(() => !/Bord du plateau/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 180_000 }); await shot(edge, 'demi-tour-fini');
       console.log(`plateau: the U-turn begins ${turning - there} pictures later, and is over ${await drawn() - turning} after that`);
     }
   } else {
@@ -1549,13 +1549,13 @@ if (options.page === 'rangee') {
   await picture('arrivee', 'arrived', 'Sortir du tube[^]*Au Terminus depuis');
   await page.evaluate(() => { const sister = document.querySelector('.arrival .plain'); sister.click(); sister.click(); }); // two touches, one sister: in one go, or the answer to the first may come between them
   await picture('soeur', 'waiting', 'Lucie 2, ruchée de', 8000); // she sits down
-  if (!(await said()).startsWith('L’Envol')) report(`the sister waits for something: « ${await said()} »`);
+  if (!(await said()).startsWith('Choisir la première halte')) report(`the sister waits for something: « ${await said()} »`);
   await checkShaders(page, 'matin');
   await page.context().close();
   await until(22);
   page = await open('telephone');
   await settles('Butineuse');
-  await picture('nee-la-nuit', 'waiting', 'L’Envol');
+  await picture('nee-la-nuit', 'waiting', 'Choisir la première halte');
   await leaveFor(); // nobody waits for the sun
   await picture('envol-de-nuit', 'deck', 'Dans ');
   }
