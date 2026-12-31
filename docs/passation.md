@@ -1175,6 +1175,8 @@ Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
 Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre-villages.md)). Les sept tâches sont faites sur `feat/vol-libre-villages`, relues sauf la dernière. **Rien n'est montré à OshOEz, rien n'a été vu sur un téléphone.**
 
+**Le village entier à toutes les haltes** ([conception](superpowers/specs/2026-12-31-villages-entiers-design.md), dernière section), sur `feat/villages-socle` : l'outil `outils/places.mjs --style` pose toutes les haltes d'un style. Zinc : Paris, 15 autres posées dont 2 avec réserve, Meulan sans place.
+
 **La zone jaune** (OshOEz, le 2026-12-31, [conception](superpowers/specs/2026-12-31-villages-entiers-design.md), point 4), sur `feat/zone-jaune` : un disque jaune cerclé de violet marque le replat de chaque tour, sous sa colonne et son anneau quand elle vole. C'est là, et là seulement, qu'on choisit la prochaine halte. Il est dans le même objet que la colonne : aucun appel de dessin de plus en vol, un seul au repos et dans les actes (`scene/find.ts`).
 
 **Ce qui marche :**
