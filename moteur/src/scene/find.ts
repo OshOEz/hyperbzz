@@ -1,19 +1,22 @@
-// What waits by the road: an object of the catalogue on its spot, an emissive glow, and a ring of particles that no distance makes too small to touch.
-import { Color, Group, InstancedBufferAttribute, Mesh, MeshStandardMaterial, Sprite, SpriteNodeMaterial, Vector3, type Object3D, type PerspectiveCamera } from 'three/webgpu';
-import { attribute, color, float, instanceIndex, select, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
+// What waits by the road, or the place she comes back to in the free flight, which has no object but a column of light: an object of the catalogue on its spot, an emissive glow, and a ring of particles that no distance makes too small to touch.
+import { Color, CylinderGeometry, Group, InstancedBufferAttribute, Mesh, MeshBasicNodeMaterial, MeshStandardMaterial, Sprite, SpriteNodeMaterial, Vector3, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+import { attribute, color, float, instanceIndex, positionLocal, select, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
 import type { Spot } from '../../../commun/line.ts';
 import { disposeItem, loadItem } from '../bee/gear.ts';
 import { mulberry32 } from '../build/ground.ts';
 import { origin } from '../camera.ts';
 import { U } from './materials.ts';
 
-/** `taken`: the player touched it, and it flies to the bee. */
-export type Waiting = { item: string; spot: Spot; taken: boolean };
+/** `item`: '' for the place to come back to. `taken`: the player touched it, and it flies to the bee. */
+export type Waiting = { item: string; spot: Pick<Spot, 'x' | 'y' | 'z'> & { id?: string }; taken: boolean };
 /** Pixels across: what a finger needs, and a little more (choix de l'agent). */
 export const TOUCH = 56;
 
 const SIZE = 2.6, HOVER = 0.5, RING = 2.1;      // metres: the object, the air under it, the radius of its ring
+const HIGH = 60;                                // metres: the column, over the roofs
 const PARTICLES = 29, GLOW = new Color('#ffb52e');
+/** Metres from a spot up to the middle of its ring. */
+export const AT = HOVER + SIZE / 2;
 const CATCH = 0.9;                              // seconds, from its spot to her
 
 /** `prepare`: compiles the object before it shows. `calm`: the player asked for less motion, so it neither turns nor twinkles. */
@@ -31,7 +34,11 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
   const ring = new Sprite(spark), random = mulberry32(11);
   ring.count = PARTICLES; ring.frustumCulled = false; ring.renderOrder = 2; // seen through the leaves: the object itself can be behind a branch
   ring.geometry = ring.geometry.clone().setAttribute('seed', new InstancedBufferAttribute(Float32Array.from({ length: PARTICLES * 4 }, (_, i) => (i % 4 ? random() : (i / 4 / PARTICLES) * 2 * Math.PI)), 4)) as typeof ring.geometry;
-  group.add(turning, ring); // visible until the first `show`, so that the warm-up compiles the ring
+  // An open cylinder, alpha blended, that fades upwards. As wide as the ring looks, so that it is seen from the edge of the map.
+  const light = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }), column = new Mesh(new CylinderGeometry(0.6, 0.6, HIGH, 12, 1, true).translate(0, HIGH / 2, 0), light);
+  light.colorNode = color('#ffd76a');
+  light.opacityNode = positionLocal.y.div(HIGH).oneMinus().mul(0.4);
+  group.add(turning, column, ring); // visible until the first `show`, so that the warm-up compiles the ring
 
   let item = '', object: Object3D | null = null, grown = 0, flown = 0;
   const glowing: MeshStandardMaterial[] = [];
@@ -59,7 +66,7 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
       grown = dt ? Math.min(1, grown + dt / 0.6) : 1;
       flown = taken ? Math.min(1, flown + dt / CATCH) : 0;
       const way = flown * flown * (3 - 2 * flown), size = (1 - (1 - grown) ** 3) * (1 - 0.9 * way);
-      place.set(spot.x - origin.x, spot.z + HOVER + SIZE / 2, origin.y - spot.y).lerp(bee, way);
+      place.set(spot.x - origin.x, spot.z + AT, origin.y - spot.y).lerp(bee, way);
       group.position.copy(place);
       turning.scale.setScalar(SIZE * size);
       if (!calm) turning.rotation.y = U.clock.value * 0.9;
@@ -67,6 +74,8 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
       const metresPerPixel = 2 * camera.position.distanceTo(place) * Math.tan((camera.fov * Math.PI) / 360) / Math.max(1, innerHeight);
       radius.value = Math.max(RING, (TOUCH / 2) * metresPerPixel) * size;
       ring.quaternion.copy(camera.quaternion);
+      column.visible = !waiting.item;
+      column.scale.set(radius.value / RING, 1, radius.value / RING);
     },
     /** Where it is on the page, in pixels, and how wide its ring looks. Null when it is not on the screen, or already flies to her. */
     at(camera: PerspectiveCamera): { x: number; y: number; size: number } | null {
@@ -75,6 +84,6 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
       if (z > 1 || Math.abs(x) > 1 || Math.abs(y) > 1) return null;
       return { x: (x + 1) / 2 * innerWidth, y: (1 - y) / 2 * innerHeight, size: Math.max(TOUCH, radius.value * innerHeight / far / Math.tan((camera.fov * Math.PI) / 360)) };
     },
-    dispose(): void { item = ''; drop(); ring.geometry.dispose(); spark.dispose(); },
+    dispose(): void { item = ''; drop(); ring.geometry.dispose(); spark.dispose(); column.geometry.dispose(); light.dispose(); },
   };
 }

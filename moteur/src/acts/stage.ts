@@ -3,7 +3,7 @@ import type { State } from '../../../commun/api.ts';
 import type { Texts } from '../../../commun/i18n.ts';
 import type { Sites } from '../../../commun/kinds.ts';
 import type { Line } from '../../../commun/line.ts';
-import { BEFORE, clearAt, haltOf, type Halt } from '../scene/station.ts';
+import { BEFORE, clearAt, haltOf, perchOn, type Halt } from '../scene/station.ts';
 import { restOf } from '../ui/moment.ts';
 import { exitOf } from './exit.ts';
 import { GAGS } from './gags/index.ts';
@@ -22,6 +22,7 @@ export function createStage(texts: Texts, road: { line: Line }, sites: Sites, ca
     station = at;
     player.start({ ...act, stills: calm }, at.name, () => document.querySelector<HTMLElement>(then)?.focus()); // the button that had the focus is gone
   };
+  const ledgeOf = ({ s, perch }: Halt) => perch && perchOn(road.line, s, perch);
   return {
     box: player.box, veil: player.veil, stop: player.stop, back: player.back, drawn: player.drawn,
     get on() { return player.on; },
@@ -29,9 +30,9 @@ export function createStage(texts: Texts, road: { line: Line }, sites: Sites, ca
     leaving(state: State): () => void {
       const rest = restOf(state), at = stationOf(state, sites, road.line), stage = state.flight.stage + 1;
       return () => {
-        const version = seen.join(stage, state.coffee || rest === 'sleep', calm), cues = joinOf(version, at.site, at.kind);
+        const version = seen.join(stage, state.coffee || rest === 'sleep', calm), ledge = ledgeOf(at), cues = joinOf(version, at.site, at.kind, ledge);
         flown = null;
-        start(at, { cues: rest === 'coffee' && !calm ? withCup(cues) : cues, pull: PULL[version], dark: rest === 'sleep', cuts: calm }, '#vision');
+        start(at, { cues: rest === 'coffee' && !calm && !ledge ? withCup(cues) : cues, pull: PULL[version], dark: rest === 'sleep', cuts: calm }, '#vision');
       };
     },
     /** `s`: where she truly is. `idle`: neither a birth, a replay, the free flight, nor a sheet of paper over the picture. Null when it is the present's turn. */
@@ -43,7 +44,7 @@ export function createStage(texts: Texts, road: { line: Line }, sites: Sites, ca
       if (!player.on && idle && lands) {
         const at = stationOf(state, sites, road.line), cuts = calm || !live || at.s !== flight.s;
         flown = flight.wokenAt;
-        start(at, { cues: exitOf(seen.exit(flight, calm, at.kind && GAGS[at.kind] && at.kind), at.site, at.kind), pull: 0, dark: restOf(state) === 'sleep', cuts }, '#moment:not([hidden]) button, #vision');
+        start(at, { cues: exitOf(seen.exit(flight, calm, !at.perch && at.kind && GAGS[at.kind] ? at.kind : undefined), at.site, at.kind, ledgeOf(at)), pull: 0, dark: restOf(state) === 'sleep', cuts }, '#moment button:not([hidden]), #vision');
       }
       live = idle && flight.phase === 'flying';
       const picture = player.next(seconds, s - station.s - BEFORE);

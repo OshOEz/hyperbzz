@@ -5,7 +5,7 @@
   { "id": "belfort", "s": 65380, "name": "Lion-de-Miel", "place": "Belfort", "kind": "ledge" },
   { "id": "mont-bart", "s": 87940, "name": "Sentinelle-du-Dard", "place": "Bavans", "kind": "canopy" },
   { "id": "l-isle-sur-le-doubs", "s": 109600, "name": "Grande-Île-au-Nectar", "place": "L'Isle-sur-le-Doubs", "kind": "barge" },
-  { "id": "baume-les-dames", "s": 134560, "name": "Abbesses-de-Cire", "place": "Baume-les-Dames", "kind": "mast" },
+  { "id": "baume-les-dames", "s": 127440, "name": "Boucle-des-Tuiles", "place": "Hyèvre-Paroisse", "kind": "stilts" },
   { "id": "aigremont", "s": 149700, "name": "Aigre-Mont-au-Miel", "place": "Laissey", "kind": "air" },
   { "id": "besancon", "s": 173003.3, "name": "Essaim-du-Doubs", "place": "Besançon", "end": true }
 ]

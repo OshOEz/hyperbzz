@@ -69,10 +69,12 @@ document, le lit élargi jusqu'à 1 250 m, l'île boisée et les bois inventés 
 ```ts
 land?: { z: number; line: Spot[]; crops: […];                                          // z : l'altitude du 0 du plan ; line : ce qui est vidé
   drained?: true;                                                                       // l'eau vraie part aussi de `line`
-  levels?: { up: number; line: Spot[]; fade: number }                                   // un étage : plat dans son contour, creux permis
+  levels?: { up: number; line: Spot[]; fade: number; crags?: number }                   // un étage : plat dans son contour, creux permis
          | { way: [droite, devant, haut][]; size: number; fade: number }[];             // un sentier ou une rampe
-  water?: { up: number; line: Spot[]; dry?: Spot[][] }[];                               // une eau plate, sa hauteur, et ses îles
+  water?: { up: number; line: Spot[]; dry?: Spot[][]; shore?: Spot[] }[];               // une eau plate, sa hauteur, ses îles et sa rive
+  conifers?: true;                                                                      // tous les arbres du carreau sont des sapins
   woods?: { line: Spot[]; height: number; trees: number }[];                            // les bois du fond
+  moor?: Spot[];                                                                        // un contour où le relief nu est une lande, sur tous les carreaux qu'il couvre
   cleared?: Spot[][] }                                                                  // des contours sans creux où seuls les vrais bois partent
 ```
 
@@ -80,9 +82,13 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 |---|---|
 | **Étages** | Avec `levels`, `z` n'aplanit plus tout `line` : chaque étage pose sa hauteur, **le dernier de la liste gagne**. On écrit donc du plus large au plus précis : le versant, la butte, les bancs, les terrasses |
 | **Raccord, falaise** | `fade` : les mètres où l'étage rejoint ce qui est déjà là. 0,3 fait une falaise, 2 un talus, 25 une colline. Linéaire sous 6 m, `smoothstep` au-delà |
+| **Falaise en blocs** | **`crags`** : le bord de l'étage est fait de blocs verticaux (Voronoi cells), chacun avancé ou reculé de tant de mètres au plus, avec des fentes entre eux (Les Terrasses du Parfum, choix de l'agent) |
 | **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur. **`drained: true`** retire de `line` les ruisseaux et les plans d'eau réels, coupés au bord : pour un ruisseau que la photo ne montre pas |
 | **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
 | **Vue ouverte** | **`cleared`** : loin de `line` aussi, les vrais bois partent de ces contours, et eux seuls : le vrai fleuve se voit alors depuis le coteau (Les Trois Restanques, choix de l'agent) |
+| **Lande** | **`moor`** : dans ce contour, le relief nu prend les couleurs de la palette du style (`verge`, `leaf`, `grass`, `rock`) au lieu de celles du pays, sur le carreau du village et sur ses voisins ; le sol fin aussi, d'où aucune couture (La Couronne de Basalte, choix de l'agent) |
+| **Sapins** | **`conifers: true`** : les bois du village, les vrais bois de son carreau et ses arbres isolés prennent la forme `fir`, au même endroit et en même nombre (Le Départ des Cimes, choix de l'agent) |
+| **Rive** | **`shore`** : le long de cette ligne, l'eau est claire puis devient profonde en 7 m ; elle est alors découpée en carrés de 3,5 m, qui portent la profondeur (choix de l'agent) |
 | **Sol fin** | Le relief IGN a un point tous les 5 ou 10 m. À moins de 46 m du 0 du plan, un maillage à part (`soil`) a un point tous les 0,5 m, réuni en carrés de 1, 2 ou 4 m là où c'est plat à 8 cm près (quadtree). Chaque carré est coupé aux coins de ses voisins plus petits : aucune fente. Le carreau descend dessous par blocs de 20 m, 0,5 m sous le point le plus bas : il ne perce ni de près, ni au loin. Autour, le sol fin reprend les carrés du carreau. **À plus de 66 m du bord du carreau** : plus près, le sol fin s'arrête de ce côté |
 | **Loin** | Au-delà de 46 m, les étages à long `fade` agissent sur le relief du carreau : un coteau, un vallon, une île. Le relief lointain, hors des carreaux chargés, ne change pas |
 | **Roche** | Le sol fin passe de l'herbe à la roche dès 60 % de pente (choix de l'agent). Chaque sommet porte sa **distance à la roche** (distance field, par chamfer transform), une normale lissée et la part de ciel qu'il voit (ambient occlusion cuite) : le bord suit cette distance, brouillée par un bruit, et non plus les carrés. La matière est une texture calculée, sans fichier : blocs de 3 × 2 m, fissures et trous (Voronoï, normal mapping), lue de trois côtés (triplanar mapping) à deux échelles, en bancs horizontaux (stratification). **Sa couleur est dans la palette du style**, pas dans `land` : `rock: ['#b98f62', '#fff2da']`, le creux puis la face ; sans elle, un calcaire pâle. La nuit, elle s'éteint, sauf près des lampes. La terre des cours et des chemins s'amincit là où le sol tombe : elle ne coule plus sur les parois. Au-delà de 46 m, le relief garde ses couleurs d'aujourd'hui |
@@ -112,6 +118,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `stairs`, `litStairs` | `line` : **toute la volée, du pied à la tête**, chaque point avec sa hauteur ; `size` : la largeur, 1,6 m par défaut. Marches de 0,2 m. `litStairs` pose une lampe toutes les quatre marches | 20 par marche ; 4 par lampe |
 | `vineyard` | `line` : un rang ; `size` : la hauteur d'un cep. Un cep tous les 0,75 à 1,1 m, tronc nu et feuilles qui retombent. Les piquets d'une vigne palissée sont des `post` | 22 par cep |
 | `wall` de 1,4 m et plus | pierres deux fois plus grosses et plus épaisses : un mur de soutènement, à rangs de 0,36 m ; ni bande sombre à son pied ni cœur sombre : la roche de la terrasse est derrière | 10 par pierre |
+| `wall` de 1,4 m et plus, style avec `rubble` | les mêmes murs en petits moellons, larges de `rubble` mètres : dessinés sur les faces, seul le couronnement est en vraies pierres | 45 par mètre environ |
 | `heath` | `line` : un contour. La lande sèche d'un village à niveaux, peinte sur son sol fin : elle tient sur les pentes jusqu'à la roche, là où `undergrowth` s'efface | aucun |
 | `lantern` | `spots` : une lanterne sur son pied, de la hauteur dite, allumée la nuit | 74 |
 | `tree` | un arbre à feuilles, seul | 148 |
@@ -120,9 +127,22 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `silverOlive` | un olivier bas et argenté, sa couronne presque au ras du sol | 210 |
 | `goldenBush`, `goldenTree` | un buisson, ou un arbre rond, doré comme un genêt | 77 ; 240 |
 | `tuft` | une touffe d'herbe sèche | 12 |
+| `scrub`, `hay` | une broussaille à tiges écartées, dans les verts du style ; une touffe d'herbe jaune | 30 à 48 ; 10 |
+| `ropeway`, `mast` | `line` : un câble qui pend entre deux points, `rows` lanternes ; `spots` : des mâts à feu rouge, de la hauteur dite | 520 pour onze lanternes ; 70 |
+| `rampart`, `garrigue`, `brush`, `carob` | rempart de brique et ses contreforts ; buissons de garrigue, un par point ou semés sur une pente ; arbre des jardins : voir la fiche 18 | 45 par mètre ; 65 à 190 ; 12 par buisson ; 280 |
+| `gleam` avec `rows` | chaque reflet de lampe brisé en `rows` traînées inégales | 2 par traînée |
 | `ledge` | `line` et `size` : une file de longs rochers bas, qui se touchent | selon la longueur |
 | `paving` | avec `size` : des dalles le long de `line`, sur un lit de la couleur `track` ; sans `size` : dans le contour | selon la surface |
 | `meadow` | un contour, `size` la hauteur : paille, feuilles grises, petits buissons, quelques fleurs pâles | selon la surface |
+| `crag` | `line` : la crête d'une falaise, chaque point avec la hauteur de son sommet ; `size` : la largeur d'un pilier. Des piliers de calcaire côte à côte, dans le maillage du sol fin, de l'herbe ou un fourré sur certains | 80 par pilier |
+| `vines` | `line` : un contour ; `size` : l'écart entre les rangs ; `rows` : leur sens. Une vigne vue de loin, sans tronc ni ombre portée ; de près, `vineyard` | 4 par tronçon |
+| `dyke` | comme `wall`, en blocs de 0,95 m : un long muret que l'on ne voit que de loin | 10 par bloc |
+| `copse` | `spots` : des fourrés de toute hauteur, sans ombre portée | 42 |
+| `roses` | `spots` : un buisson bas et ses fleurs roses | 90 environ |
+| `bed`, `meadow`, style avec `bloom` | les mêmes contours en lande : bruyère entre les deux tons de `bloom`, herbe verte et dorée, touffes plus fines et plus serrées | 6 par touffe |
+| `masonry`, style avec `blocks` | le même mur, en assises de `blocks` mètres de haut au lieu de 0,3 | 2 par pierre |
+| `scree` | `line` : un contour dont les points disent la hauteur ; `size` : la largeur des plus gros. Un éboulis vu de loin, sur un carreau voisin au besoin | 49 par bloc |
+| `moonpath` | `line` : du fond au bord de l'eau ; `size` : la largeur ; `rows` : le nombre de tirets ; `up` : la hauteur de l'eau | 2 par tiret |
 
 La palette d'une fiche de style accepte `grass` : la teinte du sol fin sous le village, fondue vers la vraie herbe entre 30 et 44 m (**vertex colour blending**).
 

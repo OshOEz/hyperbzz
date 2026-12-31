@@ -349,10 +349,14 @@ body[data-free] > :not(canvas, #loading, #engine, #free, #notice, #recentre, .ra
 #free button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 #free p { margin: 0; line-height: 1.25; }
 #free > div:first-child > p { flex-basis: 100%; }
-#free p:empty, #free .keys { display: none; }
+#free p:empty:not(.unseen), #free .keys { display: none; } /* an empty live region hidden would not tell its first words */
 @media (hover: hover) and (pointer: fine) { #free .keys { display: block; } }
 #free > div:has(~ .flown) { border-bottom: 0; }
 #free > .flown { padding-top: 0; border-bottom: 0; }
+/* The way home: an arrow that turns, drawn in CSS, how far and how much higher. */
+#free > .way { display: flex; align-items: center; gap: 0.5rem; width: max-content; margin: 0.5rem var(--left); padding: 0.4rem 0.7rem; border: var(--line); border-radius: 4px; background: var(--paper); font-variant-numeric: tabular-nums; }
+#free > .way[hidden] { display: none; }
+#free .way i { width: 1.1rem; height: 1.4rem; background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 50% 75%, 0 100%); }
 #free > details { padding-top: 0; padding-bottom: 0; }
 #free :is(.flown, details) p { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 #free summary { min-height: 2.75rem; line-height: 2.75rem; font-weight: 700; touch-action: manipulation; }
@@ -400,13 +404,16 @@ body:not([data-game=waiting]) .bulletin, body:not([data-game=arrived]) .arrival 
 :is(#moment button, .panel button.go) { min-height: 3.25rem; background: var(--honey) !important; font-size: 1.375rem; }
 button[aria-busy=true] { opacity: 0.6; }
 
-#moment { position: relative; z-index: 1; align-self: center; margin: auto 0 0.7rem; }
+body { --moment: 4.45rem; } body:has(#moment p:not(:empty)) { --moment: 7.6rem; } body:has(#moment button[hidden] + p:not(:empty)) { --moment: 4.35rem; } /* what the button of the moment takes over the row, its line under it takes two, and may be there alone */
+#moment { position: relative; z-index: 1; align-self: center; margin: auto 0 0.7rem; text-align: center; } /* the line under the button may be wider than it */
+#moment p { margin: 0.35rem 0 0; padding: 0.2rem 0.5rem; background: var(--paper); color: var(--ink); }
+#moment p:empty { display: none; }
 #moment:not([hidden]) ~ .sheet:not(.panel) { margin-top: 0; }
-body:has(#moment:not([hidden])) nav #vision { background: var(--paper); } /* one thing to do at a time */
+body:has(#moment button:not([hidden])) nav #vision { background: var(--paper); } /* one thing to do at a time */
 [data-view=vision] #moment { margin-bottom: calc(var(--bottom) + 3.65rem); }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { position: fixed; z-index: 3; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + var(--row) + 0.6rem); margin: 0; }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment button { width: 100%; }
-[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + var(--row) + 4.45rem); }
+[data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) .panel { margin-top: auto; padding-bottom: calc(var(--bottom) + var(--row) + var(--moment)); }
 [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) nav { z-index: 3; }
 
 .birth { margin-top: auto; }
@@ -527,9 +534,10 @@ dialog.scene .reel li { overflow: hidden; border: 0; font: italic 700 1.75rem/3.
   body[data-view=tunnel][data-game=waiting]:not([data-act], [data-replay]):has(#portraits:not([hidden])) .station { top: calc(4.75rem + env(safe-area-inset-top)); }
 }
 @media (max-width: 43.99rem) and (max-height: 47rem) { #portraits .medal, #portraits .seat::before { width: 1.5rem; height: 1.5rem; } }
-@media (max-width: 43.99rem) and (orientation: portrait) { /* under the portraits, the picture keeps a third of the screen: the bulletin gives way, and scrolls above the buttons, which stand on its border */
-  [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ .bulletin { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; margin-top: 34dvh; padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + 4.45rem) solid transparent; }
+@media (max-width: 43.99rem) and (orientation: portrait) { /* under the portraits, the picture keeps a third of the screen: the bulletin gives way, and scrolls above the buttons, which stand on its border. What the line under the button takes, each of them gives half of */
+  [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ .bulletin { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; margin-top: calc(34dvh + (4.45rem - var(--moment)) / 2); padding-bottom: 0; border-bottom: calc(var(--bottom) + var(--row) + var(--moment)) solid transparent; }
   [data-view=tunnel][data-game=waiting] #portraits:not([hidden]) ~ #news { margin-bottom: auto; }
+  .bulletin::after { content: ""; position: sticky; bottom: 0; grid-column: 1 / -1; height: 1rem; background: linear-gradient(transparent, var(--paper)); pointer-events: none; } /* a line that is cut fades: there is more under it */
 }
 @media (prefers-reduced-motion: reduce) { #fade { transition: none; } #moment.hail::before, .reel ul { animation: none; } }
 

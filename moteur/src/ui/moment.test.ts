@@ -5,7 +5,8 @@ import type { State } from '../../../commun/api.ts';
 import type { Flight } from '../../../commun/flight.ts';
 import { DAY, HOUR, MINUTE, sunTimes } from '../../../commun/sun.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { momentAction, phaseOf, restOf } from './moment.ts';
+import { fakePage, type FakeNode } from './dom.fake.ts';
+import { DOUBLE, createDoer, createMoment, momentAction, phaseOf, restOf } from './moment.ts';
 
 const { sunrise, sunset } = sunTimes(line.points[0].lon, line.points[0].lat, Date.parse('2026-06-21T12:00Z'));
 const at = (now: number, flight: Partial<Flight> = {}): State => ({
@@ -42,4 +43,24 @@ test('how she rests: with a coffee by day, the first one too, asleep by night', 
   for (const flight of [born, {}]) assert.deepEqual([elevenish, sunset + HOUR].map(now => restOf(at(now, flight))), ['coffee', 'sleep']);
   assert.deepEqual([restOf(at(elevenish, { phase: 'flying' })), restOf(at(elevenish, { phase: 'arrived' }))], [undefined, 'arrived']);
   for (const phase of ['resting', 'flying', 'arrived'] as const) assert.equal(phaseOf(restOf(at(elevenish, { phase }))), phase);
+});
+test('with nothing to do now, the line under the button still says how she takes off, and the bar goes once both are empty', () => {
+  fakePage();
+  const { bar, show } = createMoment(() => {}), [button, also] = (bar as unknown as FakeNode).children as FakeNode[], shown = () => [!bar.hidden, !button.hidden, also.textContent];
+  show('Choisir', false, false, 'Pose le doigt'); assert.deepEqual(shown(), [true, true, 'Pose le doigt']);
+  show('', false, false, 'Pose le doigt'); assert.deepEqual(shown(), [true, false, 'Pose le doigt']);
+  show('', false); assert.deepEqual(shown(), [false, false, '']);
+  show('Choisir', false); assert.deepEqual(shown(), [true, true, '']);
+});
+test('a button of the thing to do, on the ground or in the air: the end of a double touch does not do the next thing, and it says when it waits for an answer', t => {
+  fakePage();
+  let now = 5000, done = 0;
+  t.mock.method(performance, 'now', () => now);
+  const { button, show } = createDoer(() => { done++; }), touch = () => (button as unknown as FakeNode).click();
+  show('La Feuille', false); touch(); assert.equal(done, 0);
+  now += DOUBLE + 1; touch(); assert.equal(done, 1);
+  show('Choisir', true); assert.equal(button.ariaBusy, 'true'); touch(); assert.equal(done, 1);
+  now += DOUBLE + 1; show('Choisir', false); assert.equal(button.ariaBusy, 'false'); touch(); assert.equal(done, 2); // the same words again: nothing new to wait for
+  show('', false); assert.equal(button.hidden, true);
+  show('Choisir', false); touch(); assert.equal(done, 2); // it has just come back under the finger
 });

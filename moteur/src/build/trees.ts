@@ -7,21 +7,23 @@ import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
 type Tree = Exclude<Shape, 'row' | 'shade'>;
 const COLOURS: Record<Tree, [low: string, high: string]> = {
-  broadleaf: ['#2f6a35', '#8fc04c'], broadleafWide: ['#28603a', '#7fb552'], fruit: ['#5f8450', '#b3c67a'], conifer: ['#1f4f3a', '#5a9150'], shrub: ['#35682f', '#7fae4c'],
+  broadleaf: ['#2f6a35', '#8fc04c'], broadleafWide: ['#28603a', '#7fb552'], fruit: ['#5f8450', '#b3c67a'], conifer: ['#1f4f3a', '#5a9150'], fir: ['#1c3f2e', '#64904a'], shrub: ['#35682f', '#7fae4c'],
 };
 /**
  * What the season does to a plant, one number that goes with its colour, near and far: 0 for an evergreen, which never changes; from 0.2 to 0.8
  * for what turns, from yellow to russet by `luck`, then loses its leaves; 1 for all the rest, where only the grass pales.
  */
-const habitOf = (shape: Tree, luck: number) => (shape === 'conifer' ? 0 : lerp(0.2, 0.8, luck));
+const habitOf = (shape: Tree, luck: number) => (shape === 'conifer' || shape === 'fir' ? 0 : lerp(0.2, 0.8, luck));
 const luckAt = (x: number, z: number) => hash(Math.round(x * 4), Math.round(z * 4)); // the same for a tree and for the facets that stand for it far away
 
 type Wood = { floor: string; mix: Tree[] };
-const LEAFY: Tree[] = ['broadleaf'];
+const LEAFY: Tree[] = ['broadleaf'], FIRS: Tree[] = ['fir'];
+export const FIR_WOOD = 'Sapinière'; // not of BD TOPO: a village with `conifers` gives it to the woods around
 const WOODS: Record<string, Wood> = { // by the nature BD TOPO gives
   'Verger': { floor: '#c2b06c', mix: ['fruit'] },
   'Forêt fermée mixte': { floor: '#5f8240', mix: ['broadleaf', 'conifer'] },
   'Forêt fermée de conifères': { floor: '#5f8240', mix: ['conifer'] },
+  [FIR_WOOD]: { floor: '#5f8240', mix: FIRS },
   'Lande ligneuse': { floor: '#8f9c4e', mix: LEAFY },
   'Forêt ouverte': { floor: '#7f9a4c', mix: LEAFY },
 };
@@ -29,23 +31,26 @@ const woodOf = (kind: string): Wood => WOODS[kind] ?? { floor: '#5f8240', mix: L
 export const woodFloor = (kind: string) => new Color(woodOf(kind).floor);
 
 /* ---------- shapes, 1 m tall ---------- */
+const lightness = ({ r, g, b }: Color) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+/** Paints facet by facet. `crown`, which Texture alone reads: where a corner is from the middle of its blob of leaves, whose radius is 1, or 0 for wood; then what makes the paint of its facet a gradient without steps. */
 function paint(geometry: BufferGeometry, colour: (y: number, luck: number) => Color, vary: number, seed: number): BufferGeometry {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry, rnd = mulberry32(seed), p = g.getAttribute('position'), out = new Uint8Array(p.count * 4);
+  const g = geometry.index ? geometry.toNonIndexed() : geometry, rnd = mulberry32(seed), p = g.getAttribute('position'), out = new Uint8Array(p.count * 4), leaves = g.getAttribute('crown'), crown = leaves ?? new BufferAttribute(Float32Array.from({ length: p.count * 4 }, (_, i) => Number(i % 4 === 3)), 4);
   for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name);
   for (let i = 0; i < p.count; i += 3) {
     const c = colour((p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, rnd()).multiplyScalar(1 + (rnd() - 0.5) * 2 * vary);
-    for (let k = i; k < i + 3; k++) out.set([c.r, c.g, c.b, 1].map(v => Math.min(255, v * 255)), k * 4);
+    for (let k = i; k < i + 3; k++) { out.set([c.r, c.g, c.b, 1].map(v => Math.min(255, v * 255)), k * 4); if (leaves) crown.setW(k, lightness(colour(p.getY(k), 0.5)) / lightness(c)); }
   }
-  return g.setAttribute('color', new BufferAttribute(out, 4, true));
+  return g.setAttribute('color', new BufferAttribute(out, 4, true)).setAttribute('crown', crown);
 }
 type Triple = [number, number, number];
 function blob(r: number, detail: number, jitter: number, seed: number, at: Triple, squash: Triple, g: BufferGeometry = new IcosahedronGeometry(1, detail)): BufferGeometry {
-  const p = g.getAttribute('position');
+  const p = g.getAttribute('position'), crown = new Float32Array(p.count * 4);
   for (let i = 0; i < p.count; i++) { // the shift is hashed from the direction, so shared corners stay joined
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = r * (1 + (hash(Math.round(x * 50) * 512 + Math.round(y * 50), Math.round(z * 50) + seed * 512) - 0.5) * 2 * jitter);
     p.setXYZ(i, x * k * squash[0] + at[0], y * k * squash[1] + at[1], z * k * squash[2] + at[2]);
+    crown.set([x, y, z, 0].map(v => v * k / r), i * 4);
   }
-  return g;
+  return g.setAttribute('crown', new BufferAttribute(crown, 4));
 }
 function stick(a: Vector3, b: Vector3, ra: number, rb: number, sides: number): BufferGeometry {
   const d = b.clone().sub(a), g = new CylinderGeometry(rb, ra, d.length(), sides, 1, true);
@@ -60,10 +65,10 @@ type Core = { at: Triple; squash: Triple; r: number };
 const coreOf = (r: number, detail: number, jitter: number, at: Triple, squash: Triple): Core => ({ at, squash, r: r * (1 - jitter) * (detail ? 0.9 : 0.79) });
 /** The same without the triangles that lie inside a blob: nobody sees them (hidden surface removal). */
 function hollow(g: BufferGeometry, cores: Core[]): BufferGeometry {
-  const p = g.getAttribute('position'), color = g.getAttribute('color'), kept: number[] = [];
+  const p = g.getAttribute('position'), color = g.getAttribute('color'), crown = g.getAttribute('crown'), kept: number[] = [];
   for (let i = 0; i < p.count; i += 3) if (!cores.some(({ at, squash, r }) => [i, i + 1, i + 2].every(k => Math.hypot((p.getX(k) - at[0]) / squash[0], (p.getY(k) - at[1]) / squash[1], (p.getZ(k) - at[2]) / squash[2]) < r))) kept.push(i, i + 1, i + 2);
   const take = <T extends Float32Array | Uint8Array>(from: ArrayLike<number>, size: number, to: T): T => { kept.forEach((k, i) => { for (let n = 0; n < size; n++) to[i * size + n] = from[k * size + n]; }); return to; };
-  return new BufferGeometry().setAttribute('position', new BufferAttribute(take(p.array, 3, new Float32Array(kept.length * 3)), 3)).setAttribute('color', new BufferAttribute(take(color.array, 4, new Uint8Array(kept.length * 4)), 4, true));
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(take(p.array, 3, new Float32Array(kept.length * 3)), 3)).setAttribute('color', new BufferAttribute(take(color.array, 4, new Uint8Array(kept.length * 4)), 4, true)).setAttribute('crown', new BufferAttribute(take(crown.array, 4, new Float32Array(kept.length * 4)), 4));
 }
 
 /** Fractal tree: recursive branching, one blob of leaves per last twig. */
@@ -95,6 +100,18 @@ const farTree = (tree: Tree, y: number, r: number, squash: Triple, seed: number)
   paint(blob(r, 0, 0.12, seed, [0, y, 0], squash), shaded(COLOURS[tree], y - r * 0.8, y + r * 0.8), 0.1, seed),
 ]);
 
+/** Firs: closed cones one above the other, each cut as a ball of leaves is, so that the edge of its boughs is ragged. */
+const firTree = (tiers: number, sides: number) => merge([paint(spike(0.3), bark, 0.12, 1), paint(merge(Array.from({ length: tiers }, (_, i) => {
+  const t = tiers > 1 ? i / (tiers - 1) : 0, foot = lerp(0.08, tiers > 2 ? 0.72 : 0.4, t), r = lerp(0.29, tiers > 2 ? 0.1 : 0.19, t), // two cones alone overlap by a third: apart, the upper one would float over the lower one
+    tall = i === tiers - 1 ? 1 - foot : lerp(1.7, 1.45, t) * 0.6 / tiers, g = new ConeGeometry(1, 1, sides, 1).rotateY(i * 2.4), p = g.getAttribute('position'), crown = new Float32Array(p.count * 4);
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), z = p.getZ(k), out = Math.hypot(x, z) > 0.5, up = p.getY(k) > 0, far = out ? 1 + (hash(Math.round(x * 50) * 512 + i, Math.round(z * 50)) - 0.5) * 0.3 : 0;
+    p.setXYZ(k, x * r * far, foot + (up ? tall : out ? (far - 1) * -0.12 : tall * 0.3), z * r * far); // the longer a bough, the lower it hangs
+    crown.set(out ? [x * far, 0, z * far] : [0, up ? 0.8 : -0.8, 0], k * 4);
+  }
+  return g.setAttribute('crown', new BufferAttribute(crown, 4));
+})), shaded(COLOURS.fir, 0.1, 1.1), 0.12, 5)]);
+
 /** What casts the shadow of a tree (shadow proxy): a double pyramid of six sides over a trunk, fifteen triangles in the place of the twenty-three of its far shape. */
 const shade = () => merge([
   paint(new ConeGeometry(0.05, 1.12, 3, 1, true).translate(0, 0.06, 0), bark, 0, 1), // it starts under the ground, for a conifer, whose shade is raised
@@ -121,6 +138,7 @@ export function treeShapes(): Record<Tree, [BufferGeometry, BufferGeometry]> & R
       fractalTree({ depth: 1, kids: 4, spread: 1, length: 0.55, leaf: 0.22, squash: [1.3, 0.6, 1.3], colours: COLOURS.conifer, crown: { r: 0.3, y: 0.98 }, seed: 13 }),
       farTree('conifer', 0.74, 0.36, [1.15, 0.7, 1.15], 13),
     ],
+    fir: [firTree(6, 7), firTree(2, 5)],
     shrub: [shrub(), shrub()],
     shade: [shade()],
   };
@@ -153,8 +171,8 @@ export const realTrees = (local: Pick<Local, 'trees' | 'basins' | 'roads'>, hold
 
 /** Single trees, and trees of the woods and hedges in their real number and median height, at places drawn from `rnd`. The `unreal` ones too, as a wood of the BD TOPO goes over its river: nobody shows them, but they take their random numbers, or a village 400 m away would get other crowns, and other places for its homes. */
 export function stands(local: Local, busy: Cover, rnd: () => number): { trees: Stand[]; closed: Stand[] } {
-  const { trees, woods, hedges } = local, holds = footing(local), real = realTrees(local, holds), out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
-  trees.forEach((tree, i) => out.push({ shape: pick(LEAFY), ...tree, unreal: !real[i] })); // the species is unknown
+  const { trees, woods, hedges } = local, lone = local.firs ? FIRS : LEAFY, holds = footing(local), real = realTrees(local, holds), out: Stand[] = [], closed: Stand[] = [], pick = (mix: Tree[]) => mix[Math.floor(rnd() * mix.length)];
+  trees.forEach((tree, i) => out.push({ shape: pick(lone), ...tree, unreal: !real[i] })); // the species is unknown
   for (const { kind, rings, height, trees: count } of woods) {
     if (!count) continue;
     const { mix } = woodOf(kind), list = isClosed(rings, count) ? closed : out, pitch = Math.sqrt((area(rings[0]) - rings.slice(1).reduce((sum, r) => sum + area(r), 0)) / count);
@@ -168,12 +186,13 @@ export function stands(local: Local, busy: Cover, rnd: () => number): { trees: S
   for (const { line, height, trees: count } of hedges) { // a continuous foot of shrubs, and the counted trees at even steps
     const free = ([x, z]: number[]) => !busy.at(x, z);
     for (const [x, z] of along(line, 2.4).filter(free)) out.push({ shape: 'shrub', x, z, height: clamp(height * 0.35, 1.6, 3.4) * lerp(0.8, 1.2, rnd()), unreal: !holds(x, z) });
-    if (count) for (const [x, z] of along(line, lengthOf(line) / count).filter(free)) out.push({ shape: pick(LEAFY), x, z, height: height * lerp(0.8, 1.15, rnd()), unreal: !holds(x, z) });
+    if (count) for (const [x, z] of along(line, lengthOf(line) / count).filter(free)) out.push({ shape: pick(lone), x, z, height: height * lerp(0.8, 1.15, rnd()), unreal: !holds(x, z) });
   }
   return { trees: out, closed };
 }
 const isClosed = (rings: number[][][], count: number) => area(rings[0]) / count < 200; // square metres per tree: beyond, one sees between them
 
+const THICK = 125; // trees of one shape but a fruit tree: once their looks are drawn, a cell with more is cut in four too, so that fewer keep their near shape (choix de l'agent). The draw calls are those that whole cells of shades leave free
 const FEW = 30; // trees of one shape: a cell with fewer gives them to a cell twice as wide, for fewer draw calls (choix de l'agent)
 const MANY: Partial<Record<Tree, number>> & { others: number } = { fruit: 230, others: 170 }, BESIDE = { ...MANY, conifer: 80, broadleafWide: 90 }; // trees of one shape: a cell with more is cut in four, to leave out what is beside the view and what is not near. A fruit tree is lighter; `BESIDE`: around the village of an arrival, where the two heaviest are cut sooner (choix de l'agent)
 type Heap = { shape: Tree; cell: Cell; list: Stand[] };
@@ -191,10 +210,10 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length < FEW && cell.half < INSTANCE_CELL) { heaps.delete(key); gather(shape, cellAt(cell.x, cell.z, 2 * INSTANCE_CELL), list); }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length > ((nearArrival(ground.grid, cell) ? BESIDE : MANY)[shape] ?? MANY.others) && shape !== 'shrub') { heaps.delete(key); for (const tree of list) gather(shape, cellAt(tree.x, tree.z, cell.half), [tree]); }
   const groups = [...heaps.values()].flatMap(({ shape, cell, list }) => {
-    const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })).filter(({ unreal }) => !unreal), whole = shape === 'shrub' || grown.length <= crowdAt(ground.grid, cell); // their looks are drawn before the cut, which then moves none
+    const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })).filter(({ unreal }) => !unreal), whole = shape === 'shrub' || grown.length <= Math.min(MANY[shape] ?? THICK, crowdAt(ground.grid, cell)); // their looks are drawn before the cut, which then moves none
     return [...Map.groupBy(grown, ({ x, z }) => { const { x: right, z: down } = cellAt(x, z, cell.half); return whole ? '' : `${right}|${down}`; }).values()].map(list => ({ shape, cell: whole ? cell : cellAt(list[0].x, list[0].z, cell.half), list }));
   });
-  return withShades(groups.map(({ shape, cell, list }) => {
+  return withShades(ground, groups.map(({ shape, cell, list }) => {
     const matrices = new Float32Array(list.length * 16), data = new Float32Array(list.length * 4);
     let tallest = 0;
     list.forEach(({ x, z, height, girth, turn }, i) => {
@@ -207,22 +226,22 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
   }));
 }
 
-const CONIFER = [0.9, 0.33]; // of the shade of a broad-leaved tree as tall: how wide that of a conifer is, and how far up it starts
-const CROWD = 300; // trees: a cell of shades with more is cut in four (choix de l'agent)
-/** Adds what casts the shadows of the trees: every kind of tree together, in cells twice as wide, for a third of the draw calls of the shadow map. */
-function withShades(trees: InstanceData[]): InstanceData[] {
+const RAISED: Partial<Record<Tree, readonly [width: number, low: number]>> = { conifer: [0.9, 0.33], fir: [0.55, 0] }; // of the shade of a broad-leaved tree as tall: how wide that of a conifer is, and how far up it starts
+const CROWD = 300; // trees: around the village of an arrival, a cell of shades with more is cut in four (choix de l'agent)
+/** Adds what casts the shadows of the trees: every kind of tree together, in cells twice as wide, for far fewer draw calls of the shadow map. */
+function withShades(ground: Ground, trees: InstanceData[]): InstanceData[] {
   type Pool = { cell: Cell; from: [InstanceData, number][] };
   const pools = new Map<string, Pool>();
   const add = (cell: Cell, from: [InstanceData, number]) => { const key = `${cell.x}|${cell.z}|${cell.half}`, pool = pools.get(key); if (pool) pool.from.push(from); else pools.set(key, { cell, from: [from] }); };
   const at = ([{ matrices }, k]: [InstanceData, number], side: number) => cellAt(matrices[k * 16 + 12], matrices[k * 16 + 14], side);
   for (const tree of trees) if (tree.shape !== 'shrub') for (let k = 0; k < tree.matrices.length / 16; k++) add(at([tree, k], 2 * INSTANCE_CELL), [tree, k]);
-  for (const [key, { from }] of [...pools]) if (from.length > CROWD) { pools.delete(key); for (const tree of from) add(at(tree, INSTANCE_CELL), tree); }
+  for (const [key, { cell, from }] of [...pools]) if (from.length > CROWD && nearArrival(ground.grid, cell)) { pools.delete(key); for (const tree of from) add(at(tree, INSTANCE_CELL), tree); }
   return [...trees, ...[...pools.values()].map(({ cell, from }) => {
     const matrices = new Float32Array(from.length * 16), data = new Float32Array(from.length * 4);
     let tallest = 0;
     from.forEach(([tree, k], i) => {
       matrices.set(tree.matrices.subarray(k * 16, k * 16 + 16), i * 16); data.set(tree.data.subarray(k * 4, k * 4 + 4), i * 4);
-      if (tree.shape === 'conifer') { const [width, low] = CONIFER; for (const n of [0, 2, 8, 10]) matrices[i * 16 + n] *= width; matrices[i * 16 + 5] *= 1 - low; matrices[i * 16 + 13] += low * tree.data[k * 4]; } // a narrower crown, higher up
+      const raised = RAISED[tree.shape as Tree]; if (raised) { const [width, low] = raised; for (const n of [0, 2, 8, 10]) matrices[i * 16 + n] *= width; matrices[i * 16 + 5] *= 1 - low; matrices[i * 16 + 13] += low * tree.data[k * 4]; } // a narrower crown, higher up
       tallest = Math.max(tallest, tree.data[k * 4]); cell.top = Math.max(cell.top, tree.cell.top);
     });
     return { shape: 'shade' as const, cell, ...boundsOf(matrices, tallest), matrices, data };

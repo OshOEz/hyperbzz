@@ -1,0 +1,47 @@
+diff --git a/moteur/src/free/pilot.test.ts b/moteur/src/free/pilot.test.ts
+index e322f3e1130d94dbe828e20d6e760aceebd4f872..3a20740b9811a435214b9686224556f5ff4d8526 100644
+--- a/moteur/src/free/pilot.test.ts
++++ b/moteur/src/free/pilot.test.ts
+@@ -243,3 +243,18 @@ test('ground not known ahead: what is known still counts', () => {
+     assert.ok(finite(s) && s.y > 597, `floor ${bad}: ${JSON.stringify(s)}`);
+   }
+ });
++
++test('near the edge of a village she meets it, once, goes back a breath and turns round; 30 m from it, as over the plateau, she never does', () => {
++  const met = (margin?: number) => {
++    let s = createPilot(1400, 110, 0, Math.PI / 2), most = 0, bumps = 0, least = 0;
++    for (let i = 0; i < 60 * 60; i++) { const { bump } = s; s = pilot(s, { turn: 0, climb: 0 }, 1 / 60, { floor: () => 100, w: 3000, d: 3000, speed: 9, margin }); most = Math.max(most, s.x); least = Math.min(least, s.pace); if (s.bump < bump) bumps++; if (s.x < 1300) break; }
++    return { most, bumps, least, x: s.x };
++  };
++  const village = met(6), plateau = met();
++  assert.deepEqual([village.most, village.bumps], [1495, 1]); assert.ok(village.least < -1.5 && village.x < 1300, JSON.stringify(village));
++  assert.equal(plateau.bumps, 0); assert.ok(plateau.most < 1476 && plateau.least >= 0, JSON.stringify(plateau));
++});
++test('the ceiling is that of the place, 70 m where it says nothing', () => {
++  const top = (ceiling?: number) => { let s = createPilot(0, 110, 0, 0); for (let i = 0; i < 60 * 30; i++) s = pilot(s, { turn: 0.5, climb: 1 }, 1 / 60, { floor: () => 100, w: 5000, d: 5000, speed: 9, ceiling }); return s.y; };
++  assert.deepEqual([top(), top(110)], [170, 210]);
++});
+diff --git a/moteur/src/free/village.test.ts b/moteur/src/free/village.test.ts
+index 8a1af4003d5945d86e380a12e9b066c1a053fb5c..0a58622ca345678895803757e7a12c1da8fbc57d 100644
+--- a/moteur/src/free/village.test.ts
++++ b/moteur/src/free/village.test.ts
+@@ -1,4 +1,4 @@
+-// The free flight around a village: posed, then off. On a flat land with one tower, and the real perch of a village.
++// The free flight around a village: posed, off, then at the edge. On a flat land with one tower, and the real perch of a village.
+ import assert from 'node:assert/strict';
+ import test, { beforeEach } from 'node:test';
+ import type { Vector3 } from 'three';
+@@ -48,6 +48,13 @@ test('off before the heights are known, she waits on her ledge, then goes', asyn
+   const { free, key, fly, ready } = open(); fly(0.1); key('ArrowUp'); key('ArrowUp', 'keyup');
+   assert.ok(away(fly(2).at(-1)!.pose, start) < 0.01 && !free.flying); await ready(); fly(1.5); assert.ok(free.flying);
+ });
++test('at the edge the page says where the map ends, once in a flight, and never on her ledge', async () => {
++  const small: Around = { ...village, x: start.x, y: start.y - 140, w: 400, d: 400 }, { page, key, fly, ready } = open(small), told = () => page.body.textContent.includes(fr['free.map']); // the north edge is 60 m before her
++  await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
++  let times = 0, before = false, bumps = 0;
++  for (let i = 0; i < 60 * 100; i++) { const [now] = fly(IMAGE), says = told(); if (now!.bump === 0) bumps++; if (says && !before) times++; before = says; }
++  assert.ok(bumps > 1 && times === 1, `${bumps} times at the edge, said ${times}`);
++});
+ test('Escape brings her home at once, with a cut; another place ends the flight', async () => {
+   const { page, free, key, fly, ready } = open(); await ready(); key('ArrowUp'); fly(4); key('Escape');
+   const [home] = fly(IMAGE); assert.deepEqual([free.on, home!.cut, home!.pose, 'free' in page.body.dataset], [false, true, perch.pose, false]);

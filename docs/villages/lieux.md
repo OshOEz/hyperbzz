@@ -71,20 +71,20 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 04 Comtat | champ de melons de Bédarrides (853 463 ; 6 327 912) | `lyon-valensole` 200,2 | 545 m | 217° | **forte** | Entraigues −3,4 km ; Orange −0,7 km | l'enceinte, l'étang et le rocher du fond |
 | 02 Coteaux | vignes de Gervans (844 340 ; 6 447 020) | `lyon-valensole` 74,3 | 869 m | 15° | **forte** | Tain −4 km ; Sarras −4,1 km | les terrasses, un Rhône plus large |
 | 03 Montélimar | coteau de Malataverne (837 820 ; 6 376 780) | `lyon-valensole` 147,1 | 1 058 m | 285° | moyenne à forte | Montélimar +9,2 ; Loriol +8 ; Valence +1 km | la garrigue ouverte à gauche, les cyprès |
-| 10 Beffroi | langue de terre du canal de la Deûle (692 397 ; 7 048 038), recalé par l’Architecte | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
+| 10 Beffroi | langue de terre du canal de la Deûle (692 421 ; 7 048 070), posé | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
 | 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
-| 17 Alpes | Roc de Chère, lac d'Annecy (947 625 ; 6 531 975) | Annecy–Chambéry, à construire | | | forte, mesuré sans carreau | | la neige des sommets, les terrasses |
-| 19 Calanque | bec de Sormiou (897 250 ; 6 236 910) | Marseille–Aix-en-Provence, à construire | | | forte, mesuré sans carreau | | les terrasses, dans une pente de 45 à 100 % |
-| 09 Doubs | éperon de Laissey (942 650 ; 6 693 820) | Mulhouse–Besançon, à construire | | | forte, mesuré sans carreau | | la butte de roche, le bras d'eau, les vignes |
-| 14 Vosges | coteau de Guebwiller | Strasbourg–Mulhouse, à construire | | | forte, non mesuré | | |
-| 18 Occitanie | étang de Bages-Sigean, à Peyriac-de-Mer | Perpignan–Narbonne, à construire | | | forte, non mesuré | | |
+| 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
+| 19 Calanque | lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928), retenu par l'Architecte | `nice-valensole` 135,2 | 267 m | 203° | moyenne à forte | Aiguines +1,78 km ; Roumoules +1,86 km | **posé** le 2026-12-30 ; le versant blanc, le cap, les terrasses : presque tout est du remblai |
+| 09 Doubs | bord de falaise face à Hyèvre (960 122 ; 6 701 444), posé | `mulhouse-besancon` 127,3 | 101 m | 125° | **forte** | `baume-les-dames` −7,1 km | posé le 2026-12-30 ; le bras d'eau, les rochers, les vignes et la falaise d'en face sont modelés |
+| 14 Vosges | coteau de vignes au sud de Kaysersberg (1 018 220 ; 6 789 760), **posé le 2026-12-30** | `strasbourg-mulhouse` 78,6 | 300 m | 70° | **forte** | `kaysersberg` +0,9 km | les trois terrasses, les murs, les rangs de vigne, des sapins ; le sommet boisé est 3° trop haut |
+| 18 Occitanie | étang de Bages-Sigean, île Sainte-Lucie (703 345 ; 6 216 870), retenu par l'Architecte | `perpignan-narbonne` 64,9 | 187 m | 285° | **forte** | Port-la-Nouvelle +2,1 km | **posé** le 2026-12-30 ; le terre-plein du hameau, pris sur l'étang ; la garrigue et sa crête, devant la vraie colline |
 | 15 Estuaire | baie de Txingudi, à Hendaye (312 961 ; 6 263 479) | Bayonne–Pau, à prolonger | | | forte, mesuré sans carreau | | le quai et le bassin, les pins devant Hendaye, le lointain côté Espagne |
 | 11 Craie | plateau de Varengeville (554 749 ; 6 981 752) | Dieppe–Rouen, à construire | | | forte, mesuré sans carreau | | la falaise à pic, les haies qui cachent les maisons du sud |
 | 13 Bocage | vallée de l'Argos, à Chazé-sur-Argos (409 627 ; 6 734 670) | Rennes–Angers, à construire | | | forte, mesuré sans carreau | | les berges resserrées, les haies, les routes |
-| 12 Granit | côte de Porspoder | Brest–Rennes, à construire | | | forte, non mesuré | | |
-| 16 Volcan | gour de Tazenat | Limoges–Clermont-Ferrand, à construire | | | forte, non mesuré | | |
-| 20 Corse | crêtes de la Parata | Ajaccio–Bastia, à construire | | | forte, non mesuré | | |
+| 12 Granit | Les Rospects, au nord de la pointe Saint-Mathieu (124 853 ; 6 832 433) | Brest–Rennes, à construire | | | forte, mesuré sans carreau | | l'anse et la digue, plus bas que la vraie falaise |
+| 16 Volcan | puy de Louchadière, bord nord du cratère (695 925 ; 6 528 275), **posé le 2026-12-30** | `limoges-clermont` 198,8 | 68 m | 163° | **forte** | La Coquille −2,5 km | le lac, le bord sud et ouest du cratère relevé, le sommet de l'est abaissé, le bois retiré |
+| 20 Corse | éperon entre Miomo et Lavasina, au nord de Bastia (1 228 832 ; 6 205 470) | Ajaccio–Bastia, à construire | | | forte, mesuré sans carreau | | le cap de granite, le maquis devant les maisons modernes |
 
 **L'écart entre haltes tient** (calcul fait avant de courber la ligne ; les vrais kilomètres sont dans « Fait »). Tous ces déplacements faits ensemble sur `lyon-valensole` donnent, en km : Lyon 0 ; Vienne 25 ; Roussillon 44,1 ; Sarras 59,2 ; Tain 74,3 ; Valence 97,1 ; Loriol 122,1 ; Montélimar 147,1 ; Trois-Châteaux 162,2 ;
 Orange 185,2 ; Entraigues 200,2 ; Cavaillon 224 ; Mérindol 242 ; Villelaure 262,3 ; Mirabeau 281,7 ; Manosque 299,8 ; Valensole 314,8. Tous les écarts vont de 15 à 25 km, comme l'essai de `commun/villages.test.ts` le demande ; cinq sont à 15 ou 15,1 km et trois à 25 : il ne reste presque aucune marge.
@@ -161,7 +161,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 **La photo exige** : 1. deux canaux au moins qui se rejoignent, avec une écluse ; 2. de l'eau devant, à gauche, et une longue ligne droite à droite ; 3. un pays plat et vert jusqu'à l'horizon.
 
 - **A. (692 430 ; 7 048 030)**, km 19,6, voie à 41 m, façade 195°, regard 15°. Une langue de terre entre le canal de la Deûle, à 15 m, large de 50 à 90 m, et un étang, à 16 m : de l'eau sur les quatre côtés. Dénivelé 2,9 m dans 17 m, horizon à 0°. Aucun
-  bâtiment à moins de 426 m. Halte Don : de 17,5 à 19,6 (19,6 km après Lille, 16,7 avant Harnes) ; rien d'autre ne bouge.
+  bâtiment à moins de 426 m. Halte Don : de 17,5 à 19,6 (19,6 km après Lille, 16,7 avant Harnes) ; rien d'autre ne bouge. **Retenu et posé** le 2026-12-29 en (692 421 ; 7 048 070), regard 6° (choix de l'agent).
 - **B. (696 510 ; 7 051 230)**, km 14,2, voie à 40 m, façade 195°. Canal large de 60 m à droite, second bras de 20 m à gauche, blé et prés au fond. Un bâtiment dans le champ. Mais 14,2 km après Lille : sous les 15 km, à rouvrir ou à écarter.
 - **Manque** : l'écluse entre les deux eaux, les quais de pierre, le bief étroit de gauche ; un tiers du champ est boisé.
 
@@ -183,9 +183,11 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. Sisteron (934 500 ; 6 348 980)**, km 61,4, voie à 687 m, façade 75°, regard 255°. Eau à 17 m, 6 m plus bas, large de 130 m ; versant de +99 m à gauche avec des barres de 44 m ; montagnes de +1 028 m à 13 km, 4,4°. Un bâtiment dans le champ, à 181 m au plus près.
 - **B. Lac de Curbans (940 420 ; 6 373 900)**, km 19,9, voie à 111 m, façade 225°, regard 45°. Lac à 40 m, large de 200 à 270 m ; vrais grands sommets, +2 010 m à 38 km, 3 à 4° ; mais ni versant ni sapins.
-- **C. Roc de Chère, lac d'Annecy (947 625 ; 6 531 975)**, 5 km environ au sud de la halte d'Annecy, regard vers 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Annecy–Chambéry, à construire). Lac à 13 m, 18 m plus bas ; versant raide à
-  gauche ; sommets de 2 224 à 2 351 m à 7,7 km, 12,9° ; aucun bâtiment à moins de 1 097 m. **C'est le lieu à viser** (choix de l'agent) ; il manque la neige et le glacier. Comparé au lac du Chambon et à Serre-Ponçon dans la fiche [17-alpes](17-alpes.md).
-- **Manque en A** : la neige et la taille des sommets. À attendre si la route d'Annecy se construit d'abord.
+- **C. Lac du Sautet, sous Ambel (931 252 ; 6 416 386)**, `grenoble-sisteron` km 60,7, voie à 193 m, façade 332°, regard 152°, mesuré sur les carreaux le 2026-12-30. Lac au pied, large, l'autre rive au ras de l'eau à droite ; versant boisé de 21 à 24° à gauche ; Obiou et Dévoluy au
+  fond à droite, 1 700 à 2 180 m à 5 km, 9 à 15°. Première maison à 323 m, hors du champ. **C'est le lieu retenu** (choix de l'agent) : la halte `sautet` reste au km 60,6, rien ne bouge. Il manque la neige, des sommets plus hauts, et des sapins : le bois est de feuillus.
+- **D. Lac du Sautet, km 62,8 (931 130 ; 6 414 405)**, voie à 51 m, façade 335°, regard 155°, en réserve. Sommets de 14 à 17° à 3,5 km, vrais conifères, aucun bâtiment à 650 m, mais un lac de 100 m de large ; il faudrait déplacer `sautet` de 2,2 km et `etroits` de 1,3 km au moins.
+- **E. Roc de Chère, lac d'Annecy (947 800 ; 6 531 885)** : **écarté**. Voie à 1 447 m au moins, et moins de 10 km de la halte d'Annecy : il faudrait refaire 5 km de ligne, et toutes les lignes sont en service.
+- La comparaison complète est dans la fiche [17-alpes](17-alpes.md).
 
 ## 19 Calanque
 
@@ -195,8 +197,10 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (937 375 ; 6 297 675)**, km 104,2, voie à 271 m, façade 262°, regard 82°. Falaise claire de 41 m à droite, à 10 m du village ; lac de 430 à 650 m de large, 28 m plus bas ; versant de +52 m à gauche ; aucun bâtiment à moins de 354 m. L'autre rive ferme la vue à 2,5 km.
 - **B. (936 585 ; 6 298 135)**, km 105,3, voie à 247 m, façade 165°, regard 345°. Lac de 440 m, 17 m plus bas, falaise de 28 m, versant de +74 m à gauche.
-- **C. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)**, 10 km environ au sud de Marseille, regard vers 90 à 105° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Marseille–Aix-en-Provence, à construire). Sol de 15 à 45 m, mer à 30 m environ, roche blanche à
-  gauche, mer ouverte à droite et au fond, aucun bâtiment à moins de 628 m. **C'est le lieu à viser** (choix de l'agent) ; pente de 45 à 100 %, les terrasses sont à tailler. A n'est bon que si le village vient avant cette route. Autres pointes comparées dans la fiche [19-calanque](19-calanque.md).
+- **C. Lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928)**, `nice-valensole` km 135, voie à 267 m, façade 23°, regard 203°, mesuré sur les carreaux le 2026-12-30. Lac au pied, 8 km d'eau libre à droite, colline à gauche, aucun bâtiment dans le champ à moins de 870 m.
+  **C'est le lieu retenu** (choix de l'agent) : les haltes `aiguines` et `roumoules` avancent aux km 135,2 et 150,3. **Posé** le 2026-12-30. Il manque la mer ; le versant blanc et le cap sont modelés.
+- **D. Bec de Sormiou, flanc sud (897 250 ; 6 236 910)** : **écarté**, aucune ligne n'y passe. C'est la roche et la mer de la photo, à 10 km environ au sud de Marseille.
+- **E. La vraie côte, à Marseille (891 770 ; 6 246 990) ou à Nice (1 044 870 ; 6 297 630)** : plus ressemblante, mais à 1 003 et 756 m de haltes fixées au km 0, et la suivante ne peut venir avant le km 15. Le détour possible et la comparaison complète sont dans la fiche [19-calanque](19-calanque.md).
 
 ## 09 Doubs
 
@@ -204,8 +208,10 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 - **A. (718 645 ; 6 792 915)**, km 151,1, voie à 200 m, façade 150°, regard 330°. Coteau de craie de 35 m, l'Yonne à droite, à 70 à 180 m, 28 m plus bas ; bois de +37 m à gauche ; aucun bâtiment à moins de 359 m. Mais la rivière en vue ne fait que 10 m par endroits (une île la cache), et le fond est plat.
 - **B. Saint-Mammès (685 975 ; 6 810 255)**, km 105,4, voie à 121 m, façade 255°, regard 75°. La Seine en méandre, large de 110 m, 30 m plus bas : le meilleur plan d'eau ; mais une maison à 37 m, un village au pied, et hors de la région.
-- **C. Éperon de Laissey (942 650 ; 6 693 820)**, 15 km environ au nord-est de Besançon, regard vers 235° ; mesuré sur les altitudes de l'IGN le 2026-12-29, sans carreaux (Mulhouse–Besançon, à construire). Le Doubs à 264 m, 42 m plus bas, devant puis à droite ; paroi jusqu'à
-  460 m environ sur l'autre rive ; aucun bâtiment à moins de 387 m. **C'est le lieu à viser** (choix de l'agent), plutôt que de poser ce village sur `paris-sens` ; il manque la butte de roche, le petit bras d'eau et les vignes. Comparé à Mailly-le-Château et à Besançon dans la fiche [09-doubs](09-doubs.md).
+- **C. Bord de falaise face à Hyèvre (960 122 ; 6 701 444)**, `mulhouse-besancon` km 127,3, voie à 101 m, façade 125°, regard 305°, mesuré sur les carreaux le 2026-12-30. Plateau plat au bord d'une falaise de 22 m, le Doubs 39 m plus bas, à droite, qui file au fond derrière la tour ; première
+  maison du champ à 440 m. **C'est le lieu retenu** (choix de l'agent) : la halte `baume-les-dames` passe du km 134,56 au km 127,44. Le petit bras d'eau, les rochers en piliers, les vignes en terrasses et la grande falaise claire d'en face n'existent pas là : ils sont modelés.
+- **D. Éperon de Laissey (942 650 ; 6 693 820)**, regard 235° : **écarté**. Sur les vrais carreaux, la rivière ne se voit pas, cachée par la pente et le bois.
+- La comparaison complète, avec cinq autres boucles du Doubs, est dans la fiche [09-doubs](09-doubs.md).
 
 ## 07 Zinc
 
@@ -224,14 +230,10 @@ Zones proposées de mémoire, à mesurer quand la route aura ses carreaux. Coord
 
 | Village | La photo exige | 1re zone | 2e zone |
 |---|---|---|---|
-| 14 Vosges | coteau de vignes en terrasses, grès rose, forêt de sapins au-dessus, vallée à gauche | **Guebwiller** (7,21 ; 47,91) : vignes très pentues sur murs de grès rose, forêt au-dessus | Andlau (7,42 ; 48,39), sous les châteaux |
-| 18 Occitanie | étang à gauche avec îlots, garrigue rocheuse à droite, chaîne basse au loin | **Peyriac-de-Mer**, étang de Bages-Sigean (2,96 ; 43,09) | Leucate, côté étang (3,03 ; 42,91) |
+| 14 Vosges | coteau de vignes en terrasses, grès rose, forêt de sapins au-dessus, vallée à gauche | **Coteau au sud de Kaysersberg** (7,279 ; 48,131), mesuré sur les carreaux le 2026-12-30 ; Guebwiller (7,21 ; 47,91) est écarté, la ligne n'y passe pas. Comparaison dans la fiche [14-vosges](14-vosges.md) | Andlau (1 026 420 ; 6 819 480), mais la halte quitterait le mont Sainte-Odile |
 | 15 Estuaire | bassin de pierre, eau à droite, bancs de sable, pins et vignes, Pyrénées au fond | **Hendaye**, baie de Txingudi (−1,78 ; 43,36), 25 km au sud-ouest de Bayonne | Talmont-sur-Gironde (−0,91 ; 45,54), sans montagne |
 | 11 Craie | falaises blanches à droite et au fond, mer, prairie et pommiers sur le plateau | **Varengeville-sur-Mer** (1,00 ; 49,91), à 8 km de Dieppe | Étretat (0,20 ; 49,71), loin des lignes prévues |
 | 13 Bocage | petite rivière sous un pont, haies, prés plats, ardoise | **Segré**, vallée de l'Oudon (−0,87 ; 47,69) : bocage et pays d'ardoise | Asnières-sur-Vègre (−0,24 ; 47,89) : vrai pont ancien, mais loin des lignes prévues |
-| 12 Granit | côte de granit, anse, bruyère, deux phares en mer | **Porspoder** (−4,77 ; 48,51), le phare du Four au large | pointe Saint-Mathieu (−4,77 ; 48,33) |
-| 16 Volcan | lac rond au fond d'un cratère, crête nue, volcans à l'horizon | **Gour de Tazenat** (2,99 ; 45,98) ; ses bords sont boisés, à dégarnir | lac Pavin (2,89 ; 45,50) |
-| 20 Corse | éperon rocheux sur la mer, golfe avec une ville et un port à droite, montagnes derrière | **Crêtes de la Parata**, à l'ouest d'Ajaccio (8,63 ; 41,91) | Notre-Dame de la Serra, au-dessus de Calvi (8,73 ; 42,55), loin de la ligne prévue |
 
 ## Ce qui n'est pas vérifié
 

@@ -7,9 +7,10 @@ import { Grid, decodeTile, type Point, type Tile } from '../../../commun/tile.ts
 import { DECORS, NEAR, localAt, placed } from './decor.ts';
 import { dress } from './dressing.ts';
 import { DURANCE } from './durance.fake.ts';
-import { Cover, Ground, SIDE, Sheet, area, soil, spans, type P } from './ground.ts';
+import { Cover, EVEN, Ground, SIDE, Sheet, area, pen, soil, spans, strip, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
+import { FIR_WOOD } from './trees.ts';
 
 const sizeOf = ([outer, ...holes]: Point[][]) => area(outer) - holes.reduce((sum, hole) => sum + area(hole), 0);
 const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring => ring.map(([x, y]) => new Vector2(x, y))), all = [outer, ...holes].flat(); return ShapeUtils.triangulateShape(outer, holes).reduce((sum, [a, b, c]) => sum + Math.abs((all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[c].x - all[a].x) * (all[b].y - all[a].y)) / 2, 0); };
@@ -66,6 +67,11 @@ test('levels: each one is flat, the last of the list wins, and its fade makes a 
   near(at(-15, 0), 3.5, 0.15); // half way up a bank of 4 m, a straight one
   near(at(0, 20), 3, 0.15); near(at(0, 15), 6 * 0.84375, 0.15); // a hill is round
   near(at(0, 31), 0); near(at(60, 60), 0);
+});
+test('`crags`: the edge of a level is cut in upright blocks, that go no further than they say, and the level itself stays flat', () => {
+  const level = { up: 8, line: box(0, 0, 40, 40), fade: 2 }, at = heights(village({ levels: [{ ...level, crags: 2 }] })), plainly = heights(village({ levels: [level] })), along = Array.from({ length: 60 }, (_, i) => i / 2 - 15);
+  for (const v of along) { near(at(v, 0), 8); near(at(24.6, v), 0); } // 1.8 times what they stand back from the line, then at most their own 2 m and the fade before it
+  const face = along.map(v => at(21, v)); assert.ok(along.every(v => Math.abs(plainly(21, v) - plainly(21, 0)) < 0.6)); assert.ok(Math.max(...face) - Math.min(...face) > 5, `${face}`);
 });
 test('a way climbs from point to point, as wide as it is said to be', () => {
   const at = heights(village({ levels: [{ way: [[0, 10, 0], [0, 0, 4], [10, 0, 4]], size: 3, fade: 0.5 }] }));
@@ -140,6 +146,8 @@ test('a flight climbs step by step from its foot to its head, a boulder is as hi
   assert.ok(light(lit.low!) > 0 && light(dark.low!) === 0);
   const alone = of({ kind: 'rock', spots: [[0, 0, 3]] }), beside = of({ kind: 'rock', spots: [[0, 0, 3]] }, { kind: 'lantern', spots: [[2.6, 0, 1]] });
   near(Math.max(...ups(alone.soil!.position)), 103, 0.35); assert.ok(alone.soil!.uv!.every((v, i) => i % 2 || v === -1));
+  const sunk = of({ kind: 'rock', size: 1.5, spots: [[0, 0, 3]] }), wide = (p: Float32Array) => { const xs = [...p].filter((_, i) => i % 3 === 0); return Math.max(...xs) - Math.min(...xs); }; // with a `size`: wider, as high, and deep enough for a slope
+  near(Math.max(...ups(sunk.soil!.position)), 103, 0.45); assert.ok(Math.min(...ups(sunk.soil!.position)) < 99); assert.ok(wide(sunk.soil!.position) > 1.3 * wide(alone.soil!.position));
   assert.ok(light(beside.soil!) > 0 && light(alone.soil!) === 0);
 });
 test('water lies flat over its bed, around its islands, cut at the edge of each tile, and none of the real one goes', () => {
@@ -154,11 +162,47 @@ test('water lies flat over its bed, around its islands, cut at the edge of each 
   }
   near(size, 706 * 66 - 40 * 20, 1);
 });
+test('still water is a few flat triangles on a level bed, and follows a slope; what flows into it stops at its edge', () => {
+  const pond = { kind: 'Lac', permanent: true, rings: [[[500_200, 6_500_200], [500_600, 6_500_200], [500_600, 6_500_600], [500_200, 6_500_600]]] as Point[][] }, stream = { permanent: true, line: [[500_100, 6_500_400], [500_300, 6_500_410], [500_500, 6_500_390], [500_700, 6_500_400]] as Point[] };
+  const wet = (slope: number, more: Partial<Tile>) => buildTile({ ...plain(slope), ...more } as Tile, 0).meshes.filter(({ layer }) => layer === 'water').flatMap(({ position }) => Array.from({ length: position.length / 9 }, (_, i) => position.subarray(i * 9, i * 9 + 9)));
+  const flat = wet(0, { basins: [pond] }), both = wet(0, { basins: [pond], streams: [stream as Tile['streams'][number]] });
+  assert.equal(flat.length, 2); for (const t of flat) for (const i of [1, 4, 7]) near(t[i], 100.2, 1e-3);
+  assert.ok(wet(0.05, { basins: [pond] }).length > 1000);
+  const middles = both.slice().map(t => (t[0] + t[3] + t[6]) / 3).filter(x => x > 202 && x < 598);
+  assert.equal(middles.length, 2); assert.ok(both.length > 5); // the pond alone is left there, with a bank of stream on each side
+});
+test('a path is laid from end to end on even ground, and follows the relief where it bends', () => {
+  const count = (ground: Ground) => { const sheet = new Sheet('sheet', SIDE); strip(ground, [[100, -500], [400, -480]], [-1, 1], 0, () => [0], 0.12, pen(sheet, '#ffffff', 0), EVEN); return sheet; };
+  const flat = count(new Ground(plain(0.05).ground)), bumps = new Ground(plain().ground), over = ([...bumps.grid.z.keys()].forEach(k => { bumps.grid.z[k] += k % 3 ? 0 : 2; }), count(bumps));
+  assert.ok(flat.triangles <= 2 * 64, `${flat.triangles}`); assert.ok(over.triangles > 2 * flat.triangles);
+  for (const { position: p } of over.meshes()) for (let i = 0; i < p.length; i += 9) for (const t of [0.25, 0.5, 0.75]) { const at = (c: number) => p[i + c] * t + p[i + 3 + c] * (1 - t); assert.ok(at(1) > bumps.height(at(0), at(2)) + 0.1); } // over the fields, that lie at 0.1
+});
+test('at Lyon the water of the Rhône covers its banks up to its real edge', () => {
+  const tile = decodeTile(JSON.parse(readFileSync(new URL('../../../referentiel/carreaux/842_6518.json', import.meta.url), 'utf8'))), ground = groundOf(tile), rhone = tile.basins.reduce((a, b) => (sizeOf(a.rings) > sizeOf(b.rings) ? a : b));
+  const wet = buildTile(tile, 0).meshes.filter(({ layer }) => layer === 'water').flatMap(({ position: p }) => Array.from({ length: p.length / 9 }, (_, i) => [0, 3, 6].map(k => [p[i * 9 + k], p[i * 9 + k + 2], p[i * 9 + k + 1]] as P)));
+  let banks = 0;
+  for (let x = 2; x < SIDE; x += 10) for (let z = -SIDE + 2; z < 0; z += 10) if (ground.height(x, z) > 162.5 && spans(rhone.rings as P[][], [1, 0], tile.ground.y - z).some(([a, b]) => tile.ground.x + x > a + 0.1 && tile.ground.x + x < b - 0.1)) {
+    banks++;
+    assert.ok(wet.some(t => spans([t], [1, 0], z).some(([a, b]) => x > a - 0.01 && x < b + 0.01) && Math.max(...t.map(p => p[2])) > ground.height(x, z)), `dry at ${x}, ${z}`);
+  }
+  assert.ok(banks > 50, `${banks}`);
+});
 test('woods are planted where the picture shows them, shared between the tiles, and nothing real is left in the outline', () => {
   const decor = village({ woods: [{ line: box(450, 0, 200, 100), height: 12, trees: 300 }] }), mine = [500_000, 501_000].map(west => landed({ ...plain(0, west), trees: [{ x: 500_503, y: 6_500_497, height: 5 }, { x: west + 900, y: 6_500_900, height: 5 }] }, [decor]));
   assert.equal(mine.reduce((sum, { woods }) => sum + woods[0].trees, 0), 300);
   assert.deepEqual(mine.map(({ trees }) => trees.length), [1, 1]);
   assert.ok(buildTile(mine[0], 0).instances.length > 0);
+});
+test('`conifers`: the woods of a village and the real ones of its tile are of firs, as many and at the same place', () => {
+  const rings = [[[500_700, 6_500_700], [500_900, 6_500_700], [500_900, 6_500_900], [500_700, 6_500_900]] as Point[]], tile = { ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 100, rings }] }, land = { woods: [{ line: box(0, 0, 40, 40), height: 9, trees: 20 }] };
+  const [leafy, firs] = [land, { ...land, conifers: true as const }].map(more => landed(tile, [village(more)]).woods);
+  assert.deepEqual(firs, leafy.map(wood => ({ ...wood, kind: FIR_WOOD }))); assert.equal(firs.length, 2);
+});
+test('along its `shore` the water of a village is shallow, deep 7 metres further, and it covers as much', () => {
+  const line = box(0, 0, 40, 30), shapeOf = (shore?: Spot[]) => { const { position: p, flow } = buildTile({ ...landed(plain(), [village({ levels: [{ up: -2, line, fade: 1 }], water: [{ up: -1, line, shore }] })]) }, 0).meshes.find(({ layer }) => layer === 'water')!; let size = 0; for (let i = 0; i < p.length; i += 9) size += Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 6] - p[i]) * (p[i + 5] - p[i + 2])) / 2; return { size, deep: Array.from({ length: p.length / 3 }, (_, i) => flow![4 * i + 2]) }; };
+  const plainly = shapeOf(), clear = shapeOf([[-20, 15], [20, 15]]);
+  near(clear.size, plainly.size, 1); assert.ok(plainly.deep.every(d => d === 1));
+  near(Math.min(...clear.deep), 0.3, 0.01); near(Math.max(...clear.deep), 1, 1e-6);
 });
 test('a wood cut by the outline keeps as many trees to the hectare', () => {
   const rings = [[[500_400, 6_500_300], [500_800, 6_500_300], [500_800, 6_500_700], [500_400, 6_500_700]] as Point[]], { woods } = landed({ ...plain(), woods: [{ kind: 'Bois', height: 10, trees: 1600, rings }] }, [village({})]);
@@ -194,4 +238,22 @@ test('`cleared` takes the real woods from inside its outlines, however far from 
   const wood: P[] = [[0, 0], [1000, 0], [1000, 1000], [0, 1000]].map(([x, y]) => [500_000 + x, 6_500_000 + y]), tile: Tile = { ...plain(), woods: [{ kind: 'Forêt', rings: [wood], trees: 1000 }] as unknown as Tile['woods'] };
   const size = (land: Partial<NonNullable<Decor['land']>>) => landed(tile, [village({ line: box(0, 0, 20, 20), ...land })]).woods.reduce((sum, { rings }) => sum + rings.reduce((all, ring) => all + Math.abs(ShapeUtils.area(ring.map(([x, y]) => new Vector2(x, y)))), 0), 0);
   near(size({}) - size({ cleared: [box(200, 200, 100, 50)] }), 5000, 1); near(size({ cleared: [] }), size({}), 1);
+});
+test('foam runs where the ground of a village comes out of its water, on the water and nowhere else', () => {
+  const decor = village({ levels: [{ up: -3, line: box(0, 0, 40, 40), fade: 2 }] }, { dressing: [{ kind: 'foam', up: -1, size: 1, line: box(0, 0, 60, 60) }] }), ground = groundOf(plain(), [decor]), { position: p, uv } = dress(decor, ground, []).meshes.earth!, [x0, z0] = localAt(decor, ground, [0, 0]);
+  assert.ok(p.length / 9 > 200);
+  for (let i = 0; i < p.length / 3; i++) { near(p[3 * i + 1], 99.05, 0.01); const far = Math.max(Math.abs(p[3 * i] - x0), Math.abs(p[3 * i + 2] - z0)); assert.ok(far > 19.5 && far < 22, `${far} m`); if (uv![2 * i]) assert.ok(far > 21, `${far} m, on the rock side`); } // the water meets the bank 21.3 m from the middle
+  for (let i = 0; i < p.length; i += 9) assert.ok((p[i + 5] - p[i + 2]) * (p[i + 6] - p[i]) - (p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) > 0, 'seen from above');
+});
+test('an upright block stands as high as it says, about as wide as its `size`, and goes down into the water', () => {
+  const decor = village({ levels: [{ up: -4, line: box(0, 0, 40, 40), fade: 1 }] }, { dressing: [{ kind: 'crag', up: -1, size: 3, spots: [[0, 0, 6]] }] }), ground = groundOf(plain(), [decor]), { position: p, uv } = dress(decor, ground, []).meshes.soil!, rock = Array.from({ length: p.length / 3 }, (_, i) => i).filter(i => uv![2 * i] < 0);
+  const range = (k: number) => { const all = rock.map(i => p[3 * i + k]); return [Math.min(...all), Math.max(...all)]; }, [low, high] = range(1);
+  near(high, 105, 0.8); assert.ok(low < 96, `${low} m`); for (const k of [0, 2]) { const [a, b] = range(k); assert.ok(b - a > 1.8 && b - a < 5, `${b - a} m`); }
+});
+
+test('`moor`: inside its outline the bare relief has the colours of its village, on whatever tile, and outside those of the land', () => {
+  const colours = (moor?: Spot[]) => { const { meshes } = buildTile(landed(plain(), [village({ moor }, { style: 'volcan' })]), 1); return meshes.filter(({ layer }) => layer === 'ground').flatMap(({ position: p, color }) => Array.from({ length: p.length / 3 }, (_, i) => ({ x: p[3 * i], z: p[3 * i + 2], y: p[3 * i + 1], c: [...color!.slice(4 * i, 4 * i + 3)].join() }))).filter(({ y }) => y > 99); };
+  const [bare, wild] = [colours(), colours(box(0, 0, 400, 400))], within = ({ x, z }: { x: number; z: number }, half: number) => Math.abs(x - 503.3) < half && Math.abs(z + 502.9) < half;
+  assert.equal(wild.length, bare.length);
+  assert.ok(wild.filter((p, i) => within(p, 150) && p.c === bare[i].c).length === 0); assert.ok(wild.every((p, i) => within(p, 250) || p.c === bare[i].c));
 });

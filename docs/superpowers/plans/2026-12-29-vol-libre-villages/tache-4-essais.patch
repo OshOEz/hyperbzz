@@ -1,0 +1,68 @@
+diff --git a/moteur/src/free/village.test.ts b/moteur/src/free/village.test.ts
+index 0a58622ca345678895803757e7a12c1da8fbc57d..e98d131ca68eeb547c736b7e9edf5683dba50403 100644
+--- a/moteur/src/free/village.test.ts
++++ b/moteur/src/free/village.test.ts
+@@ -1,4 +1,4 @@
+-// The free flight around a village: posed, off, then at the edge. On a flat land with one tower, and the real perch of a village.
++// The free flight around a village: posed, off, at the edge, home. On a flat land with one tower, and the real perch of a village.
+ import assert from 'node:assert/strict';
+ import test, { beforeEach } from 'node:test';
+ import type { Vector3 } from 'three';
+@@ -49,12 +49,26 @@ test('off before the heights are known, she waits on her ledge, then goes', asyn
+   assert.ok(away(fly(2).at(-1)!.pose, start) < 0.01 && !free.flying); await ready(); fly(1.5); assert.ok(free.flying);
+ });
+ test('at the edge the page says where the map ends, once in a flight, and never on her ledge', async () => {
+-  const small: Around = { ...village, x: start.x, y: start.y - 140, w: 400, d: 400 }, { page, key, fly, ready } = open(small), told = () => page.body.textContent.includes(fr['free.map']); // the north edge is 60 m before her
++  const small: Around = { ...village, x: start.x, y: start.y - 140, w: 400, d: 400, home: undefined }, { page, key, fly, ready } = open(small), told = () => page.body.textContent.includes(fr['free.map']); // the north edge is 60 m before her
+   await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
+   let times = 0, before = false, bumps = 0;
+   for (let i = 0; i < 60 * 100; i++) { const [now] = fly(IMAGE), says = told(); if (now!.bump === 0) bumps++; if (says && !before) times++; before = says; }
+   assert.ok(bumps > 1 && times === 1, `${bumps} times at the edge, said ${times}`);
+ });
++test('home again she lands by herself, on her ledge, her nose to the void, and may go again', async () => {
++  const { page, free, key, fly, ready } = open(); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
++  let [now] = fly(4).slice(-1), last = now!, far = 0, seconds = 0;
++  for (; seconds < 30 && free.on; seconds += IMAGE) { // the hand of a player who turns back
++    const wanted = Math.atan2(start.x - now!.pose.x, start.y - now!.pose.y) * 180 / Math.PI, off = ((wanted - now!.pose.heading) % 360 + 540) % 360 - 180;
++    for (const name of ['ArrowLeft', 'ArrowRight']) key(name, 'keyup');
++    if (Math.abs(off) > 10) key(off > 0 ? 'ArrowRight' : 'ArrowLeft');
++    [now] = fly(IMAGE); if (!now) break;
++    far = Math.max(far, away(now.pose, last.pose)); last = now;
++  }
++  assert.ok(!free.on && !('free' in page.body.dataset) && far < 0.6, `${seconds} s, ${far} m in one picture`);
++  const [home] = fly(IMAGE); assert.deepEqual([home!.pose, home!.cut], [perch.pose, undefined]); assert.ok(away(last.pose, home!.pose) < 0.05);
++  key('ArrowUp'); assert.equal(free.on, true);
++});
+ test('Escape brings her home at once, with a cut; another place ends the flight', async () => {
+   const { page, free, key, fly, ready } = open(); await ready(); key('ArrowUp'); fly(4); key('Escape');
+   const [home] = fly(IMAGE); assert.deepEqual([free.on, home!.cut, home!.pose, 'free' in page.body.dataset], [false, true, perch.pose, false]);
+diff --git a/moteur/src/free/home.test.ts b/moteur/src/free/home.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..42cf73c8d85179e0189a41b8419da4044a9362bd
+--- /dev/null
++++ b/moteur/src/free/home.test.ts
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { wayHome, isHome, leftHome } from './home.ts';
++import { createPilot } from './pilot.ts';
++
++/** She is `metres` south of home and as high, her nose turned by `yaw`: 0 looks south, a half turn looks at it. */
++const from = (metres: number, yaw = Math.PI) => createPilot(0, 0, metres, yaw), HOME = { x: 0, y: 0, z: 0 };
++test('the arrow shows from 25 m on, and stays until 20', () => {
++  assert.deepEqual([24, 26].map(metres => !!wayHome(from(metres), HOME, false)), [false, true]);
++  assert.deepEqual([19, 21].map(metres => !!wayHome(from(metres), HOME, true)), [false, true]);
++});
++test('it tells the distance by 5 metres, by 10 past a hundred, and how much higher home is', () => {
++  assert.deepEqual([47, 243].map(metres => wayHome(from(metres), HOME, true)!.metres), [45, 240]);
++  assert.equal(wayHome(from(100), { x: 0, y: 30, z: 0 }, true)!.higher, 30);
++});
++test('ahead it points up, and to the right when home is on her right', () => {
++  assert.ok(Math.abs(wayHome(from(100), HOME, true)!.angle) < 1e-9);
++  assert.ok(Math.abs(wayHome(from(100, -Math.PI / 2), HOME, true)!.angle - Math.PI / 2) < 1e-9); // she looks west: north is on her right
++});
++test('she is home from above or from the side, and has left past 12 m', () => {
++  assert.deepEqual([from(5), from(7)].map(s => isHome(s, HOME, 4)), [true, false]);
++  assert.equal(isHome({ x: 0, y: 9, z: 3 }, HOME, 4), true); assert.equal(isHome({ x: 0, y: 30, z: 3 }, HOME, 4), false);
++  assert.deepEqual([from(11), from(13)].map(s => leftHome(s, HOME)), [false, true]);
++});

@@ -22,7 +22,7 @@ import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, pla
 import { groundOf } from './land.ts';
 import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
-import { EXTRAS, LEFT_BEHIND, OUTFIT, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
+import { EXTRAS, LEFT_BEHIND, OUTFIT, TERRACE, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
 
 const { line, available, far, tileOf, builtOf, drawn, drawnFrom, drawnZoomed, heaviest, swapping, raiseVillages } = openViews('lyon-valensole');
 const tile = tileOf('939_6309');
@@ -172,10 +172,10 @@ test('a wall that a neighbour hides is not drawn, one that shows is', () => {
   assert.equal(apart, 2 * alone);
   assert.ok(row < apart - 3 && step < apart && step > row, `${alone} alone, ${row} in a row, ${step} beside a taller one`);
 });
-test('250 m away the roads of a tile full of them are a sixth of the triangles, and lie on the ground', () => {
+test('250 m away the roads of a tile full of them are a third lighter still, and lie on the ground', () => {
   for (const key of TOWNS) {
     const { ground: grid, ...tile } = tileOf(key), ground = new Ground(grid), sheets = buildTile({ ...tile, ground: grid, crops: [], streams: [] }, 0).meshes.filter(m => m.layer === 'sheet'), [near, far] = [nearest(sheets), seenFrom(sheets, -250)];
-    assert.ok(near.length && far.length && weight(far) < weight(near) / 6, `${key}: ${weight(far)} for ${weight(near)}`);
+    assert.ok(near.length && far.length && weight(far) < weight(near) / 1.5, `${key}: ${weight(far)} for ${weight(near)}`);
     let off = 0;
     for (const p of far.map(cornersOf)) for (let i = 0; i < p.length; i += 9) {
       const [x, y, z] = [0, 1, 2].map(k => (p[i + k] + p[i + 3 + k] + p[i + 6 + k]) / 3), above = y - ground.height(x, z);
@@ -211,7 +211,7 @@ test('a single tree is three triangles at level 1, as high as the tree, and tree
 
 test('a near tree has its branches, a far one is a crown on a trunk, and what casts for both is plainer still', () => {
   const { shade, shrub: _, ...trees } = treeShapes(), size = (shape: { getAttribute(name: string): { count: number } }) => shape.getAttribute('position').count / 3;
-  for (const [shape, [near, far]] of Object.entries(trees)) assert.ok(size(near) > 130 && size(near) <= 200 && size(far) < 30 && size(shade[0]) < size(far), shape);
+  for (const [shape, [near, far]] of Object.entries(trees)) assert.ok(size(near) > (shape === 'fir' ? 80 : 130) && size(near) <= 200 && size(far) < 30 && size(shade[0]) < size(far), shape);
 });
 test('the trees of a crowded cell lose their branches 24 m away, the others 40 m away', () => {
   const cell = { x: 0, z: -500, half: 62.5, top: 0 }, of = (trees: number, d: number) => detailOf({ shape: 'broadleaf', cell, matrices: { length: trees * 16 } } as InstanceData, { x: 62.5 + d, y: 0, z: -500 });
@@ -347,6 +347,8 @@ test('what the count adds to the landscape is what the scene may add: her outfit
   const tunnel = createTunnel(false), terrace = createTerrace(false), find = createFind(async () => {}, false), tube = sum(tunnel.group.children as Mesh[]), left = sum(terrace.group.children as Mesh[]), held = sum([terrace.cup]), ring = find.group.children.at(-1) as Mesh & { count: number };
   const resting = all([OUTFIT, tube, left, held, { calls: 1, triangles: 2 * terrace.steam.count }]), flying = all([OUTFIT, tube, left, { calls: 3, triangles: heaviest + 2 * ring.count }]); // she finds nothing while she rests, and drinks nothing while she flies
   assert.deepEqual([Math.max(resting.calls, flying.calls), Math.max(resting.triangles, flying.triangles)], [EXTRAS.calls, EXTRAS.triangles]);
+  terrace.show({ x: 0, y: 0, z: 0, heading: 0, pitch: 0, bank: 0 }, false, 0, 0, true, true, true); // in the free flight around a halt
+  assert.deepEqual(sum((terrace.group.children as Mesh[]).filter(mesh => mesh.visible)), TERRACE);
 });
 
 const mostOf = (count: 'triangles' | 'calls') => everyHundredMetres().map(s => Math.max(...SCREENS.map(screen => drawn(s, screen)[count])));

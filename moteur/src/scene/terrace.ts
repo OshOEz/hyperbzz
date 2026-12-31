@@ -112,13 +112,14 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
 
   return {
     group, cup, steam,
-    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `holds`: her cup is for her hand; it goes there, or back to the table, in PASS seconds. `tilt`: radians that her chair tips backwards. `dt`: 0 for a cut. `hung`: false on the ground, where no stay holds it. `chalet`: false at a modelled halt; the stays go with its eaves. */
-    show(at: Pose | null, holds: boolean, tilt = 0, dt = 0, hung = true, chalet = true): void {
+    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `holds`: her cup is for her hand; it goes there, or back to the table, in PASS seconds. `tilt`: radians that her chair tips backwards. `dt`: 0 for a cut. `hung`: false on the ground, where no stay holds it. `chalet`: false at a modelled halt; the stays go with its eaves. `flies`: she is in free flight, so no shadow and no cup on the table, two draw calls less where the budget is short. */
+    show(at: Pose | null, holds: boolean, tilt = 0, dt = 0, hung = true, chalet = true, flies = false): void {
       held = !at || !dt || calm ? Number(holds) : Math.min(1, Math.max(0, held + (holds ? dt : -dt) / PASS));
       const steaming = held === 1;
       group.visible = !!at;
       steam.visible = !!at && steaming;
-      stood.visible = !steaming;
+      stood.visible = !steaming && !flies;
+      boxes.castShadow = !flies;
       if (!at) return;
       window.visible = chalet;
       for (const [part, shown] of [[STAYS, hung && chalet], [CHALET, chalet]] as const) if (shown !== seen.get(part)) {

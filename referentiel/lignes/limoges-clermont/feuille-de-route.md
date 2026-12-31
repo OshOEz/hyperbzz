@@ -162,10 +162,10 @@ au-dessus. La commune est celle où la gare est posée.
 | 144,4 | Farine-de-Pollen | Mérinchal | `canopy` | `clearing` | Dans les arbres du bord de la Saunade, 360 m avant le moulin de Lazereix |
 | 160,1 | Sioulet-des-Butineuses | Pontaumur | `roofs` | `clearing`, `canopy` | Sur les toits du bourg, au bord du Sioulet, 200 m après l'église |
 | 181,9 | Anneau-des-Alvéoles | Montfermy | `clearing` | `canopy` | Dans le pré, au bord de la boucle de la Sioule, 500 m après l'église de Montfermy |
-| 201,3 | Lave-de-Miel | Saint-Ours | `air` | `canopy`, `ledge` | Suspendu au-dessus des volcans, 200 m après le cratère du puy de la Coquille ; le sol tombe de 129 m autour |
+| 198,8 | Lave-de-Miel | Saint-Ours | `air` | `canopy`, `ledge` | Suspendu au bord du cratère du puy de Louchadière, au-dessus de La Couronne de Basalte et de son lac. Au km 201,3 jusqu'au 2026-12-30, près du puy de la Coquille |
 | 218,3 | Cratère-au-Miel | Clermont-Ferrand | arrivée | | La place de la Victoire ; premier village de `clermont-saint-etienne` |
 
-Les écarts entre deux villages : 22,4 ; 18 ; 19,3 ; 25 ; 25 ; 19,8 ; 15 ; 15,7 ; 21,8 ; 19,4 ; 17 km. Neuf villages auraient suffi. Les deux de plus permettent d'en donner un à
+Les écarts entre deux villages : 22,4 ; 18 ; 19,3 ; 25 ; 25 ; 19,8 ; 15 ; 15,7 ; 21,8 ; 16,9 ; 19,5 km. Neuf villages auraient suffi. Les deux de plus permettent d'en donner un à
 l'escalier de barrages et aux volcans, sans quitter Aubusson, Crocq ni Pontaumur. **Toutes les sortes sont celles que l'outil propose** : aucun écart.
 
 | | Obtenu | Règle pour 8 villages et plus |

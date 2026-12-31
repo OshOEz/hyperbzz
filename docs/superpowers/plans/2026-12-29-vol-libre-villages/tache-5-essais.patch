@@ -1,0 +1,227 @@
+diff --git a/moteur/src/acts/ledge.test.ts b/moteur/src/acts/ledge.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c691e51e40b14f4b9f9dab489205c56a9edb1b6
+--- /dev/null
++++ b/moteur/src/acts/ledge.test.ts
+@@ -0,0 +1,35 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
++import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
++import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
++import type { Sites } from '../../../commun/kinds.ts';
++import type { Line, Village } from '../../../commun/line.ts';
++import { haltOf, perchOn } from '../scene/station.ts';
++import { between, stagedAt, type ExitVersion, type Version } from './act.ts';
++import { exitOf } from './exit.ts';
++import { joinOf } from './join.ts';
++
++const TOWERS = (villages as Village[]).map(village => haltOf(village, known as unknown as Sites)).filter(({ perch }) => perch).map(halt => ({ ...halt, ledge: perchOn(line as unknown as Line, halt.s, halt.perch!) }));
++const OUT: ExitVersion[] = ['long', 'wink', 'short', 'quick', 'first'], BACK: Version[] = ['long', 'wink', 'short', 'quick'];
++
++test('at a halt with a tower she ends on its ledge, her nose to the void, and leaves from there', () => {
++  assert.ok(TOWERS.length > 1);
++  for (const { name, site, kind, ledge } of TOWERS) {
++    for (const version of [...OUT, 'calm'] as ExitVersion[]) {
++      const { place, view, posture, yaw } = exitOf(version, site, kind, ledge).at(-1)!, rounds = (yaw - ledge.yaw) / (2 * Math.PI);
++      assert.deepEqual([place, view, posture], [ledge.place, ledge.view, 'rest'], `${name}, ${version}`); assert.ok(Math.abs(rounds - Math.round(rounds)) < 1e-9);
++    }
++    for (const version of BACK) { const [first] = joinOf(version, site, kind, ledge); assert.deepEqual([first.place, first.view, first.at], [ledge.place, ledge.view, 0], `${name}, ${version}`); }
++  }
++});
++test('on neither way does she jump: under 0.4 m and 0.2 rad between two pictures', () => {
++  for (const { name, site, kind, ledge } of TOWERS) for (const [what, cues] of [...OUT.map(version => [`out, ${version}`, exitOf(version, site, kind, ledge)] as const), ...BACK.map(version => [`back, ${version}`, joinOf(version, site, kind, ledge)] as const)]) {
++    for (let at = 1 / 60, was = stagedAt(cues, 0); at < cues.at(-1)!.at; at += 1 / 60) {
++      const now = stagedAt(cues, at);
++      assert.ok(between(now.place, was.place) < 0.4 && Math.abs(now.yaw - was.yaw) < 0.2, `${name}, ${what}, ${at.toFixed(2)} s: ${between(now.place, was.place).toFixed(2)} m, ${(now.yaw - was.yaw).toFixed(2)} rad`);
++      was = now;
++    }
++    if (process.env.TELL) console.log(name, what, cues.at(-1)!.at.toFixed(1));
++  }
++});
+diff --git a/moteur/src/acts/play.test.ts b/moteur/src/acts/play.test.ts
+index ac8a40bcf0fbe141d62bce3056e6cd285597b05e..1f651259a9e7e0d18f80cb18ab30d445b1ed6d1b 100644
+--- a/moteur/src/acts/play.test.ts
++++ b/moteur/src/acts/play.test.ts
+@@ -188,5 +188,5 @@ test('the button has the focus while it plays', () => {
+ test('its words are in both languages', () => {
+   const keys = (texts: object) => Object.keys(texts).filter(key => key.startsWith('act.')).sort(), { lyon } = known as unknown as Sites, ridden = [...Object.keys(EXIT).map(version => exitOf(version as ExitVersion, lyon, 'clearing')), ...Object.keys(JOIN).map(version => joinOf(version as Version, lyon))];
+   const used = [...Object.values(EXIT), ...Object.values(JOIN), ...ridden].flat().flatMap(({ say }) => say ?? []);
+-  assert.deepEqual(keys(en), keys(fr)); assert.deepEqual([...new Set([...used, 'act.skip', 'act.exit.camp'])].sort(), keys(fr));
++  assert.deepEqual(keys(en), keys(fr)); assert.deepEqual([...new Set([...used, 'act.skip', 'act.exit.camp', 'act.exit.tower'])].sort(), keys(fr));
+ });
+diff --git a/moteur/src/acts/stage.test.ts b/moteur/src/acts/stage.test.ts
+index 6d9b22f69b4a1640379af302a1b1f9a4cd64231d..8ff6bf32404d4a6dcab6ab5fde8609953b81a745 100644
+--- a/moteur/src/acts/stage.test.ts
++++ b/moteur/src/acts/stage.test.ts
+@@ -4,11 +4,13 @@ import type { State } from '../../../commun/api.ts';
+ import type { Flight } from '../../../commun/flight.ts';
+ import { HOUR } from '../../../commun/sun.ts';
+ import type { Sites } from '../../../commun/kinds.ts';
++import route from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+ import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
++import type { Line } from '../../../commun/line.ts';
+ import { CALM } from '../../../commun/weather.ts';
+ import fr from '../../../traductions/fr.json' with { type: 'json' };
+ import { BLOCKED } from '../scene/blocked.ts';
+-import { BEFORE } from '../scene/station.ts';
++import { BEFORE, perchOn } from '../scene/station.ts';
+ import { createNet } from '../net.ts';
+ import { fakePage } from '../ui/dom.fake.ts';
+ import { SIXTEEN } from '../scene/village.fake.ts';
+@@ -18,7 +20,7 @@ import { EXIT, exitOf } from './exit.ts';
+ import { JOIN, PULL, joinOf, withCup } from './join.ts';
+ import { createStage, stationOf } from './stage.ts';
+ 
+-const sites = known as unknown as Sites, NOW = Date.UTC(2026, 5, 21, 12), S = 63_300, HALT = { id: 'sarras', s: S, name: 'Boucle-d’Ambre', place: 'Sarras' }; // without a kind: a station with no village under it
++const sites = known as unknown as Sites, line = route as unknown as Line, NOW = Date.UTC(2026, 5, 21, 12), S = 63_300, HALT = { id: 'sarras', s: S, name: 'Boucle-d’Ambre', place: 'Sarras' }; // without a kind: a station with no village under it
+ /** At noon, two hours after she landed there. */
+ const state = (flight: Partial<Flight> = {}, over: Partial<State> = {}): State => ({
+   now: NOW, pseudo: 'Miellette', sister: 1, lineVersion: 1, pace: 1, tookOffAt: NOW - 9 * HOUR, halt: HALT, stops: [], coffee: false, speed: 0, weather: CALM, skyKnown: true, sunrise: NOW - 8 * HOUR, sunset: NOW + 8 * HOUR, outfit: [],
+@@ -28,7 +30,7 @@ const state = (flight: Partial<Flight> = {}, over: Partial<State> = {}): State =
+ const flies = (flight: Partial<Flight> = {}) => state({ phase: 'flying', t: NOW, stage: 3, wokenAt: NOW, destination: 80_000, ...flight }, { speed: 25 });
+ /** A stage over a landscape that is all there. `play`: pictures at 10 per second until the act is over, and their number. */
+ function open(calm = false) {
+-  const { page } = fakePage(), stage = createStage(fr, sites, calm);
++  const { page } = fakePage(), stage = createStage(fr, sites, line, calm);
+   const next = (now: State, s = now.flight.s, idle = true, seconds = 0.1) => { const picture = stage.next(now, s, idle, seconds); stage.drawn(0); return picture; };
+   const play = (now: State, s?: number) => { for (let i = 0; i < 300; i++) if (!next(now, s)) return i; throw new Error('it never ends'); };
+   return { page, stage, next, play };
+@@ -43,7 +45,7 @@ test('an arrival plays when she lands under the eyes of the player, from the ver
+ });
+ test('and at the first look after one that nobody saw: then it cuts. Never twice, even in a page loaded again in its middle', () => {
+   const { next } = open(); assert.equal(next(state())!.cut, true);
+-  const again = createStage(fr, sites, false); assert.equal(again.next(state(), S, true, 0.1), null);
++  const again = createStage(fr, sites, line, false); assert.equal(again.next(state(), S, true, 0.1), null);
+ });
+ test('never for a birth, never at the end of the line, and never over something else: it waits, and plays once the picture is free', () => {
+   assert.equal(open().next(state({ stage: 0, wokenAt: null })), null);
+@@ -128,7 +130,7 @@ test('after the act the focus goes to what can be done next', () => {
+ });
+ 
+ const at = (id: 'lyon' | 'entraigues', flight: Partial<Flight> = {}, over: Partial<State> = {}) => { const [s, name, place] = id === 'lyon' ? [0, 'Traboule-Miel', 'Lyon'] as const : [201_423, 'Entre-deux-Nectars', 'Bédarrides'] as const; return state({ s, ...flight }, { halt: { id, s, name, place, kind: 'clearing' }, ...over }); };
+-test('she lands at Bédarrides and rides down; she leaves Lyon and rides up', () => {
++test('she lands at Bédarrides and rides down; she leaves the tower of Lyon', () => {
+   const { next, play } = open(), landed = at('entraigues', { stage: 15 }), first = next(landed)!; let last = first;
+   assert.deepEqual([first.station.site, first.station.kind, first.staged.lift], [sites.entraigues, 'clearing', 0]);
+   for (let picture: typeof last | null = first; picture; picture = next(landed)) last = picture;
+@@ -137,14 +139,14 @@ test('she lands at Bédarrides and rides down; she leaves Lyon and rides up', ()
+   const other = open(), born = at('lyon', { stage: 0, wokenAt: null }, { coffee: true }), away = state({ phase: 'flying', s: 0, t: NOW, stage: 1, wokenAt: NOW, destination: 80_000 }, { speed: 25, halt: null });
+   assert.equal(other.next(born), null); // nobody arrives at Lyon
+   other.stage.leaving(born)(); const up = other.next(away, 1)!;
+-  assert.deepEqual([up.staged.place, up.staged.lift, up.station.site], [innOf(sites.lyon), 1, sites.lyon]);
++  assert.deepEqual([up.staged.place, up.staged.lift, up.station.site], [perchOn(line, 0, stationOf(born, sites).perch!).place, 1, sites.lyon]);
+ });
+-test('under each of the sixteen stations she lands down in the village and sits at its inn, and leaves from there', () => {
++test('under each of the sixteen stations she lands down in the village and sits at its inn or stands on its tower, and leaves from there', () => {
+   for (const { id, s, name, kind, site } of SIXTEEN) {
+     const landed = state({ s }, { halt: { id, s, name, place: '', kind } }), { stage, next, play } = open(); let last = next(landed)!;
+     assert.deepEqual([last.station.site!.inn, last.station.kind], [site.inn, kind], id);
+     for (let picture: typeof last | null = last; picture; picture = next(landed)) last = picture;
+-    const seat = site.ride ? innOf(site) : INN; assert.ok(Math.hypot(...last.staged.place.map((v, axis) => v - seat[axis])) < 0.2 && last.staged.lift === (site.ride ? 1 : 0), `${id}: ${last.staged.place}`);
++    const { perch } = stationOf(landed, sites), seat = perch ? perchOn(line, s, perch).place : site.ride ? innOf(site) : INN; assert.ok(Math.hypot(...last.staged.place.map((v, axis) => v - seat[axis])) < 0.2 && last.staged.lift === (perch || site.ride ? 1 : 0), `${id}: ${last.staged.place}`);
+     stage.leaving(landed)(); const up = next(flies({ s }), s + 1)!; assert.deepEqual([up.staged.place, up.station.name], [seat, name], id); play(flies({ s }), s + 60);
+   }
+ });
+diff --git a/moteur/src/pages/animations.test.ts b/moteur/src/pages/animations.test.ts
+index b63efa884592da14a00a4ce700e1baef799faede..2c8487df479ebca0048b5d0b60bcc57348580b4b 100644
+--- a/moteur/src/pages/animations.test.ts
++++ b/moteur/src/pages/animations.test.ts
+@@ -14,7 +14,7 @@ import { haltOf } from '../scene/station.ts';
+ import { fakePage } from '../ui/dom.fake.ts';
+ import { createActs } from './animations.ts';
+ 
+-const sites = known as unknown as Sites, haltAt = (id: string) => haltOf((villages as Village[]).find(village => village.id === id)!, sites), LYON = { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true };
++const sites = known as unknown as Sites, haltAt = (id: string) => haltOf((villages as Village[]).find(village => village.id === id)!, sites), LYON = haltAt('lyon');
+ function open(address = '', calm = false) {
+   const { page } = fakePage(); Object.assign(globalThis, { matchMedia: () => ({ matches: calm }) });
+   const director = createActs(fr, line, villages as Village[], sites, new URLSearchParams(address)), buttons = page.body.all('button').filter(({ textContent }) => textContent !== 'Passer');
+@@ -58,9 +58,9 @@ test('the address chooses', () => {
+   assert.deepEqual(open('village=paris&version=rapide').chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
+ });
+ test('the first time of a kind: the carrier leaves without her above a village, and she simply rides where the kind has no gag', () => {
+-  const lyon = open('version=premiere'), said = lyon.page.body.all('p').at(-1)!, heard = new Set<string>(); assert.deepEqual(lyon.chosen(), ['Traboule-Miel', 'Jour', 'Première fois']);
+-  for (let i = 0; i < 100; i++) { lyon.next(); heard.add(said.textContent); }
+-  assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.lyon, 'clearing') !== EXIT.short);
++  const inn = open('version=premiere&village=entraigues'), said = inn.page.body.all('p').at(-1)!, heard = new Set<string>(); assert.deepEqual(inn.chosen(), ['Jour', 'Première fois']);
++  for (let i = 0; i < 100; i++) { inn.next(); heard.add(said.textContent); }
++  assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.entraigues, 'clearing') !== EXIT.short);
+   const barge = open('version=premiere&village=merindol'); let last = 0; for (; barge.next().staged; last++); assert.ok(Math.abs(last / 10 - exitOf('short', sites.merindol, 'barge').at(-1)!.at) < 0.3, `${last}`);
+ });
+ test('it writes the instant and the cost of the act, for the pictures', () => {
+diff --git a/moteur/src/scene/perch.test.ts b/moteur/src/scene/perch.test.ts
+index ea5065ecd8b9668323b285d2c8b88b5045b25ba5..bb431544fc5fca4dd3505182e6db952de873e8b7 100644
+--- a/moteur/src/scene/perch.test.ts
++++ b/moteur/src/scene/perch.test.ts
+@@ -3,14 +3,16 @@ import { readFileSync } from 'node:fs';
+ import test from 'node:test';
+ import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Vector3 } from 'three';
+ import { spotAt, type Decor } from '../../../commun/decor.ts';
++import type { Line, Village } from '../../../commun/line.ts';
+ import { STANDS } from '../acts/act.ts';
+ import { DECORS, yawAt } from '../build/decor.ts';
+ import { STYLES } from '../build/styles.ts';
+ import { VIEWS } from '../build/views.ts';
+-import { ALONG, follow, frame, origin, rebase } from '../camera.ts';
++import { ALONG, follow, frame, origin, rebase, yawOf } from '../camera.ts';
+ import { overPerch } from '../free/around.ts';
+ import { landing, rising } from '../free/glide.ts';
+ import { perchOf } from './perch.ts';
++import { perchOn, placeAt } from './station.ts';
+ 
+ /** The triangles of a model, as its file has them. */
+ function shapeOf(file: string): BufferGeometry {
+@@ -59,3 +61,12 @@ for (const { decor, name, perch } of perches) if (perch) test(`${name}: she stan
+     assert.ok(z < 1 && Math.abs(x) < 0.9 && Math.abs(y) < 0.95, `the village is at ${x.toFixed(2)}, ${y.toFixed(2)}, ${width} × ${height}`);
+   }
+ });
++
++test('in the axes of a station a perch is the same place, the same nose and the same view', () => {
++  const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/lyon-valensole/${file}`, import.meta.url), 'utf8')), line = read<Line>('ligne.json');
++  for (const { id, s } of read<Village[]>('villages.json')) for (const { decor, perch } of perches) if (decor.halt === id) {
++    const { place, yaw, view } = perchOn(line, s, perch), there = placeAt(line, s, place), same = (a: number, b: number) => assert.ok(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6, `${id}: ${a}, ${b}`);
++    assert.ok(Math.hypot(there.x - perch.pose.x, there.y - perch.pose.y, there.z - perch.pose.z) < 0.001, id);
++    same(yawOf(there) + yaw, yawOf(perch.pose)); same(yawOf(there) + view.turn, yawOf(perch.pose) + perch.view.turn);
++  }
++});
+diff --git a/moteur/src/scene/village.fake.ts b/moteur/src/scene/village.fake.ts
+index 7e4dcaa9f42cd40e08882250f24e1eb739ff3578..dd1c8d3357740105538ac2f11a0fcfd4ca2da576 100644
+--- a/moteur/src/scene/village.fake.ts
++++ b/moteur/src/scene/village.fake.ts
+@@ -17,7 +17,7 @@ import type { Box } from './terrace.ts';
+ import { CAP, CORNERS, createVillage, piecesOf } from './village.ts';
+ 
+ /** The sixteen villages of the line with what stands under them, drawn in the game or not yet; each as an ordinary halt, whatever decor.json has there. */
+-export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) })).map(({ modelled, ...halt }) => halt as Halt & { id: string; name: string; kind: Kind; site: Site });
++export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) })).map(({ modelled, perch, ...halt }) => halt as Halt & { id: string; name: string; kind: Kind; site: Site });
+ export type Drawn = (typeof SIXTEEN)[number];
+ /** The same halt with a village of its own in 3D, whether decor.json has one there or not. */
+ export const modelledOf = (village: Drawn): Drawn => ({ ...village, id: `${village.id}, modelled`, modelled: true });
+diff --git a/moteur/src/scene/village.test.ts b/moteur/src/scene/village.test.ts
+index f37ccd19640dbfbdf5b5b6abb1366718dcf4962d..df69160a4d2a18ee54935928d508f885acd04b83 100644
+--- a/moteur/src/scene/village.test.ts
++++ b/moteur/src/scene/village.test.ts
+@@ -19,6 +19,7 @@ import { costOf, modelOf } from '../build/views.ts';
+ import { origin } from '../camera.ts';
+ import { emblemOf } from './emblems/index.ts';
+ import { LOOKS } from './kinds/index.ts';
++import { perchOf } from './perch.ts';
+ import { haltOf, placeAt, villageAt } from './station.ts';
+ import { createNeighbours } from './neighbours.ts';
+ import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
+@@ -32,13 +33,13 @@ test('every kind is drawn, and there is a village under each of the sixteen stat
+   assert.deepEqual((villages as Village[]).filter(village => !haltOf(village, sites).site).map(({ id }) => id), [villages.at(-1)!.id]);
+   const [lyon] = villages as Village[];
+   assert.deepEqual([haltOf({ ...lyon, kind: undefined }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
+-  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true });
++  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true, perch: perchOf(DECORS.find(({ halt }) => halt === 'lyon')!)! });
+ });
+ test('a halt with a village of its own in decor.json is modelled, and no other; the end of the line has no halt to model', () => {
+   const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
+   assert.ok(DECORS.some(({ halt }) => !halt));
+   DECORS.push(own);
+-  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
++  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+ });
+ test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
+   for (const decor of DECORS.filter(({ halt }) => halt)) {
