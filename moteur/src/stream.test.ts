@@ -5,7 +5,7 @@ import { pointAt, type Line } from '../../commun/line.ts';
 import { tileKey, type TileIndex } from '../../commun/tile.ts';
 import { LongFrames } from './bench.ts';
 import { BUDGET, LEAN } from './budget.ts';
-import { TileStream, castersAt, wantedTiles, type Wanted, leanLimits } from './stream.ts';
+import { TileStream, castersAt, wantedTiles, type Wanted, leanLimits, lighten } from './stream.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../referentiel/lignes/lyon-valensole/${name}.json`, import.meta.url), 'utf8'));
 const line: Line = read('ligne'), index: TileIndex = read('carreaux');
@@ -41,6 +41,14 @@ test('lean, one full tile under the place, and none whose centre is out of its r
 test('lean on an upright screen, the tiles that begin under 60 m from the place are whole too', () => {
   const level = (x: number, upright: boolean) => wantedTiles(x, 6_309_500, all, leanLimits(true, upright)).find(({ key }) => key === '936_6309')!.level;
   assert.deepEqual([level(937_050, true), level(937_070, true), level(937_050, false)], [0, 1, 1]);
+});
+
+test('free around a town, the farthest tiles go once the ground of the others weighs too much, and the whole one and the nearest stay', () => {
+  const wanted = wantedTiles(936_500, 6_309_500, all, leanLimits(false, false)), weight = LEAN.most / 5;
+  assert.deepEqual(lighten(wanted, (_, level) => level && weight), wanted.slice(0, 6)); // the whole one and five
+  assert.deepEqual(lighten(wanted, (_, level) => (level ? weight : LEAN.all - 2 * weight)), wanted.slice(0, 3)); // a whole one that weighs much leaves less to the others
+  assert.deepEqual(lighten(wanted, () => 0), wanted); // not known yet: they are asked for
+  assert.deepEqual(lighten(wanted, key => (key === wanted[3].key ? LEAN.most + 1 : 0)), wanted.slice(0, 3)); // nothing farther stands beyond the hole
 });
 
 test('a missing tile is skipped, not requested', () => {

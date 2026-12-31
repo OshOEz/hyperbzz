@@ -10,23 +10,24 @@ import { bake } from './cuisson.mjs';
 import { occlusion } from './ombre.mjs';
 
 const SIZE = 512, TRIANGLES = { home: 420, other: 420, tower: 480, inn: 600 }; // pixels of the picture of a part, a quarter of that of the file (choix de l'agent)
+const LIGHTER = { volcan: 2 }; // basalt goes black without the large village and its light around it (choix de l'agent)
 const MODELS = new URL('../../moteur/public/modeles/', import.meta.url).pathname, io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE);
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), coded = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055), smooth = (a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 const decode = async (texture) => { const { data, info } = await sharp(texture.getImage()).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true }); return { data, width: info.width, height: info.height }; };
 
 /** The tint and the metal of a card, as `model` of moteur/src/scene/materials.ts has them. */
-function dye({ data }, { tint = PLAIN, metal }) {
+function dye({ data }, { tint = PLAIN, metal }, lighter = 1) {
   for (let i = 0; i < data.length; i += 3) {
     const own = [0, 1, 2].map((k) => linear(data[i + k] / 255)), light = 0.2126 * own[0] + 0.7152 * own[1] + 0.0722 * own[2], blue = metal ? smooth(0.82, 1.02, own[2] / Math.max(own[0], 0.001)) : 0;
     const by = tint.map((v, k) => v + ((metal ?? tint)[k] - v) * blue);
-    for (let k = 0; k < 3; k++) data[i + k] = Math.round(255 * coded(Math.min(1, (own[k] + (light - own[k]) * by[3]) * by[k])));
+    for (let k = 0; k < 3; k++) data[i + k] = Math.round(255 * coded(Math.min(1, (own[k] + (light - own[k]) * by[3]) * by[k] * lighter)));
   }
 }
 
 async function partOf(region, part) {
   const card = STYLES[region].pieces[KITS[region][part]], doc = await io.read(MODELS + card.file), [prim] = doc.getRoot().listMeshes()[0].listPrimitives(), material = prim.getMaterial();
   const read = (name) => { const attribute = prim.getAttribute(name); return new Float32Array(Array.from({ length: attribute.getCount() }, (_, i) => attribute.getElement(i, [])).flat()); };
-  const map = await decode(material.getBaseColorTexture()); dye(map, card);
+  const map = await decode(material.getBaseColorTexture()); dye(map, card, LIGHTER[region]);
   const baked = await bake({ indices: new Uint32Array(prim.getIndices().getArray()), position: read('POSITION'), normal: read('NORMAL'), uv: read('TEXCOORD_0') }, [map], { triangles: TRIANGLES[part], size: SIZE, normalMap: await decode(material.getNormalTexture()) });
   const ao = occlusion(baked), p = baked.position, n = baked.normal, min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < p.length; i++) { min[i % 3] = Math.min(min[i % 3], p[i]); max[i % 3] = Math.max(max[i % 3], p[i]); }

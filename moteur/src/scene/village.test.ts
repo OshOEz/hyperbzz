@@ -15,7 +15,7 @@ import { dress } from '../build/dressing.ts';
 import { Ground } from '../build/ground.ts';
 import { landed } from '../build/land.ts';
 import { STYLES } from '../build/styles.ts';
-import { costOf, modelOf } from '../build/views.ts';
+import { STATION, costAfar, costOf, modelOf } from '../build/views.ts';
 import { origin } from '../camera.ts';
 import { ROUTES, createJourneys } from '../journeys.ts';
 import { emblemOf } from './emblems/index.ts';
@@ -24,7 +24,7 @@ import { perchOf } from './perch.ts';
 import { haltOf, placeAt, villageAt, type Halt } from './station.ts';
 import { createNeighbours } from './neighbours.ts';
 import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
-import { createVillage, piecesOf } from './village.ts';
+import { BESIDE, createVillage, piecesOf } from './village.ts';
 
 /** Without the buildings of its region: scene/kits.test.ts looks at those. */
 const unhoused = <T extends Halt>({ region, ...halt }: T) => halt;
@@ -159,6 +159,11 @@ test('what it adds is what the budget counts, and stays small', () => {
     return { calls, triangles };
   };
   for (const one of SIXTEEN.filter(({ kind }) => LOOKS[kind].ready).flatMap(halt => [halt, modelledOf(halt)])) { const counted = costOf(unhoused(one)), real = cost(one); assert.ok(real.calls === counted.calls && Math.abs(real.triangles - counted.triangles) <= 6 * 24, `${one.id}: ${JSON.stringify([real, counted])}`); assert.ok(counted.calls <= 6, `${one.id}: ${counted.calls} calls`); } // the line climbs along the village: a step more or less
+  for (const halt of REAL.map(unhoused)) { // from afar: no shadow, no neighbour; the shadow of the station is out of the picture by itself
+    village.show(line, halt, 0); const { position } = village.group, boxes = village.group.children[0] as InstancedMesh, { calls, triangles } = costAfar(halt), shown = village.group.children.filter(({ visible }) => visible).length;
+    assert.deepEqual([village.shade(position.clone().setX(position.x + BESIDE - 1)), boxes.castShadow], [true, true]); assert.deepEqual([village.shade(position.clone().setX(position.x + BESIDE + 1)), boxes.castShadow], [false, false]);
+    assert.equal(calls, STATION.calls - 1 + shown); assert.ok(triangles > STATION.triangles && triangles < STATION.triangles + costOf(halt).triangles); village.shade(position);
+  }
   assert.deepEqual(costOf({ s: 0, name: null }), { calls: 0, triangles: 0 }); assert.equal(costOf(REAL[0], 280).triangles - costOf(REAL[0], 0).triangles, 280 * 24);
   village.dispose(); neighbours.dispose();
 });

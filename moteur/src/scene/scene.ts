@@ -21,7 +21,7 @@ import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { LIFT, ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, carry, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
-import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../stream.ts';
+import { TileStream, castersAt, leanLimits, lighten, wantedTiles, weightOf, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
 import { createDecor, decorSwatch } from './decor.ts';
 import { farBlock, farBlocks } from './far.ts';
@@ -252,9 +252,10 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   };
   let available = new Set(Object.keys(index.tiles));
   const urlOf = (key: string) => dataUrl(`carreaux/${key}.json`, index.tiles[key]);
+  const weights = new Map<string, number>(); // of the tiles that have come, by key and level, see `weightOf`
   const stream: TileStream<BuiltTile, Shown> = new TileStream({
     order: w => workshop.order({ ...w, url: urlOf(w.key) }),
-    raise: built => raise(built, materials, shapes),
+    raise(built) { weights.set(`${built.key} ${built.level}`, weightOf(built)); return raise(built, materials, shapes); }, // before it shows: a tile too many never does
     compile: tile => compile(tile.group).then(() => cast(tile.group)),
     show(tile, old) { place(tile); scene.add(tile.group); watch(tile.group); news.tiles.push({ ...tile.wanted, ...(old && { from: old.wanted.level }) }); },
     free,
@@ -320,7 +321,8 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : waits, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }, free ? moment.bump : undefined); // the pot of honey goes the other way
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     const lowered = staged ? staged.lift : seated || free ? 1 : 0;
-    village.show(line, looks ? standing : null, lowered, staged?.prop, free); neighbours.show(line, looks ? standing : null, lowered);
+    village.show(line, looks ? standing : null, lowered, staged?.prop, free);
+    const beside = village.shade(here); neighbours.show(line, looks && beside ? standing : null, lowered);
     terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), waits === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled, free, !standing?.modelled && !village.housed); // her cup waits on the table until she sits
     if (sway) for (const { group } of [terrace, village, neighbours]) sway(group);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
@@ -407,7 +409,9 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
-      wanted = wantedTiles(middle.x, middle.y, available, lean || (free && standing && !standing.modelled) ? leanLimits(heavy, innerWidth < innerHeight) : undefined); // free around a station without a village of ours, she keeps the limits of its inn: a town or a wood goes over the budget seen from everywhere
+      const plain = free && !!standing && !standing.modelled; // free around a station without a village of ours, she keeps the limits of its inn: a town or a wood goes over the budget seen from everywhere
+      wanted = wantedTiles(middle.x, middle.y, available, lean || plain ? leanLimits(heavy, innerWidth < innerHeight) : undefined);
+      if (plain) wanted = lighten(wanted, (key, level) => weights.get(`${key} ${level}`) ?? 0);
       const changed = stream.update(wanted, performance.now());
       Object.assign(news, { preparing: stream.preparing, gone: stream.gone });
       if (changed || !(dressedAt.distanceTo(here) < 500)) {

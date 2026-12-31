@@ -5,5 +5,8 @@ export const BUDGET = { triangles: 450_000, drawCalls: 150, fullTiles: 3, pixels
  * towns are lighter (259,026 at most, at Orange; 332,762 on the whole line, at km 94).
  * On an upright screen, which sees less, a tile whose edge is under `near` metres from the station is whole too: its trees are right under her.
  * The same at any inn of fortune, where nobody has looked. Not at every village, since in a gorge the edge of the far relief shows from so near (choix de l'agent).
+ * `most`: in the free flight around a station without a village of ours, the triangles that the ground of the tiles of level 1 may weigh together, the nearest first: a large town
+ * loses only the far edge of its circle, tiles whose middle is 1.4 km away or more (measured from the middle of the tiles around every halt), and keeps the far relief there.
+ * `all`: the same, with all that the meshes of the whole tiles weigh: at the edge of Amiens one tile alone weighs 400,500, the most of all, and two others go.
  */
-export const LEAN = { fullTiles: 1, reach: 950, heavy: 285_000, near: 60 };
+export const LEAN = { fullTiles: 1, reach: 950, heavy: 285_000, near: 60, most: 180_000, all: 530_000 };

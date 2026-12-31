@@ -1,5 +1,5 @@
 // The village under a station: its homes, its emblem, and all that its kind adds, see scene/kinds/. The buildings of the region take the place of the homes, of the emblem and of the wall of the inn once they are there, see scene/kits.ts; the floors, and what holds them, stay. At a modelled halt, see station.ts, only what carries her down and holds her inn. An original drawing in planks, with the woods, the honey and the violet of the terrace and of the station.
-import { BufferGeometry, Color, Group, Mesh, MeshLambertNodeMaterial, PlaneGeometry, type InstancedMesh, type Material } from 'three/webgpu';
+import { BufferGeometry, Color, Group, Mesh, MeshLambertNodeMaterial, PlaneGeometry, type InstancedMesh, type Material, type Vector3 } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Floor, Place, Site } from '../../../commun/kinds.ts';
 import type { Line } from '../../../commun/line.ts';
@@ -47,6 +47,8 @@ export function settled(line: Line, s: number, site: Site): Site {
   return { inn: floor(site.inn), ride: site.ride && { top: at(site.ride.top), foot: at(site.ride.foot) }, homes: site.homes.map(floor), emblem: floor(site.emblem), turn: site.turn };
 }
 
+/** Metres from her: beyond, a village casts no shadow into the picture (see SHADOW in sky.ts), and its neighbour is under two pixels: neither is drawn (choix de l'agent). */
+export const BESIDE = 600;
 /** `paper`: what is written, that of the station. `kits`: without them, homes of straw. */
 export function createVillage(paper: Material, kits?: Kits) {
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), boxes: InstancedMesh = joinery(Array.from({ length: CAP.mast }, (): Box => [0, 0, 0, 0, 0, 0, INK]), wood);
@@ -81,6 +83,8 @@ export function createVillage(paper: Material, kits?: Kits) {
   };
   return {
     group,
+    /** Whether she, at `her`, is beside it: only then do it and its houses cast. After `show`. */
+    shade(her: Vector3): boolean { const beside = her.distanceTo(group.position) < BESIDE; boxes.castShadow = beside; houses.castShadow &&= beside; return beside; },
     /** `lift`: where the carrier is, 0 up and 1 down. `prop`: where a gag has what it moves. Hidden without a halt, or without a site under it. `flies`: she is in free flight, and the houses cast no shadow, a draw call less. */
     show(line: Line, halt: Halt | null, lift: number, prop = 0, flies = false): void {
       group.visible = !!halt?.site;

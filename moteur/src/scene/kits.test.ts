@@ -10,7 +10,7 @@ import regions from '../../../referentiel/regions.json' with { type: 'json' };
 import { innOf, stagedAt } from '../acts/act.ts';
 import { APART, FRONT, KITS, PARTS, ROOM, fit, type Part, type Stood } from '../build/kits.ts';
 import { STYLES } from '../build/styles.ts';
-import { costOf, kitOf, modelOf } from '../build/views.ts';
+import { STATION, costAfar, costOf, kitOf, modelOf } from '../build/views.ts';
 import { ALONG, follow, origin, yawOf } from '../camera.ts';
 import { raiseKit } from './kits.ts';
 import { haltOf, placeAt, type Halt } from './station.ts';
@@ -97,6 +97,8 @@ test('the parts of a halt go into one geometry: each on its floor, with where it
 test('the budget counts the buildings: a draw call and its shadow, none in free flight', () => {
   const { halt } = PLAIN.find(({ id }) => id === 'amiens')!, { region, ...straw } = halt, own = piecesOf(halt, true), kit = kitOf(region!), houses = own.stood.reduce((sum, { part }) => sum + kit[part].triangles, 0), boxes = (all: ReturnType<typeof piecesOf>) => [all.still, all.loose, all.carrier, all.pot, all.ropes].flat().length;
   const [before, after, flying] = [costOf(straw), costOf(halt), costOf(halt, undefined, true)];
+  const lost = [flying, costAfar(halt)].map(({ calls }) => calls), plain = [costOf(straw, undefined, true), costAfar(straw)].map(({ calls }) => calls); // from afar the buildings stay, once
+  assert.deepEqual([lost[0] - plain[0], lost[1] - plain[1]], [1, 1]); assert.ok(costAfar(halt).triangles - STATION.triangles < flying.triangles);
   assert.deepEqual([after.calls - before.calls, after.calls - flying.calls, after.triangles - flying.triangles], [2, 1, houses]);
   assert.equal(after.triangles - before.triangles, 2 * houses + 24 * (boxes(own) - boxes(piecesOf(halt)))); assert.ok(houses < 5000);
 });
