@@ -40,6 +40,11 @@ export function costOf(halt: Halt, boxes?: number): { calls: number; triangles: 
   const { still, loose, carrier, pot, ropes, boards } = piecesOf(halt), count = boxes ?? [still, loose, carrier, pot, ropes].flat().length;
   return { calls: 2 + NEIGHBOUR.calls + (boards.length ? 1 : 0), triangles: count * 12 * 2 + NEIGHBOUR.triangles + boards.length * 2 };
 }
+/** The same with its station, for who is over `BESIDE` metres away: no shadow of either, and no neighbour. */
+export function costAfar(halt: Halt): { calls: number; triangles: number } {
+  const { calls, triangles } = costOf(halt), boxes = halt.site ? (triangles - NEIGHBOUR.triangles - 2 * piecesOf(halt).boards.length) / 2 : 0;
+  return { calls: STATION.calls - 1 + (halt.site ? calls - NEIGHBOUR.calls - 1 : 0), triangles: STATION.triangles + (halt.site ? triangles - NEIGHBOUR.triangles - boxes : 0) };
+}
 /** The same, with the little hive where it is drawn. */
 export const withRucher = (pose: { x: number; y: number }, { calls, triangles }: { calls: number; triangles: number }) => (seesRucher(pose) ? { calls: calls + RUCHER_COST.calls, triangles: triangles + RUCHER_COST.triangles } : { calls, triangles });
 /** The heaviest outfit there is, with its shadows: in an act, where her hands and her feet are free, and at the inn, where her right hand is not. bee/fit.test.ts holds them to the real models. */

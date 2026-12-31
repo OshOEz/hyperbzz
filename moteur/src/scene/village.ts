@@ -1,5 +1,5 @@
 // The village under a station: its homes, its emblem, and all that its kind adds, see scene/kinds/. At a modelled halt, see station.ts, only what carries her down and holds her inn. An original drawing in planks, with the woods, the honey and the violet of the terrace and of the station.
-import { Color, Group, Mesh, MeshLambertNodeMaterial, PlaneGeometry, type InstancedMesh, type Material } from 'three/webgpu';
+import { Color, Group, Mesh, MeshLambertNodeMaterial, PlaneGeometry, type InstancedMesh, type Material, type Vector3 } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Floor, Place, Site } from '../../../commun/kinds.ts';
 import type { Line } from '../../../commun/line.ts';
@@ -41,6 +41,8 @@ function settled(line: Line, s: number, site: Site): Site {
   return { inn: floor(site.inn), ride: site.ride && { top: at(site.ride.top), foot: at(site.ride.foot) }, homes: site.homes.map(floor), emblem: floor(site.emblem), turn: site.turn };
 }
 
+/** Metres from her: beyond, a village casts no shadow into the picture (see SHADOW in sky.ts), and its neighbour is under two pixels: neither is drawn (choix de l'agent). */
+export const BESIDE = 600;
 /** `paper`: what is written, that of the station. */
 export function createVillage(paper: Material) {
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), boxes: InstancedMesh = joinery(Array.from({ length: CAP.mast }, (): Box => [0, 0, 0, 0, 0, 0, INK]), wood);
@@ -71,6 +73,8 @@ export function createVillage(paper: Material) {
   };
   return {
     group,
+    /** Whether she, at `her`, is beside it: only then does it cast. After `show`. */
+    shade(her: Vector3): boolean { return boxes.castShadow = her.distanceTo(group.position) < BESIDE; },
     /** `lift`: where the carrier is, 0 up and 1 down. `prop`: where a gag has what it moves. Hidden without a halt, or without a site under it. */
     show(line: Line, halt: Halt | null, lift: number, prop = 0): void {
       group.visible = !!halt?.site;
