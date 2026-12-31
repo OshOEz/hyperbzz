@@ -7,6 +7,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Fond** : le vrai Rhône et la ville à l'horizon, pas le grand fleuve sauvage de la photo ; seuls les bâtiments au pied du village sont enlevés, et ceux de derrière, à gauche, sont cachés par de grands chênes (OshOEz, 2026-12-29)
 - **Dernière comparaison** : 2026-12-29, `--place 1.3,29.5,9.2,2.5,15.3 --ciel soleil` puis `nuit`, à l'œil, à côté de la photo ; repères des bâtiments à 1 à 10 px sur 1 536 au calage des échelles
 - **Plan plat** : `referentiel/villages/confluence.json`, pour les autres haltes de la région, facteur 1,7 (porte de la maison de façade : 1,04 m dans le plan, 1,75 m posée, choix de l'agent). Sans le fleuve ni la butte ; les deux maisons du fond et la haute maison, plus grandes sur la photo, gardent des portes de 2,6 à 2,9 m
+- **Échelle du village posé** : inchangée à Lyon (porte de la maison de façade : 1,04 m). Au facteur 1,7, des maisons tomberaient dans le Rhône, et dix vrais bâtiments au lieu de quatre devraient partir (mesuré le 2026-12-31) ; à trancher par OshOEz
 
 ## Les pièces
 
