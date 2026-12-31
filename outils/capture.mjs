@@ -1513,11 +1513,11 @@ if (options.page === 'rangee') {
     const edge = await open('telephone', { depart: 2315 }, 'plateau', true), drawn = () => edge.evaluate(() => globalThis.drawn), there = await drawn();
     console.log(`plateau: the tiles at the edge are there within ${there} pictures`);
     await edge.evaluate(() => { globalThis.paused = false; });
-    if (await said(edge, 'elle fait demi-tour')) {
+    if (await said(edge, 'Bord du plateau')) {
       const turning = await drawn();
       await edge.waitForFunction((count) => globalThis.drawn >= count, turning + 4, { polling: 50, timeout: 180_000 }); // well into the turn, which lasts thirteen
       await shot(edge, 'demi-tour');
-      await edge.waitForFunction(() => !/demi-tour/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 180_000 }); await shot(edge, 'demi-tour-fini');
+      await edge.waitForFunction(() => !/Bord du plateau/.test(document.querySelector('#free').innerText), null, { polling: 50, timeout: 180_000 }); await shot(edge, 'demi-tour-fini');
       console.log(`plateau: the U-turn begins ${turning - there} pictures later, and is over ${await drawn() - turning} after that`);
     }
   } else {
