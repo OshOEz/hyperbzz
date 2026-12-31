@@ -144,7 +144,7 @@ export const STYLES: Record<string, Style> = {
       auberge: { file: 'village-doubs-auberge.glb', most: 8000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-6.7, 2.3, 4.5, 1.6], [-2.6, 2.3, 4.5, 1.8], [1.8, 2.3, 4.5, 1.8], [5.4, 2.3, 4.5, 1.6]] },
       tour: { file: 'village-doubs-tour.glb', most: 6000, rubble: 0, tint: [0.78, 0.74, 0.7, 0], lamps: [[0, 12.2, 2.4, 2.2], [-2.4, 12.2, 0, 2.2], [2.4, 12.2, 0, 2.2], [0, 12.2, -2.4, 2.2], [-1.1, 2, 1.7, 2], [1.1, 2, 1.7, 2]] },
       pont: { file: 'village-doubs-pont.glb', most: 3000, rubble: 0, lamps: [[-2.6, 1.6, 0, 2.4], [2.6, 1.6, 0, 2.4], [0, 3, 0, 2.4]] },
-      terrasse: { file: 'village-doubs-terrasse.glb', ledge: { at: [3.4, 4.2, 1.2], way: 90 }, most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
+      terrasse: { file: 'village-doubs-terrasse.glb', ledge: { at: [2.8, 4.2, 1.2], way: 90 }, most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
       maison: { file: 'village-doubs-maison.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-0.9, 1.7, 3.1, 1.4], [0.9, 1.7, 3.1, 1.4]] },
       maisonHaute: { file: 'village-doubs-maison-haute.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-2.8, 1.2, 3.9, 1.6], [0.8, 1.6, 3.9, 1.4]] },
     },
@@ -175,7 +175,7 @@ export const STYLES: Record<string, Style> = {
   },
   volcan: {
     few: true,
-    palette: { earth: '#7a6b56', track: '#4b4238', stone: ['#4a4643', '#8c857b'], tile: '#4a4a4c', shutter: '#8f4a23', door: '#8f4a23', planks: '#8f4a23', rock: ['#1b1a19', '#56534e', 1.8], leaf: ['#2c3a18', '#717a34'], grass: '#a0745c', verge: '#7b8a38', sheer: 3, bloom: ['#b98478', '#ecc4b6'], blocks: 0.46 },
+    palette: { earth: '#7a6b56', track: '#4b4238', stone: ['#4a4643', '#8c857b'], tile: '#4a4a4c', shutter: '#8f4a23', door: '#8f4a23', planks: '#8f4a23', rock: ['#1b1a19', '#56534e', 1.8], leaf: ['#2c3a18', '#717a34'], grass: '#747d3a', verge: '#7b8a38', sheer: 3, bloom: ['#b98478', '#ecc4b6'], blocks: 0.46 },
     light: { ...LIGHT, moon: { pieces: [3.1, 3.8, 5], plants: [2.6, 2.9, 5], soil: [2.7, 3, 3.8] }, walls: 0.85, grey: 0.75, lamp: '#ff9f3a', reach: [400, 1000], woods: [0.78, 0.7, 0.48], meadows: true, water: [0.09, 0.2, 0.22, 0.15] },
     pieces: {
       auberge: { file: 'village-volcan-auberge.glb', most: 8000, rubble: 0, tint: [0.86, 0.9, 0.98, 0.6], lamps: [[-4, 2, 2.5, 2.2], [0, 2, 2.5, 2.2], [4, 2, 2.5, 2.2], [-4, 5.2, 4.2, 1.2], [0, 5.2, 4.2, 1.2], [4, 5.2, 4.2, 1.2]] },
