@@ -5,6 +5,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Ligne et lieu** : halte de `lyon-valensole`, **les vignes de Gervans** (844 340 ; 6 446 930), km 74,4 : choix de l'agent, voir « Le lieu ». Mesures dans [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : Tour des Terrasses, d'après la pièce ; auberge, maison longue, cabanon et escalier refaits d'après la photo ; `village-coteaux-{auberge,tour,maison-longue,cabanon,escalier}.glb`, vus sur leurs quatre côtés. 170 crédits dépensés
 - **Dernière comparaison** : 2026-12-29, à l'œil, `--place 3.2,39.9,10,4.6,2.4 --ciel soleil@16 --ciel nuit`, par qui l'a construit
+- **Plan plat** : `referentiel/villages/coteaux.json`, facteur 1 (porte de la maison longue : 1,87 m). Les terrasses deviennent des murets bas sur le plat, la tour passe derrière l'auberge ; sans pente, l'escalier disparaît. Partie seule : l'auberge, la tour et les trois maisons de gauche. (choix de l'agent)
 
 ## Les pièces
 
