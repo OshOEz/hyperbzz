@@ -4,6 +4,7 @@ import { CanvasTexture, CircleGeometry, DoubleSide, Group, InstancedMesh, Mesh, 
 import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Emblem, Kind, Site, Sites } from '../../../commun/kinds.ts';
+import regions from '../../../referentiel/regions.json' with { type: 'json' };
 import { partsOf, type Line, type Village } from '../../../commun/line.ts';
 import type { Ledge, Place } from '../acts/act.ts';
 import { DECORS } from '../build/decor.ts';
@@ -15,14 +16,14 @@ import { perchOf, type Perch } from './perch.ts';
 import { DARK, WOOD, joinery, setBox, type Box } from './terrace.ts';
 import { HOLE, MIDDLE, RADIUS } from './tunnel.ts';
 
-/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. `site`: the village under it, absent where the inn hangs alone; it never goes without its `kind`. `modelled`: decor.json has a village of ours there, in 3D: neither homes, nor emblem, nor chalet. */
-export type Halt = { s: number; name: string | null; kind?: Kind; emblem?: Emblem; site?: Site; modelled?: true; perch?: Perch };
+/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. `site`: the village under it, absent where the inn hangs alone; it never goes without its `kind`. `modelled`: decor.json has a village of ours there, in 3D: neither homes, nor emblem, nor chalet. `region`: elsewhere, the style that lends the halt its buildings (build/kits.ts), see outils/regions.mjs. */
+export type Halt = { s: number; name: string | null; kind?: Kind; emblem?: Emblem; site?: Site; modelled?: true; region?: string; perch?: Perch };
 /** The edge of the platform, where a kind that slides has the top of its way. */
 const EDGE: Place = [-7.4, -0.9, 1.4];
 /** The halt of a village with what stands under it, ready to be drawn or not. */
 export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites): Halt {
   const site = sites[id], decor = DECORS.find(({ halt }) => halt === id), perch = decor && perchOf(decor);
-  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(decor && { modelled: true }), ...(perch && { perch }) } : { s, name };
+  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(decor ? { modelled: true } : { region: (regions as Record<string, string>)[id] }), ...(perch && { perch }) } : { s, name };
 }
 /** The same for the game: a kind that is not ready hangs under the tube, without a village. */
 export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });

@@ -59,7 +59,7 @@ function placeOf(id, village) {
   const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
   const station = halt && haltOf(halt, read('sites.json', {})), perch = decor && perchOf(decor), around = perch ? aroundPerch(tiles, perch) : station && aroundHalt(line, tiles, station);
   if (!around) throw new Error(`${village}: no such place on ${id}, or no zone around it`);
-  return { around, perch, plain: !!station && !station.modelled, extras: sum(OUTFIT, BEACON, ...(station ? [STATION, costOf(station), ...(perch ? [] : [TERRACE])] : [])) };
+  return { around, perch, plain: !!station && !station.modelled, extras: sum(OUTFIT, BEACON, ...(station ? [STATION, costOf(station, undefined, true), ...(perch ? [] : [TERRACE])] : [])) };
 }
 /** One place out of `hands`, from the `hand`-th, over the whole zone: every 250 m, every 15 degrees. The first hand counts how she is seen on her ledge too. */
 function countZone({ id, village, hand, hands }) {

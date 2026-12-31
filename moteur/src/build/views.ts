@@ -18,6 +18,7 @@ import { wantedTiles, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
 import { DECORS, NEAR, REACH, around, awayFrom, ball, placed as standing, raiseTops, type Bounds } from './decor.ts';
 import { dress } from './dressing.ts';
+import { PARTS, kitFile, type Part } from './kits.ts';
 import type { Ground, Sphere, Triple } from './ground.ts';
 import { buildTile, inView, meshLook, plantLook, rangeInView, shadowInView, type BuiltTile, type Shape } from './index.ts';
 import { groundOf } from './land.ts';
@@ -34,11 +35,12 @@ export const TERRACE = { calls: 2, triangles: 696 };
 /** The station, that stands as long as the terrace: until she is `LEFT_BEHIND` metres past it. Only the villages are counted, not a halt from before them. */
 export const STATION = { calls: 7, triangles: 1_134 }, LEFT_BEHIND = 69; // scene/station.ts and scene/scene.ts
 const NEIGHBOUR = { calls: 2, triangles: 616 }; // scene/neighbours.ts, with her shadow
-/** What the village of a halt adds, with its boards and its neighbour, shadows included; nothing without a site. `boxes`: to count another number than its own. scene/village.test.ts holds it to the real meshes. */
-export function costOf(halt: Halt, boxes?: number): { calls: number; triangles: number } {
+/** What the village of a halt adds, with its boards and its neighbour, shadows included; nothing without a site. The buildings of its region are counted, with the wall of planks that they take the place of. `boxes`: to count another number than its own. `flies`: in free flight they cast no shadow. scene/village.test.ts holds it to the real meshes. */
+export function costOf(halt: Halt, boxes?: number, flies = false): { calls: number; triangles: number } {
   if (!halt.site) return { calls: 0, triangles: 0 };
-  const { still, loose, carrier, pot, ropes, boards } = piecesOf(halt), count = boxes ?? [still, loose, carrier, pot, ropes].flat().length;
-  return { calls: 2 + NEIGHBOUR.calls + (boards.length ? 1 : 0), triangles: count * 12 * 2 + NEIGHBOUR.triangles + boards.length * 2 };
+  const { still, loose, carrier, pot, ropes, boards, stood } = piecesOf(halt, !!halt.region), count = boxes ?? [still, loose, carrier, pot, ropes].flat().length;
+  const kit = stood.length ? kitOf(halt.region!) : null, times = flies ? 1 : 2, houses = kit ? stood.reduce((sum, { part }) => sum + kit[part].triangles, 0) : 0;
+  return { calls: 2 + NEIGHBOUR.calls + (boards.length ? 1 : 0) + (kit ? times : 0), triangles: count * 12 * 2 + NEIGHBOUR.triangles + boards.length * 2 + houses * times };
 }
 /** The same, with the little hive where it is drawn. */
 export const withRucher = (pose: { x: number; y: number }, { calls, triangles }: { calls: number; triangles: number }) => (seesRucher(pose) ? { calls: calls + RUCHER_COST.calls, triangles: triangles + RUCHER_COST.triangles } : { calls, triangles });
@@ -71,11 +73,17 @@ const HALF_HOURS = ['2026-06-21', '2026-12-21', '2026-03-21'].flatMap(day => Arr
 const sunsOver = ({ x, y }: Pose): Sun[] => HALF_HOURS.map(t => sunAt(3 + gridConvergence(x, y) / Math.sin(46.5 * Math.PI / 180), 46.5 + (y - 6_600_000) / 111_000, t)); // Lambert-93 back to degrees, within a tenth: the sun does not see the difference
 const KEPT = 60; // tiles: a place needs fewer, and the whole line does not fit in memory
 
+const measured = (file: string): (Bounds & { triangles: number })[] => {
+  const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), { meshes, accessors } = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12))), corner = ([x, y, z]: number[]) => ({ x, y, z });
+  return meshes.map(({ primitives: [{ attributes, indices }] }: { primitives: { attributes: { POSITION: number }; indices: number }[] }) => ({ min: corner(accessors[attributes.POSITION].min), max: corner(accessors[attributes.POSITION].max), triangles: accessors[indices].count / 3 }));
+};
 /** The bounds and the triangles of a model of a village, as its file says. */
-export function modelOf(file: string): Bounds & { triangles: number } {
-  const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), { meshes: [{ primitives: [{ attributes, indices }] }], accessors } = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
-  const { min, max } = accessors[attributes.POSITION], corner = ([x, y, z]: number[]) => ({ x, y, z });
-  return { min: corner(min), max: corner(max), triangles: accessors[indices].count / 3 };
+export const modelOf = (file: string): Bounds & { triangles: number } => measured(file)[0];
+const kitsRead = new Map<string, Record<Part, ReturnType<typeof modelOf>>>();
+/** The same for each part of the buildings of a region: see explorations/e6-atelier/halte.mjs. */
+export function kitOf(region: string): Record<Part, ReturnType<typeof modelOf>> {
+  const known = kitsRead.get(region) ?? Object.fromEntries(measured(kitFile(region)).map((part, i) => [PARTS[i], part])) as Record<Part, ReturnType<typeof modelOf>>;
+  kitsRead.set(region, known); return known;
 }
 /** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
 function hamletOf(decor: Decor, ground: Ground) {

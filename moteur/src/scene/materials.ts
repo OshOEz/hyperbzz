@@ -304,11 +304,11 @@ export function createBuilt() {
   };
   light();
   /** Emissive falloff: at night a surface near a lamp gives back its own colour in a warm light, and what is dark and very near, a door or a pane, glows. No light is added to the scene. `normal`: that of the shape, which leaves out what turns its back to the lamp, as the top of a roof. */
-  const lit = (albedo: Vec3, lamps: Lamp[], normal: Vec3): Vec3 => {
+  const lit = (albedo: Vec3, lamps: Lamp[], normal: Vec3, spot: Node<'vec3'> = positionGeometry): Vec3 => {
     const list = uniformArray(Array.from({ length: LAMPS }, (_, i) => { const [x, y, z, r] = lamps[i] ?? [0, -1e6, 0, 1]; return new Vector4(x, y, z, 1 / r); }), 'vec4');
     let light: Node<'float'> = float(BOUNCE), core: Node<'float'> = float(0);
     for (let i = 0; i < LAMPS; i++) {
-      const lamp = list.element(i) as unknown as Node<'vec4'>, way = lamp.xyz.sub(positionGeometry), far = way.length(), faces = smoothstep(-0.35, 0.25, dot(normal, way.div(max(far, 0.05))));
+      const lamp = list.element(i) as unknown as Node<'vec4'>, way = lamp.xyz.sub(spot), far = way.length(), faces = smoothstep(-0.35, 0.25, dot(normal, way.div(max(far, 0.05))));
       const near = max(float(1).sub(far.mul(lamp.w).div(HALO)), 0).mul(faces);
       light = light.add(near.mul(near)); core = core.add(smoothstep(0.35, 0.8, near));
     }
@@ -330,12 +330,12 @@ export function createBuilt() {
   return {
     /** Lights all that is drawn as this village wants it, and the land around `x` and `z` by `share`: two villages are never in one picture (REACH, build/decor.ts). */
     light,
-    /** `map` and `normalMap`: those of the model, whose `_ao` says how much of the sky each corner sees (baked ambient occlusion): it dims the day and the moon, never the lamps. `dye`: the tint of each piece, that pieces of one model may differ by it. `stone`: 1 for a building, 0 for what is all wood. `metal` and `ashlar`: see Model. Smooth normals, unlike the rest of the land. */
-    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], stone = 1, metal?: Tint, ashlar = 0): MeshLambertNodeMaterial {
-      const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), own = texture(map).rgb, blue = smoothstep(0.82, 1.02, own.b.div(max(own.r, 0.001))), dyed = mix(attribute<'vec4'>('dye', 'vec4'), uniform(new Vector4(...metal ?? PLAIN)), blue.mul(uniform(metal ? 1 : 0))), albedo = mix(own, vec3(dot(own, LUMINANCE)), dyed.w).mul(dyed.xyz); // uniforms: written in the shader, each tint would be one more to compile
+    /** `map` and `normalMap`: those of the model, whose `_ao` says how much of the sky each corner sees (baked ambient occlusion): it dims the day and the moon, never the lamps. `dye`: the tint of each piece, that pieces of one model may differ by it. `stone`: 1 for a building, 0 for what is all wood. `metal` and `ashlar`: see Model. Smooth normals, unlike the rest of the land. `spot`: where the lamps are counted from, for several buildings in one geometry (scene/kits.ts), whose picture holds their tints already. */
+    model({ map, normalMap }: { map: Texture; normalMap: Texture }, lamps: Lamp[], stone = 1, metal?: Tint, ashlar = 0, spot?: Node<'vec3'>): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ map, normalMap, side: DoubleSide }), own = texture(map).rgb, blue = smoothstep(0.82, 1.02, own.b.div(max(own.r, 0.001))), dyed = mix(spot ? uniform(new Vector4(...PLAIN)) : attribute<'vec4'>('dye', 'vec4'), uniform(new Vector4(...metal ?? PLAIN)), blue.mul(uniform(metal ? 1 : 0))), albedo = mix(own, vec3(dot(own, LUMINANCE)), dyed.w).mul(dyed.xyz); // uniforms: written in the shader, each tint would be one more to compile
       const seen = walled(albedo, uniform(stone), blue.oneMinus().mul(uniform(ashlar))).toVar(), open = attribute<'float'>('_ao', 'float');
       material.colorNode = outdoors(seen, air.moon.pieces).mul(open).mul(mix(float(1), mix(air.walls, float(1), max(normalWorldGeometry.y, 0)), U.night));
-      material.emissiveNode = lit(seen, lamps, normalGeometry).add(bounced(seen.mul(open), normalGeometry));
+      material.emissiveNode = lit(seen, lamps, normalGeometry, spot).add(bounced(seen.mul(open), normalGeometry));
       return material;
     },
     /**

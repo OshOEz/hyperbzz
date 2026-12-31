@@ -38,6 +38,7 @@ import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } 
 import { createTerrace } from './terrace.ts';
 import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
 import { createTunnel, type Held } from './tunnel.ts';
+import { createKits, kitSwatch } from './kits.ts';
 import { createVillage } from './village.ts';
 import type { Arrived, Step } from '../ui/loading.ts';
 
@@ -198,7 +199,8 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   const tunnel = createTunnel(); // visible from here on, so that the warm-up compiles it
   const terrace = createTerrace(); // the same
   const station = createStation(signs); // the same
-  const village = createVillage(station.paper); // the same
+  const built = createBuilt(), prepare = async (root: Object3D) => { for (const mesh of [...root.children]) await compile(mesh); await cast(root); }, kits = createKits(built, prepare); // one mesh at a time: each sends its pictures to the graphics card
+  const village = createVillage(station.paper, kits); // the same
   const neighbours = createNeighbours(); // the same
   const rucher = createRucher(station.paper, root => compile(root)); // the same
   const find = createFind(root => compile(root)); // the same
@@ -262,10 +264,10 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   const place = ({ wanted: { key }, group }: Shown) => { const [x, y] = key.split('_').map(Number); settle(group, x * 1000, y * 1000); };
   const settleAll = () => { held.forEach(place); for (const f of far) settle(f.group, f.x, f.y); };
 
-  const near = DECORS.filter(decor => available.has(tileOf(decor))), built = near.length ? createBuilt() : null, hamlets = near.map(decor => createDecor(decor, {
-    settle, built: built!, calm, land: materials.ground,
+  const near = DECORS.filter(decor => available.has(tileOf(decor))), hamlets = near.map(decor => createDecor(decor, {
+    settle, built, calm, land: materials.ground,
     dress: async boxes => (await ask({ key: tileOf(decor), level: 'dress', url: urlOf(tileOf(decor)), decor, boxes }) as { dressed: Dressed }).dressed,
-    async prepare(root) { for (const mesh of [...root.children]) await compile(mesh); await cast(root); }, // one at a time: each sends its pictures to the graphics card
+    prepare,
   }));
   for (const { group } of hamlets) scene.add(group);
 
@@ -316,10 +318,10 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
     const sway = swayOf(!!chair, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : waits, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }, free ? moment.bump : undefined); // the pot of honey goes the other way
-    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), waits === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled, free); // her cup waits on the table until she sits
     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
     const lowered = staged ? staged.lift : seated || free ? 1 : 0;
-    village.show(line, looks ? standing : null, lowered, staged?.prop); neighbours.show(line, looks ? standing : null, lowered);
+    village.show(line, looks ? standing : null, lowered, staged?.prop, free); neighbours.show(line, looks ? standing : null, lowered);
+    terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), waits === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled, free, !standing?.modelled && !village.housed); // her cup waits on the table until she sits
     if (sway) for (const { group } of [terrace, village, neighbours]) sway(group);
     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
     if (acting !== !!staged) { acting = !!staged; if (acting) orbit.centre(calm || !dt); } // an act frames her itself
@@ -352,8 +354,8 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   // The warm-up: any moment of summer will do, for the pollen. `compileAsync` leaves out the shadow map and the last pass, to the screen: one picture that
   // nobody sees compiles them.
   const under = (place: Place) => ({ at: place, air: 1 }), NEARBY: Site = { inn: under([INN[0], INN[1] - CHAIR, INN[2]]), ride: { top: [-7.4, -0.9, 1.4], foot: [-7.4, -4, 1.4] }, homes: [under([-6, -5, 8])], emblem: under([-6, -5, 12]) }; // a village under her eyes
-  const warm = raise(specks(), materials, shapes), swatch = itemSwatch(), speck = built && decorSwatch(built, materials.ground); // no model waits on another line
-  warm.group.add(swatch); if (speck) warm.group.add(speck.group);
+  const warm = raise(specks(), materials, shapes), swatch = itemSwatch(), own = kitSwatch(built), speck = near.length ? decorSwatch(built, materials.ground) : null; // no model waits on another line
+  warm.group.add(swatch, own.mesh); if (speck) warm.group.add(speck.group);
   set({ s: 0, t: Date.UTC(1970, 6), weather: CALM, rest: 'coffee', station: { s: 0, name: null, kind: 'clearing', site: NEARBY } }, 0, true);
   warm.group.position.copy(here);
   scene.add(warm.group);
@@ -451,16 +453,16 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
     },
     retry: () => stream.retry(),
     get news() { return news; },
-    get pending() { return (wanted.length ? stream.pending : available.size) + hamlets.filter(({ pending }) => pending).length; },
+    get pending() { return (wanted.length ? stream.pending : available.size) + hamlets.filter(({ pending }) => pending).length + Number(kits.pending); },
     get absent() { return stream.absent; },
     get complete() { return stream.complete; },
     get onMainThread() { return workshop.here; },
     dispose() {
       workshop.close();
       stream.dispose();
-      free(warm); disposeItem(swatch); speck?.dispose();
+      free(warm); disposeItem(swatch); own.dispose(); speck?.dispose();
       for (const hamlet of hamlets) hamlet.dispose();
-      built?.dispose();
+      kits.dispose(); built.dispose();
       for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();

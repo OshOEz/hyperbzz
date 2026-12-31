@@ -21,11 +21,13 @@ import { ROUTES, createJourneys } from '../journeys.ts';
 import { emblemOf } from './emblems/index.ts';
 import { LOOKS } from './kinds/index.ts';
 import { perchOf } from './perch.ts';
-import { haltOf, placeAt, villageAt } from './station.ts';
+import { haltOf, placeAt, villageAt, type Halt } from './station.ts';
 import { createNeighbours } from './neighbours.ts';
 import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
 import { createVillage, piecesOf } from './village.ts';
 
+/** Without the buildings of its region: scene/kits.test.ts looks at those. */
+const unhoused = <T extends Halt>({ region, ...halt }: T) => halt;
 const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'entraigues');
 
 holdsTo('clearing');
@@ -40,7 +42,7 @@ test('a halt with a village of its own in decor.json is modelled, and no other; 
   const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
   assert.ok(DECORS.some(({ halt }) => !halt));
   DECORS.push(own);
-  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...unhoused(halt), modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
 });
 const LINES = new URL('../../../referentiel/lignes/', import.meta.url);
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
@@ -156,7 +158,7 @@ test('what it adds is what the budget counts, and stays small', () => {
     for (const root of [village.group, neighbours.group]) root.traverseVisible(object => { const { geometry, castShadow, count = 1 } = object as InstancedMesh; if (!geometry) return; const times = castShadow ? 2 : 1; calls += times; triangles += times * count * (geometry.index ?? geometry.attributes.position).count / 3; });
     return { calls, triangles };
   };
-  for (const one of SIXTEEN.filter(({ kind }) => LOOKS[kind].ready).flatMap(halt => [halt, modelledOf(halt)])) { const counted = costOf(one), real = cost(one); assert.ok(real.calls === counted.calls && Math.abs(real.triangles - counted.triangles) <= 6 * 24, `${one.id}: ${JSON.stringify([real, counted])}`); assert.ok(counted.calls <= 6, `${one.id}: ${counted.calls} calls`); } // the line climbs along the village: a step more or less
+  for (const one of SIXTEEN.filter(({ kind }) => LOOKS[kind].ready).flatMap(halt => [halt, modelledOf(halt)])) { const counted = costOf(unhoused(one)), real = cost(one); assert.ok(real.calls === counted.calls && Math.abs(real.triangles - counted.triangles) <= 6 * 24, `${one.id}: ${JSON.stringify([real, counted])}`); assert.ok(counted.calls <= 6, `${one.id}: ${counted.calls} calls`); } // the line climbs along the village: a step more or less
   assert.deepEqual(costOf({ s: 0, name: null }), { calls: 0, triangles: 0 }); assert.equal(costOf(REAL[0], 280).triangles - costOf(REAL[0], 0).triangles, 280 * 24);
   village.dispose(); neighbours.dispose();
 });

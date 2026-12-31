@@ -199,6 +199,59 @@ export const STYLES: Record<string, Style> = {
       cave: { file: 'village-vosges-cave.glb', most: 1700, joins: true, rubble: 0, lamps: [[0, 1.9, 1.4, 1.8], [0, 0.6, 3, 2]] },
     },
   },
+  // Five regions whose own village is still to be set: their buildings alone, for their halts (build/kits.ts). shortcut: the light of Valensole and no tint but where the card of the village asks for one; the comparison with the picture comes with the village.
+  craie: {
+    palette: { earth: '#b29465', track: '#8d7a54', stone: ['#857867', '#f5e4d3'], tile: '#98714b', shutter: '#675344', door: '#675344', planks: '#5a4c43' },
+    pieces: {
+      auberge: { file: 'village-craie-auberge.glb', most: 8000, rubble: 0, lamps: [[0.4, 1.3, 3, 1.8], [-3, 1.6, 3, 1.5]] },
+      tour: { file: 'village-craie-tour.glb', ledge: { at: [0, 12.3, 0], way: 0 }, most: 5000, rubble: 0, lamps: [[0, 13, 0, 2.4], [0, 1, 2.2, 1.4]] },
+      chaumiere: { file: 'village-craie-chaumiere.glb', most: 4000, rubble: 0, lamps: [[1, 1.2, 2.8, 1.7], [-2.5, 1.4, 2.6, 1.4]] },
+      maison: { file: 'village-craie-maison.glb', most: 4000, rubble: 0, lamps: [[-0.2, 1.2, 3, 1.7], [2.4, 1.5, 2.9, 1.4]] },
+      pressoir: { file: 'village-craie-pressoir.glb', most: 5000, rubble: 0, lamps: [[0, 1.8, 1, 2.6], [-5, 1.2, 2.6, 1.5]] },
+    },
+  },
+  granit: {
+    palette: { earth: '#83726a', track: '#645249', stone: ['#463e3c', '#ac927a'], tile: '#494c59', shutter: '#434c61', door: '#434c61', planks: '#5a4c43' },
+    pieces: {
+      auberge: { file: 'village-granit-auberge.glb', most: 8000, rubble: 0, lamps: [[0, 1.2, 3.1, 1.8], [-3, 1.5, 3, 1.5]] },
+      tour: { file: 'village-granit-tour.glb', ledge: { at: [-2.6, 9.4, 2], way: 0 }, most: 6000, rubble: 0, lamps: [[-2.6, 10.5, 0, 2.6], [-3, 1.2, 1.8, 1.8]] },
+      longere: { file: 'village-granit-longere.glb', most: 4000, rubble: 0, lamps: [[-7, 1.2, 2.8, 1.6], [-3, 1.2, 2.8, 1.6], [2, 1.2, 2.8, 1.6]] },
+      maison: { file: 'village-granit-maison.glb', most: 3000, rubble: 0, lamps: [[0, 1.2, 2.2, 1.7], [1.8, 1.5, 2.2, 1.3]] },
+      'maison-pignon': { file: 'village-granit-maison-pignon.glb', most: 3000, rubble: 0, lamps: [[0, 1.2, 3, 1.7], [2.2, 1.5, 2.9, 1.4]] },
+      digue: { file: 'village-granit-digue.glb', most: 1500, rubble: 0, lamps: [] },
+    },
+  },
+  bocage: {
+    palette: { earth: '#c5ae94', track: '#b09a7c', stone: ['#b7a586', '#fcf0da'], tile: '#484e58', shutter: '#707376', door: '#707376', planks: '#6a5a48' },
+    pieces: {
+      auberge: { file: 'village-bocage-auberge.glb', most: 8000, rubble: 0, lamps: [[-1.6, 1.6, 4.5, 2.6], [1.6, 1.6, 4.5, 2.6]] },
+      tour: { file: 'village-bocage-tour.glb', ledge: { at: [1, 8.9, 2.8], way: 0 }, most: 5000, rubble: 0, lamps: [[1, 10, 2.2, 2.2], [0, 1.2, 2.4, 1.5]] },
+      maison: { file: 'village-bocage-maison.glb', most: 4000, rubble: 0, lamps: [[0, 1.2, 2.9, 1.7], [2.2, 1.5, 2.8, 1.4]] },
+      'maison-longue': { file: 'village-bocage-maison-longue.glb', most: 4000, rubble: 0, lamps: [[-0.3, 1.2, 2.9, 1.7], [2.4, 1.5, 2.8, 1.4]] },
+      'maison-angle': { file: 'village-bocage-maison-angle.glb', most: 4000, rubble: 0, lamps: [[3.2, 1.2, 1.6, 1.8], [-2, 1.5, 4, 1.6]] },
+      pont: { file: 'village-bocage-pont.glb', most: 3000, rubble: 0, lamps: [] },
+    },
+  },
+  estuaire: {
+    palette: { earth: '#e5caae', track: '#c5a37c', stone: ['#b49371', '#f4d6af'], tile: '#c58352', shutter: '#5c1712', door: '#a03d27', planks: '#6a4426' },
+    pieces: {
+      auberge: { file: 'village-estuaire-auberge.glb', most: 8000, rubble: 0, tint: [1.2, 1.18, 1.12, 0], lamps: [[-2.4, 1.6, 2.6, 2.6], [2.4, 1.6, 2.6, 2.6]] },
+      tour: { file: 'village-estuaire-tour.glb', ledge: { at: [0, 11, 1.8], way: 0 }, most: 5000, rubble: 0, tint: [1.2, 1.18, 1.12, 0], lamps: [[0, 12.3, 0, 2.6], [0, 1.2, 2.6, 1.6]] },
+      maison: { file: 'village-estuaire-maison.glb', most: 4000, rubble: 0, lamps: [[0.8, 1.2, 2.6, 1.7], [-1.6, 1.5, 2.5, 1.4]] },
+      'maison-haute': { file: 'village-estuaire-maison-haute.glb', most: 4000, rubble: 0, lamps: [[0, 1.2, 3, 1.7], [2, 4, 2.9, 1.4]] },
+      'maison-longue': { file: 'village-estuaire-maison-longue.glb', most: 4000, rubble: 0, lamps: [[-0.65, 1.2, 4, 1.6], [1.9, 1.2, 4, 1.6]] },
+    },
+  },
+  corse: {
+    palette: { earth: '#cdaa84', track: '#a5835e', stone: ['#63574d', '#d1b497'], tile: '#c57d53', shutter: '#5c4d3c', door: '#5c4d3c', planks: '#5c4d3c' },
+    pieces: {
+      auberge: { file: 'village-corse-auberge.glb', most: 8000, rubble: 0, lamps: [[-6, 1.5, 6.9, 2], [0, 1.5, 6.9, 2], [6, 1.5, 6.9, 2]] },
+      tour: { file: 'village-corse-tour.glb', ledge: { at: [2.75, 9.85, -0.35], way: 90 }, most: 6000, rubble: 0, lamps: [[-1.4, 1.2, 1.5, 2.2], [0, 11, 0, 2.4]] },
+      'maison-tuiles': { file: 'village-corse-maison-tuiles.glb', most: 4000, rubble: 0, lamps: [[0.8, 1.2, 4.8, 1.7], [-2, 1.5, 4.6, 1.4]] },
+      'maison-lauzes': { file: 'village-corse-maison-lauzes.glb', most: 3500, rubble: 0, lamps: [[-0.3, 1.2, 2.8, 1.7], [2.4, 1.5, 2.8, 1.4]] },
+      sechoir: { file: 'village-corse-sechoir.glb', most: 5000, rubble: 0, lamps: [[0, 1.2, 0, 3]] },
+    },
+  },
 };
 /** The names of these pieces, those that differ by their tint alone together: one draw call for all. */
 export const sharing = (pieces: readonly { name: string }[], { pieces: cards }: Style): string[][] => Object.values(Object.groupBy(new Set(pieces.map(({ name }) => name)), name => JSON.stringify({ ...cards[name], tint: null }))) as string[][];
