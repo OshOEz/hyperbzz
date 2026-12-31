@@ -98,7 +98,7 @@ Huit villages, plus l'arrivée. Le tableau et les raisons sont dans la feuille d
 | 61,4 | Grès-Rose-au-Miel, à Orschwiller | `air` | 161 | aucune dans les carreaux voisins |
 | 77,9 | Vendange-au-Nectar, à Kaysersberg Vignoble | `canopy` | 272 | 318 m |
 | 96,9 | Petite-Venise-au-Miel, à Colmar | `roofs` | 246 | 648 m |
-| 117,1 | Demi-Lune-de-Cire, à Neuf-Brisach | `clearing` | 188 | 386 m |
+| 117,4 | Demi-Lune-de-Cire, à Neuf-Brisach | `clearing` | 174 | 126 m |
 | 132,7 | Grienle-au-Nectar, à Oberentzen | `stilts` | 272 | 1 371 m |
 | 154,8 | Propolis-sur-Ill, à Mulhouse | arrivée | | 413 m |
 
@@ -112,13 +112,15 @@ balances ») passe avec cette route.
 - **Un écart à la proposition de l'outil**, le seul permis : `canopy` au mont Sainte-Odile au lieu de `ledge`. Dans la pente boisée, `ledge` met les planchers dans les arbres, aux
   trois places essayées ; de même aux six places essayées au Haut-Koenigsbourg. `--controle` ne le voit pas.
 - **Signalé, non refusé** : à Strasbourg, le bord des carreaux est à 764 m, pour 900 voulus. C'est le nœud, il ne bouge pas.
+- **À Neuf-Brisach, la gare a avancé de 280 m**, du mètre 117 100 au mètre 117 380. Vu dans le jeu, le village était à cheval sur deux carreaux : un sapin traversait le toit d'une maison, une autre était sans
+  plancher et les passerelles s'arrêtaient net. Il est maintenant dans un pré dégagé, tout entier sur un carreau. Même sorte ; revu dans le jeu. Le prix : une route à deux chaussées à 126 m, contre 386.
 - **Pas de corniche** : `ledge` tenait sur le rempart de Neuf-Brisach. La choisir faisait un second écart à la proposition de l'outil, et descendait les villages « en bas » à 25 %, sous
   la fourchette.
 - **Vendange-au-Nectar est posé sur de petits arbres isolés**, dans un pré : les planchers y sont à environ 5 m du sol, en partie à côté des feuillages.
 - **Grès-Rose-au-Miel n'a que trois maisons** : un village en l'air en a toujours peu.
 - **La vue ne fait pas le tour partout** : à Altorf, Sainte-Odile, Colmar, Neuf-Brisach et au Grienle, un arbre ou un toit la borne. Le plus serré est Colmar, un demi-tour.
 
-Les huit vues de dessus (`--image`) ont été regardées : rien de mal posé. Aucun village n'a été vu dans le jeu. Aucune sorte neuve proposée, aucun emblème.
+Les huit vues de dessus (`--image`) ont été regardées. Les huit villages et la gare d'arrivée ont aussi été vus dans le jeu, à la descente, à l'arrêt et de dehors. Aucune sorte neuve proposée, aucun emblème.
 
 ## Ce qui se voit dans le jeu
 
@@ -164,7 +166,7 @@ face à l'est ou au sud-est :
 ## Ce qui n'est pas vérifié
 
 - La route n'a pas été volée d'un bout à l'autre, ni sur un vrai téléphone. Entre les images, seuls les chiffres ont été contrôlés.
-- L'arrivée elle-même : la dernière image est au km 153,6. La place de la Réunion n'a pas été vue.
+- L'arrivée en vol : la dernière image est au km 153,6. La place de la Réunion n'a été vue que depuis sa gare.
 - Les arbres dans l'eau n'ont pas été comptés sur toute la route, seulement cherchés sur les images.
 - Les ponts coupés par le bord d'un carreau, qui se dessinent en V, n'ont pas été cherchés.
 - La carte du jeu près de la frontière : le bord du relief s'y verra peut-être.

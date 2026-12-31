@@ -73,9 +73,9 @@ const bees = (first: Partial<Brief> = {}) => [{ ...lucie, ...first }, flo].map(b
 test('what another bee wears says so, and is taken after a yes only', async () => {
   const { page, trunk, asked, item } = setup([], null, ['acc-bob', 'acc-botte'], null, bees()), answer = (words: string) => page.body.all('button').find(b => b.textContent === words)!;
   trunk.open(); await settle();
-  assert.ok(page.body.textContent.includes('Tu habilles Lucie.') && item('Bottes').textContent.includes('Porté par Flo'));
+  assert.ok(page.body.textContent.includes('Tenue de Lucie') && item('Bottes').textContent.includes('Porté par Flo'));
   item('Bottes').click(); item('Bottes').click();
-  assert.deepEqual([asked, page.body.all('p').filter(p => p.textContent === 'Flo le porte en ce moment. Le lui prendre ?').length], [[], 1]);
+  assert.deepEqual([asked, page.body.all('p').filter(p => p.textContent === 'Porté par Flo. Le prendre ?').length], [[], 1]);
   answer(fr['trunk.leave']).click(); await settle(); assert.deepEqual(asked, []);
   item('Bottes').click(); answer(fr['trunk.take']).click(); await settle();
   assert.deepEqual([asked, item('Bottes').ariaPressed, item('Bottes').textContent.includes('Porté par')], [[['acc-bob', 'acc-botte']], 'true', false]);

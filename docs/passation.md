@@ -222,10 +222,10 @@ part seule, un 21 juin au lever du soleil, de Cavaillon, au kilomètre 224, la j
 ### Les deux vues et le tableau de vol
 
 Depuis le lot 7, la démonstration s'ouvre sur la **vue tunnel** : l'abeille dans son tube, sans paysage, et le tableau de vol en
-carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, au même endroit dans les deux vues, « Tube » y montre la paroi
+carte de voyage. Le bouton « Vision » montre le paysage, « Tableau de vol » en revient, au même endroit dans les deux vues, « Tube dans le paysage », dans « Paramètres », y montre la paroi
 translucide et ses anneaux, « Crédits » ouvre les sources et les licences. **Décidé par OshOEz le 2026-12-27** : le lien « Météo : Open-Meteo.com » a
-disparu de tous les écrans ; « Crédits » a pris sa place, en bas à gauche de la carte, et a quitté le paysage ; « Sac à dos » est dans les deux vues. La
-mention d'Open-Meteo et de sa licence n'est donc plus que dans les crédits, à un toucher de la carte, et un test l'y garde. E4, section 10,
+disparu de tous les écrans ; « Sac à dos » est dans les deux vues. **Depuis le 2026-12-30 (OshOEz)**, « Crédits » est un lien en bas de « Paramètres », y compris
+avant la naissance et en vol libre ; il reste aussi dans le profil. La mention d'Open-Meteo et de sa licence est donc à deux touchers de la carte, et un test l'y garde. E4, section 10,
 lisait la règle plus strictement : un lien à côté de toute météo affichée.
 
 | Fichier, dans `moteur/src/` | Ce qu'il fait |
@@ -251,13 +251,11 @@ Choix de l'agent, à corriger au besoin :
 
 **La rangée des boutons.** OshOEz, le 2026-12-27 : « il faut une cohérence entre la position du bouton vision et mode tableau de vol (malle aussi) », « Au lieu
 de malle on met un sac a dos (icone ou image) et on renomme ». De droite à gauche : le bouton de la vue, puis le sac, au même rectangle dans les deux vues ;
-puis ce qui est propre à chacune, l'engrenage et « Carnet » sur le tableau de vol, « Tube » sur le paysage. `node outils/capture.mjs --page rangee` lit les
-rectangles sur dix tailles d'écran, en français et en anglais, en dix secondes : le même endroit à un pixel près, 44 px au moins, et rien qui se
+puis ce qui est propre à chacune, l'engrenage et « Carnet » sur le tableau de vol, rien sur le paysage. `node outils/capture.mjs --page rangee` lit les
+rectangles sur onze tailles d'écran, en français et en anglais, en dix secondes : le même endroit à un pixel près, 44 px au moins, et rien qui se
 recouvre, la petite carte, « Recentrer », le bouton du moment et la proposition de Poly comprises. Choix de l'agent :
 
 - le bouton de la vue a la largeur de « Tableau de vol » dans les deux vues ; sur un téléphone, le sac est une icône seule, avec son nom pour un lecteur d'écran ;
-- **un écart à « une seule rangée »** : jusqu'à 400 px de large, et sur un téléphone couché, « Plateau », une fois ouvert, monte d'une ligne avec « Crédits ». À
-  390 px il manque 8 px pour six boutons de 44 px. La rangée du bas ne bouge pas ;
 - sur un ordinateur, la rangée est en bas à droite de l'écran, sur l'image, et non plus sur la carte : c'est le prix du même endroit dans les deux vues ;
 - « Sac à dos » et l'accessoire « Sac à dos de randonnée » se rencontrent sur le tampon et dans le panneau du sac. Le code dit toujours `trunk`.
 
@@ -268,22 +266,27 @@ Cinq scénarios météo réels sont dans `serveur/scenarios/` ; l'adresse d'hist
 
 ### Tourner autour d'elle
 
-Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dans le paysage et dans le tube, et « Recentrer », un petit bouton rond en haut à droite, la ramène.
+Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dans le paysage et dans le tube, et « Recentrer », un petit bouton rond en bas à gauche (OshOEz, le 2026-12-30 ; avant, en haut à droite), la ramène.
 
 - **Pourquoi le geste manquait** : il n'a jamais été dans le jeu. Les essais (rendu E1, assemblage, bêta semi-réaliste) l'avaient. Le lot 4 a
   réécrit leur `bindTouch` dans `moteur/src/touch.ts` (commit `713fe01`) avec le seul toucher sur un arbre, que le plan demandait ; ni le
   plan ni les règles ne parlaient de la vue. Aucun lot suivant ne l'a cassé.
 - **Où c'est** : `touch.ts` suit le doigt, `createOrbit` dans `camera.ts` retient la vue choisie, `scene.ts` la donne à la caméra, `main.ts` tient le
   bouton. Mêmes sens et mêmes limites que dans les essais. À 5,2 m d'elle la vue ne touche rien : la ligne passe 5,5 m au-dessus de tout.
-- **La vue reste où on la laisse** (choix de l'agent) : aucun retour tout seul après un délai, il n'y en avait pas. Le Sac à dos ouvert ne la suit pas,
-  puis la rend.
+- **La vue revient toute seule** (OshOEz, le 2026-12-30) : 10 s sans geste (`IDLE` dans `touch.ts`) remplissent une jauge autour de « Recentrer », puis la vue
+  revient en douceur (camera easing, départ lent : `pace` dans `camera.ts`), d'un coup pour qui demande moins d'animations. Choix de l'agent : tout geste sur la vue
+  remet la jauge à zéro, y compris un doigt posé sans bouger ; elle s'arrête sous un dialogue ou page cachée ; un appui recentre tout de suite, comme avant. Le Sac à
+  dos ouvert ne suit pas la vue tournée, puis la rend.
+- **La place du bouton** (OshOEz, le 2026-12-30 : partout en bas à gauche) : le même rectangle dans toutes les vues, dans le coin, à la hauteur de la rangée, qui ne bouge pas ; `--page rangee` le
+  vérifie. Choix de l'agent : dans un rejeu, le bouton du retour raccourcit de 56 px tant que « Recentrer » est là ; sur un téléphone couché, le bouton du moment commence à sa droite ; sous
+  352 px de large, le profil s'efface tant que « Recentrer » est là : à 320 px il manque 31 px pour les deux.
 - **Un objet la reprend, une fois** : dans le paysage, dès qu'un objet se touche, la vue revient d'elle-même à celle qui le montre, en douceur, ou d'un
   coup pour qui demande moins d'animations. « Une lueur au bord du chemin » y ramène toujours. Si le joueur tourne encore et cache la lueur, la vue
   lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
 - **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
   règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
 - **En vol libre**, un doigt pilote : pas de rotation, et y entrer recentre la vue. Deux doigts zooment et lâchent la direction (choix de l'agent) ; « Recentrer »
-  vient alors en bas à droite, parce que le bandeau occupe le haut.
+  y est aussi en bas à gauche.
 - **Le zoom** (OshOEz, le 2026-12-27 : « On peut zoom et dezoom (reinit avec le bouton de recentrage ») : deux doigts, la molette, les touches `+` (ou `=`, la
   même touche sans majuscule) et `-`. « Recentrer » défait rotation et zoom ; un objet à portée aussi. Un geste né sur un bouton ou sur la petite carte ne zoome rien.
 - **Les bornes du zoom** (choix de l'agent) : au plus près, elle remplit la moitié de la hauteur, soit 2,6 m sur un téléphone droit (5,2 m sur un écran très bas, où c'est déjà le cas) ; au plus loin 9 m, au lieu de 5,2 m d'habitude ;
@@ -1153,7 +1156,7 @@ Choix de l'agent, à corriger au besoin :
 - la carte saute d'une position à l'autre, sans animation, pour tout le monde : elle avance d'un pixel toutes les sept secondes. Le réglage « moins
   d'animations » n'a donc rien à changer ;
 - arrivée, elle ouvre sur la ligne entière. Dans un rejeu, la carte montre le lieu rejoué, sans les heures ni les nuits à venir ;
-- un glissé qui part de la petite carte ne tourne pas la vue, un pincement ou une molette n'y zoome ni la vue ni la page ; « Recentrer » vient en haut à droite sans la déplacer. Elle s'efface quand le Sac à dos
+- un glissé qui part de la petite carte ne tourne pas la vue, un pincement ou une molette n'y zoome ni la vue ni la page ; « Recentrer » vient en bas à gauche sans la déplacer. Elle s'efface quand le Sac à dos
   s'ouvre, comme lui : elle couperait le chapeau ;
 - un changement de rendu dans « Paramètres » rouvre le moteur, pas la carte : la petite reste en place et suit l'abeille pendant que le décor revient ;
 - ni petite carte dans le vol libre au plateau (5 km de côté, hors de la ligne), ni dans la démonstration.
@@ -1221,6 +1224,8 @@ compile et ne calcule rien de Texture.
   allumée puis éteinte reste en Poly (choix de l'agent : la clé de stockage garde son ancien nom, `hyperbzz.realistic`, pour lire ces choix).
 - **« Paramètres »** s'ouvre par un engrenage, sur le tableau de vol et dans le panneau du vol libre. La place de l'engrenage est un choix de l'agent :
   jamais sur la vue paysage, à la suite de « pas sur la page » ; dans le vol libre, juste après « Rentrer », où rien ne le déplace.
+- **« Tube dans le paysage »** est dans « Paramètres » depuis le 2026-12-30 : OshOEz l'a enlevé de l'écran du paysage. Choix de l'agent : le libellé, sa place sous
+  Texture et Poly, et son absence dans le vol libre, où il n'y a pas de tube. Le choix déjà retenu sur l'appareil reste valable (`hyperbzz.tube`).
 - **Le filet vers Poly** (choix de l'agent) : si le décor ne s'ouvre pas en Texture (une erreur, un programme que la carte graphique refuse, la carte perdue
   avant la dixième image, ou dix images qui ne viennent pas en 60 s), le jeu rouvre une fois en Poly, et le dit quand Poly est là ; si Poly échoue aussi, il ne dit que l'échec. Rien n'est retenu : la visite suivante
   réessaie Texture. L'avis attend qu'un panneau ouvert se ferme, comme la proposition de Poly : dessous, personne ne l'entendrait. Les 60 s comptent aussi le téléchargement : sur un réseau très lent, l'avis pourrait se tromper de cause.
@@ -1517,7 +1522,7 @@ Recaler les abeilles en chemin n'est pas écrit : OshOEz a préféré vider la b
 
 0. **l'essai 4, première moitié** : `?page=plateau` sur son téléphone, trois minutes par façon de voler. Laquelle garde-t-il ? A-t-il pu raser un
    rang de lavande et revenir sur un toit ? Regarder aussi la démonstration (`#demo`, page à publier par l'agent) : la vue tunnel, le mode vision, puis le tube montré par
-   « Tube ». La bascule doit tenir en une seconde ;
+   « Paramètres », « Tube dans le paysage ». La bascule doit tenir en une seconde ;
 1. refaire la mesure du moteur (page à republier par l'agent), téléphone droit du début à la fin, et la laisser ouverte 15 minutes : le vol dure
    14 minutes à 25 km/h, puis 45 secondes à ×20. Avant, désactiver le verrouillage automatique (Réglages ›
    Luminosité et affichage) : la page demande à garder l'écran allumé, mais claude.ai peut le refuser. Toucher ensuite

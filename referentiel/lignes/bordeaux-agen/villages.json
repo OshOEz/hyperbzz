@@ -1,0 +1,12 @@
+[
+  { "id": "bordeaux", "s": 0, "name": "Cannelé-de-Cire", "place": "Bordeaux", "kind": "clearing" },
+  { "id": "langoiran", "s": 23820, "name": "Vieux-Fort-aux-Essaims", "place": "Langoiran", "kind": "roofs" },
+  { "id": "sauternes", "s": 45000, "name": "Liquoreux-de-Miel", "place": "Sauternes", "kind": "canopy" },
+  { "id": "castets", "s": 65480, "name": "Écluse-au-Nectar", "place": "Castets et Castillon", "kind": "barge" },
+  { "id": "meilhan", "s": 85560, "name": "Terrasse-de-Cire", "place": "Meilhan-sur-Garonne", "kind": "roofs" },
+  { "id": "mas-d-agenais", "s": 109480, "name": "Mas-des-Alvéoles", "place": "Le Mas-d'Agenais", "kind": "stilts" },
+  { "id": "pech-de-berre", "s": 128380, "name": "Pech-du-Dard", "place": "Nicole", "kind": "air" },
+  { "id": "xaintrailles", "s": 145400, "name": "Mémoire-d’Essaim", "place": "Xaintrailles", "kind": "clearing" },
+  { "id": "berguefave", "s": 164260, "name": "Auvignon-en-Cire", "place": "Montesquieu", "kind": "canopy" },
+  { "id": "agen", "s": 184649.8, "name": "Pruneau-au-Miel", "place": "Agen", "end": true }
+]

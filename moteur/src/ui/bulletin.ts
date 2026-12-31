@@ -65,7 +65,7 @@ export function createBulletin(texts: Texts, lang: Language, openPassport: () =>
     show(state, name) {
       const { pseudo, wind48 } = state, words = innWords(texts, state), hour = (at: number) => clock(at, lang).replaceAll(' ', '\u00a0');
       write(hive, say('hive', { name, pseudo }));
-      writeText(where, words.where); writeText(gauge, words.gauge); writeText(coffee, words.coffee, said); writeText(reach, words.reach);
+      writeText(where, words.where); writeText(gauge, words.gauge, said); writeText(coffee, words.coffee, said); writeText(reach, words.reach);
       meter.show(Math.floor(energyAt(state.flight, state.now)));
       if (drawn === wind48) return;
       drawn = wind48;

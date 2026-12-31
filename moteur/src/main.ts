@@ -17,7 +17,7 @@ import { createVisit } from './pages/village.ts';
 import { createRenderer, fitToWindow } from './renderer.ts';
 import { createScene, readData, type FreeMoment, type Moment, type View } from './scene/scene.ts';
 import { key, loading } from './start.ts';
-import { bindTouch } from './touch.ts';
+import { bindTouch, createIdle } from './touch.ts';
 import { createNotice } from './ui/notice.ts';
 import { createRadio } from './ui/radio.ts';
 
@@ -26,7 +26,7 @@ const query = new URLSearchParams(location.search), status = document.querySelec
 visitLook(query.get('rendu')); // `?rendu=texture` or `?rendu=poly`, for this visit
 const say = (key: string) => { status.textContent = t(texts, key); status.hidden = false; };
 
-/** The way back to the usual view, on the picture once the player has turned it. */
+/** The way back to the usual view, on the picture once the player has turned it. The view takes it by itself once the gauge around it is full. */
 const recentre = Object.assign(document.createElement('button'), { id: 'recentre', hidden: true, ariaLabel: t(texts, 'buttons.recentre'), innerHTML: '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="7.5" /><path d="M15 2.5V10M15 20V27.5M2.5 15H10M20 15H27.5" /></svg>' });
 
 /** Gives the focus back, when the button that had it goes. */
@@ -68,7 +68,8 @@ async function open({ line }: Road, director: Player, last: { moment?: Moment | 
   const { renderer, backend } = engine;
   const resize = () => fitToWindow(renderer);
   const textured = isTexture(), opening = watchOpening(textured && !isForced(), opened);
-  let lost = false, deaf = () => {}, unbind = () => {};
+  const idle = createIdle();
+  let lost = false, held = false, touched = false, deaf = () => {}, unbind = () => {};
   const loss = new Promise<void>(done => {
     const stop = () => { lost = true; done(); };
     // A card lost by a page on show, before anything was drawn: Texture may be too much for it. A phone that sleeps takes it back too, and that is no failure.
@@ -82,7 +83,7 @@ async function open({ line }: Road, director: Player, last: { moment?: Moment | 
     resize();
     director.engine?.(backend);
     const scene = await Promise.race([made = createScene(renderer, line, textured, { station: t(texts, 'station.sign'), platform: t(texts, 'station.platform'), pull: t(texts, 'station.pull'), push: t(texts, 'station.push'), nofly: t(texts, 'station.nofly'), step: t(texts, 'station.step'), floor0: t(texts, 'station.floor.0'), floor1: t(texts, 'station.floor.1'), floor2: t(texts, 'station.floor.2'), floor3: t(texts, 'station.floor.3'), rucher: t(texts, 'station.rucher') }, loading.arrived), opening.failed]);
-    unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom);
+    unbind = bindTouch(canvas, scene.touch, scene.turn, scene.zoom, down => { held = down; touched = true; });
     recentre.onclick = () => { scene.recentre(); refocus(); };
     let before = 0;
     if (last.moment) scene.show(last.moment, viewOf(director), 0);
@@ -102,6 +103,10 @@ async function open({ line }: Road, director: Player, last: { moment?: Moment | 
       director.drawn?.(scene, seconds, { triangles, drawCalls });
       const landscape = 'view' in document.body.dataset && ('pose' in last.moment || viewOf(director) !== 'tunnel'); // not on the pages of the tests, which only measure
       if (tooSlow(seconds, { landscape, loading: scene.pending > 0, hidden: document.hidden })) notice.show(['offer.slow', 'offer.later'], [['offer.poly', () => { chooseLook(false); refocus(); }], ['offer.keep', () => { keepTexture(); refocus(); }]]);
+      const gauge = idle(seconds, { turned: scene.turned, touched: touched || held, paused: scene.turned && !!document.querySelector('dialog[open]') });
+      touched = false;
+      if (gauge === 1) { scene.recentre(true); if (document.activeElement === recentre) refocus(); }
+      if (scene.turned) recentre.style.setProperty('--gauge', String(gauge));
       if (recentre.hidden === scene.turned) recentre.hidden = !scene.turned;
       const tiles = scene.pending ? 'loading' : 'ready';
       if (canvas.dataset.tiles !== tiles) canvas.dataset.tiles = tiles; // outils/capture.mjs waits for it
@@ -121,7 +126,8 @@ async function open({ line }: Road, director: Player, last: { moment?: Moment | 
 /** A phone takes the graphics card back when the page sleeps, and another look is another set of shaders: then everything opens again, where she is now. */
 async function play(road: Road, director: Player): Promise<void> {
   const last: { moment?: Moment | FreeMoment } = {}, strip = document.querySelector('#news, #demo');
-  if (strip) strip.after(notice.box, recentre, createRadio(texts)); else document.body.append(recentre); // under what the page says at the top
+  if (strip) strip.after(notice.box, createRadio(texts)); // under what the page says at the top
+  document.body.append(recentre);
   await keepOpen(opened => open(road, director, last, opened), async () => { await visible(); await new Promise(done => setTimeout(done, 500)); }, {
     fell: () => notice.show(['look.fell'], [['buttons.close', refocus]]),
     failed: loading.fail,

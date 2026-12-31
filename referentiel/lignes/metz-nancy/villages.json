@@ -2,6 +2,6 @@
   { "id": "metz", "s": 0, "name": "Pierre-de-Miel", "place": "Metz", "kind": "stilts" },
   { "id": "corny", "s": 15720, "name": "Gloriette-de-Cire", "place": "Corny-sur-Moselle", "kind": "roofs" },
   { "id": "mousson", "s": 34900, "name": "Lumière-de-Cire", "place": "Mousson", "kind": "air" },
-  { "id": "liverdun", "s": 57460, "name": "Ville-Haute-au-Nectar", "place": "Liverdun", "kind": "barge" },
+  { "id": "liverdun", "s": 57380, "name": "Ville-Haute-au-Nectar", "place": "Liverdun", "kind": "barge" },
   { "id": "nancy", "s": 74301.5, "name": "Grilles-d’Alvéoles", "place": "Nancy", "end": true }
 ]

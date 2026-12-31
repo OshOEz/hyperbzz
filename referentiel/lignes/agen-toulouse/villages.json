@@ -1,0 +1,12 @@
+[
+  { "id": "agen", "s": 0, "name": "Pruneau-au-Miel", "place": "Agen", "kind": "barge" },
+  { "id": "la-balerme", "s": 18360, "name": "Garonne-en-Essaim", "place": "Saint-Nicolas-de-la-Balerme", "kind": "stilts" },
+  { "id": "auvillar", "s": 34100, "name": "À-Pic-au-Miel", "place": "Auvillar", "kind": "air" },
+  { "id": "moissac", "s": 51200, "name": "Chasselas-au-Nectar", "place": "Moissac", "kind": "roofs" },
+  { "id": "lafrancaise", "s": 66674, "name": "Tarn-en-Propolis", "place": "Lafrançaise", "kind": "barge" },
+  { "id": "montauban", "s": 82200, "name": "Pont-Vieux-au-Pollen", "place": "Montauban", "kind": "canopy" },
+  { "id": "montech", "s": 97460, "name": "Pente-d’Eau-au-Miel", "place": "Montech", "kind": "roofs" },
+  { "id": "verdun-sur-garonne", "s": 112480, "name": "Ramier-aux-Butineuses", "place": "Verdun-sur-Garonne", "kind": "stilts" },
+  { "id": "merville", "s": 127900, "name": "Labyrinthe-au-Nectar", "place": "Merville", "kind": "canopy" },
+  { "id": "toulouse", "s": 148091.7, "name": "Violette-Nectar", "place": "Toulouse", "end": true }
+]
