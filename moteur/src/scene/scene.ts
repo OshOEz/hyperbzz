@@ -54,8 +54,8 @@ import type { Arrived, Step } from '../ui/loading.ts';
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; coat?: Coat; dressing?: boolean; waiting?: Waiting; cut?: boolean; strip?: boolean; guests?: Guest[] };
-/** The same, off the line: her pose is given, and there is no tube, nor anything by a road; the station and its village only where it has one. `home`: the place to come back to, under its ring and its column. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `under`: she comes in under the roof of an inn, so the view is not lifted over what the heights hold nearby, or it would look down through the eaves. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'coat' | 'cut' | 'rest' | 'station' | 'guests'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; home?: { x: number; y: number; z: number }; under?: boolean; alone?: boolean; fov?: number };
+/** The same, off the line: her pose is given, and there is no tube, nor anything by a road; the station and its village only where it has one. `home`: the place to come back to, under its ring and its column. `zone`: the ledge of the tower there, with its yellow zone. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `under`: she comes in under the roof of an inn, so the view is not lifted over what the heights hold nearby, or it would look down through the eaves. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'coat' | 'cut' | 'rest' | 'station' | 'guests'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; home?: { x: number; y: number; z: number }; zone?: Pose; under?: boolean; alone?: boolean; fov?: number };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -399,7 +399,8 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       outside = view !== 'tunnel';
       const { pose, tube, held: hold } = set(moment, dt, outside, asked === 'tunnel');
       bee.wear(moment.outfit ?? NAKED, moment.coat);
-      find.show(free ? moment.home && { item: '', spot: { ...moment.home, z: moment.home.z - AT }, taken: false } : moment.waiting, outside, here, camera, dt);
+      const zone = free ? moment.zone : standing?.perch?.pose, home = free && moment.home, spot = home || zone; // the yellow zone of a tower stays while she lands, rests and rises
+      find.show((!free && moment.waiting) || (spot && { item: '', spot: { x: spot.x, y: spot.y, z: spot.z - AT }, taken: false, ...(zone && { zone: home ? 'under' : 'alone' }) }), outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
       rucher.show(moment.guests ?? NOBODY, outside && seesRucher(pose));

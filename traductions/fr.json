@@ -438,7 +438,7 @@
   "free.failed": "Échec du chargement. Nouvel essai…",
   "free.edge": "Bord du plateau",
   "free.map": "Ici s’arrête la carte",
-  "free.home.tower": "Tour {metres} m",
+  "free.home.tower": "Zone jaune {metres} m",
   "free.home.inn": "Auberge {metres} m",
   "free.higher": "{metres} m plus haut",
   "free.lower": "{metres} m plus bas",

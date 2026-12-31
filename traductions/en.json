@@ -438,7 +438,7 @@
   "free.failed": "Loading failed. Retrying…",
   "free.edge": "Edge of the plateau",
   "free.map": "The map ends here",
-  "free.home.tower": "Tower {metres} m",
+  "free.home.tower": "Yellow zone {metres} m",
   "free.home.inn": "Inn {metres} m",
   "free.higher": "{metres} m higher",
   "free.lower": "{metres} m lower",

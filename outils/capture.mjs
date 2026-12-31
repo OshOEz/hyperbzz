@@ -47,14 +47,14 @@
 // --parcours matin plays a whole journey against a server ten minutes a second fast: birth, the furthest halt in reach each time, the sheet of the first stage, a departure in the night, the coffee of the morning, arrival, sister (nobody comes out); then a bee born at night, who leaves at once.
 // --parcours soir stops the clock on the fastest instant of a day, then in the evening, at the inn: the sheet of the stage, the logbook, and that instant replayed, compared with the live picture.
 // --parcours objet stops the clock around the first object: it takes back a turned view, then far, near and lit on its spot, touched, the first answer lost, its stamp, the trunk, and what she puts on.
-// --parcours plateau plays an arrival: the little hive, on a phone and on a desktop, the way out in the cold, onto the ledge of the mill, then the free flight in the game, there, over the plateau while a sister waits, and around the tower of Lyon, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
+// --parcours plateau plays an arrival: the little hive, on a phone and on a desktop, the way out in the cold, onto the ledge of the mill, then the free flight in the game, there, over the plateau while a sister waits, around the tower of Lyon, back on its yellow zone where the choice opens, and the trial page with real touches: one flight for each scheme, a U-turn at the edge. It checks that nothing of a flight is sent.
 // --parcours auberge puts her at rest in Orange, two hours after she landed: the bulletin by day and by night, then at an inn of fortune and in the village with the longest name, with the coffee of the morning, then with no halt in reach, then on a desktop. It says which sentences of the bulletin take two lines.
 // --parcours vue drags the picture on a phone and on a desktop, while she waits at an inn of fortune and while she flies: the view must turn around her, and the button at the bottom left bring it back, or ten seconds without a gesture. Then it opens the credits from the settings.
 // --parcours reglages opens the game as a player does, without a look in the address, on a phone 360 px wide: the settings, both looks, the bag, the zoom by fingers, wheel and keys, the offer of Poly on
 // frames of 0.9 s, the zoom of the free flight, then a graphics card that refuses the shaders of Texture. Each picture is 1.2 s after the last one, which the frame watch takes for a sleep.
 // --parcours carte puts her at rest in Orange, with 64 points: the big map is then the choice of her next halt, on each size of screen, by day and by night, a halt touched on the picture is picked, and she leaves by the keyboard alone. Then it puts her on her third day: the small map over the landscape, on a phone upright and on its side and on a desktop, then the map that guides, in a bend, on the whole line and in an instant replayed. It checks that nothing covers the small map, and that Escape closes the big one, and that it stands and follows her through a change of look.
 // --parcours route tells the way from one inn to the next, on a phone, in French or in English: the inn, the choice, the departure, the flight, the arrival, the sheet, the logbook, then the night and the longest bulletins. It fails on a hole left open in a sentence, and on a line cut by its box.
-// --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure from the ledge of Lyon chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped, one on the tower of Montélimar and a departure from the air there,
+// --parcours animations plays the two acts in the game itself, a picture every 100 ms: a departure from the ledge of Lyon chosen on the map, an arrival under the player's eyes, one cut short by a reload, one that nobody saw, one skipped, one on the tower of Montélimar and a departure from its yellow zone there,
 // the headwind that leaves her at 5 km/h, the night on a desktop, and less motion. The clock of the page and that of the server go on with the pictures. It checks that nothing more than usual is asked of the server. The other journeys skip every act.
 // --parcours passeport is born on a phone that gives its position, saves the passport, and is born on a desktop that refuses it; there a link with the key of the first hive shows the one it would replace, and a new phone
 // opens the first hive again from the image alone. It checks that neither the position nor, in an address, the key is ever sent. The first bee changes town before she leaves; an image without network blames the network; and a link whose page fails to load opens the hive after a reload.
@@ -481,7 +481,7 @@ if (options.page === 'rangee') {
     await click('.birth .done');
     await page.waitForSelector('body[data-game=waiting]', { timeout: 180_000 });
   };
-  /** `from`: the button of the moment, or the one that says the same in the bar of the free flight. */
+  /** `from`: the button of the moment, or the way out of the free flight around a tower, which opens the choice on its yellow zone. */
   const openChoice = async (from = '#moment button') => { await click(from); await page.waitForSelector('dialog.map.choice[open] .halts .list button', { timeout: 180_000 }); };
   /** From the inn, by the big map: to the halt of this name, or to the furthest one in reach. Two touches, one flight. */
   const leaveFor = async (name) => {
@@ -919,16 +919,16 @@ if (options.page === 'rangee') {
     await page.goto(site); await film('sans-temoin-telephone', [0.1, 2.6, 4, 5.2]);
     await picture('sans-temoin', 'waiting', 'À l’auberge : Boucle-d’Ambre', 2500);
 
-    // Two kilometres before Montélimar: she lands on the ledge of its tower, then takes off, and leaves for the next halt from the air.
+    // Two kilometres before Montélimar: she lands on the ledge of its tower, then takes off, comes back by the button, where the choice opens by itself, and leaves from the yellow zone.
     const { id, flight: slept } = await store.bee(1), woke = clock.t - HOUR;
     await store.save(id, { flight: { ...slept, phase: 'flying', s: 146_000, t: clock.t, stage: slept.stage + 1, wokenAt: woke, destination: 148_115, energy: 60 }, samples: [{ t: woke, s: 121_000, speed: 25, weather: CALM }], events: [{ t: woke, kind: 'wake', s: 121_000 }] });
     await jump(clock.t + 1000); await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 });
     const down = [0.1, 2.6, 4.7, 6.4, 8, 9.4, 10.2]; await stops(down); await arrives(await lands()); await film('arrivee-tour', down);
     await picture('tour', 'waiting', 'Pose le doigt sur l’image[^]*À l’auberge : Nougat-la-Ruche', 2500);
     await readsSheet(); await page.keyboard.down('ArrowUp'); await page.waitForSelector('body[data-free]', { timeout: 60_000 }); await pictures(45); await page.keyboard.up('ArrowUp');
-    await picture('en-l-air', 'waiting', 'Rentrer[^]*Tour \\d+ m');
-    const off = [0.1, 0.8, 2.5, 4.4, 6, 7, 7.8]; await stops(off); await chooses('Trois-Alvéoles', '#free .home + button'); await film('depart-en-vol', off);
-    if ((await flight(1)).phase !== 'flying' || await page.evaluate(() => 'free' in document.body.dataset)) report('from the air she has not left, or the free flight goes on');
+    await picture('en-l-air', 'waiting', 'Rentrer[^]*Zone jaune \\d+ m');
+    const off = [0.1, 0.8, 2.5, 4.4, 6, 7, 7.8]; await stops(off); await chooses('Trois-Alvéoles', '#free .home'); await film('depart-zone', off);
+    if ((await flight(1)).phase !== 'flying' || await page.evaluate(() => 'free' in document.body.dataset)) report('from the yellow zone she has not left, or the free flight goes on');
     await checkShaders(page, 'animations, telephone'); await page.context().close();
 
     // At night, on a desktop; then a headwind that leaves her at 5 km/h: she waits before the door until she is truly there.
@@ -1483,9 +1483,24 @@ if (options.page === 'rangee') {
     await click('#plateau'); await picture('visite', 'waiting', 'Rentrer', 6000); await page.keyboard.press('Escape'); // over the plateau, and back at Lyon
     await page.waitForTimeout(3000); await ready(page); await takesOff();
     await touch('touchStart', 120, 640); await touch('touchMove', 96, 640); await page.waitForTimeout(8000); await touch('touchEnd');
-    await picture('village', 'waiting', 'Rentrer[^]*Choisir la première halte[^]*Tour \\d+ m');
-    await page.evaluate(() => document.querySelector('#free .home').click());
+    const inBar = async () => { if (await page.evaluate(() => document.querySelector('#free .home + button').checkVisibility())) report('over a village the choice is still in the bar of the flight'); };
+    await picture('village', 'waiting', 'Rentrer[^]*Zone jaune \\d+ m'); await inBar();
+    await openChoice('#free .home'); await picture('zone-choix-nuit', 'waiting', 'Partir', 2000);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(1500);
+    if (await page.evaluate(() => 'free' in document.body.dataset || !!document.querySelector('dialog[open]'))) report('the choice closed without a halt does not leave her on the yellow zone');
     await picture('village-retour', 'waiting', 'Choisir la première halte[^]*Pose le doigt sur l’image', 4000);
+    clock.t += 12 * HOUR; await read(); await picture('zone-jour', 'waiting', 'Pose le doigt sur l’image', 4000); // the same by day; a few pictures of her way, then she leaves from the zone
+    await page.keyboard.press('ArrowUp'); await page.waitForFunction(() => +/Zone jaune (\d+) m/.exec(document.querySelector('#free').innerText)?.[1] >= 70, null, { polling: 50, timeout: 240_000 }).catch(() => report('she never gets 70 m away from the yellow zone')); // level: a key held would take her up
+    await page.evaluate(() => { let held = ''; const key = (type, key) => key && document.dispatchEvent(new KeyboardEvent(type, { key })), homing = setInterval(() => { // the hand of a player who follows the arrow
+      const way = document.querySelector('#free .way'), angle = parseFloat(way.querySelector('i').style.rotate), wanted = document.querySelector('dialog[open]') || !way.checkVisibility() || Math.abs(angle) < 0.1 ? '' : angle > 0 ? 'ArrowRight' : 'ArrowLeft';
+      if (wanted !== held) { key('keyup', held); key('keydown', held = wanted); }
+      if (document.querySelector('dialog[open]')) clearInterval(homing);
+    }, 20); });
+    await page.waitForFunction(() => Math.abs(parseFloat(document.querySelector('#free .way i').style.rotate)) < 0.1, null, { polling: 20, timeout: 240_000 }).catch(() => report('she never turns to the yellow zone')); await page.waitForTimeout(1500);
+    await picture('zone-de-loin', 'waiting', 'Rentrer[^]*Zone jaune \\d+ m'); await inBar();
+    await page.waitForSelector('dialog.map.choice[open]', { timeout: 120_000 }).catch(() => report('straight on to the yellow zone, she never lands, or the choice does not open by itself'));
+    await picture('zone-choix', 'waiting', 'Partir', 2000);
+    await page.evaluate(() => { document.querySelector('.halts .list button:not(.far)').click(); document.querySelector('.halts .go').click(); }); await page.waitForSelector('body[data-game=deck]', { timeout: 180_000 }).catch(() => report('from the yellow zone she does not leave'));
     await checkShaders(page, 'plateau');
     await page.context().close();
 

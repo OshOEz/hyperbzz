@@ -260,11 +260,12 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         const around = born || replay.on || stage.on ? null : placeOf(state);
         free.rest(around);
         const flown = free.next(seconds, { t: state.now, weather: (around === over && state.plateau?.weather) || weather, air, night: restBy(state) === 'sleep' });
-        next.show(free.on && flown && !visiting && ['depart', 'sheet', 'talk'].includes(action!) ? words : '', busy); // emptied on the ground: a double touch that sends her off does not press it
+        next.show(free.on && flown && !visiting && (around?.perch ? ['talk'] : ['depart', 'sheet', 'talk']).includes(action!) ? words : '', busy); // over a village the next halt is chosen on the yellow zone of its tower alone. Emptied on the ground: a double touch that sends her off does not press it
         if (free.on && flown) {
           if (map.on) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer, others(state.now));
           return Object.assign(flown, { outfit, coat, guests: guests(flight.phase) });
         }
+        if (free.landed() && offer && !visiting) map.open(); // before the sheet of the stage, which the button still says (choix de l'agent)
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
         deck.show(reading, { weather, halt, windUnknown: flight.phase === 'arrived' && !state.skyKnown }, localNow); // on her way, the calm that stands in is the air she flies in
         if (screen === 'waiting') bulletin.show(state, called());

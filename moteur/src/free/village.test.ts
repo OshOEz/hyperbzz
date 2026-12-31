@@ -5,16 +5,20 @@ import test, { beforeEach } from 'node:test';
 import type { Vector3 } from 'three';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+import places from '../../../referentiel/lignes/lyon-valensole/lieux.json' with { type: 'json' };
 import sites from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import carreaux from '../../../referentiel/lignes/lyon-valensole/carreaux.json' with { type: 'json' };
 import type { Sites } from '../../../commun/kinds.ts';
-import type { Line, Village } from '../../../commun/line.ts';
+import type { Line, Place, Village } from '../../../commun/line.ts';
 import { CALM } from '../../../commun/weather.ts';
+import { AXIS, STANDS } from '../acts/act.ts';
+import { joinOf } from '../acts/join.ts';
 import { DECORS } from '../build/decor.ts';
 import { perchOf } from '../scene/perch.ts';
-import { haltOf } from '../scene/station.ts';
+import { haltOf, perchOn } from '../scene/station.ts';
 import { fakePage } from '../ui/dom.fake.ts';
+import { createMap, type Offer } from '../ui/map.ts';
 import { aroundHalt, aroundPerch, type Around } from './around.ts';
 import { createFree, type Ground } from './free.ts';
 import { choose } from './settings.ts';
@@ -127,7 +131,7 @@ test('the key G says where home is, to who does not see the arrow', async () => 
   const { page, key, fly, ready } = open(); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); fly(8);
   for (const press of [1, 2]) { // the same words asked again must be told again: the region empties, then fills
     key('g'); assert.doesNotMatch(page.body.textContent, /derrière/, `${press}`);
-    await new Promise(done => setTimeout(done, 150)); assert.match(page.body.textContent, /Tour \d+ m, derrière/, `${press}`);
+    await new Promise(done => setTimeout(done, 150)); assert.match(page.body.textContent, /Zone jaune \d+ m, derrière/, `${press}`);
   }
   // and an empty region stays in the accessibility tree, or the first words are not told
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
@@ -152,6 +156,27 @@ test('at a halt with a tower she flies from its ledge, over the same zone, with 
   assert.deepEqual([halt.start, halt.off, halt.home, halt.x, halt.y, halt.w, halt.d], [start, off, 'tower', village.x, village.y, village.w, village.d]);
   const { key, fly, ready } = open(halt); await ready(); assert.equal(fly(IMAGE)[0], null);
   key('ArrowUp'); assert.equal(fly(IMAGE)[0]!.station, lyon);
+});
+test('back on the yellow zone, by herself or by the way out, she says once that the choice may open; at an inn, or never gone, she does not', async () => {
+  const one = open(halt), { free, key, fly, ready } = one; await ready(); fly(1); assert.equal(free.landed(), false);
+  key('ArrowUp'); key('ArrowUp', 'keyup'); turnBack(one); assert.deepEqual([free.on, free.landed(), free.landed()], [false, true, false]);
+  key('ArrowUp'); key('ArrowUp', 'keyup'); fly(4); key('Escape'); assert.equal(free.landed(), true); key('Escape'); assert.equal(free.landed(), false);
+  key('ArrowUp'); key('ArrowUp', 'keyup'); fly(1); free.rest(null); assert.equal(free.landed(), false, 'another place ended the flight');
+  const inn = open({ ...halt, perch: undefined, home: 'inn' }); await inn.ready(); inn.key('ArrowUp'); inn.fly(1); inn.key('Escape'); assert.deepEqual([inn.free.on, inn.free.landed()], [false, false]);
+});
+test('she lands, the player closes the choice and she stays, or picks a halt and she goes straight up from the zone, then into the tube', async () => {
+  const one = open(halt), { page, free, key, fly, ready } = one, left: string[] = [];
+  const map = createMap(fr, 'fr', { line: line as unknown as Line, places: places as Place[] }, { relief: async () => [], log: async () => [] }, village => { left.push(village); });
+  const next = (villages as Village[])[1], offer: Offer = { stops: [{ id: next.id, name: next.name, place: '', s: next.s, km: 25, lasts: 3_600_000, cost: 20, inReach: true, readyAt: null, visited: false }] as unknown as Offer['stops'], energy: 60, coffee: false, halt: (villages as Village[])[0] };
+  /** What pages/game.ts does with it, at each picture on the ground. */
+  const ground = () => { fly(IMAGE); if (free.landed()) map.open(); map.show({ serverNow: SKY.t, receivedAt: SKY.t, speed: 25, landsAt: SKY.t, flight: { phase: 'resting', s: lyon.s, t: SKY.t, stage: 1, wokenAt: SKY.t, destination: null, free: false, energy: 60 } }, null, SKY.t, offer); };
+  const sheet = page.body.all('dialog').find(({ className }) => className.startsWith('map'))!; await ready(); ground(); assert.equal(sheet.open, false, 'not at each opening of the game');
+  key('ArrowUp'); key('ArrowUp', 'keyup'); turnBack(one); ground(); assert.equal(sheet.open, true);
+  sheet.close(); ground(); assert.deepEqual([sheet.open, free.on], [false, false]); key('ArrowUp'); key('ArrowUp', 'keyup'); assert.equal(free.on, true, 'and a gesture sends her off again');
+  fly(4); key('Escape'); ground(); assert.equal(sheet.open, true);
+  const [halts] = sheet.all('div').filter(({ className }) => className === 'halts'), [row, go] = halts.all('button'); row.click(); go.click(); assert.deepEqual(left, [next.id]);
+  const ledge = perchOn(line as unknown as Line, lyon.s, lyon.perch!), [first, up] = joinOf('quick', lyon.site, lyon.kind, ledge), end = joinOf('quick', lyon.site, lyon.kind, ledge).at(-1)!;
+  assert.deepEqual([first.place, up.place[0], up.place[2], end.place], [ledge.place, ledge.place[0], ledge.place[2], AXIS]); assert.ok(up.place[1] > ledge.place[1] + STANDS, 'straight up first');
 });
 test('while she chooses her next halt she hovers where she is', async () => {
   const { page, key, fly, ready } = open(halt); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); const before = fly(4).at(-1)!;
