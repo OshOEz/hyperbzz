@@ -15,7 +15,7 @@ export async function createVisit(style: string | null, sky: string | null, plac
   const decor = DECORS.find(one => one.style === style || one.halt === style) ?? DECORS[0], [right, front, up, turn = 0, down = 7.5, fov] = (stands ? `${stands[0]},${stands[1]},${STANDS}` : perch ? '0,0,0' : place ?? '0,40,10').split(',').map(Number), [x, y] = spotAt(decor, [right, front]), [name, hour] = (sky ?? '').split('@'), { t: usual, weather } = SKIES[name] ?? SKIES.soleil, t = hour ? new Date(usual).setUTCHours(Number(hour)) : usual;
   const z = (decor.land?.z ?? decodeTile(await read(`carreaux/${tileOf(decor)}.json`)).ground.height(decor.x, decor.y)) + up, heading = Math.atan2(decor.x - x, decor.y - y) * 180 / Math.PI + gridConvergence(x, y) + turn, pitch = -down * Math.PI / 180;
   const own = perch ? perchOf(decor)! : stands && { pose: { x, y, z, heading: decor.heading + gridConvergence(x, y) + (stands[2] ?? 0), pitch: 0, bank: 0 }, view: { turn: (stands[3] ?? 0) * Math.PI / 180 - ALONG.side, tilt: (stands[4] ?? 10) * Math.PI / 180 - ALONG.tilt, back: stands[5] ?? 6 } };
-  const standing = own ? { pose: own.pose, perched: own.view, rest: 'perched' as const } : { pose: { x, y, z, heading, pitch, bank: 0 }, alone: true, fov };
+  const standing = own ? { pose: own.pose, perched: own.view, rest: 'perched' as const, ...(perch && { zone: own.pose }) } : { pose: { x, y, z, heading, pitch, bank: 0 }, alone: true, fov };
   document.body.dataset.view = 'vision';
   let at = t, cut = true;
   return {
