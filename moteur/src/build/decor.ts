@@ -10,6 +10,7 @@ import strasbourgMulhouse from '../../../referentiel/lignes/strasbourg-mulhouse/
 import niceValensole from '../../../referentiel/lignes/nice-valensole/decor.json' with { type: 'json' };
 import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/decor.json' with { type: 'json' };
 import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
+import alpes from '../../../referentiel/villages/alpes.json' with { type: 'json' };
 import beffroi from '../../../referentiel/villages/beffroi.json' with { type: 'json' };
 import doubs from '../../../referentiel/villages/doubs.json' with { type: 'json' };
 import occitanie from '../../../referentiel/villages/occitanie.json' with { type: 'json' };
@@ -22,7 +23,7 @@ import type { Grid } from '../../../commun/tile.ts';
 import { area, clip, type Ground, type MeshData, type P, type Triple } from './ground.ts';
 
 /** The whole village of each style that has one, see `Plan`. */
-export const PLANS = { beffroi, doubs, occitanie, tuffeau, volcan, vosges, zinc } as unknown as Record<string, Plan>;
+export const PLANS = { alpes, beffroi, doubs, occitanie, tuffeau, volcan, vosges, zinc } as unknown as Record<string, Plan>;
 const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
 /** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
 export function settle({ z, size = 1, margin, slope, felled, ...stay }: Stay, { core, land, pieces, dressing } = PLANS[stay.style]): Decor {
@@ -32,7 +33,7 @@ export function settle({ z, size = 1, margin, slope, felled, ...stay }: Stay, { 
   return {
     ...stay, size, pieces: pieces.map(({ at, scale = 1, up, ...piece }) => ({ ...piece, at: [at[0] * size, at[1] * size], scale: typeof scale === 'number' ? scale * size : scale.map(v => v * size) as Triple, ...(up !== undefined && { up: up * size }) })),
     dressing: dressing.flatMap(item => { if (!CUT.test(item.kind)) return [item]; const line = cut(item.line!, 1.1 * (item.size ?? FADES)); return line.length > 2 ? [{ ...item, line }] : []; }),
-    land: { z, line: corners, crops: [], ...(slope && { slope }), ...(felled && { felled, cleared: felled }), ...(land.crowd && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: kept.map(([a, b]): Spot => [a * size, b * size]) }] : []; }) },
+    land: { z, line: corners, crops: [], ...(slope && { slope }), ...(felled && { felled, cleared: felled }), ...(land.conifers && { conifers: true as const }), ...(land.crowd && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: kept.map(([a, b]): Spot => [a * size, b * size]) }] : []; }) },
   };
 }
 const whole = (one: Decor | Stay): Decor => ('pieces' in one ? one : settle(one));
