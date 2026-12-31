@@ -44,7 +44,7 @@ export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose 
 /** The same in the axes of the station at `s`, for the acts, which count a yaw from the line, to her left, and a view from the line too. */
 export function perchOn(line: Line, s: number, { pose, view, rise }: Perch): Ledge {
   let place: Place = [0, 0, 0], at = placeAt(line, s, place);
-  for (let i = 0; i < 12; i++) { // the line turns, so `placeAt` has no inverse of its own: each round leaves a hundredth of the miss, a fifth in the tightest turns
+  for (let i = 0; i < 60; i++) { // the line turns, so `placeAt` has no inverse of its own: each round leaves a hundredth of the miss, two thirds far away in the tightest turns
     const yaw = yawOf(at), dx = pose.x - at.x, dy = pose.y - at.y;
     place = [place[0] + dx * Math.cos(yaw) + dy * Math.sin(yaw), place[1] + pose.z - at.z, place[2] + dy * Math.cos(yaw) - dx * Math.sin(yaw)];
     at = placeAt(line, s, place);

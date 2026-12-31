@@ -8,7 +8,7 @@ import { tileKey } from '../commun/tile.ts';
 import { tileOf } from '../commun/decor.ts';
 import { pointAt } from '../commun/line.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
-import { NEAR } from '../moteur/src/build/decor.ts';
+import { DECORS, NEAR } from '../moteur/src/build/decor.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
 import { OUTFIT, STATION, TERRACE, VIEWS, ZOOMS, costAfar, costOf, flown, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
@@ -58,7 +58,7 @@ const LITTLE = { triangles: 60_000, calls: 12 }; // with less than that left at 
 const SCREENS = [[390, 651], [1280, 800]], NEARBY = 8; // metres above what stands there: near it, then at 70 m and at the ceiling of the place
 function placeOf(id, village) {
   const read = (file, none) => { try { return JSON.parse(readFileSync(new URL(`../referentiel/lignes/${id}/${file}`, import.meta.url), 'utf8')); } catch (error) { if (none && error.code === 'ENOENT') return none; throw error; } };
-  const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
+  const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = DECORS.find((one) => tiles.has(tileOf(one)) && (village === one.style || village === one.halt)), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
   const station = halt && haltOf(halt, read('sites.json', {})), perch = decor && perchOf(decor), around = perch ? aroundPerch(tiles, perch) : station && aroundHalt(line, tiles, station);
   if (!around) throw new Error(`${village}: no such place on ${id}, or no zone around it`);
   const at = station && pointAt(line, station.s), more = (cost) => sum(OUTFIT, BEACON, ...(station ? [cost, ...(perch ? [] : [TERRACE])] : [])), beside = station && more(sum(STATION, costOf(station, undefined, true))), afar = station ? more(costAfar(station)) : more();
