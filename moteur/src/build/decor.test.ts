@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PerspectiveCamera, Ray, Triangle, Vector3 } from 'three';
-import { spotAt, tileOf, type Item, type Spot } from '../../../commun/decor.ts';
+import { spotAt, tileOf, type Item, type Spot, type Stay } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import { frame } from '../camera.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
-import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
+import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
+import regions from '../../../referentiel/regions.json' with { type: 'json' };
+import { DECORS, PLANS, RADIUS, localAt, placed, raiseTops, settle } from './decor.ts';
 import { dress } from './dressing.ts';
 import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
@@ -16,6 +18,7 @@ import { groundOf, landed } from './land.ts';
 import { BRICK, RUBBLE } from './shapes.ts';
 import { STYLES, sharing, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
+import { TRIED } from './tried.fake.ts';
 import { modelOf } from './views.ts';
 
 /** Every triangle of a model, in metres. */
@@ -26,7 +29,7 @@ function facesOf(file: string): Triangle[] {
   return Array.from({ length: accessors[indices].count / 3 }, (_, i) => new Triangle(corner(3 * i), corner(3 * i + 1), corner(3 * i + 2)));
 }
 
-for (const decor of DECORS) {
+for (const decor of TRIED) {
   const real = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), tile = landed(real), ground = groundOf(real), style = STYLES[decor.style];
   const pieces = placed(decor, ground, name => modelOf(style.pieces[name].file)), middle = localAt(decor, ground, [0, 0]), away = ([x, z]: P, [a, b]: P = middle) => Math.hypot(x - a, z - b);
   const { meshes, crowns } = dress(decor, ground, pieces);
@@ -222,4 +225,13 @@ test('the steps before the gate of Le Seuil des Blés are not under the ground',
   const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), [from, to] = decor.dressing.find(({ kind }) => kind === 'stairs')!.line!;
   const [right, front, up] = [0, 1, 2].map(k => (from[k]! + to[k]!) / 2), over = decor.land!.z + up - ground.height(...localAt(decor, ground, [right, front]));
   assert.ok(over > 0.1, `the middle of the flight is ${over} m over the ground`);
+});
+test('each halt of haltes.json is written once, in the style of its region, as large as the plan of that style says, and its smaller core keeps its inn and its tower', () => {
+  assert.equal(new Set(haltes.map(({ halt }) => halt)).size, haltes.length);
+  for (const stay of haltes as (Stay & { size?: number })[]) { const { halt, style, size } = stay; assert.equal(style, (regions as Record<string, string>)[halt!], halt!); assert.ok(size === undefined || size === PLANS[style].size, `${halt}: ${size}`); }
+  for (const [style, { small, pieces }] of Object.entries(PLANS)) if (small) {
+    const less = settle({ halt: null, style, x: 0, y: 0, heading: 0, z: 0, margin: [0, 0, 0, 0], small: true }), names = less.pieces.map(({ name }) => name);
+    assert.ok(names.some(name => STYLES[style].pieces[name].ledge) && names.includes('auberge') && names.length < pieces.length, `${style}: ${names}`);
+    for (const { on, kind } of less.dressing) assert.ok(on === undefined || less.pieces[on], `${style}, ${kind}`);
+  }
 });

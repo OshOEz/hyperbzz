@@ -11,15 +11,34 @@ import niceValensole from '../../../referentiel/lignes/nice-valensole/decor.json
 import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/decor.json' with { type: 'json' };
 import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
 import zinc from '../../../referentiel/villages/zinc.json' with { type: 'json' };
-import { spotAt, type Decor, type High, type Plan, type Spot, type Stay } from '../../../commun/decor.ts';
+import { spotAt, type Decor, type High, type Item, type Plan, type Spot, type Stay } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import { area, clip, type Ground, type MeshData, type P, type Triple } from './ground.ts';
 
 /** The whole village of each style that has one, see `Plan`. */
 export const PLANS = { zinc } as unknown as Record<string, Plan>;
+const LAID = /^(yard|court|setts|slabs|flagstones|shade|tilled|heath|dug|terrace|parterre|vines|vineslope|brush)$/; // what fills its outline; any other line is a way
+/** What of a plan stands within its smaller core. */
+function lessen({ small, core, pieces, dressing, ...plan }: Plan): Plan {
+  if (!small) return { core, pieces, dressing, ...plan };
+  const [left, right, back, front] = small, within = ([a, b]: Spot | High | readonly number[]) => a >= left && a <= right && b >= back && b <= front, kept = pieces.flatMap(({ at }, i) => (within(at) ? [i] : []));
+  return {
+    ...plan, core: small, pieces: kept.map(i => pieces[i]), dressing: dressing.flatMap((item): Item[] => {
+      const { kind, on, at, line, spots } = item;
+      if (on !== undefined) return kept.includes(on) ? [{ ...item, on: kept.indexOf(on) }] : [];
+      if (CUT.test(kind)) return [item]; // cut with the land
+      if (at) return within(at) ? [item] : [];
+      if (spots) { const left = spots.filter(within); return left.length ? [{ ...item, spots: left }] : []; }
+      if (!line) return [item];
+      if (LAID.test(kind)) { const part = [(p: P) => p[0] - left, (p: P) => right - p[0], (p: P) => p[1] - back, (p: P) => front - p[1]].reduce<P[]>(clip, line) as Spot[]; return part.length > 2 && area(part) > 1 ? [{ ...item, line: part }] : []; }
+      const from = line.findIndex(within), end = line.findIndex((spot, i) => i > from && !within(spot)), run = from < 0 ? [] : line.slice(from, end < 0 ? undefined : end); return run.length > 1 ? [{ ...item, line: run }] : [];
+    }),
+  };
+}
 const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
 /** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
-export function settle({ z, size = 1, margin, slope, felled, ...stay }: Stay, { core, land, pieces, dressing } = PLANS[stay.style]): Decor {
+export function settle({ z, margin, small, slope, felled, ...stay }: Stay): Decor {
+  const plan = PLANS[stay.style], { size, core, land, pieces, dressing } = small ? lessen(plan) : plan;
   if (!margin) return { ...stay, pieces, dressing, land: { ...land, z } };
   const [left, right, back, front] = core.map((v, i) => v + (i % 2 ? 1 : -1) * margin[i] / size), corners = [[left, back], [right, back], [right, front], [left, front]].map(([a, b]): Spot => [a * size, b * size]);
   const cut = (line: (Spot | High)[], off = 0) => [(p: P) => p[0] - left - off, (p: P) => right - off - p[0], (p: P) => p[1] - back - off, (p: P) => front - off - p[1]].reduce<P[]>(clip, line) as Spot[];

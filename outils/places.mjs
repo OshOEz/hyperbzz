@@ -1,77 +1,184 @@
-// Looks for the place of the whole village of a style beside a halt, among the real tiles: the best ones first, each with the entry that referentiel/haltes.json wants.
-//   node outils/places.mjs paris-sens paris --style zinc --size 1.5 [--garde 5]
-// Refused: water under the buildings or the gardens, the tube over the village or within CLEAR metres of it, a tile that the line does not have, a tall church or castle that would go, a roof on the way from the station to the tower. Then points: near enough, its front to the station, level, room around it, on one tile.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+// Sets the whole village of its region down beside each halt, among the real tiles. The same tiles and the same plans always give the same places.
+//   node outils/places.mjs --style zinc,tuffeau [--coeurs 3]   writes the entries of all the halts of these styles in referentiel/haltes.json, and says which ones have no place, and why
+//   node outils/places.mjs --halte moret [--garde 5]           writes nothing: the best places of one halt, each with its entry
+//   node outils/places.mjs --verifie [--coeurs 3]              walks her way again at every halt of haltes.json, and writes nothing
+// After the first: node outils/villages.mjs <line> for every line that has one of them, then node outils/auberges.mjs.
+// Refused: water under the buildings or the gardens, a tube over the village or within CLEAR metres of it, land on two tiles or on none, a tall church or castle that would go, land too steep, a zone too small to fly in, a station whose kind has no room any more, and anything that she or the view would meet between the station and the tower (scene/way.fake.ts).
+// Then points: near enough, its front to the station, level, room around it. Under 0, or from another trial than the first, a place is said to be with a reserve. A halt without a place is tried again with less room, then further away, then with the smaller core of its plan: never with a smaller village.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { spotAt } from '../commun/decor.ts';
-import { pointAt } from '../commun/line.ts';
 import { decodeTile, tileKey } from '../commun/tile.ts';
-import { PLANS, placed, settle } from '../moteur/src/build/decor.ts';
-import { spans } from '../moteur/src/build/ground.ts';
-import { STYLES } from '../moteur/src/build/styles.ts';
-import { modelOf } from '../moteur/src/build/views.ts';
+import { edgeAround } from '../commun/zone.ts';
 import { AXIS } from '../moteur/src/acts/act.ts';
+import { DECORS, PLANS, placed, settle } from '../moteur/src/build/decor.ts';
+import { clip, spans } from '../moteur/src/build/ground.ts';
+import { buildTop } from '../moteur/src/build/index.ts';
+import { groundOf } from '../moteur/src/build/land.ts';
+import { STYLES } from '../moteur/src/build/styles.ts';
+import { hamletOf, modelOf } from '../moteur/src/build/views.ts';
 import { perchOf } from '../moteur/src/scene/perch.ts';
-import { perchOn, placeAt } from '../moteur/src/scene/station.ts';
+import { haltOf, perchOn, placeAt } from '../moteur/src/scene/station.ts';
+import { topAround, wrongOnWay } from '../moteur/src/scene/way.fake.ts';
+import { openLine, siteAt } from './villages.mjs';
 
-const REACH = 320, STEP = 10, TURN = 10, CELL = 5; // metres from the station to the middle of the village, between two trials, degrees between two of them, metres of a cell of the maps
-const CLEAR = 4, MARGIN = 40, LEAST = 10, BANK = 8, WAY = 14, RIDGE = 5; // metres: from the tube to the core; of land around the core at most and at least; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave
-/** Points lost: for each metre from the station to its nearest wall over GOOD, for each degree its front looks away from the station, for each metre between its highest and its lowest ground, for each metre of margin that lacks, for a second tile. */
-const LOST = { far: 0.25, aside: 0.8, uneven: 4, narrow: 0.25, edge: 6 }, GOOD = 60;
+/** The halts whose place OshOEz has validated: they are never moved. */
+const KEPT = ['paris'];
+const STEP = 10, TURN = 10, CELL = 5; // metres between two trials, degrees between two of them, metres of a cell of the maps
+const CLEAR = 4, BANK = 8, WAY = 14, RIDGE = 5, EDGE = 700; // metres: from the tube to the core; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave; from the tower to the edge of the zone of the free flight, see free/around.test.ts
+const STEEP = 0.5, DEEP = 12; // of the slope around its land, and metres that this land is cut or raised at its edge, at most (choix de l'agent)
+/** What is tried in turn, choix de l'agent. `room`: metres of land around the core, at most and at least. `reach`: metres from the station to the middle of the village. `small`: the smaller core. */
+const TRIALS = [
+  { name: 'pleine marge', room: [40, 10], reach: 320 },
+  { name: 'marge réduite', room: [15, 5], reach: 320 },
+  { name: 'plus loin', room: [40, 5], reach: 480 },
+  { name: 'noyau réduit', room: [40, 5], reach: 320, small: true },
+  { name: 'noyau réduit, plus loin', room: [40, 5], reach: 480, small: true },
+];
+const WALKED = 40, ASIDE = 6; // places whose way is walked in each trial, the best ones first; degrees around the station: she leaves it alike for two places nearer than that
+/** Points lost: for each metre from the station to its nearest wall over GOOD, for each degree its front looks away from the station, for each metre between its highest and its lowest ground, for each metre of margin that lacks. */
+const LOST = { far: 0.25, aside: 0.8, uneven: 4, narrow: 0.25 }, GOOD = 60;
 
-const { positionals: [id, halt], values: { style, size, garde } } = parseArgs({ allowPositionals: true, options: { style: { type: 'string' }, size: { type: 'string', default: '1' }, garde: { type: 'string', default: '5' } } });
-if (!halt || !PLANS[style] || !(Number(size) > 0)) throw new Error(`node outils/places.mjs <line> <halt> --style ${Object.keys(PLANS).join(' | ')} [--size 1.5]`);
-const LINES = new URL('../referentiel/lignes/', import.meta.url), read = (path) => JSON.parse(readFileSync(new URL(path, LINES), 'utf8'));
-const line = read(`${id}/ligne.json`), village = read(`${id}/villages.json`).find((one) => one.id === halt), station = placeAt(line, village.s, AXIS), available = read(`${id}/carreaux.json`).tiles;
+const LINES = new URL('../referentiel/lignes/', import.meta.url), HALTES = new URL('../referentiel/haltes.json', import.meta.url), read = (path) => JSON.parse(readFileSync(new URL(path, LINES), 'utf8'));
+const regions = read('../regions.json');
 
-/* ---------- the maps around the station: the height, the metres to the nearest water */
-const HALF = REACH + 300, n = 2 * HALF / CELL, west = station.x - HALF, south = station.y - HALF, tiles = new Map();
-for (let i = Math.floor(west / 1000); i <= Math.floor((west + 2 * HALF) / 1000); i++) for (let j = Math.floor(south / 1000); j <= Math.floor((south + 2 * HALF) / 1000); j++) { const key = tileKey(i, j); if (available[key]) tiles.set(key, decodeTile(read(`../carreaux/${key}.json`))); }
-const dry = new Float32Array(n * n).fill(Infinity), high = new Float32Array(n * n).fill(NaN), roofs = new Float32Array(n * n).fill(-Infinity), cell = (x, y) => { const i = Math.floor((x - west) / CELL), j = Math.floor((y - south) / CELL); return i >= 0 && j >= 0 && i < n && j < n ? j * n + i : -1; };
-for (const [key, tile] of tiles) {
-  const [x0, y0] = key.split('_').map((km) => km * 1000);
-  for (let x = Math.max(x0, west) + CELL / 2; x < Math.min(x0 + 1000, west + 2 * HALF); x += CELL) for (let y = Math.max(y0, south) + CELL / 2; y < Math.min(y0 + 1000, south + 2 * HALF); y += CELL) high[cell(x, y)] = tile.ground.height(x, y);
-  for (const { rings, height } of tile.buildings) for (let y = Math.max(y0, south) + CELL / 2; y < Math.min(y0 + 1000, south + 2 * HALF); y += CELL) for (const [a, b] of spans(rings, [1, 0], y)) for (let x = a; x <= b; x += CELL / 2) { const at = cell(x, y); if (at >= 0) roofs[at] = Math.max(roofs[at], tile.ground.height(x, y) + height + RIDGE); }
-  for (const { rings } of tile.basins) for (let y = Math.max(y0, south) + CELL / 2; y < Math.min(y0 + 1000, south + 2 * HALF); y += CELL) for (const [a, b] of spans(rings, [1, 0], y)) for (let x = a; x <= b; x += CELL / 2) { const at = cell(x, y); if (at >= 0) dry[at] = 0; }
-  for (const { line: way } of tile.streams) for (let i = 1; i < way.length; i++) { const [[a, b], [c, d]] = [way[i - 1], way[i]], steps = Math.ceil(Math.hypot(c - a, d - b) / 2) || 1; for (let k = 0; k <= steps; k++) { const at = cell(a + (c - a) * k / steps, b + (d - b) * k / steps); if (at >= 0) dry[at] = 0; } }
-}
-for (const [from, to, by] of [[0, n * n, 1], [n * n - 1, -1, -1]]) for (let k = from; k !== to; k += by) { const i = k % n; for (const [di, dj, far] of [[1, 0, 1], [-1, 1, Math.SQRT2], [0, 1, 1], [1, 1, Math.SQRT2]]) { const a = i - by * di, at = k - by * (di + dj * n); if (a >= 0 && a < n && at >= 0 && at < n * n) dry[k] = Math.min(dry[k], dry[at] + far * CELL); } }
-const MONUMENT = /^(Eglise|Chapelle|Château|Tour, donjon|Arène|Monument|Arc)/, TALL = 15, proud = [...tiles.values()].flatMap(({ buildings }) => buildings).filter(({ kind, height }) => MONUMENT.test(kind) && height >= TALL).flatMap(({ rings }) => rings[0]);
-
+/* ---------- the lines, read once */
+const once = (make) => { const known = new Map(); return (key) => { if (!known.has(key)) known.set(key, make(key)); return known.get(key); }; };
+const lines = once(() => readdirSync(LINES).filter((id) => existsSync(new URL(`${id}/villages.json`, LINES))).map((id) => ({ id, line: read(`${id}/ligne.json`), villages: read(`${id}/villages.json`), sites: read(`${id}/sites.json`), available: new Set(Object.keys(read(`${id}/carreaux.json`).tiles)) })));
 /** The outline around points, without a hollow (Andrew's monotone chain). */
 const hull = (points) => { const half = (list) => { const out = []; for (const p of list) { while (out.length > 1 && (out.at(-1)[0] - out.at(-2)[0]) * (p[1] - out.at(-2)[1]) <= (out.at(-1)[1] - out.at(-2)[1]) * (p[0] - out.at(-2)[0])) out.pop(); out.push(p); } return out.slice(0, -1); }, all = points.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]); return [...half(all), ...half(all.toReversed())]; };
+const MONUMENT = /^(Eglise|Chapelle|Château|Tour, donjon|Arène|Monument|Arc)/, TALL = 15;
 
-/* ---------- every line that comes near, every 5 m */
-const tube = readdirSync(LINES).filter((one) => existsSync(new URL(`${one}/ligne.json`, LINES))).flatMap((one) => {
-  const { points } = read(`${one}/ligne.json`);
-  return points.flatMap((p, i) => { const q = points[i + 1]; return !q || Math.hypot(p.x - station.x, p.y - station.y) > HALF * 1.5 ? [] : Array.from({ length: 20 }, (_, k) => [p.x + (q.x - p.x) * k / 20, p.y + (q.y - p.y) * k / 20]); });
-});
-
-const { core } = PLANS[style], cards = STYLES[style].pieces, times = Number(size), found = [], flat = { grid: { x: 0, y: 0 }, height: () => 0 };
-for (let dx = -REACH; dx <= REACH; dx += STEP) for (let dy = -REACH; dy <= REACH; dy += STEP) for (let heading = 0; heading < 360; heading += TURN) {
-  const x = Math.round(station.x + dx), y = Math.round(station.y + dy), stay = { halt, style, x, y, heading, size: times }, [left, right, back, front] = core.map((v) => v * times), at = (a, b) => spotAt(stay, [a, b]);
-  /** The least of a map over a rectangle of its axes, NaN out of the tiles. */
-  const over = (map, [a, b, c, d], pick) => { let out = null; for (let u = a; u < b + 9.9; u += 10) for (let v = c; v < d + 9.9; v += 10) { const k = cell(...at(Math.min(u, b), Math.min(v, d))), value = k < 0 ? NaN : map[k]; if (Number.isNaN(value)) return NaN; out = out === null ? value : pick(out, value); } return out; };
-  const shore = over(dry, [left, right, back, front], Math.min);
-  if (!(shore >= LEAST + BANK)) continue;
-  const a = heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), axes = (p, q) => [(q - y) * s - (p - x) * c, (p - x) * s + (q - y) * c], within = (points, [a, b, d, e]) => points.some(([p, q]) => { const [u, v] = axes(p, q); return u > a && u < b && v > d && v < e; });
-  if (within(tube, [left - CLEAR, right + CLEAR, back - CLEAR, front + CLEAR])) continue;
-  const margin = [[-1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0], [0, 0, 0, 1]].map((way) => { let m = MARGIN; while (m > LEAST && !(over(dry, [left, right, back, front].map((v, i) => v + way[i] * m), Math.min) >= BANK)) m -= 5; return m; });
-  const land = [left - margin[0], right + margin[1], back - margin[2], front + margin[3]], wet = over(dry, land, Math.min);
-  if (!(wet > 0) || within(proud, land)) continue; // a corner in the water
-  const walls = placed(settle({ ...stay, z: 0, margin }), flat, (name) => modelOf(cards[name].file)).flatMap(({ foot }) => foot.map(([a, b]) => [a, -b])), least = (points) => { let far = Infinity; for (const [a, b] of points) for (const [c, d] of walls) far = Math.min(far, Math.hypot(a - c, b - d)); return far; };
-  const heights = []; for (let u = left; u <= right; u += 10) for (let v = back; v <= front; v += 10) heights.push(high[cell(...at(u, v))]);
-  const z = Math.round(heights.sort((a, b) => a - b)[heights.length >> 1] * 10) / 10, ledge = perchOn(line, village.s, perchOf(settle({ ...stay, z, margin }))).place;
-  const way = Array.from({ length: 41 }, (_, k) => placeAt(line, village.s, ledge.map((v) => v * k / 40))), beside = way.filter((_, k) => k % 5 === 0).flatMap(({ x: p, y: q }) => [[-WAY, 0], [WAY, 0], [0, -WAY], [0, WAY]].map(([e, f]) => axes(p + e, q + f))); // as the acts go, in the axes of the station: the line turns, and so does she
-  if (way.some(({ x: p, y: q, z: up }, k) => { const [u, v] = axes(p, q); return k > 3 && !(u > land[0] && u < land[1] && v > land[2] && v < land[3]) && [[0, 0], [-CELL, 0], [CELL, 0], [0, -CELL], [0, CELL]].some(([e, f]) => roofs[cell(p + e, q + f)] > up - 3); })) continue;
-  const felled = [hull([...beside, [left, front], [right, front]]).map((spot) => spot.map(Math.round))];
-  const far = least([[station.x, station.y]]), to = Math.atan2(station.x - x, station.y - y) * 180 / Math.PI, aside = Math.abs(((to - heading) % 360 + 540) % 360 - 180), uneven = over(high, land, Math.max) - over(high, land, Math.min);
-  const corners = [[land[0], land[2]], [land[1], land[2]], [land[1], land[3]], [land[0], land[3]]].map(([a, b]) => at(a, b)), across = new Set(corners.map(([a, b]) => tileKey(Math.floor(a / 1000), Math.floor(b / 1000)))).size > 1;
-  const points = 100 - LOST.far * Math.max(0, far - GOOD) - LOST.aside * aside - LOST.uneven * Math.max(0, uneven - 2) - LOST.narrow * margin.reduce((sum, m) => sum + MARGIN - m, 0) - (across ? LOST.edge : 0);
-  found.push({ points, far, aside, uneven, across, entry: { ...stay, z, margin, slope: Math.round(Math.min(60, Math.max(BANK, wet))), felled } });
+/** All that is known around the station of a halt, as far as the furthest trial needs. */
+function around(halt) {
+  const on = lines().filter(({ villages }) => villages.some(({ id }) => id === halt)), { id, line, villages, sites } = on.find(({ sites }) => sites[halt]) ?? {};
+  if (!id) throw new Error(`${halt}: no line stops there`);
+  const village = villages.find((one) => one.id === halt), station = placeAt(line, village.s, AXIS), available = on.map((one) => one.available).reduce((a, b) => a.intersection(b)); // whichever line she comes by, the village is there
+  const half = Math.max(...TRIALS.map(({ reach }) => reach)) + 300, n = 2 * half / CELL, west = station.x - half, south = station.y - half, tiles = new Map();
+  for (let i = Math.floor(west / 1000); i <= Math.floor((west + 2 * half) / 1000); i++) for (let j = Math.floor(south / 1000); j <= Math.floor((south + 2 * half) / 1000); j++) { const key = tileKey(i, j); if (available.has(key)) tiles.set(key, decodeTile(read(`../carreaux/${key}.json`))); }
+  /* the maps: metres to the nearest water, the height, the top of the roofs */
+  const dry = new Float32Array(n * n).fill(Infinity), high = new Float32Array(n * n).fill(NaN), roofs = new Float32Array(n * n).fill(-Infinity), cell = (x, y) => { const i = Math.floor((x - west) / CELL), j = Math.floor((y - south) / CELL); return i >= 0 && j >= 0 && i < n && j < n ? j * n + i : -1; };
+  for (const [key, tile] of tiles) {
+    const [x0, y0] = key.split('_').map((km) => km * 1000), rows = function* () { for (let y = Math.max(y0, south) + CELL / 2; y < Math.min(y0 + 1000, south + 2 * half); y += CELL) yield y; };
+    const each = (rings, use) => { for (const y of rows()) for (const [a, b] of spans(rings, [1, 0], y)) for (let x = a; x <= b; x += CELL / 2) { const at = cell(x, y); if (at >= 0) use(at, x, y); } };
+    for (const y of rows()) for (let x = Math.max(x0, west) + CELL / 2; x < Math.min(x0 + 1000, west + 2 * half); x += CELL) high[cell(x, y)] = tile.ground.height(x, y);
+    for (const { rings, height } of tile.buildings) each(rings, (at, x, y) => { roofs[at] = Math.max(roofs[at], tile.ground.height(x, y) + height + RIDGE); });
+    for (const { rings } of tile.basins) each(rings, (at) => { dry[at] = 0; });
+    for (const { line: way } of tile.streams) for (let i = 1; i < way.length; i++) { const [[a, b], [c, d]] = [way[i - 1], way[i]], steps = Math.ceil(Math.hypot(c - a, d - b) / 2) || 1; for (let k = 0; k <= steps; k++) { const at = cell(a + (c - a) * k / steps, b + (d - b) * k / steps); if (at >= 0) dry[at] = 0; } }
+  }
+  for (const [from, to, by] of [[0, n * n, 1], [n * n - 1, -1, -1]]) for (let k = from; k !== to; k += by) { const i = k % n; for (const [di, dj, far] of [[1, 0, 1], [-1, 1, Math.SQRT2], [0, 1, 1], [1, 1, Math.SQRT2]]) { const a = i - by * di, at = k - by * (di + dj * n); if (a >= 0 && a < n && at >= 0 && at < n * n) dry[k] = Math.min(dry[k], dry[at] + far * CELL); } }
+  const proud = [...tiles.values()].flatMap(({ buildings }) => buildings).filter(({ kind, height }) => MONUMENT.test(kind) && height >= TALL).map(({ rings }) => rings[0]);
+  /* every line that comes near, every 5 m */
+  const tube = lines().flatMap(({ line: { points } }) => points.flatMap((p, i) => { const q = points[i + 1]; return !q || Math.hypot(p.x - station.x, p.y - station.y) > half * 1.5 ? [] : Array.from({ length: 20 }, (_, k) => [p.x + (q.x - p.x) * k / 20, p.y + (q.y - p.y) * k / 20]); }));
+  return { id, halt, line, village, station, available, dry, high, roofs, cell, proud, tube, tiles, topOf: once((key) => buildTop(tiles.get(key))) };
 }
-found.sort((a, b) => b.points - a.points);
-const kept = []; for (const one of found) if (kept.length < Number(garde) && kept.every(({ entry }) => Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) > 60)) kept.push(one);
-console.log(`${halt}: ${found.length} places hold, the ground under the station is at ${high[cell(station.x, station.y)].toFixed(1)} m, the tube at ${pointAt(line, village.s).z} m`);
-for (const { points, far, aside, uneven, across, entry } of kept) console.log(`${points.toFixed(0)} points: ${far.toFixed(0)} m from the station, front ${aside.toFixed(0)}° away from it, ${uneven.toFixed(1)} m of relief${across ? ', over the edge of a tile' : ''}\n  ${JSON.stringify(entry)}`);
-if (!kept.length) process.exitCode = 1;
+
+/** The places that hold in one trial, the best ones first, before her way is walked; `lost`: how many are refused, by cause. */
+function search({ halt, station, dry, high, cell, proud, tube }, { room: [most, least], reach, small }) {
+  const style = regions[halt], plan = PLANS[style], { size } = plan, core = small ? plan.small : plan.core, cards = STYLES[style].pieces, found = [], lost = {};
+  const [left, right, back, front] = core.map((v) => v * size), wide = Math.hypot(Math.max(-left, right), Math.max(-back, front)) + most;
+  const walls = placed(settle({ style, x: 0, y: 0, heading: 180, z: 0, margin: [0, 0, 0, 0], ...(small && { small }) }), { grid: { x: 0, y: 0 }, height: () => 0 }, (name) => modelOf(cards[name].file)).flatMap(({ foot }) => foot); // in its own axes
+  const near = (points) => points.filter(([x, y]) => Math.hypot(x - station.x, y - station.y) < reach * Math.SQRT2 + wide + CLEAR), pipes = near(tube), monuments = proud.filter((ring) => near(ring).length);
+  for (let dx = -reach; dx <= reach; dx += STEP) for (let dy = -reach; dy <= reach; dy += STEP) for (let heading = 0; heading < 360; heading += TURN) {
+    const no = (why) => { lost[why] = (lost[why] ?? 0) + 1; }, x = Math.round(station.x + dx), y = Math.round(station.y + dy), stay = { halt, style, x, y, heading, ...(small && { small }) }, a = heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + v * s - u * c, y + v * c + u * s]; // spotAt, of commun/decor.ts, with its sine kept
+    /** The least of a map over a rectangle of its axes, NaN out of the tiles. */
+    const over = (map, [a, b, c, d], pick) => { let out = null; for (let u = a; u < b + 9.9; u += 10) for (let v = c; v < d + 9.9; v += 10) { const k = cell(...at(Math.min(u, b), Math.min(v, d))), value = k < 0 ? NaN : map[k]; if (Number.isNaN(value)) return NaN; out = out === null ? value : pick(out, value); } return out; };
+    const cornersOf = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]].map(([u, v]) => at(u, v)), onOne = (land) => new Set(cornersOf(land).map(([a, b]) => tileKey(Math.floor(a / 1000), Math.floor(b / 1000)))).size === 1;
+    const inner = [left - least, right + least, back - least, front + least];
+    if (!onOne(inner)) { no('à cheval sur deux carreaux'); continue; }
+    if (!(over(dry, [left, right, back, front], Math.min) >= least + BANK)) { no('eau'); continue; }
+    const axes = (p, q) => [(q - y) * s - (p - x) * c, (p - x) * s + (q - y) * c];
+    if (pipes.some(([p, q]) => { const [u, v] = axes(p, q); return u > left - CLEAR && u < right + CLEAR && v > back - CLEAR && v < front + CLEAR; })) { no('tube'); continue; }
+    const margin = [[-1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0], [0, 0, 0, 1]].map((way) => { let m = most; while (m > least && !(over(dry, [left, right, back, front].map((v, i) => v + way[i] * m), Math.min) >= BANK)) m -= 5; return m; });
+    let land = [left - margin[0], right + margin[1], back - margin[2], front + margin[3]];
+    if (!onOne(land)) { margin.fill(least); land = inner; }
+    const wet = over(dry, land, Math.min);
+    if (!(wet > 0)) { no('eau'); continue; } // a corner in the water
+    if (monuments.some((ring) => { const own = ring.map(([p, q]) => axes(p, q)); return [(p) => p[0] - land[0], (p) => land[1] - p[0], (p) => p[1] - land[2], (p) => land[3] - p[1]].reduce(clip, own).length; })) { no('monument'); continue; }
+    const heights = []; for (let u = left; u <= right; u += 10) for (let v = back; v <= front; v += 10) heights.push(high[cell(...at(u, v))]);
+    const z = Math.round(heights.sort((a, b) => a - b)[heights.length >> 1] * 10) / 10, slope = Math.round(Math.min(60, Math.max(BANK, wet))), top = over(high, land, Math.max), low = over(high, land, Math.min), deep = Math.max(top - z, z - low);
+    if (!(deep <= DEEP && deep <= STEEP * slope)) { no('relief'); continue; }
+    const from = axes(station.x, station.y), far = Math.min(...walls.map(([a, b]) => Math.hypot(a - from[0], b - from[1]))), aside = Math.abs(Math.atan2(from[0], from[1]) * 180 / Math.PI);
+    const points = 100 - LOST.far * Math.max(0, far - GOOD) - LOST.aside * aside - LOST.uneven * Math.max(0, top - low - 2) - LOST.narrow * margin.reduce((sum, m) => sum + 40 - m, 0);
+    found.push({ points, far, aside, uneven: top - low, entry: { ...stay, z, margin, slope } });
+  }
+  return { found: found.sort((a, b) => b.points - a.points), lost };
+}
+/** The entry with the lone trees that go for her way to its tower, or null when a roof stands on that way. */
+function openedWay({ line, village, roofs, cell }, entry) {
+  const decor = settle(entry), { x, y, heading, land: { line: land } } = decor, a = heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), axes = (p, q) => [(q - y) * s - (p - x) * c, (p - x) * s + (q - y) * c], [left, back] = land[0], [right, front] = land[2], { size } = decor;
+  const ledge = perchOn(line, village.s, perchOf(decor)).place, way = Array.from({ length: 41 }, (_, k) => placeAt(line, village.s, ledge.map((v) => v * k / 40))); // as the acts go, in the axes of the station: the line turns, and so does she
+  if (way.some(({ x: p, y: q, z: up }, k) => { const [u, v] = axes(p, q); return k > 3 && !(u > left && u < right && v > back && v < front) && [[0, 0], [-CELL, 0], [CELL, 0], [0, -CELL], [0, CELL]].some(([e, f]) => roofs[cell(p + e, q + f)] > up - 3); })) return null;
+  const beside = way.filter((_, k) => k % 5 === 0).flatMap(({ x: p, y: q }) => [[-WAY, 0], [WAY, 0], [0, -WAY], [0, WAY]].map(([e, f]) => axes(p + e, q + f))), [west, east, , ahead] = PLANS[entry.style][entry.small ? 'small' : 'core'].map((v) => v * size);
+  return { ...entry, felled: [hull([...beside, [west, ahead], [east, ahead]]).map((spot) => spot.map(Math.round))] };
+}
+/** Whether she can fly from there, and what she meets first between the station and that place. */
+function wrongAt({ id, line, village, available, tiles, topOf }, entry) {
+  const decor = settle(entry), perch = perchOf(decor), key = tileKey(Math.floor(entry.x / 1000), Math.floor(entry.y / 1000));
+  if (edgeAround(available, perch.pose.x, perch.pose.y) < EDGE) return 'zone de vol trop petite';
+  const known = DECORS.findIndex(({ halt }) => halt === entry.halt), old = known < 0 ? [] : DECORS.splice(known, 1);
+  DECORS.push(decor); // what reads the land asks there
+  try {
+    let site; try { site = siteAt(openLine(id), village.s, village.kind); } catch { return 'plus de place sous la station'; } // its floors go by the land and the houses that are left
+    const hamlet = hamletOf(decor, groundOf(tiles.get(key))), spots = [...decor.land.line, ...(decor.land.felled ?? []).flat()].map((spot) => spotAt(decor, spot)), [west, south] = [0, 1].map((k) => Math.min(...spots.map((p) => p[k])) - 60), [east, north] = [0, 1].map((k) => Math.max(...spots.map((p) => p[k])) + 60); // 60: the slope around its land
+    const top = topAround(hamlet, (key) => { const [i, j] = key.split('_').map((km) => km * 1000); return i > east || i + 1000 < west || j > north || j + 1000 < south ? topOf(key) : buildTop(tiles.get(key)); }, new Set(tiles.keys()));
+    return wrongOnWay({ ...haltOf(village, { [entry.halt]: site }), perch, line }, decor, top).next().value;
+  } finally { DECORS.pop(); if (known >= 0) DECORS.splice(known, 0, ...old); }
+}
+/** The first trial that gives a place, and why the others gave none. */
+function settleHalt(halt) {
+  const all = around(halt), whys = [], towards = ({ x, y }) => Math.atan2(x - all.station.x, y - all.station.y) * 180 / Math.PI, turned = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+  for (const trial of TRIALS) {
+    if (trial.small && !PLANS[regions[halt]].small) continue;
+    const { found, lost } = search(all, trial), walked = [];
+    for (const one of found) {
+      if (walked.length === WALKED) break;
+      if (walked.some(({ entry, wrong }) => (Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) < 35 && turned(entry.heading, one.entry.heading) < 40) || (/station|tube/.test(wrong) && turned(towards(entry), towards(one.entry)) < ASIDE))) continue; // the same place, or nearly: it would fail alike
+      const entry = openedWay(all, one.entry), wrong = entry ? wrongAt(all, entry) : 'des toits sur le trajet';
+      if (!wrong) return { halt, trial: trial.name, ...one, entry, whys };
+      walked.push({ ...one, wrong });
+    }
+    const total = Object.values(lost).reduce((a, b) => a + b, 0) + found.length;
+    whys.push(`${trial.name} : ${found.length ? `${found.length} places tiennent, mais ${walked.length} trajets essayés et aucun libre : ${causesOf(walked)}` : Object.entries(lost).sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${Math.round(100 * n / total)} %`).join(', ')}`);
+  }
+  return { halt, whys };
+}
+
+/** What stops her, in a word, from what wrongOnWay says. */
+const CAUSES = [[/^plus/, 'plus de place sous la station'], [/station/, 'la station'], [/tube/, 'le tube'], [/tree|land/, 'un arbre ou le sol'], [/hidden/, 'cachée par un bâtiment'], [/roof|wall/, 'un bâtiment du village']];
+const causesOf = (walked) => { const count = {}; for (const { wrong } of walked) { const cause = CAUSES.find(([test]) => test.test(wrong))?.[1] ?? wrong; count[cause] = (count[cause] ?? 0) + 1; } return Object.entries(count).sort((a, b) => b[1] - a[1]).map(([cause, n]) => `${cause} ${n}`).join(', '); };
+const said = ({ points, far, aside, uneven }) => `${points.toFixed(0)} points, à ${far.toFixed(0)} m de la station, façade à ${aside.toFixed(0)}° d'elle, ${uneven.toFixed(1)} m de relief`;
+/** What a worker finds for each of the halts, `hands` at a time. */
+const onHands = (halts, hands, more, use) => Promise.all(Array.from({ length: Math.min(hands, halts.length) }, () => new Promise((end, fail) => {
+  const worker = new Worker(new URL(import.meta.url), { workerData: more }), next = () => { const halt = halts.shift(); if (halt) worker.postMessage(halt); else { worker.terminate(); end(); } };
+  worker.on('message', (one) => { use(one); next(); }); worker.on('error', fail); next();
+})));
+if (!isMainThread) parentPort.on('message', (one) => parentPort.postMessage(workerData.verifie ? { halt: one.halt, wrong: wrongAt(around(one.halt), one) } : settleHalt(one)));
+else {
+  const { values: { style, halte, garde, coeurs, verifie } } = parseArgs({ options: { verifie: { type: 'boolean' }, style: { type: 'string' }, halte: { type: 'string' }, garde: { type: 'string', default: '5' }, coeurs: { type: 'string', default: '3' } } });
+  if (!(Number(coeurs) >= 1)) throw new Error('--coeurs wants a whole number');
+  if (verifie) {
+    const stays = JSON.parse(readFileSync(HALTES, 'utf8')), wrong = [];
+    await onHands([...stays], Number(coeurs), { verifie }, (one) => { if (one.wrong) wrong.push(`  ${one.halt} : ${one.wrong}`); });
+    console.log([`${stays.length} haltes, ${wrong.length} trajets qui touchent quelque chose`, ...wrong.sort()].join('\n'));
+    if (wrong.length) process.exitCode = 1;
+  } else if (halte) {
+    if (!PLANS[regions[halte]]) throw new Error(`${halte}: ${regions[halte] ? `no plan for ${regions[halte]} yet` : 'no such halt in regions.json'}`);
+    const all = around(halte), kept = [], { found } = search(all, TRIALS[0]);
+    for (const one of found) if (kept.length < Number(garde) && kept.every(({ entry }) => Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) > 60)) { const entry = openedWay(all, one.entry); if (entry) kept.push({ ...one, entry }); }
+    console.log(`${halte}: ${found.length} places`);
+    for (const one of kept) console.log(`${said(one)}; ${wrongAt(all, one.entry) ?? 'le trajet est libre'}\n  ${JSON.stringify(one.entry)}`);
+  } else {
+    const styles = style?.split(',') ?? [], missing = styles.filter((one) => !PLANS[one]?.size);
+    if (!styles.length || missing.length) throw new Error(`--style wants some of ${Object.keys(PLANS)}, whose plans say their « size »${missing.length ? `, not ${missing}` : ''}`);
+    const before = JSON.parse(readFileSync(HALTES, 'utf8')), own = new Set(DECORS.filter(({ halt, size }) => halt && !size).map(({ halt }) => halt)), asked = Object.keys(regions).filter((halt) => styles.includes(regions[halt])).sort(), left = asked.filter((halt) => !own.has(halt) && !KEPT.includes(halt)), done = [];
+    await onHands(left, Number(coeurs), {}, (one) => { done.push(one); console.log(`${one.halt}: ${one.trial ? `${one.trial}, ${said(one)}` : 'SANS PLACE'}`); });
+    const stays = [...before.filter(({ halt, style }) => KEPT.includes(halt) || !styles.includes(style)), ...done.filter(({ entry }) => entry).map(({ entry }) => entry)], order = ({ halt, style }) => `${KEPT.includes(halt) ? 0 : 1} ${style} ${halt}`;
+    writeFileSync(HALTES, `[\n${stays.sort((a, b) => (order(a) < order(b) ? -1 : 1)).map((one) => JSON.stringify(one)).join(',\n')}\n]\n`);
+    const reserved = done.filter(({ trial, points }) => trial && (trial !== TRIALS[0].name || points < 0)), none = done.filter(({ trial }) => !trial), sort = (list) => list.sort((a, b) => (a.halt < b.halt ? -1 : 1));
+    console.log(`\n${asked.length} haltes : ${done.length - reserved.length - none.length} placées, ${reserved.length} avec réserve, ${none.length} sans place ; ${asked.filter((halt) => KEPT.includes(halt)).length} déjà validée(s), ${asked.filter((halt) => own.has(halt)).length} avec un village à elle(s).`);
+    for (const one of sort(reserved)) console.log(`  réserve, ${one.halt} : ${one.trial}, ${said(one)}`);
+    for (const { halt, whys } of sort(none)) console.log(`  sans place, ${halt} :\n    ${whys.join('\n    ')}`);
+  }
+}

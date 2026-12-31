@@ -91,7 +91,7 @@ export function kitOf(region: string): Record<Part, ReturnType<typeof modelOf>> 
   kitsRead.set(region, known); return known;
 }
 /** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
-function hamletOf(decor: Decor, ground: Ground) {
+export function hamletOf(decor: Decor, ground: Ground) {
   const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean; name?: keyof typeof NEAR }[] = [];
   for (const names of sharing(pieces, STYLES[decor.style])) {
     const mine = pieces.filter(piece => names.includes(piece.name)), { file, spins } = cards[names[0]], data = around(mine);

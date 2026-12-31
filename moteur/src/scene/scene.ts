@@ -15,7 +15,7 @@ import { AXIS, CHAIR, INN, innOf, type Framing, type Place, type Staged } from '
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
-import { DECORS } from '../build/decor.ts';
+import { DECORS, awayFrom } from '../build/decor.ts';
 import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
 import { treeShapes } from '../build/trees.ts';
@@ -406,7 +406,8 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       rucher.show(moment.guests ?? NOBODY, outside && seesRucher(pose));
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.group.visible = outside;
-      for (const hamlet of hamlets) hamlet.show(pose, outside, top, dt);
+      const ways = near.map(decor => awayFrom(decor, pose)), nearest = ways.indexOf(Math.min(...ways));
+      hamlets.forEach((hamlet, i) => hamlet.show(pose, outside, top, dt, i === nearest));
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes

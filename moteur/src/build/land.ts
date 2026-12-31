@@ -128,7 +128,7 @@ export function landed(tile: Tile, decors: Decor[] = DECORS): Tile {
       crops: [...shapes(tile.crops), ...crops.map(({ code, rows, line }) => ({ code, axis: ((90 - decor.heading - rows) % 180 + 180) % 180, rings: [lay(line)] }))],
       woods: [...tile.woods.flatMap(wood => bare.reduce<P[][][]>((left, sides) => left.flatMap(rings => leftOf(rings, sides)), [wood.rings]).map(rings => (thin === 1 && !conifers && rings === wood.rings ? wood : { ...wood, kind: kindOf(wood.kind), rings: rings as Point[][], trees: Math.round(wood.trees * thin * sizeOf(rings as Point[][]) / sizeOf(wood.rings)) }))), ...woods.flatMap(({ line, height, trees }) => onTile(line).map(ring => ({ kind: kindOf('Bois'), height, trees: Math.round(trees * area(ring) / area(lay(line))), rings: [ring] })))],
       streams: drained ? lines(tile.streams) : tile.streams, basins: [...(drained ? shapes(tile.basins) : tile.basins), ...water.flatMap(({ up, line, dry = [], shore }) => onTile(line).map(ring => ({ kind: 'Plan d\'eau', permanent: true, up: level + up, ...(shore && { shore: lay(shore) }), rings: [ring, ...dry.flatMap(onTile)] })))], hedges: lines(tile.hedges), roads: lines(tile.roads),
-      buildings: tile.buildings.filter(({ rings }) => !rings[0].some(inside)), trees: tile.trees.filter(({ x, y }) => !open.some(sides => sides.every(side => side([x, y]) >= 0))),
+      buildings: tile.buildings.filter(({ rings }) => !sides.reduce<P[]>(clip, rings[0]).length), trees: tile.trees.filter(({ x, y }) => !open.some(sides => sides.every(side => side([x, y]) >= 0))),
     };
   }
   return tile;

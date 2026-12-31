@@ -1,26 +1,23 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from 'three';
-import { spotAt, tileOf as tileUnder, type Decor } from '../../../commun/decor.ts';
+import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import type { Sites } from '../../../commun/kinds.ts';
 import type { Line, Village } from '../../../commun/line.ts';
 import { STANDS, before, stagedAt, type Place } from '../acts/act.ts';
 import { exitOf } from '../acts/exit.ts';
 import { joinOf } from '../acts/join.ts';
-import { DECORS, raiseTops, yawAt } from '../build/decor.ts';
+import { DECORS } from '../build/decor.ts';
 import { buildTop } from '../build/index.ts';
 import { STYLES } from '../build/styles.ts';
-import { joinTops } from '../build/top.ts';
+import { TRIED } from '../build/tried.fake.ts';
 import { VIEWS, openViews } from '../build/views.ts';
 import { ALONG, carry, follow, frame, LIFT, origin, rebase, yawOf } from '../camera.ts';
 import { overPerch } from '../free/around.ts';
 import { landing, rising } from '../free/glide.ts';
 import { perchOf, standsOn } from './perch.ts';
 import { haltOf, perchOn, placeAt } from './station.ts';
-import { MIDDLE, RADIUS } from './tunnel.ts';
-import { HER, PLATFORM, away, between, spread } from './village.fake.ts';
-import { piecesOf } from './village.ts';
+import { builtOf, ray, topAround, under, wrongOnWay } from './way.fake.ts';
 
 const LINES = new URL('../../../referentiel/lignes/', import.meta.url), read = <T>(id: string, file: string): T => JSON.parse(readFileSync(new URL(`${id}/${file}`, LINES), 'utf8'));
 /** The halts of each line that has a village of ours at one. */
@@ -28,27 +25,7 @@ const halts = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/sites.js
   const sites = read<Sites>(id, 'sites.json'), line = read<Line>(id, 'ligne.json');
   return read<Village[]>(id, 'villages.json').map(village => ({ id: village.id, on: id, line, ...haltOf(village, sites) }));
 });
-/** The triangles of a model, as its file has them. */
-function shapeOf(file: string): BufferGeometry {
-  const bytes = readFileSync(new URL(`../../public/modeles/${file}`, import.meta.url)), length = bytes.readUInt32LE(12), { meshes: [{ primitives: [{ attributes, indices }] }], accessors, bufferViews } = JSON.parse(bytes.toString('utf8', 20, 20 + length));
-  const cut = (index: number, width: number) => { const { bufferView, byteOffset = 0, count } = accessors[index], from = bytes.byteOffset + 28 + length + (bufferViews[bufferView].byteOffset ?? 0) + byteOffset; return bytes.buffer.slice(from, from + count * width) as ArrayBuffer; };
-  const { bufferView, count } = accessors[attributes.POSITION], { byteStride: stride = 12 } = bufferViews[bufferView], read = new DataView(cut(attributes.POSITION, stride)); // a file may weave its normals between its positions
-  return new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.from({ length: count * 3 }, (_, i) => read.getFloat32(Math.floor(i / 3) * stride + i % 3 * 4, true)), 3)).setIndex(new BufferAttribute(accessors[indices].componentType === 5125 ? new Uint32Array(cut(indices, 4)) : new Uint16Array(cut(indices, 2)), 1));
-}
-/** The buildings of a village where the game stands them, around the floating origin. */
-function builtOf(decor: Decor): Mesh[] {
-  rebase(decor.x, decor.y);
-  return decor.pieces.map(({ name, at, turn, scale = 1, up = 0 }) => {
-    const mesh = new Mesh(shapeOf(STYLES[decor.style].pieces[name].file), new MeshBasicMaterial({ side: DoubleSide })), [x, y] = spotAt(decor, at);
-    mesh.position.set(x - origin.x, decor.land!.z + up, origin.y - y); mesh.rotation.y = yawAt(decor, turn); mesh.scale.set(...(typeof scale === 'number' ? [scale, scale, scale] as const : scale));
-    mesh.updateMatrixWorld(true);
-    return mesh;
-  });
-}
-const DOWN = new Vector3(0, -1, 0), ray = new Raycaster();
-/** Altitudes of what a vertical line meets, from `high` metres above a point down to `low` under it, counted from that point. */
-const under = (built: Mesh[], { x, y, z }: Vector3, high: number, low: number): number[] => { ray.set(new Vector3(x, y + high, z), DOWN); ray.far = high + low; return ray.intersectObjects(built, false).map(({ point }) => point.y - y); };
-const perches = DECORS.map(decor => ({ decor, name: decor.style, perch: perchOf(decor)! }));
+const perches = TRIED.map(decor => ({ decor, name: decor.style, perch: perchOf(decor)! }));
 
 test('every village of ours has a ledge on its tower: note it in styles.ts, see the skill creer-village', () => {
   assert.deepEqual(perches.filter(({ perch }) => !perch).map(({ name }) => name), []);
@@ -97,7 +74,7 @@ for (const { decor, name, perch: { pose, view } } of perches) test(`${name}: on 
 });
 
 test('in the axes of a station a perch is the same place, the same nose and the same view', () => {
-  for (const { id, s, line } of halts) for (const { decor, perch } of perches) if (decor.halt === id) {
+  for (const { id, s, line, perch } of halts) if (perch) {
     const { place, yaw, view } = perchOn(line, s, perch), there = placeAt(line, s, place), same = (a: number, b: number) => assert.ok(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6, `${id}: ${a}, ${b}`);
     assert.ok(Math.hypot(there.x - perch.pose.x, there.y - perch.pose.y, there.z - perch.pose.z) < 0.001, id);
     same(yawOf(there) + yaw, yawOf(perch.pose)); same(yawOf(there) + view.turn, yawOf(perch.pose) + perch.view.turn);
@@ -142,41 +119,11 @@ for (const { decor, name, perch: { pose, view, rise } } of perches) test(`${name
   assert.deepEqual(wrong, []);
 });
 
-const views = new Map(halts.filter(({ perch }) => perch).map(({ on }) => [on, openViews(on)]));
-test('every village of ours with a halt has its way from the platform checked here', () => {
+const walked = halts.filter(({ id, perch }) => perch && TRIED.some(({ halt }) => halt === id)), views = new Map(walked.map(({ on }) => [on, openViews(on)]));
+test('every village of ours with a halt is at one of a line, and has its ledge', () => {
   assert.deepEqual(DECORS.flatMap(({ halt }) => halt ?? []).sort(), halts.flatMap(({ id, perch }) => (perch ? id : [])).sort());
 });
-for (const { id, ...halt } of halts) if (halt.perch) test(`${id}: from the platform to the ledge and back, neither she nor the view meets a roof, a wall or a tree, and nothing hides her`, () => {
-  const { s, site, kind, perch } = halt, { line, tileOf, available, hamlets } = views.get(halt.on)!, decor = DECORS.find(({ halt }) => halt === id)!, built = builtOf(decor), ledge = perchOn(line, s, perch!);
-  // The land, its roofs and its crowns, with the crowns that dress the village; its own buildings are read from their models.
-  const [kx, ky] = tileUnder(decor).split('_').map(Number), keys = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => `${kx + i}_${ky + j}`)).filter(key => available.has(key)), top = joinTops((kx - 1) * 1000, (ky - 1) * 1000, 3000, 3000, keys.map(key => buildTop(tileOf(key))));
-  const { ground, all } = hamlets.find(hamlet => hamlet.decor === decor)!; raiseTops(top, ground, all.filter(one => !('name' in one)));
-  const clear = ({ x, y, z }: Vector3) => y - top.height(x + origin.x, origin.y - z);
-  /** What stands at the station, in its axes. */
-  const pieces = piecesOf(halt), planks = [...PLATFORM, ...pieces.still, ...pieces.loose], axis = placeAt(line, s, [0, 0, 0]), yaw = yawOf(axis);
-  const inAxes = ({ x, y, z }: Vector3) => { const dx = x + origin.x - axis.x, dy = origin.y - z - axis.y; return [dx * Math.cos(yaw) + dy * Math.sin(yaw), y - axis.z, dx * Math.sin(yaw) - dy * Math.cos(yaw)]; };
-  const crosses = (from: Vector3, to: Vector3) => { const way = to.clone().sub(from), far = way.length(); if (far < 1e-6) return false; ray.set(from, way.divideScalar(far)); ray.far = far; return ray.intersectObjects(built, false).length > 0; };
-  const wrong: string[] = [];
-  for (const [what, cues] of [...(['long', 'wink', 'short', 'quick', 'first'] as const).map(version => [`out, ${version}`, exitOf(version, site, kind, ledge)] as const), ...(['long', 'wink', 'short', 'quick'] as const).map(version => [`back, ${version}`, joinOf(version, site, kind, ledge)] as const)]) {
-    const camera = new PerspectiveCamera(60, 1, 0.1, 90_000), eye = new Vector3(), me = new Vector3();
-    for (let i = 0; i / 60 <= cues.at(-1)!.at; i++) {
-      const { place, view, lift } = stagedAt(cues, i / 60), pose = placeAt(line, s, place), was = me.clone(), before = eye.clone();
-      follow(camera, pose, i && 1 / 60, ALONG, undefined, view, view.back); eye.copy(camera.position); me.set(pose.x - origin.x, pose.z, origin.y - pose.y);
-      if (!lift && place[0] > -5.01) continue; // still in the tube, at its door or on the platform: the act of everywhere
-      const tell = (why: string) => wrong.push(`${what}, ${(i / 60).toFixed(2)} s: ${why}, ${place.map(v => v.toFixed(1))}`);
-      const [right, up, behind] = inAxes(me), plank = planks.find(box => { const [low, high] = between(box, right - HER / 2, right + HER / 2); return Math.abs(box[0] - right) < spread(box)[0] + HER / 2 && Math.abs(box[2] - behind) < (box[5] + HER) / 2 && high > up - STANDS + 0.02 && low < up + 0.7; });
-      if (plank) tell(`she meets the station, ${plank}`);
-      if (Math.hypot(right - MIDDLE[0], up - MIDDLE[1]) < RADIUS + HER / 2) tell('she meets the tube');
-      const seen = inAxes(eye), post = planks.find(box => away(seen, box) < 0.4);
-      if (post) tell(`the view meets the station, ${post}`);
-      const flat = me.clone().sub(was).setY(0).normalize();
-      for (const side of [-0.4, 0, 0.4]) if (i && under(built, me.clone().add(new Vector3(-flat.z * side, 0, flat.x * side)), 0.9, 0.7).length) { tell('she meets a roof'); break; }
-      for (const up of [0.8, 0, -0.6]) if (i && crosses(was.clone().setY(was.y + up), me.clone().setY(me.y + up))) tell('she meets a wall');
-      if (i && crosses(before, eye)) tell('the view meets a wall');
-      if (!(clear(me) > STANDS)) tell(`she meets a tree or the land, ${clear(me).toFixed(1)} m`);
-      if (!(clear(eye) > 0.3)) tell(`the view meets a tree or the land, ${clear(eye).toFixed(1)} m`);
-      for (const up of [0.6, 0, -0.5]) if (crosses(eye, me.clone().setY(me.y + up).lerp(eye, 0.25 / eye.distanceTo(me)))) { tell('she is hidden'); break; }
-    }
-  }
-  assert.deepEqual(wrong, []);
+for (const { id, ...halt } of walked) test(`${id}: from the platform to the ledge and back, neither she nor the view meets a roof, a wall or a tree, and nothing hides her`, () => {
+  const { tileOf, available, hamlets } = views.get(halt.on)!, decor = DECORS.find(({ halt }) => halt === id)!;
+  assert.deepEqual([...wrongOnWay({ ...halt, perch: halt.perch! }, decor, topAround(hamlets.find(hamlet => hamlet.decor === decor)!, key => buildTop(tileOf(key)), available))], []);
 });

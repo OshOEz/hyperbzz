@@ -89,10 +89,10 @@ function raised({ terrain: ground, roofAt }, s, { inn, ride, homes, emblem, ...r
 }
 const SKYLINE = 0.15; // radians over her that the usual view shows, on a phone held upright, with a little sky
 const FACING = 6; // degrees: nearer than that, the village is before her already, and a turn would only take away what is beside it, as the Rhône at Lyon (choix de l'agent)
-/** Degrees, the view at rest that has the village of decor.json before her, in the middle of its buildings and low enough for the highest of them, turned further when its tower would be out of the view of a phone held upright; undefined at a halt without one. Within what the site lets the view turn. */
+/** Degrees, the view at rest that has the village of decor.json before her, in the middle of its buildings and low enough for the highest of them, turned further when its tower would be out of the view of a phone held upright; undefined at a halt without one, and where it was set down whole, for she stands on its tower there and never sits. Within what the site lets the view turn. */
 export function facesOf({ line, tiles, realOf }, id, s, site) {
   const decor = DECORS.find(({ halt }) => halt === id), key = decor && tileUnder(decor);
-  if (!decor || !tiles.has(key)) return undefined;
+  if (!decor || decor.size || !tiles.has(key)) return undefined;
   const ground = groundOf(realOf(key)), { x: west, y: north } = ground.grid, chair = placeAt(line, s, innOf(site)), [left, right] = site.turn ?? [-180, 180], degrees = (radians) => Math.round(radians * 180 / Math.PI) || 0;
   const pieces = placed(decor, ground, (name) => modelOf(STYLES[decor.style].pieces[name].file)), middle = (axis) => pieces.reduce((sum, piece) => sum + piece[axis], 0) / pieces.length;
   const { turn } = aimAt(chair, { x: west + middle('x'), y: north - middle('z'), z: chair.z }), high = Math.max(...pieces.map(({ x, z, top }) => Math.atan2(top - chair.z, Math.hypot(west + x - chair.x, north - z - chair.y))));
