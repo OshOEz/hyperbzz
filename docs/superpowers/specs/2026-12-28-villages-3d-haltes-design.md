@@ -74,6 +74,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
   water?: { up: number; line: Spot[]; dry?: Spot[][]; shore?: Spot[] }[];               // une eau plate, sa hauteur, ses îles et sa rive
   conifers?: true;                                                                      // tous les arbres du carreau sont des sapins
   woods?: { line: Spot[]; height: number; trees: number }[];                            // les bois du fond
+  moor?: Spot[];                                                                        // un contour où le relief nu est une lande, sur tous les carreaux qu'il couvre
   cleared?: Spot[][] }                                                                  // des contours sans creux où seuls les vrais bois partent
 ```
 
@@ -85,6 +86,7 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | **Eau** | Le lit est un étage plus bas ; `water` pose au-dessus une eau plate, à sa propre hauteur `up`, un mètre au moins au-dessus du lit. **Changé** : posée 0,2 m au-dessus du sol, elle aurait grimpé les berges. Une île sort de l'eau d'elle-même ; `dry` la découpe en plus. L'eau vraie reste ; pour la rejoindre, donner sa hauteur. **`drained: true`** retire de `line` les ruisseaux et les plans d'eau réels, coupés au bord : pour un ruisseau que la photo ne montre pas |
 | **Voisins** | Dans `line`, les bâtiments, arbres, haies, bois et champs sont retirés, les routes coupées au bord, comme aujourd'hui |
 | **Vue ouverte** | **`cleared`** : loin de `line` aussi, les vrais bois partent de ces contours, et eux seuls : le vrai fleuve se voit alors depuis le coteau (Les Trois Restanques, choix de l'agent) |
+| **Lande** | **`moor`** : dans ce contour, le relief nu prend les couleurs de la palette du style (`verge`, `leaf`, `grass`, `rock`) au lieu de celles du pays, sur le carreau du village et sur ses voisins ; le sol fin aussi, d'où aucune couture (La Couronne de Basalte, choix de l'agent) |
 | **Sapins** | **`conifers: true`** : les bois du village, les vrais bois de son carreau et ses arbres isolés prennent la forme `fir`, au même endroit et en même nombre (Le Départ des Cimes, choix de l'agent) |
 | **Rive** | **`shore`** : le long de cette ligne, l'eau est claire puis devient profonde en 7 m ; elle est alors découpée en carrés de 3,5 m, qui portent la profondeur (choix de l'agent) |
 | **Sol fin** | Le relief IGN a un point tous les 5 ou 10 m. À moins de 46 m du 0 du plan, un maillage à part (`soil`) a un point tous les 0,5 m, réuni en carrés de 1, 2 ou 4 m là où c'est plat à 8 cm près (quadtree). Chaque carré est coupé aux coins de ses voisins plus petits : aucune fente. Le carreau descend dessous par blocs de 20 m, 0,5 m sous le point le plus bas : il ne perce ni de près, ni au loin. Autour, le sol fin reprend les carrés du carreau. **À plus de 66 m du bord du carreau** : plus près, le sol fin s'arrête de ce côté |
@@ -137,6 +139,10 @@ land?: { z: number; line: Spot[]; crops: […];                                 
 | `dyke` | comme `wall`, en blocs de 0,95 m : un long muret que l'on ne voit que de loin | 10 par bloc |
 | `copse` | `spots` : des fourrés de toute hauteur, sans ombre portée | 42 |
 | `roses` | `spots` : un buisson bas et ses fleurs roses | 90 environ |
+| `bed`, `meadow`, style avec `bloom` | les mêmes contours en lande : bruyère entre les deux tons de `bloom`, herbe verte et dorée, touffes plus fines et plus serrées | 6 par touffe |
+| `masonry`, style avec `blocks` | le même mur, en assises de `blocks` mètres de haut au lieu de 0,3 | 2 par pierre |
+| `scree` | `line` : un contour dont les points disent la hauteur ; `size` : la largeur des plus gros. Un éboulis vu de loin, sur un carreau voisin au besoin | 49 par bloc |
+| `moonpath` | `line` : du fond au bord de l'eau ; `size` : la largeur ; `rows` : le nombre de tirets ; `up` : la hauteur de l'eau | 2 par tiret |
 
 La palette d'une fiche de style accepte `grass` : la teinte du sol fin sous le village, fondue vers la vraie herbe entre 30 et 44 m (**vertex colour blending**).
 

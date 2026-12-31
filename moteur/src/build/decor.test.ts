@@ -123,7 +123,7 @@ for (const decor of DECORS) {
     near([...crown.foot[0], crown.top], [a, b, ground.height(a, b) + 6], 'a tree');
     const { position: p } = grown(2, { kind: 'spill', at: [2, 6], size: 2 }).meshes.glow!, far: number[] = [];
     for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
-    near([Math.max(...far)], [4], 'how far it goes', ground.grid.finer ? 0.15 : undefined); // on small squares, one that is nearly covered is drawn whole: see `fill`
+    near([Math.max(...far)], [4], 'how far it goes', ground.grid.finer ? 0.3 : undefined); // on small squares, one that is covered but for a corner of 0.1 m² is drawn whole: see `fill`
   });
   function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(real)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
 }
@@ -162,6 +162,7 @@ for (const { title, style, sheet, place: [right, front, up, turn, down, fov], of
   { title: 'L’Écluse du Beffroi', style: 'beffroi', sheet: '10-beffroi', place: [0.3, 45.4, 11.4, 0.4, 12.2], most: [8, 24] },
   { title: 'Les Terrasses du Parfum', style: 'calanque', sheet: '19-calanque', place: [2.1, 47, 17.4, 2.6, 17.9, 41.8], of: { auberge: 0, tour: 1, distillerie: 2, atelier: 3, 'maison-carree': 4, 'maison-longue': 5 }, most: [22, 60] },
   { title: 'Le Départ des Cimes', style: 'alpes', sheet: '17-alpes', place: [-0.1, 45.8, 0.8, -0.1, -0.2, 41.8], of: { auberge: 0, tour: 1, hangar: 2, 'chalet-devant': 3, 'chalet-est': 4, 'chalet-haut': 5, 'chalet-droit': 6, 'chalet-gauche': 7 }, most: [22, 75] }, // the end of the ramp of its shed is the worst: longer on the picture
+  { title: 'La Couronne de Basalte', style: 'volcan', sheet: '16-volcan', place: [5.4, 47.8, 19.8, 6.4, 16.1, 41.8], of: { auberge: 0, tour: 1, maison: 2, enclos: 3, 'maison-basse-1': 4, 'maison-basse-2': 5, 'maison-basse-3': 6, 'maison-basse-4': 7 }, most: [20, 60] },
   { title: 'La Boucle des Tuiles', style: 'doubs', sheet: '09-doubs', place: [3.6, 57.8, 15.8, 3.6, 16.9, 41.8], of: { auberge: 0, tour: 1, pont: 2, 'maison-devant': 4, 'hameau-milieu': 5, 'hameau-droite': 6, 'hameau-bas': 7 }, most: [20, 48] }, // its right house is behind a tree, and its bridge stands higher than measured, over a higher brook
   { title: 'Les Caves du Grès Rose', style: 'vosges', sheet: '14-vosges', place: [0.4, 53.7, 13.8, 0.4, 8, 41.8], of: { auberge: 0, manoir: 1, 'maison-haute': 2, 'maison-droite': 3, 'maison-gauche': 4, 'maison-fond': 5, tour: 6, 'cave-1': 7, 'cave-2': 8, 'cave-3': 9, 'cave-4': 10, 'cave-5': 11 }, most: [9, 24] }, // its left house stands aside of the one of the picture, on purpose
 ] as { title: string; style: string; sheet: string; place: number[]; of?: Record<string, number>; most: [number, number] }[]) test(`${title} lies over its picture: seen from where that was taken, each corner measured on it is where the picture has it`, () => {
