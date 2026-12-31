@@ -26,11 +26,13 @@ const CHAIR: Box[] = [[0, SEAT - 0.04, -0.05, 0.8, 0.08, 0.72, WOOD[1]], ...[-0.
 const STAYS = [AHEAD + 0.15, BACK - 0.15].map((z): Box => [2.775, 1.6, z, 3.7, 0.06, 0.06, DARK, 0.163]);
 
 /** The chalet: what a modelled halt goes without. shortcut: in the air, the wires of kinds/air.ts hang from its eaves; a village of ours there wants a kind that stands. */
-const CHALET: Box[] = [
-  // Its wall, on the side away from the view, with its door and its window.
+/** Its wall, on the side away from the view, with its door and its window: what the inn of a region takes the place of, see scene/kits.ts. */
+const SIDE: Box[] = [
   ...Array.from({ length: 8 }, (_, i): Box => [LEFT, FLOOR + 0.19 + i * 0.38, (AHEAD + BACK) / 2, 0.1, 0.38, BACK - AHEAD, WALL[i % 2]]),
   [LEFT + 0.07, FLOOR + 0.98, -0.5, 0.05, 1.96, 0.86, DARK],
   [LEFT + 0.07, FLOOR + 1.45, -2.1, 0.05, 1.12, 1.22, DARK],
+];
+const CHALET: Box[] = [
   // The eaves over her, on a post ahead and a brace on the wall: a post on this side would hide her.
   ...Array.from({ length: 7 }, (_, i): Box => [LEFT + 0.2 + i * 0.44, 1.83 - i * 0.075, (AHEAD + BACK) / 2, 0.47, 0.05, BACK - AHEAD + 0.3, ROOF[i % 2], -0.17]),
   [0.95, (FLOOR + 1.3) / 2, AHEAD + 0.15, 0.1, 1.3 - FLOOR, 0.1, DARK],
@@ -43,6 +45,7 @@ function* boards(): Generator<Box> {
   for (let i = 0; i < planks; i++) yield [(LEFT + RIGHT) / 2, FLOOR - 0.03, AHEAD + (i + 0.5) * step, RIGHT - LEFT, 0.06, step - 0.025, WOOD[(i * 7) % 3]];
   for (const x of [LEFT + 0.1, RIGHT - 0.1]) yield [x, FLOOR - 0.13, (AHEAD + BACK) / 2, 0.12, 0.14, BACK - AHEAD, DARK];
   yield* STAYS;
+  yield* SIDE;
   yield* CHALET;
   // A rail on the side of the view, ahead of her only.
   for (const z of [AHEAD + 0.1, -2.35, -1.45]) yield [RIGHT - 0.06, FLOOR + 0.42, z, 0.07, 0.84, 0.07, DARK];
@@ -79,7 +82,7 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
   const group = new Group(), wood = new MeshLambertNodeMaterial({ flatShading: true }), china = new MeshLambertNodeMaterial({ flatShading: true, vertexColors: true, side: DoubleSide });
   const planks = [...boards()], boxes = joinery(planks, wood), chair = planks.indexOf(CHAIR[0]), foot = new Vector3(0, FLOOR, HIND), tip = new Matrix4();
   const settled = CHAIR.map((_, i) => { const box = new Matrix4(); boxes.getMatrixAt(chair + i, box); return box; });
-  const seen = new Map([[STAYS, true], [CHALET, true]]);
+  const seen = new Map([[STAYS, true], [SIDE, true], [CHALET, true]]);
   let tipped = 0;
 
   // The panes: the sky by day, a lamp behind them at night.
@@ -112,8 +115,8 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
 
   return {
     group, cup, steam,
-    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `holds`: her cup is for her hand; it goes there, or back to the table, in PASS seconds. `tilt`: radians that her chair tips backwards. `dt`: 0 for a cut. `hung`: false on the ground, where no stay holds it. `chalet`: false at a modelled halt; the stays go with its eaves. `flies`: she is in free flight, so no shadow and no cup on the table, two draw calls less where the budget is short. */
-    show(at: Pose | null, holds: boolean, tilt = 0, dt = 0, hung = true, chalet = true, flies = false): void {
+    /** After the bee: the steam follows her cup. `at`: where she sits, null when there is no inn to see. `holds`: her cup is for her hand; it goes there, or back to the table, in PASS seconds. `tilt`: radians that her chair tips backwards. `dt`: 0 for a cut. `hung`: false on the ground, where no stay holds it. `chalet`: false at a modelled halt; the stays go with its eaves. `wall`: false where a building of the region stands behind her. `flies`: she is in free flight, so no shadow and no cup on the table, two draw calls less where the budget is short. */
+    show(at: Pose | null, holds: boolean, tilt = 0, dt = 0, hung = true, chalet = true, flies = false, wall = chalet): void {
       held = !at || !dt || calm ? Number(holds) : Math.min(1, Math.max(0, held + (holds ? dt : -dt) / PASS));
       const steaming = held === 1;
       group.visible = !!at;
@@ -121,8 +124,8 @@ export function createTerrace(calm = matchMedia('(prefers-reduced-motion: reduce
       stood.visible = !steaming && !flies;
       boxes.castShadow = !flies;
       if (!at) return;
-      window.visible = chalet;
-      for (const [part, shown] of [[STAYS, hung && chalet], [CHALET, chalet]] as const) if (shown !== seen.get(part)) {
+      window.visible = wall;
+      for (const [part, shown] of [[STAYS, hung && chalet], [SIDE, wall], [CHALET, chalet]] as const) if (shown !== seen.get(part)) {
         seen.set(part, shown);
         const first = planks.indexOf(part[0]);
         part.forEach((box, i) => { if (shown) setBox(boxes, first + i, box); else boxes.setMatrixAt(first + i, new Matrix4().makeScale(0, 0, 0)); });

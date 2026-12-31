@@ -45,7 +45,8 @@ test('lean on an upright screen, the tiles that begin under 60 m from the place 
 
 test('free around a town, the farthest tiles go once the ground of the others weighs too much, and the whole one and the nearest stay', () => {
   const wanted = wantedTiles(936_500, 6_309_500, all, leanLimits(false, false)), weight = LEAN.most / 5;
-  assert.deepEqual(lighten(wanted, () => weight), wanted.slice(0, 6)); // the whole one, which is not weighed, and five
+  assert.deepEqual(lighten(wanted, (_, level) => level && weight), wanted.slice(0, 6)); // the whole one and five
+  assert.deepEqual(lighten(wanted, (_, level) => (level ? weight : LEAN.all - 2 * weight)), wanted.slice(0, 3)); // a whole one that weighs much leaves less to the others
   assert.deepEqual(lighten(wanted, () => 0), wanted); // not known yet: they are asked for
   assert.deepEqual(lighten(wanted, key => (key === wanted[3].key ? LEAN.most + 1 : 0)), wanted.slice(0, 3)); // nothing farther stands beyond the hole
 });
