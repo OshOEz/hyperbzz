@@ -1,11 +1,11 @@
 # La Couronne de Basalte (16-volcan) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) le 2026-12-30 ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) le 2026-12-30 ; **posé dans le jeu le 2026-12-30**, de jour et de nuit, en douze tours. Reste l'essai sur téléphone, et le replat du vol libre. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
 
 - **Ligne et lieu** : `limoges-clermont`, bord nord du cratère du **puy de Louchadière, (695 925 ; 6 528 275)**, commune de Saint-Ours, façade 343°, regard 163°. Halte `la-coquille`, reculée au km 198,8. Ni ligne, ni raccord, ni `version` ne changent
 - **Bâtiments** : `village-volcan-{auberge,tour,maison,maison-basse,enclos}.glb`, vus sur leurs quatre côtés. **162 crédits dépensés**
-- **Reste à faire** : la pose (étape 5) d'après « Le relief » et « Les places », en partant de `feat/villages-3d`, qui a les genres `masonry`, `flagstones` et `crag`. Aucun genre à écrire ; deux petits ajouts de code : la couleur de la bruyère, et le sol du cratère sur les carreaux voisins. Aucune 3D ne manque
-- **Dernière comparaison** : aucune
+- **Reste à faire** : le montrer à OshOEz à côté de la photo ; le replat, à poser quand le champ `ledge` de la branche du vol libre arrive (« Le replat »)
+- **Dernière comparaison** : tour 12, le 2026-12-31. `node outils/capture.mjs --page village --ligne limoges-clermont --style volcan --place=5.4,47.8,19.8,6.4,16.1,41.8 --ciel soleil@15 --ciel nuit`
 
 ## Les pièces
 
@@ -68,7 +68,7 @@ Balayé sur les carreaux, le long de `limoges-clermont` et de `clermont-saint-et
 - **Écarts obtenus** : 16,9 km depuis Montfermy, 19,5 km jusqu'à Clermont (15 à 25 permis). Aucune autre halte ne bouge.
 - **Le quai** est à [121 ; −35] du centre, à 126 m et 45 m plus haut : le village entier et la tour se voient d'en haut (`vue-quai.png`), avec la pente de roche du cratère devant ; le lac n'entre pas dans cette image. Ce n'est pas la vue de la photo : la voie passe derrière le village, l'appareil est devant.
 - **Vérifié sur la copie d'essai** : `node outils/villages.mjs limoges-clermont --controle` passe, village posé. `mast` tient aussi, mais rompt l'équilibre des sortes de la ligne.
-- **À faire à la pose** : ce `s` dans `villages.json` ; `node outils/villages.mjs limoges-clermont` pour refaire `sites.json` ; la ligne 201,3 et les écarts de `feuille-de-route.md`.
+- **Fait à la pose** : ce `s` dans `villages.json` ; `node outils/villages.mjs limoges-clermont` pour refaire `sites.json` ; la ligne 201,3 et les écarts de `feuille-de-route.md`.
 - **Nom** : « Lave-de-Miel » et « Saint-Ours » restent justes. L'identifiant `la-coquille` ne l'est plus, mais il ne se voit pas : le garder.
 
 ## L'organisation
@@ -136,20 +136,22 @@ Hauteurs au-dessus de `z` = 1 140 m. **L'ordre compte, le dernier niveau gagne**
 
 - **Terrassement** : le bord sud du cratère monte de 25 à 45 m, le sommet de l'est descend de 60 m. C'est le prix du cratère fermé de la photo ; le vrai lointain n'est pas touché.
 - **Le bois retiré** : `cleared`, 39 hectares d'un seul contour, sur quatre carreaux.
-- **Bord de carreau** : le village est sur 695_6528, qui finit à y = 6 528 000 et x = 696 000. Rien ne se pose au-delà, soit au-delà de 60 à 70 m derrière. **Le mur du fond du cratère est donc du sol nu** : ni rocher ni arbre de l'habillage n'y va.
-- **Le lac passe d'un carreau à l'autre** : l'eau est coupée au bord, elle se rejoint.
+- **Bord de carreau** : le village est sur 695_6528, qui finit à y = 6 528 000 et x = 696 000. Au-delà, l'habillage doit dire lui-même ses hauteurs : la barre de basalte, les éboulis et les lampes d'en face sont posés ainsi.
+- **La lande** (`moor`, ajouté à la pose) : un contour où le sol du cratère est peint sommet par sommet, herbe, bruyère et roche noire dans la pente, sur les quatre carreaux. Sans lui, la paroi d'en face est beige, avec une couture au bord du carreau.
+- **Le lac tient sur un seul carreau** : sa rive du fond est ramenée de 35 m vers nous, au plus. À cheval sur deux carreaux, il coûtait un appel de dessin de plus à toutes les vues lointaines, et la vue tournée du km 200,35 en demandait 151.
 
 ```json
 "land": {
   "z": 1140, "crops": [],
-  "line": [[-60, -60], [-20, -100], [60, -60], [60, 30], [20, 60], [-60, 50]],
+  "line": [[-150, -30], [-60, 55], [20, 78], [70, 60], [250, -40], [330, -160], [330, -330], [230, -430], [60, -455], [-60, -440], [-180, -330], [-200, -120]],
+  "moor": [[-330, 60], [0, 130], [260, 70], [400, -100], [400, -400], [250, -520], [0, -540], [-250, -480], [-400, -300], [-400, -60]],
   "cleared": [[[-380, 60], [-380, -300], [-250, -460], [120, -500], [330, -420], [360, -100], [260, 60], [0, 120]]],
-  "water": [{"up": -90, "line": [[100, -249], [124, -259], [160, -263], [201, -257], [230, -236], [238, -208], [228, -178], [205, -162], [180, -155], [156, -150], [138, -145], [120, -138], [106, -146], [97, -165], [92, -200]]}],
+  "water": [{"up": -90, "line": [[100, -249], [112, -250], [160, -236], [201, -223], [232, -213], [238, -208], [228, -178], [205, -162], [180, -155], [156, -150], [138, -145], [120, -138], [106, -146], [97, -165], [92, -200]]}],
   "levels": [
     {"up": -16, "fade": 90, "line": [[-330, -20], [-330, -200], [-260, -330], [-150, -360], [-110, -300], [-120, -170], [-120, -60]]},
     {"up": 1, "fade": 30, "line": [[-130, 40], [-130, -60], [-75, -62], [-42, -34], [-38, 6], [-60, 40]]},
     {"up": -60, "fade": 50, "line": [[69, 10], [69, -60], [90, -120], [200, -120], [260, -60], [230, 0], [140, 30]]},
-    {"up": -92, "fade": 75, "line": [[104, -150], [92, -200], [104, -246], [130, -256], [165, -258], [205, -252], [232, -232], [238, -205], [228, -175], [200, -158], [160, -146], [125, -138]]},
+    {"up": -92, "fade": 75, "line": [[104, -150], [92, -200], [98, -226], [108, -229], [155, -215], [196, -202], [224, -194], [232, -188], [228, -175], [200, -158], [160, -146], [125, -138]]},
     {"way": [[-14, -60, 10.7], [-50, -60, 8], [-66, -70, 4.5], [-90, -85, 1], [-125, -100, -4], [-165, -140, -8], [-185, -210, -11], [-175, -280, -13], [-145, -345, -15], [-95, -395, -17], [-30, -415, -19], [40, -425, -20], [100, -425, -21], [160, -418, -24], [215, -400, -30], [265, -360, -35], [300, -300, -37], [315, -230, -42], [300, -150, -48], [270, -80, -55]], "size": 14, "fade": 50},
     {"way": [[-24, -42, 11.5], [-14, -60, 10.7], [-3, -92, 7], [2, -125, 0]], "size": 10, "fade": 30},
     {"up": -2.6, "fade": 36, "line": [[-46, 20], [-30, 8.6], [-20, 9], [-10, 11], [2, 15], [12, 14], [21, 8], [25, 4], [25, 16], [20, 20], [-20, 24], [-40, 28]]},
@@ -191,31 +193,31 @@ Relevées sur la photo de jour par `plan.mjs`.
 
 | N° | Élément | Où, sur la photo | Jour ou nuit | Dans le jeu | Effet | Sort | Comment | À reprendre | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Auberge à trois arches | gauche | jour | absent | fort | réutiliser | modèle `auberge` | non | à faire |
-| 2 | Tour en ruine et sa dalle, seule sur la crête | haut gauche | jour | absent | fort | réutiliser | modèle `tour`, échelle 1,22 ; 1,02 ; 1,22 | non | à faire |
-| 3 | Maison à étage et volets orange | centre bas | jour | absent | fort | réutiliser | modèle `maison` | non | à faire |
-| 4 | Enclos rond à marches | droite | jour | absent | fort | réutiliser | modèle `enclos` | non | à faire |
-| 5 | Quatre maisons basses | centre | jour | absent | fort | réutiliser | modèle `maison-basse`, quatre fois ; toit gris pour les n° 2 et 3 : une seconde pièce du style sur le même fichier, avec un autre `tint` | non | à faire |
-| 6 | Mur rond du village, dessus de dalles | tout autour | jour | absent | fort | réutiliser | genre `masonry`, 1,5 à 1,6 m, quatre tracés : le mur a deux bouts qui se chevauchent | non | à faire |
-| 7 | Grand escalier droit vers la tour, 45 marches environ | gauche du centre | jour | absent | fort | réutiliser | genre `stairs`, 2 m de large, deux volées avec un palier | non | à faire |
-| 8 | Petit escalier vers la maison du haut | centre | jour | absent | faible | réutiliser | genre `stairs`, 1 m | non | à faire |
-| 9 | Terrasse dallée de l'auberge, deux marches au bord | devant les arches | jour | absent | fort | réutiliser | genre `flagstones`, contour du relevé, et `stairs` pour les deux marches | non | à faire |
-| 10 | Mur de soutènement moussu entre les deux rangs de maisons | centre | jour | absent | moyen | réutiliser | genre `masonry`, 1,6 m ; mousse à demander à la comparaison | non | à faire |
-| 11 | Chemins de terre rousse | entre les maisons, autour de l'enclos | jour | absent | moyen | réutiliser | genre `path`, 1,7 à 2,5 m | non | à faire |
-| 12 | Cratère : pente d'herbe rase, orgues et éboulis noirs | droite | jour | partiel : le vrai relief | fort | code | relief ; `crag` et `rock` noirs sur la pente proche ; paroi du fond en sol nu, `sheer` 1,5 la montre en roche | oui | à faire |
-| 13 | Lac rond, bleu nuit | droite | jour | absent | fort | réutiliser | `water` du relief à −90 m ; bleu nuit par `light.water` | non | à faire |
-| 14 | Forêt des bords retirée | tout le cratère | jour | l'inverse : bois dans le jeu | fort | code | `cleared` du relief | non | à faire |
-| 15 | Pierres dressées et bornes de basalte, une douzaine | crête, mur, chemins | jour | absent | moyen | réutiliser | genre `menhir`, 1 à 2,1 m, 11 ; les quatre du bord du fond sont hors du carreau | non | à faire |
-| 16 | Bruyère rose en grandes nappes | bas gauche et crête | jour | absent | fort | code | genre `bed` pour les touffes proches, `heath` pour les nappes ; `bed` est mauve : lui ajouter une couleur de style, voir « Les places » | oui | à faire |
-| 17 | Genêts et genévriers | bas | jour | absent | moyen | réutiliser | genre `scrub`, 0,5 à 3,2 m, 27 | non | à faire |
-| 18 | Blocs de basalte dans l'herbe | bas, et pied de la tour | jour | absent | moyen | réutiliser | genre `rock`, 0,7 à 2,2 m, noir | non | à faire |
-| 19 | Volcans à l'horizon, dont un grand cône à sommet plat | fond | jour | partiel : le vrai relief | fort | réutiliser | le lointain du moteur ; le puy de Dôme y est | non | à faire |
-| 20 | Trois arches éclairées de l'intérieur, lumière sur la terrasse | auberge | nuit | absent | fort | réutiliser | `lit` au fond (z 0,8), `spill` par arche | non | à faire |
-| 21 | Fenêtres et portes allumées | toutes les maisons | nuit | absent | fort | réutiliser | `pane` | non | à faire |
-| 22 | Une lanterne sur chaque cheminée | toits | nuit | absent | moyen | réutiliser | genre `bulbs`, posé en haut de la cheminée | non | à faire |
-| 23 | Feu au sommet de la tour, deux fentes allumées | tour | nuit | absent | fort | réutiliser | `lamps` du modèle à y 11,5, `pane` dans les fentes et la porte | non | à faire |
-| 24 | Lanternes sur le mur rond, les marches et les bornes, une vingtaine | partout | nuit | absent | fort | réutiliser | genre `bulbs` sur le dessus du mur, `lamp` aux bornes et sur la crête ; celles du bord du fond sont hors du carreau | non | à faire |
-| 25 | Pleine lune et son reflet sur le lac | haut et droite | nuit | partiel : la lune du moteur | moyen | réutiliser | le reflet de nuit du moteur | non | à faire |
+| 1 | Auberge à trois arches | gauche | jour | fait | fort | réutiliser | modèle `auberge` | non | fait |
+| 2 | Tour en ruine et sa dalle, seule sur la crête | haut gauche | jour | fait | fort | réutiliser | modèle `tour`, échelle 1,22 ; 1,02 ; 1,22 | non | fait |
+| 3 | Maison à étage et volets orange | centre bas | jour | fait | fort | réutiliser | modèle `maison` | non | fait |
+| 4 | Enclos rond à marches | droite | jour | fait | fort | réutiliser | modèle `enclos` | non | fait |
+| 5 | Quatre maisons basses | centre | jour | fait | fort | réutiliser | modèle `maison-basse`, quatre fois ; `maisonBasseGrise`, le même fichier avec un autre `tint`, pour les n° 2 et 3 | non | fait |
+| 6 | Mur rond du village, dessus de dalles | tout autour | jour | fait | fort | réutiliser | genre `masonry` à gros blocs (`blocks` 0,46 m), cinq tracés : le mur a deux bouts qui se chevauchent, et une face intérieure à droite | non | fait |
+| 7 | Grand escalier droit vers la tour, 45 marches environ | gauche du centre | jour | fait | fort | réutiliser | genre `stairs`, 2,7 m, puis `steps`, 2,8 m, du palier à la tour | non | fait |
+| 8 | Petit escalier vers la maison du haut | centre | jour | fait | faible | réutiliser | genre `stairs`, 1 m | non | fait |
+| 9 | Terrasse dallée de l'auberge, deux marches au bord | devant les arches | jour | fait | fort | réutiliser | genre `flagstones`, contour du relevé, et `stairs` pour les deux marches | non | fait |
+| 10 | Mur de soutènement moussu entre les deux rangs de maisons | centre | jour | fait | moyen | réutiliser | genre `masonry`, 1,6 m ; la mousse manque | non | fait |
+| 11 | Chemins de terre rousse | entre les maisons, autour de l'enclos | jour | fait | moyen | réutiliser | genre `path`, 1,7 à 2,5 m | non | fait |
+| 12 | Cratère : pente d'herbe rase, orgues et éboulis noirs | droite | jour | fait | fort | code | relief et `moor` ; en face `scarp`, 11 à 27 m, et `scree` ; `crag` et `rock` noirs sur la pente proche | oui | fait |
+| 13 | Lac rond, bleu nuit | droite | jour | fait | fort | réutiliser | `water` du relief à −90 m ; `light.water` | non | fait |
+| 14 | Forêt des bords retirée | tout le cratère | jour | fait | fort | code | `cleared` du relief | non | fait |
+| 15 | Pierres dressées et bornes de basalte, une douzaine | crête, mur, chemins | jour | fait | moyen | réutiliser | genre `menhir`, 1 à 2,1 m, 11 ; les quatre du bord du fond sont hors du carreau | non | fait |
+| 16 | Bruyère rose en grandes nappes | bas gauche et crête | jour | fait | fort | code | `moor` pour les nappes au sol, `bed` avec `bloom` pour les touffes, `meadow` pour l'herbe rase | oui | fait |
+| 17 | Genêts et genévriers | bas | jour | fait | moyen | réutiliser | genre `bush` | non | fait |
+| 18 | Blocs de basalte dans l'herbe | bas, et pied de la tour | jour | fait | moyen | réutiliser | genre `crag`, 1,8 et 3 m | non | fait |
+| 19 | Volcans à l'horizon, dont un grand cône à sommet plat | fond | jour | le vrai relief | fort | réutiliser | le lointain du moteur ; le puy de Dôme y est | non | fait |
+| 20 | Trois arches éclairées de l'intérieur, lumière sur la terrasse | auberge | nuit | fait | fort | réutiliser | `lit` au fond (z 0,8), `spill` par arche | non | fait |
+| 21 | Fenêtres et portes allumées | toutes les maisons | nuit | fait | fort | réutiliser | `pane` | non | fait |
+| 22 | Une lanterne sur chaque cheminée | toits | nuit | fait | moyen | réutiliser | genre `bulbs`, en haut de la cheminée | non | fait |
+| 23 | Feu au sommet de la tour, deux fentes allumées | tour | nuit | fait | fort | réutiliser | `lamps` du modèle, `pane` dans les fentes et la porte, `bulbs` de 0,3 m pour le fanal | non | fait |
+| 24 | Lanternes sur le mur rond, les marches et les bornes, une vingtaine | partout | nuit | fait | fort | réutiliser | genre `bulbs` sur le dessus du mur et sur la crête d'en face, `lamp` aux bornes et sur la crête | non | fait |
+| 25 | Pleine lune et son reflet sur le lac | haut et droite | nuit | partiel : le reflet, pas la lune | moyen | réutiliser | genre `moonpath`, des éclats à plat sur l'eau ; la lune elle-même reste celle du moteur | non | partiel |
 
 ## Les places
 
@@ -233,8 +235,8 @@ La clé dit le numéro de l'élément, puis « vu » ou « supposé ». `on` est
   "3 maison à étage": {"name": "maison", "at": [-0.1, 3.3], "turn": 43, "scale": 1, "up": -1.2},
   "4 enclos": {"name": "enclos", "at": [12, 2.6], "turn": 51, "scale": [0.95, 0.9, 0.95], "up": -0.4},
   "5 maison basse 1, contre l’escalier": {"name": "maisonBasse", "at": [-4.9, -12.1], "turn": 57, "scale": 0.92, "up": 3.6},
-  "5 maison basse 2, en haut, toit gris": {"name": "maisonBasse", "at": [1.6, -17.9], "turn": 62, "scale": 1.04, "up": 3.8},
-  "5 maison basse 3, à droite, toit gris": {"name": "maisonBasse", "at": [9, -10.8], "turn": 60, "scale": 0.93, "up": 2},
+  "5 maison basse 2, en haut, toit gris": {"name": "maisonBasseGrise", "at": [1.6, -17.9], "turn": 62, "scale": 1.04, "up": 3.8},
+  "5 maison basse 3, à droite, toit gris": {"name": "maisonBasseGrise", "at": [9, -10.8], "turn": 60, "scale": 0.93, "up": 2},
   "5 maison basse 4, au milieu": {"name": "maisonBasse", "at": [4.8, -5], "turn": 58, "scale": 0.86, "up": 1.4}
  },
  "dressing": {
@@ -244,8 +246,8 @@ La clé dit le numéro de l'élément, puis « vu » ou « supposé ». `on` est
   "6 mur rond, derrière l’auberge — vu à gauche, supposé ensuite": {"kind": "masonry", "size": 1.6, "line": [[-34.4, 0.8], [-33.4, -4], [-31.4, -9], [-27.6, -14.4], [-22, -18.4], [-15.4, -20]]},
   "9 terrasse dallée de l’auberge — vu": {"kind": "flagstones", "line": [[-16.4, 3.4], [-14.4, 0.9], [-10.6, -0.6], [-7.9, -1.9], [-6, -2.5], [-5.3, 1.7], [-8.8, 5.2], [-12.3, 4.5], [-13.8, 5]]},
   "9 deux marches au bord de la terrasse — vu": {"kind": "stairs", "size": 3, "line": [[-6.4, 3.8, -0.6], [-7.3, 2.9, 0]]},
-  "7 grand escalier, de la terrasse au premier palier — vu": {"kind": "stairs", "size": 2, "line": [[-5.4, -2.1, 0], [-6.1, -5, 0.9], [-6.8, -7.5, 1.9]]},
-  "7 grand escalier, du palier à la tour — vu": {"kind": "stairs", "size": 2, "line": [[-7.2, -8.1, 2], [-9.4, -10.2, 3], [-10.4, -13, 4.5], [-11.4, -16.5, 6.3], [-12.6, -19.9, 8.4], [-13.9, -22.7, 10.8]]},
+  "7 grand escalier, de la terrasse au premier palier — vu": {"kind": "stairs", "size": 2.7, "line": [[-5.4, -2.1, 0], [-6.1, -5, 0.9], [-6.8, -7.5, 1.9]]},
+  "7 grand escalier, du palier à la tour — vu": {"kind": "steps", "size": 2.8, "line": [[-7.2, -8.1, 2], [-9.4, -10.2, 3], [-10.4, -13, 4.5], [-11.4, -16.5, 6.3], [-12.6, -19.9, 8.4], [-13.9, -22.7, 10.8]]},
   "8 petit escalier vers la maison du haut — vu": {"kind": "stairs", "size": 1, "line": [[1.5, -12.7, 3.3], [-1.9, -15, 4.2]]},
   "10 mur moussu entre les deux rangs — vu": {"kind": "masonry", "size": 1.6, "line": [[-1.7, -2.2, 0.9], [-3.4, -5, 2], [-1.1, -7.2, 2.1], [1.7, -11.7, 2.2], [4.4, -14.5, 2.3], [7.3, -17, 2.4]]},
   "10 muret au bout de l’auberge — vu": {"kind": "masonry", "size": 1.5, "line": [[-7.5, -4.4], [-7.9, -6.8]]},
@@ -257,14 +259,7 @@ La clé dit le numéro de l'élément, puis « vu » ou « supposé ». `on` est
   "11 marches du chemin de la crête, à gauche de la tour — vu": {"kind": "stairs", "size": 1.4, "line": [[-23, -29.4, 8.4], [-20, -32, 10.9]]},
   "15 pierres dressées de la crête — vu": {"kind": "menhir", "spots": [[-30.6, -31.2, 2.1], [-34.3, -29, 1.6], [-38.2, -36.4, 1.5], [-33.1, -46, 1], [-7.1, -52.5, 1.4], [-2.3, -49.6, 1], [1.8, -56.6, 1]]},
   "15 bornes du mur et des chemins — vu": {"kind": "menhir", "spots": [[8.5, -31.6, 1.8], [13.2, -6.4, 1.5], [20.3, 5.9, 2], [19.5, 16, 1.6]]},
-  "18 blocs de l’avant — vu": {"kind": "rock", "spots": [[-3.5, 14.9, 1.1], [-7.7, 17.4, 1.5], [2.3, 14.4, 1], [3.8, 15.1, 1.1], [5.8, 17.4, 1.1], [1.1, 14.1, 0.7], [15.3, 12.7, 0.8], [24.7, 10.8, 1.6], [25.6, 12, 1.3], [25.2, 16.5, 1], [32.1, 13.1, 1.4], [-19.3, 13.2, 0.8], [23.4, 9.4, 0.9], [21.3, 4.9, 1]]},
-  "18 blocs au pied de la tour, à gauche — vu": {"kind": "rock", "spots": [[-32.3, -32.8, 1.8], [-30.8, -35.4, 2], [-27.9, -34.5, 2.2], [-25.5, -34.9, 2], [-28.3, -39.8, 1.6], [-19.8, -24.4, 1.6], [-49.9, -39.4, 2], [-44.9, -34.8, 1.8], [-42.9, -36.1, 2], [-47.7, -33.2, 1.4], [-37.6, -28.8, 1.4], [-42.4, -29.3, 1.3]]},
-  "18 blocs à droite du grand escalier — vu": {"kind": "rock", "spots": [[-11.7, -23.1, 1.4], [-10.5, -23.5, 2], [-9.5, -25.9, 2], [-8.6, -28.2, 1.6], [-8.8, -42.7, 1.1], [-0.8, -41.7, 1.1], [-7.9, -23.7, 1], [-7, -34.6, 1]]},
-  "12 orgues de basalte sur la pente, à droite — vu": {"kind": "crag", "size": 2.4, "spots": [[7.6, -45.5, 2.8], [12.7, -41.7, 3.2], [16.1, -39.9, 3.2], [21.7, -26.9, 2.7], [18.6, -38.7, 3.2]]},
-  "12 rochers de la pente du lac — vu": {"kind": "rock", "spots": [[18.4, -27.1, 1.6], [20.4, -20, 1.5], [23.1, -19.1, 1.4], [21.9, 0.2, 1.2], [24.2, -0.8, 1.4], [24.9, 4, 1.2], [25.9, 5.3, 1.5], [14, -38, 1.8], [10.2, -40, 1.6], [22.8, -11.7, 1]]},
-  "16 lande de bruyère, à gauche — vu": {"kind": "heath", "line": [[-45, -22], [-33, -20], [-30, -10], [-35, 0], [-34, 10], [-20, 12], [-10, 16], [-8, 26], [-24, 32], [-38, 24], [-45, 6]]},
-  "16 lande de bruyère, de l’avant — vu": {"kind": "heath", "line": [[-8, 16], [4, 18], [16, 16], [24, 10], [30, 16], [20, 28], [4, 34], [-6, 30]]},
-  "16 lande de bruyère, sous la crête — vu": {"kind": "heath", "line": [[-10, -31], [-5, -25], [4, -32], [14, -34], [14, -42], [0, -44], [-10, -40]]},
+  "12 orgues de basalte sur la pente, à droite — vu": {"kind": "crag", "size": 3, "spots": [[7.6, -45.5, 1.96], [12.7, -41.7, 2.24], [16.1, -39.9, 2.24], [21.7, -26.9, 1.89], [18.6, -38.7, 2.24]]},
   "16 bruyère, bas gauche — vu": {"kind": "bed", "size": 0.8, "line": [[-23.6, 9.5], [-21.9, 7.1], [-18.1, 6.6], [-15.2, 9], [-11.6, 11.4], [-12.7, 14.6], [-10.5, 17.4], [-18.7, 17.4]]},
   "16 bruyère, bande de l’avant — vu": {"kind": "bed", "size": 0.65, "line": [[-6.3, 13.4], [-1.8, 13.3], [1.4, 17.6], [-4.9, 17.4]]},
   "16 bruyère, contre le mur à gauche — vu": {"kind": "bed", "size": 0.6, "line": [[-34.8, -13.8], [-29.7, -9.6], [-26.6, -2.6], [-28.3, -0.4], [-36.7, -11.2]]},
@@ -272,8 +267,8 @@ La clé dit le numéro de l'élément, puis « vu » ou « supposé ». `on` est
   "16 bruyère, bas droite — vu": {"kind": "bed", "size": 0.6, "line": [[15.8, 15], [20.6, 12.8], [23.1, 17.2], [15.5, 17.4]]},
   "16 bruyère, crête à droite de la tour — vu": {"kind": "bed", "size": 0.6, "line": [[-9.6, -48.7], [-0.2, -46.2], [7.1, -38.7], [1.7, -39.9], [-6.5, -43.4]]},
   "16 touffes du jardin — vu": {"kind": "bed", "size": 0.6, "line": [[5.5, 7.7], [8.3, 7], [8.5, 8.6], [6.2, 9.2]]},
-  "17 genévriers et genêts — vu": {"kind": "scrub", "spots": [[-14.7, 8.5, 2.9], [-11, 11, 2.8], [-8.7, 11.8, 2.7], [-15.7, 7.2, 1.8], [-5.7, 12.7, 2.3], [-7.5, 9.6, 1.3], [-9.1, 15.2, 2.4], [-11.6, 15.7, 2], [-15.1, 14.6, 1.6], [-4.3, 17.1, 2], [0.2, 15.7, 1.7], [7, 14.3, 1.5], [17.3, 13.2, 1.7], [20.6, 14.1, 1.5], [10.3, 17.5, 1.8], [12.6, 17.7, 1.4], [15, 12.6, 1.6]]},
-  "17 petits genêts — vu": {"kind": "scrub", "spots": [[-27.7, 1.5, 1.1], [-23, 9.4, 1.4], [-20.4, 8.6, 1.2], [8.2, 8.5, 0.8], [-1.5, -40.4, 1.8], [-4.7, -41.7, 1.6], [-40.6, -21, 1.6], [-34, -23.2, 1.4], [17.1, 17.4, 1.2], [-7.2, -24.7, 1.3]]},
+  "17 genévriers et genêts — vu": {"kind": "bush", "spots": [[-14.7, 8.5, 2.9], [-11, 11, 2.8], [-8.7, 11.8, 2.7], [-15.7, 7.2, 1.8], [-5.7, 12.7, 2.3], [-7.5, 9.6, 1.3], [-9.1, 15.2, 2.4], [-11.6, 15.7, 2], [-15.1, 14.6, 1.6], [-4.3, 17.1, 2], [0.2, 15.7, 1.7], [7, 14.3, 1.5], [17.3, 13.2, 1.7], [20.6, 14.1, 1.5], [10.3, 17.5, 1.8], [12.6, 17.7, 1.4], [15, 12.6, 1.6]]},
+  "17 petits genêts — vu": {"kind": "bush", "spots": [[-27.7, 1.5, 1.1], [-23, 9.4, 1.4], [-20.4, 8.6, 1.2], [8.2, 8.5, 0.8], [-1.5, -40.4, 1.8], [-4.7, -41.7, 1.6], [-40.6, -21, 1.6], [-34, -23.2, 1.4], [17.1, 17.4, 1.2], [-7.2, -24.7, 1.3]]},
   "16 touffes sèches au pied des murs — vu": {"kind": "tuft", "spots": [[-19.2, 4.3, 0.5], [-3.5, 6.8, 0.5], [-2.2, 7.3, 0.5], [4.5, -8.8, 0.4], [-10.3, -17, 0.4], [-2.9, -23.9, 0.4], [2.6, 5.1, 0.4], [19.5, -0.6, 0.4], [14.9, -5.5, 0.5], [-24.5, 0, 0.4], [7.6, 4.3, 0.4]]},
   "20 fond des trois arches de l’auberge — vu": {"kind": "lit", "size": 2.2, "at": [-4, 1], "on": 0},
   "20 fond de l’arche du milieu — vu": {"kind": "lit", "size": 2.2, "at": [0, 1], "on": 0},
@@ -282,7 +277,7 @@ La clé dit le numéro de l'élément, puis « vu » ou « supposé ». `on` est
   "20 lumière au sol, arche de milieu — vu": {"kind": "spill", "size": 2.6, "at": [0, 4.8], "on": 0},
   "20 lumière au sol, arche de droite — vu": {"kind": "spill", "size": 2.6, "at": [4, 4.8], "on": 0},
   "21 fenêtres de l’étage de l’auberge — vu": {"kind": "pane", "size": 0.9, "spots": [[-4, 3.86, 4.7], [0, 3.86, 4.7], [4, 3.86, 4.7]], "on": 0},
-  "21 fenêtres du pignon de l’auberge — vu": {"kind": "pane", "size": 0.8, "turn": -90, "spots": [[1.4, 6.62, 4.6], [1.1, 6.66, 1.2]], "on": 0},
+  "21 fenêtres du pignon de l’auberge — vu": {"kind": "pane", "size": 0.8, "turn": -90, "spots": [[1.4, 7, 4.6], [1.1, 7, 1.2]], "on": 0},
   "21 fenêtres et porte de la maison à étage — vu": {"kind": "pane", "size": 0.9, "spots": [[-1.95, 2.72, 2.15], [-0.1, 2.72, 2.15], [1.5, 2.72, 2.15], [-0.1, 2.5, 0.35]], "on": 2},
   "21 seuil de la maison à étage — vu": {"kind": "spill", "size": 1.8, "at": [0, 3.6], "on": 2},
   "21 fenêtre du pignon de la maison à étage — vu": {"kind": "pane", "size": 0.6, "turn": -90, "spots": [[-0.1, 3.75, 2.2]], "on": 2},
@@ -299,34 +294,62 @@ La clé dit le numéro de l'élément, puis « vu » ou « supposé ». `on` est
   "22 lanterne de la cheminée de la maison basse 2 — vu": {"kind": "bulbs", "size": 0.12, "spots": [[-2.75, 0, 4.8]], "on": 5},
   "22 lanterne de la cheminée de la maison basse 4 — vu": {"kind": "bulbs", "size": 0.12, "spots": [[-2.75, 0, 4.8]], "on": 7},
   "24 lanternes sur le dessus du mur rond — vu": {"kind": "bulbs", "size": 0.14, "spots": [[-24.8, 6.3, 1.8], [-8.9, 8.5, 1.8], [1.6, 12.7, 1.8], [12.3, 11.2, 1.8], [19.3, 5.8, 1.8], [17.2, -3.4, 1.8], [16.2, -11, 1.8], [14.6, -20.4, 1.8]]},
-  "24 lampes des bornes, des chemins et de la crête — vu": {"kind": "lamp", "spots": [[-30.1, -30.7, 0.8], [-37.7, -35.9, 0.8], [-32.6, -45.5, 0.8], [-6.6, -52, 0.8], [2.3, -56.1, 0.8], [9, -31.1, 0.8], [19.2, 16.6, 0.8], [25.4, 5.8, 0.7], [17.2, -7.1, 0.7], [-8.4, -19, 0.6], [-4.3, -5.9, 0.6]]}
+  "24 lampes des bornes, des chemins et de la crête — vu": {"kind": "lamp", "spots": [[-30.1, -30.7, 0.8], [-37.7, -35.9, 0.8], [-32.6, -45.5, 0.8], [-6.6, -52, 0.8], [2.3, -56.1, 0.8], [9, -31.1, 0.8], [19.2, 16.6, 0.8], [25.4, 5.8, 0.7], [17.2, -7.1, 0.7], [-8.4, -19, 0.6], [-4.3, -5.9, 0.6], [17.4, 3.4, 1.6], [-3.4, 2.6, 1.4], [7, -6.4, 1.2], [-11, 3.2, 1.6], [2.6, -14.6, 1.1]]},
+  "18 blocs de l’avant — vu (gros)": {"kind": "crag", "size": 3, "spots": [[-7.7, 17.4, 0.9], [24.7, 10.8, 0.96]]},
+  "18 blocs de l’avant — vu (petits)": {"kind": "crag", "size": 1.8, "spots": [[-3.5, 14.9, 0.66], [2.3, 14.4, 0.6], [3.8, 15.1, 0.66], [5.8, 17.4, 0.66], [1.1, 14.1, 0.42], [15.3, 12.7, 0.48], [25.6, 12, 0.78], [25.2, 16.5, 0.6], [32.1, 13.1, 0.84], [-19.3, 13.2, 0.48], [23.4, 9.4, 0.54], [21.3, 4.9, 0.6]]},
+  "18 blocs au pied de la tour, à gauche — vu (gros)": {"kind": "crag", "size": 3, "spots": [[-32.3, -32.8, 1.08], [-30.8, -35.4, 1.2], [-27.9, -34.5, 1.32], [-25.5, -34.9, 1.2], [-28.3, -39.8, 0.96], [-19.8, -24.4, 0.96], [-49.9, -39.4, 1.2], [-44.9, -34.8, 1.08], [-42.9, -36.1, 1.2]]},
+  "18 blocs au pied de la tour, à gauche — vu (petits)": {"kind": "crag", "size": 1.8, "spots": [[-47.7, -33.2, 0.84], [-37.6, -28.8, 0.84], [-42.4, -29.3, 0.78]]},
+  "18 blocs à droite du grand escalier — vu (gros)": {"kind": "crag", "size": 3, "spots": [[-10.5, -23.5, 1.2], [-9.5, -25.9, 1.2], [-8.6, -28.2, 0.96]]},
+  "18 blocs à droite du grand escalier — vu (petits)": {"kind": "crag", "size": 1.8, "spots": [[-11.7, -23.1, 0.84], [-8.8, -42.7, 0.66], [-0.8, -41.7, 0.66], [-7.9, -23.7, 0.6], [-7, -34.6, 0.6]]},
+  "12 rochers de la pente du lac — vu (gros)": {"kind": "crag", "size": 3, "spots": [[18.4, -27.1, 0.96], [20.4, -20, 0.9], [25.9, 5.3, 0.9], [14, -38, 1.08], [10.2, -40, 0.96]]},
+  "12 rochers de la pente du lac — vu (petits)": {"kind": "crag", "size": 1.8, "spots": [[23.1, -19.1, 0.84], [21.9, 0.2, 0.72], [24.2, -0.8, 0.84], [24.9, 4, 0.72], [22.8, -11.7, 0.6]]},
+  "12 barre de basalte, en face": {"kind": "scarp", "size": 27, "line": [[26, -389, -27], [48, -390, -27], [70, -391, -29], [92, -392, -30], [110, -395, -24], [128, -394, -25], [146, -390, -27], [166, -386, -29], [186, -378, -31], [206, -368, -34], [224, -358, -35]]},
+  "12 barre de basalte, à droite": {"kind": "scarp", "size": 22, "line": [[226, -354, -37], [242, -342, -37], [256, -326, -38], [266, -308, -40], [274, -288, -44]]},
+  "12 gradins sous la barre": {"kind": "scarp", "size": 11, "line": [[84, -369, -52], [96, -368, -54], [110, -366, -57], [124, -367, -55]]},
+  "12 gradins sous la barre, à droite": {"kind": "scarp", "size": 10, "line": [[150, -364, -57], [166, -362, -58], [182, -356, -57], [196, -348, -58]]},
+  "16 herbe de l’avant, à gauche": {"kind": "meadow", "size": 0.5, "line": [[-24, 9], [-14, 10], [-3, 13.4], [-2, 20], [-16, 20]]},
+  "16 herbe de l’avant, à droite": {"kind": "meadow", "size": 0.5, "line": [[-2, 13.6], [8, 14], [18, 10], [24, 8], [26, 18], [-2, 20]]},
+  "16 herbe sous le mur, à droite": {"kind": "meadow", "size": 0.45, "line": [[20, 6], [18.4, -4], [17, -16], [22, -18], [27, 0], [27, 10]]},
+  "16 herbe du jardin": {"kind": "meadow", "size": 0.35, "line": [[-3, 4], [2, 10.6], [8, 11], [15, 9], [17, 6], [14, 8], [5, 8]]},
+  "12 rochers de la crête, à droite": {"kind": "crag", "size": 2.2, "spots": [[4.7, -50, 1.2], [9.4, -49, 1.4], [13, -47, 1.1], [7.9, -37.5, 0.9], [10.5, -34, 0.8], [13.6, -33.5, 1.2], [16, -32, 1], [19.5, -31, 1.3], [20.6, -24.5, 1.2], [21.8, -16, 1]]},
+  "12 affleurements de la pente du lac": {"kind": "rock", "size": 2, "spots": [[35, -22, 1.6], [37, -5, 1.4], [41, -14, 1.6], [33, -33, 1.5], [27, -34, 1.2], [25, -41, 1.4], [43, -28, 1.6], [45, -4, 1.4]]},
+  "6 mur rond, à droite, face intérieure": {"kind": "masonry", "size": 1.5, "line": [[4.92, -29.4], [11.52, -27], [15.12, -19], [16.32, -10], [17.32, -3], [19.02, 2.5], [19.32, 5.6]]},
+  "16 bruyère, coteau à gauche": {"kind": "bed", "size": 0.6, "line": [[-52, -30], [-32, -27], [-26, -19], [-38, -12], [-50, -18]]},
+  "16 bruyère, pente du lac": {"kind": "bed", "size": 0.6, "line": [[24, 14], [24, -4], [23, -24], [30, -28], [34, -6], [31, 14]]},
+  "16 bruyère, crête devant la tour": {"kind": "bed", "size": 0.5, "line": [[-6, -32], [2, -32], [10, -36], [2, -37], [-6, -37]]},
+  "16 herbe de la crête": {"kind": "meadow", "size": 0.5, "line": [[-44, -46], [-20, -40], [14, -44], [14, -52], [-10, -58], [-40, -52]]},
+  "23 fanal de la tour — vu": {"kind": "bulbs", "size": 0.3, "spots": [[0, 0, 12.7]], "on": 1},
+  "24 lanternes de la crête d’en face — vu": {"kind": "bulbs", "size": 0.42, "up": 0, "spots": [[20, -405, -20.6], [57, -412, -20.6], [110, -420, -19.9], [165, -412, -23], [225, -385, -29.6], [262, -350, -33.5]]},
+  "25 lune sur le lac — vu": {"kind": "moonpath", "size": 13, "rows": 110, "up": -89.8, "line": [[158, -230], [112, -138]]},
+  "12 petits rochers du haut de la pente": {"kind": "crag", "size": 1.9, "spots": [[28, -8, 0.9], [31, -14, 1.1], [30, 4, 0.8], [29.4, 11, 0.9], [33, -3, 1], [27.5, -20, 1]]},
+  "12 éboulis sous la barre, à gauche": {"kind": "scree", "size": 5.6, "line": [[72, -382, -51], [132, -380, -56], [130, -370, -65], [76, -370, -60]]},
+  "12 éboulis sous la barre, à droite": {"kind": "scree", "size": 5.6, "line": [[140, -379, -56.5], [176, -368, -60], [212, -348, -68], [204, -340, -74], [140, -368, -65.5]]},
+  "12 grève de pierres": {"kind": "scree", "size": 2.8, "line": [[96, -251, -90.3], [112, -254, -90.4], [160, -240, -90], [201, -227, -88.4], [226, -219, -87.8], [222, -229, -86.6], [198, -240, -87.7], [160, -252, -89], [114, -264, -89.1]]}
  }
 }
 ```
 
-**Genres regardés avant d'en proposer un neuf** : `masonry` fait déjà le mur rond (assises de blocs taillés, dessus de dalles usées, 2 triangles la pierre) ; `wall`, `rampart` (brique) et `dyke` sont moins proches ; `crag` et `scrub` servent tels quels. **Aucun genre à écrire.**
+**Genres** : `masonry`, `bed` et `meadow` servent avec une couleur ou une taille facultative de la fiche de style ; `scree` et `moonpath` sont neufs. Le reste existait.
 
-**À régler à la pose**
+**Réglé à la pose**
 
-- **La bruyère** : `bed` tire toujours sa couleur de la lavande. Ajouter à `Palette` une couleur facultative, par exemple `bloom: ['#8a5548', '#e6b295']`, que `bed` prend à la place ; `heath` prend `grass`, ici `#a0705a`. Sans cela elle est violette, vu à l'écran.
-- **Le sol du cratère** : `soil` ne donne `verge` et `rock` qu'au carreau du village. Sur les carreaux voisins, `relief` (`build/ground.ts`) peint la pente avec `bare`, en beige clair : la paroi du fond, noire et verte sur la photo, sort couleur sable, et une couture nette se voit du quai. Y donner à `bare`, dans le contour de `cleared`, `verge` pour le plat et la teinte sombre de `rock` pour la pente. **C'est l'écart le plus fort du plan.**
-- **Couleurs du style** : `earth` `#8a6a50`, `track` `#74523c`, `stone` `['#2d2825', '#6d5b4a']`, `tile` `#5f5b5b`, `rock` `['#1c1a19', '#6f6a62']`, `leaf` `['#2f3a1c', '#7d8440']`, `verge` `#8b8a44`, `shutter`, `door` et `planks` `#8f4a23`, `sheer` 1,5 ; `few`. Pour la terrasse, `flagstones` prend `stone` : trop sombre, les dalles de la photo sont beiges (`#b29a85`). À essayer.
-- **Lumière** : `reach` [400, 1000], `meadows`, `woods` [0,6 ; 0,6 ; 0,45], `water` [0,12 ; 0,28 ; 0,4 ; 0,15] : valeurs de l'essai, à revoir à la comparaison. Sur la photo, le soleil vient de la droite et de devant, bas : l'ouest-nord-ouest, un soir d'été.
-- **`lamps` des modèles** : auberge, une par arche (x −4, 0 et 4 ; y 2 ; z 2,5) et trois devant les fenêtres (y 5,2 ; z 4,2) ; tour, une au sommet (0 ; 11,5 ; −0,4), une à la porte (0 ; 1,2 ; 1,2), une par fente (y 3,7 et 6,9) ; maison, maison basse, une devant la porte (z 3) ; enclos, une au milieu (0 ; 1 ; 0).
-- **Orgues** : la troisième valeur de `rock` (roche étirée vers le haut) est sur `feat/villages-3d-doubs`. Si cette branche est réunie, mettre 1,8 : le basalte se lira en colonnes.
-- **`DECORS`** : ajouter `limoges-clermont` **à la fin** de la liste ; `scene/decor.test.ts` lit le premier.
+- **La bruyère** : `bloom`, une couleur facultative de `Palette`, que `bed` prend à la place de la lavande. Rose pâle, sans violet.
+- **Le basalte** : `blocks`, la taille des pierres de `masonry` ; `rock` presque noir, 1,8 fois plus haut que large ; `sheer` 3.
+- **Le sol** : `verge` `#7b8a38`. **Il doit rester vert** : le moteur ne donne la lune qu'à un sol nettement plus vert que rouge ; avec le `#8b8a44` du plan, la nuit rendait la pente noire et ocre.
+- **La lumière de jour** : `soleil@15`, ciel bleu et soleil haut, comme demandé ; la photo est une fin d'après-midi.
+- **Le calque de la photo** est dans `build/decor.test.ts` : une tolérance y passe de 0,15 à 0,3 sur les carrés fins, car un coin de 0,1 m² y est dessiné en entier.
 
 ## Ce qui ne passe pas
 
 | Constat | Solution |
 |---|---|
 | Les cheminées de l'auberge tombent 27 à 33 px à côté, son toit 10 à 15 px trop à gauche : sur la photo elle est plus courte et plus profonde que le modèle | Échelle 0,94 ; 1,1 ; 1,05, la meilleure des deux. Plus courte, les arches s'écraseraient |
-| Le puy de Dôme est 25 px plus haut et plus pointu que le cône de la photo, et un cône boisé (le puy de Côme n'est pas lui) se lève devant, à sa gauche | Rien : c'est le vrai lointain, qui reste |
-| La paroi du fond du cratère a des orgues noires sur la photo ; ici c'est une pente nue de 35 à 50°, beige | La couleur : voir « À régler à la pose ». Les orgues : le bord de carreau interdit l'habillage ; essayer un niveau à `crags` sur ce bord |
-| Les quatre lanternes du bord du fond, la nuit | Hors du carreau : abandonnées |
-| Les portes de la maison à étage font 1,4 m, celles des maisons basses 1,5 à 1,8 m | Rien : c'est dans le modèle. L'agrandir l'écarterait de la photo |
-| Les maisons basses 1 et 2 ne laissent que 1,3 m pour le petit escalier | Escalier de 1 m, au lieu de 1,2 ; la 2 est reculée de 0,3 m |
-| Le bas du grand escalier traversait l'angle de la maison basse 1 | Escalier passé à 1,2 m du mur, avec un palier : il est environ 1 m trop à gauche |
+| Le puy de Dôme est 25 px plus haut et plus pointu que le cône de la photo, et un cône boisé se lève devant, à sa gauche | Rien : c'est le vrai lointain, qui reste |
+| Le lac de la photo est plus profond d'un quart vers le fond | Rive ramenée pour tenir sur un carreau : c'est le prix des 150 appels de dessin |
+| Une barre d'orgues continue, faite d'un niveau à `crags`, se noie dans la pente | `scarp`, 8 m devant elle |
+| Les portes de la maison à étage font 1,4 m, celles des maisons basses 1,5 à 1,8 m | Rien : c'est dans le modèle |
+| Les maisons basses 1 et 2 ne laissent que 1,3 m pour le petit escalier | Escalier de 1 m ; la 2 est reculée de 0,3 m |
+| Le bas du grand escalier traversait l'angle de la maison basse 1 | Escalier passé à 1,2 m du mur, avec un palier : environ 1 m trop à gauche |
 | La voie passe à 68 m derrière, 60 m au-dessus | Hors du cadre de la photo ; en vol libre elle se voit au-dessus de la tour |
 
 ## Le replat
@@ -338,32 +361,33 @@ ledge: { at: [-0.1, 10.75, -0.1], way: 0 } // `tour`, dans build/styles.ts
 - **C'est le sol de la couronne, pas la dalle.** Il est plat sur 1,4 × 1,9 m dans le modèle, ouvert sur +Z : elle s'envole par l'ouverture, au-dessus de la dalle.
 - **La dalle à 9,6 m, prévue d'abord, ne convient pas** : plate et libre, mais le mur de la couronne, 2,4 m plus haut juste derrière, la cache à la vue d'arrivée. Neuf places de la dalle essayées, toutes refusées.
 - **Vérifié sur une copie du vol libre** (`feat/villages-3d` et `feat/vol-libre-villages` réunies), village posé, halte au km 198,8 : dans `perch.test.ts`, sol plat, envol, retour, vue, et trajets du quai au replat passent, sans toit, mur ni arbre. Tient aussi à 10 cm près à gauche, à droite et devant ; pas à 10 cm derrière.
-- **À savoir à la pose** : les fichiers entrelacés sont lus de travers par `shapeOf` dans `perch.test.ts` : y lire les positions selon `byteStride` (une ligne, déjà notée dans la fiche Occitanie).
+- **Pas encore dans `styles.ts`** : le champ `ledge` n'existe que sur la branche du vol libre. La couronne est restée libre : le fanal n'est qu'une lueur, 2 m plus haut.
+- **À savoir à la réunion** : les fichiers entrelacés sont lus de travers par `shapeOf` dans `perch.test.ts` : y lire les positions selon `byteStride` (une ligne, déjà notée dans la fiche Occitanie).
 
 ## Le budget
 
-Limite : 450 000 triangles et 150 appels de dessin, jamais relevée. Compté sur la copie d'essai, lampes de nuit comprises.
+Limites : 450 000 triangles et 150 appels par vue, vue tournée et vol libre compris. Compté le 2026-12-31, village posé, tour 12 (`outils/budget-vues.mjs`, `outils/budget-villages.mjs`).
 
-| Vue | Village posé | Sans lui |
-|---|---|---|
-| Depuis la voie, km 197,4 à 200,4 | 253 534 triangles, 114 appels | 265 857 et 121 |
-| Depuis la voie, vue tournée, km 198 à 199,8 | 252 397 triangles, 132 appels | 273 007 et 132 |
-| Vol libre, à moins de 600 m du village | **355 595 triangles, 130 appels** | 351 711 et 131 |
-| Vol libre, au-delà de 600 m | 383 436 triangles, **162 appels** | 383 436 et 161 |
+| Compte | Triangles au plus | Appels au plus | Vues de trop |
+|---|---|---|---|
+| Le long de la voie, km 197,4 à 200,4, tous les 100 m | 273 765 (km 198,8) | 114 | 0 |
+| Vue tournée, km 197,4 à 200,8 | 338 098 (km 200,7) | **150** (km 200,33 et 200,35) | 0 |
+| Vol libre autour du village, 2 989 872 vues, à 3 et 8 m de haut | 341 764 | 103 | 0 |
 
-- **Le village tient partout**, et il allège la voie : le bois retiré pèse plus que lui.
-- **À trancher : le vol libre dépasse 150 appels loin du village**, dans 481 vues sur 80 645, de 600 m à 2,5 km à l'est, au-dessus de la forêt. **418 dépassent déjà sans le village** : c'est la vraie forêt des Puys, pas le plan, et rien dans `decor.json` ne l'atteint (`crowd` essayé, sans effet). À régler dans le vol libre : resserrer sa zone à 600 m autour de ce village, ou moins de groupes d'arbres par carreau.
-- **Le plan pèse 61 100 triangles** : modèles 30 440, bruyère proche 10 500, mur rond et mur moussu 6 200, sol 8 200, escaliers 1 600, lumières 1 600, le reste 3 300.
-- **La part du village : 100 000 triangles au plus**, pour garder 5 000 de marge même si tout porte une ombre. Ce qui reste va d'abord à la bruyère, puis aux rochers de la pente. Garder 10 appels au plus : `few` y aide.
+- **Poids du village** : 90 923 triangles pour 100 000 permis, en 10 appels, dont 30 440 pour les huit bâtiments. Le plus lourd ensuite : la bruyère (18 000 environ), le sol fin (15 794), l'herbe rase (14 000 environ), les murs (5 500 environ), les éboulis (5 000 environ).
+- **Aucun appel de marge au km 200,35, vue tournée**, à 1,5 km du village : la vraie forêt en demande 149 à elle seule, le lac un de plus. Ne rien ajouter qui se voie de loin : ni seconde eau, ni seconde matière au sol.
+- **Les triangles ont de la marge** : 108 000 en vol libre, 9 000 dans le village.
+- **Le vol libre au-delà de 600 m** : l'Architecte y avait compté 481 vues à plus de 150 appels, dont 418 sans le village. C'est la forêt des Puys ; la branche du vol libre s'en charge. Pas recompté.
+- **Si la place manque** : la bruyère de l'avant d'abord, puis l'herbe rase.
 
 ## Ce qui n'est pas vérifié
 
-- Le style : l'essai a des teintes et des `lamps` provisoires. Le mur rond y est trop brun, avec des pierres trop blanches ; l'escalier et la terrasse y sont trop sombres.
-- Les deux ajouts de code proposés : décrits, pas écrits.
-- La lune et son reflet sur le lac ; la lumière au fond des arches et dans l'enclos, avec les vraies `lamps`.
-- Le lac sur le bord des deux carreaux, vu de près en vol libre ; la neige et l'hiver.
-- Le budget avec le style définitif ; l'essai sur téléphone.
-- `node outils/check.mjs` en entier, village posé. Sur la copie d'essai passent `villages.mjs --controle` et `perch` pour ce seul village : les autres villages sans `ledge` font échouer ce test.
+- Un vrai téléphone : fluidité et mémoire.
+- Le lac vu de près en vol libre ; la neige et l'hiver, la pluie, les autres heures.
+- Le replat avec le fanal posé : son essai (`perch.test.ts`) est sur la branche du vol libre.
+- L'arrivée à la halte et la descente de la cabine : tenues par les essais, pas regardées image par image.
+- Les images des tours viennent d'une page ouverte sur la carte graphique du Mac, pas du rendu logiciel de `outils/capture.mjs`.
+- Aucun œil neuf n'a relu l'image.
 
 ## Plus tard, par Meshy
 
@@ -375,4 +399,27 @@ Limite : 450 000 triangles et 150 appels de dessin, jamais relevée. Compté sur
 
 | Tour | Manques d'effet fort | Faits | Triangles et appels de dessin |
 |---|---|---|---|
-| — | rien n'est posé | — | 61 100 triangles prévus, voir « Le budget » |
+| 1 et 2 | tout | halte, style, bâtiments, étages, murs, lac, aux places du plan ; `moor` et `bloom` | — |
+| 3 à 5 | paroi d'en face beige puis en chenilles, toits bruns, touffes trop serrées | basalte noir, `scarp` sorti de la pente, herbe rase, second toit gris, gros blocs | — |
+| 6 à 8 | éboulis en rangs, escalier étroit, nuit sans reflet | `scree`, `steps`, `moonpath`, lampes de la crête d'en face | 89 000 triangles |
+| 9 et 10 | la nuit, sol noir et ocre ; paille orange | herbe plus verte, moins de bruyère au sol, nappes `heath` ôtées | voir « Le budget » |
+| 11 et 12 | 151 appels en vue tournée, à 1,5 km | lac sur un seul carreau, fond et grève recalés | voir « Le budget » |
+
+### Ce qui reste, comparé à la photo, du plus visible au moins visible
+
+1. **Le ciel** : pâle et sans nuages le jour, violet la nuit, la lune ailleurs. Commun à tout le jeu.
+2. **Le lointain** : la montagne de gauche est plus haute, un cône boisé se lève devant le puy de Dôme, tout est plus pâle. C'est le vrai relief, gardé.
+3. **La paroi d'en face** : barre trop régulière, éboulis clairsemés, pente trop lisse.
+4. **La bruyère et l'herbe** : des touffes stylisées, en lames plates, là où la photo a un tapis fin.
+5. **Le grand escalier** : plus étroit et plus sombre, entre deux murets que la photo n'a pas.
+6. **L'auberge** : cheminées et toit un peu décalés.
+7. **La nuit** : des plaques de sol ocre, sur la crête, dans la cour du haut et au bord du lac.
+8. **Le lac** : d'un bleu plus franc (la photo est bleu nuit), et moins profond vers le fond.
+9. **Vu du quai** : la pente est nue, avec de grandes taches brunes ; la bruyère s'arrête à 30 m des murs.
+
+### Leçons
+
+- **Au-delà du sol fin du village, il n'y a que des couleurs par sommet** : une roche, un éboulis y sont soit peints (`moor`), soit de vrais objets, avec leurs hauteurs écrites.
+- **Une barre de roche se pose devant la pente, pas dessus** : 8 m vers l'œil, sinon le sol l'avale.
+- **Un lac modelé doit tenir sur un seul carreau.** `node outils/budget-vues.mjs`, vue tournée, à 1 ou 2 km, voit ce que le compte autour du village ne voit pas.
+- **Une herbe trop brune reste noire la nuit** : regarder la nuit avant d'arrêter la teinte du jour.
