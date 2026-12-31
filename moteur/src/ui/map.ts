@@ -1,6 +1,5 @@
 // The map of her journey: a small one over the landscape, and behind it the one that guides, over the whole screen. At rest that one is the choice of her next halt.
 import type { LogLine, State, Stop } from '../../../commun/api.ts';
-import { PER_KM } from '../../../commun/dosage.ts';
 import { energyAt } from '../../../commun/flight.ts';
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { pointAt, type Line, type Place, type Village } from '../../../commun/line.ts';
@@ -127,7 +126,7 @@ export function createMap(texts: Texts, lang: Language, road: { line: Line; plac
   /** All that the big map says around its picture. */
   const words = () => {
     const [reading, ahead, localNow, offer] = told!, s = liveS(reading, localNow, line), town = nextTown(chart, s), where = placeWords(texts, lang, places, s), journey = journeyWords(texts, lang, line, reading, ahead?.halt ?? null, localNow);
-    const gift = offer ? giftOf(offer.energy, offer.coffee) : 0, reach = (points: number) => Math.floor(points / PER_KM);
+    const gift = offer ? giftOf(offer.energy, offer.coffee) : 0;
     const write = (node: Element, text: string) => writeText(node, text, say('nectar.said'));
     const picked = offer?.stops.find(stop => stop.id === halts.picked && isInReach(stop, serverTime(reading, localNow))), held = offer ? Math.floor(offer.energy + (picked ? gift : 0)) : 0, cost = picked ? priceOf(picked.cost) : 0; // what she leaves with has the coffee
     const km = town && town.metres / 1000;
@@ -135,10 +134,10 @@ export function createMap(texts: Texts, lang: Language, road: { line: Line; plac
     halts.show(offer?.stops ?? [], serverTime(reading, localNow), (offer?.energy ?? 0) + gift);
     write(above, offer ? say(offer.halt ? 'map.inn' : 'map.camp') : where.over); write(commune, offer?.halt ? HIVE + offer.halt.name : where.commune);
     meter.box.hidden = !offer; if (offer) meter.show(held, cost);
-    write(next, picked ? say('map.cost', { cost, left: Math.max(0, held - cost) }) + (gift ? say('map.withCoffee') : '') : offer ? say('map.energy', { energy: Math.floor(offer.energy), km: reach(offer.energy) }) + (gift ? say('map.coffee', { km: reach(gift) }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
+    write(next, picked ? say('map.cost', { cost, left: Math.max(0, held - cost) }) + (gift ? say('map.withCoffee') : '') : offer ? say('map.energy', { energy: Math.floor(offer.energy) }) + (gift ? say('map.coffee', { points: gift }) : '') : km ? say('map.next', { name: town.name, km: Math.max(0.1, km).toLocaleString(lang, { maximumFractionDigits: km < 9.95 ? 1 : 0 }) }) : '');
     write(figure, journey.left); write(left, say('deck.left', { km: journey.left }));
     write(halt, ahead || reading.flight.phase === 'arrived' ? journey.halt : ''); write(sun, ahead ? journey.sun : '');
-    write(turn, say(!whole ? (told![4]?.length ? 'map.all' : 'map.whole') : offer ? 'map.ahead' : 'map.follow'));
+    write(turn, say(whole ? 'buttons.recentre' : 'map.whole'));
     write(news, offer ? said : ''); // it is never hidden: a status that comes with its words is not read aloud
   };
   const draw = () => {

@@ -1,0 +1,19 @@
+[
+  { "id": "brest", "s": 0, "name": "Tonnerre-de-Nectar", "place": "Brest", "kind": "canopy" },
+  { "id": "landerneau", "s": 24720, "name": "Lune-au-Pollen", "place": "Landerneau", "kind": "clearing" },
+  { "id": "locmelar", "s": 45840, "name": "Enclos-de-Propolis", "place": "Locmélar", "kind": "canopy" },
+  { "id": "saint-rivoal", "s": 65760, "name": "Lande-aux-Butineuses", "place": "Saint-Rivoal", "kind": "ledge" },
+  { "id": "huelgoat", "s": 82100, "name": "Chaos-de-Cire", "place": "Huelgoat", "kind": "barge" },
+  { "id": "cleden-poher", "s": 105340, "name": "Poher-au-Miel", "place": "Cléden-Poher", "kind": "roofs" },
+  { "id": "paule", "s": 123220, "name": "Folgoat-au-Nectar", "place": "Paule", "kind": "clearing" },
+  { "id": "mellionnec", "s": 143320, "name": "Menhir-de-Miel", "place": "Mellionnec", "kind": "air" },
+  { "id": "guerledan", "s": 161840, "name": "Vallée-Noyée-de-Miel", "place": "Saint-Aignan", "kind": "stilts" },
+  { "id": "pontivy", "s": 185180, "name": "Grosses-Tours-au-Pollen", "place": "Pontivy", "kind": "roofs" },
+  { "id": "rohan", "s": 208450, "name": "Bonne-Rencontre-des-Essaims", "place": "Rohan", "kind": "stilts" },
+  { "id": "josselin", "s": 231420, "name": "Roncier-de-Miel", "place": "Josselin", "kind": "roofs" },
+  { "id": "ploermel", "s": 248560, "name": "Étang-Ducal-au-Nectar", "place": "Ploërmel", "kind": "barge" },
+  { "id": "paimpont", "s": 272680, "name": "Brocéliande-au-Miel", "place": "Paimpont", "kind": "canopy" },
+  { "id": "iffendic", "s": 294840, "name": "Schiste-Rouge-au-Miel", "place": "Iffendic", "kind": "air" },
+  { "id": "mordelles", "s": 311038, "name": "Bourdon-sur-Meu", "place": "Mordelles", "kind": "stilts" },
+  { "id": "rennes", "s": 329796.4, "name": "Pans-de-Bois-au-Pollen", "place": "Rennes", "end": true }
+]

@@ -87,7 +87,7 @@ Hors périmètre pour l'instant :
 | Destination | Lavande du plateau de Valensole | — |
 | Style | Stylisé à facettes, avec une lumière de cinéma (eau, atmosphère, soleil soignés) | Photoréaliste (tuiles Google) ; semi-réaliste, gardé pour un mode bêta ultérieur |
 | Rendu par défaut (2026-12-27) | « Texture » (herbe, tuiles et feuillages dessinés) pour tous ; « Poly », les facettes, dans « Paramètres », et proposé quand les images sont basses ou instables (OshOEz). Choix de l'agent : les seuils de cette veille, et le retour automatique en Poly quand Texture ne s'ouvre pas | Les facettes par défaut, avec un interrupteur « Réaliste (bêta) » sur la page |
-| Boutons et zoom (2026-12-27) | Le bouton de la vue et le sac au même endroit dans les deux vues ; « Sac à dos », avec son icône, au lieu de « Malle » ; zoom, défait par « Recentrer » (OshOEz). Choix de l'agent : la place de l'engrenage et les bornes du zoom | Des boutons à une place propre à chaque vue |
+| Boutons et zoom (2026-12-27) | Le bouton de la vue et le sac au même endroit dans les deux vues ; « Sac à dos », avec son icône, au lieu de « Malle » ; zoom, défait par « Recentrer », partout en bas à gauche, ou tout seul après 10 s sans geste, qu'une jauge autour du bouton montre ; « Tube » quitte le paysage et « Crédits » la carte, pour « Paramètres » (OshOEz, 2026-12-30). Choix de l'agent : le libellé « Tube dans le paysage », ce qui remet la jauge à zéro ou l'arrête, la place de l'engrenage et les bornes du zoom | Des boutons à une place propre à chaque vue |
 | Durée du voyage | Plusieurs jours. Un voyage court en été reste court : on n'ajoute ni halte, ni rien d'autre (OshOEz, 2026-12-26 ; durées dans [E5](../../explorations/e5-vitesse-abeille.md)) **Remplacé le 2026-12-27** pour les haltes : le joueur choisit les siennes (« Villages abeilles ») | Une séance de 40 min ; une saison entière ; de courtes haltes de nectar, que l'agent recommandait |
 | Villages abeilles (2026-12-27) | Le joueur choisit sa prochaine halte parmi les villages que l'énergie de son abeille permet, sur la carte ; elle y vole seule et s'y repose à l'auberge ; plus de sommeil automatique, autant de départs que l'énergie permet (OshOEz). Le détail, les lots et les choix de l'agent sont dans [la conception](2026-12-27-villages-abeilles-design.md), qui l'emporte sur les règles du 2026-12-26 | Un seul départ, le matin ; un départ le matin et un second ; un carré fabriqué pour chaque village |
 | Villages 3D : la photo d'abord (2026-12-28) | Un village 3D colle à sa photo d'ambiance. Quand elle contredit le jeu existant, c'est le jeu qui change autour du village : relief, eau, champs, objets, et le village peut changer de lieu pour trouver un fleuve ou une montagne qui ressemble, halte comprise (OshOEz). Quand c'est possible, le village reste dans le vrai paysage, et Valensole est le niveau de qualité à atteindre (OshOEz, 2026-12-29). Ailleurs, le paysage reste celui de l'IGN. La voie, la gare, l'engin et la table de l'abeille restent (choix de l'agent) |
@@ -152,6 +152,21 @@ de 15 km/h ramène l'abeille à 10 km/h ; le même vent dans le dos la porte à 
 
 Animations (2026-12-28, [conception](2026-12-28-animations-design.md)) : OshOEz a demandé de la voir sortir du tube par une porte, y revenir le matin, et partir le premier jour. La
 sortie et le retour jouent dans le jeu (lot A) ; la mise en scène est un choix de l'agent.
+
+Textes de l'interface (2026-12-30) : OshOEz a demandé de cesser de décrire l'abeille et les boutons, d'être verbeux et d'afficher les calculs. Choix de l'agent, d'après les
+guides d'[Apple](https://developer.apple.com/design/human-interface-guidelines/writing) (un verbe sur un bouton, une erreur dit quoi faire) et de
+[GNOME](https://developer.gnome.org/hig/guidelines/writing-style.html) (le moins de mots qui gardent le sens) :
+
+| Avant | Après |
+|---|---|
+| 25 − 13 = 12 km/h ; Vent de face, 16 km/h | 12 km/h ; Vent de face, −13 km/h |
+| Elle se pose dans 1 h 21 | Dans 1 h 21 |
+| 23 ¤ : 23 km de portée, 10 de plus avec le café | 23 ¤ · café +10 ¤ |
+| 38 ¤ pour y aller, il en restera 36 avec le café | −38 ¤ · reste 36 ¤ · café compris |
+| 34 km, 1 h 22 de vol. Il manque 1 ¤ : à portée dans 2 min | 34 km · 1 h 22 · manque 1 ¤ (2 min) |
+
+À l'auberge, le vent garde sa vraie vitesse : il ne lui coûte rien. Le prix d'une halte n'est plus dans la liste, puisqu'un kilomètre vaut un nectar ; il s'affiche quand elle est choisie.
+Les phrases des animations restent : seul un lecteur d'écran les dit.
 
 ## 5. Approches pour fabriquer le monde
 

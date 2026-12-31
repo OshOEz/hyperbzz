@@ -13,11 +13,11 @@ export const giftOf = (energy: number, coffee: boolean): number => (coffee ? Mat
 /** What a cost is said to be, everywhere: rounded up, and never nothing. */
 export const priceOf = (cost: number): number => Math.max(1, Math.ceil(cost));
 
-/** How far, how long, and what it costs or what is missing, all rounded up. `energy`: what she would leave with now, the coffee included. */
+/** How far, how long, and what is missing, all rounded up. The cost is said by the map, once the halt is picked. `energy`: what she would leave with now, the coffee included. */
 export function stopWords(texts: Texts, stop: Stop, now: number, energy: number): string {
   const say = (key: string, values?: Record<string, string | number>) => t(texts, `halts.${key}`, values);
   const way = { km: Math.ceil(stop.km), time: atLeast(stop.lasts) }, visited = stop.visited ? say('visited') : '';
-  if (isInReach(stop, now)) return say('plain', { ...way, points: priceOf(stop.cost) }) + visited;
+  if (isInReach(stop, now)) return say('plain', way) + visited;
   return (stop.readyAt === null ? say('never', way) : say('missing', { ...way, points: priceOf(stop.cost - energy), wait: atLeast(stop.readyAt - now) })) + visited;
 }
 

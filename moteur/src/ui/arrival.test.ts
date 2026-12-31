@@ -22,15 +22,15 @@ test('the length of her journey is rounded down, as on her card and in the profi
     assert.match((panel as unknown as FakeNode).textContent, /317 km/);
   } finally { page.createElement = create; }
 });
-test('the arrival tells the weather outside, and that she can go out, whatever it is', () => {
+test('the arrival tells the weather outside', () => {
   const night = { ...CALM, temperature: 9.4, precipitation: 0.4, windSpeed: 31.6, code: 61 };
-  assert.equal(outside(fr, night), 'Dehors, 9 °C, pluie, 32 km/h de vent. Elle peut sortir.');
-  assert.equal(outside(fr, { ...CALM, temperature: -0.3, windSpeed: 0, code: 73 }), 'Dehors, 0 °C, neige, 0 km/h de vent. Elle peut sortir.');
-  assert.equal(outside(en, night), 'Outside, 9 °C, rain, 32 km/h of wind. She can go out.');
+  assert.equal(outside(fr, night), 'Dehors\u00a0: 9 °C, pluie, vent 32 km/h');
+  assert.equal(outside(fr, { ...CALM, temperature: -0.3, windSpeed: 0, code: 73 }), 'Dehors\u00a0: 0 °C, neige, vent 0 km/h');
+  assert.equal(outside(en, night), 'Outside: 9 °C, rain, wind 32 km/h');
 });
 test('a sky that nobody knows is said unknown, without a made-up value', () => {
-  assert.equal(outside(fr, null), 'Dehors, le temps est inconnu pour l’instant. Elle peut sortir.');
-  assert.equal(outside(en, null), 'Outside, the weather is unknown for now. She can go out.');
+  assert.equal(outside(fr, null), 'Météo inconnue');
+  assert.equal(outside(en, null), 'Weather unknown');
 });
 test('since when she is there: the hour alone on the day itself, then the day too', () => {
   const at = Date.parse('2026-06-21T12:05Z'), night = Date.parse('2026-06-21T21:59Z'), say = (texts: typeof fr | typeof en, lang: 'fr' | 'en', now: number) => since(texts, lang, at, now).replaceAll('\u00a0', ' ');

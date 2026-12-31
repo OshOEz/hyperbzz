@@ -61,3 +61,13 @@ jump) »
 - Des panneaux ou une pièce du décor gênent la vue de l'auberge à Limoges, à Besançon et à Nîmes.
 - La crème solaire de Nice ne se voit pas de dos, et le pansement de Limoges se voit peu.
 - Pour un joueur daltonien, les pelages de Marseille et d'Aix-en-Provence se ressemblent.
+
+## 7. L'interface, sa liste du 2026-12-30
+
+Sa note et ses captures annotées. Les textes sont faits (« Textes de l'interface », section 4 du
+[document d'orientations](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md)) ; il reste :
+
+- **Un peu d'irrégularité dans son vol**, légère et douce : une dérive lente de sa position et de son inclinaison (**low-frequency noise**), sans toucher au trajet.
+  Sa note dit « Tropi » : lu « entropie ».
+- **Refaire l'accueil des nouveaux joueurs** (« onboarding »).
+- **La carte du choix de la halte** : il l'a entourée en entier, sans dire pourquoi. À lui demander ; l'agent y voit un grand vide à gauche et des noms loin de leur point.
