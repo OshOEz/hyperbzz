@@ -1183,17 +1183,30 @@ Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre
 - **Le voir** : `npm run build`, puis `node outils/capture.mjs --parcours plateau` (le vol à Lyon et à Valensole) et `--parcours animations` (le départ de la tour de Lyon, l'arrivée sur celle de Montélimar, et un départ depuis l'air).
 - **Compter un lieu** : `node outils/budget-villages.mjs --village <style ou halte> [--ligne lyon-valensole] [--coeurs 4]`, code de sortie 1 s'il y a un dépassement.
 
-**Le budget** (450 000 triangles, 150 appels de dessin), compté le 2026-12-30 sur toute la zone de vol, au téléphone droit et sur ordinateur :
+**Le budget** (450 000 triangles, 150 appels de dessin), compté le 2026-12-31, après l'allègement. **Aucune vue comptée ne dépasse** :
 
-| Lieu | Vues | Triangles au plus | Appels au plus | Vues de trop |
+| Lieu | Compte | Vues | Triangles au plus | Appels au plus |
 |---|---|---|---|---|
-| Lyon | 39 173 | 417 669 | 149 | 0 |
-| Montélimar | 85 253 | 403 174 | 155 | 3 |
-| Mirabeau | 154 373 | 434 711 | 165 | 217 |
-| Lac du Sautet (`--ligne grenoble-sisteron`) | 80 645 | 434 373 | 156 | 10 |
-| Plateau de Valensole (`outils/budget-plateau.mjs`) | 74 712 | 434 526 | 149 | 0 |
+| Mirabeau | vues déjà lourdes | 1 179 | 437 447 | 149 |
+| Lac du Sautet | vues déjà lourdes | 251 | 396 424 | 150 |
+| Montélimar | vues déjà lourdes | 422 | 404 096 | 147 |
+| Lyon | vues déjà lourdes | 80 | 417 669 | 146 |
+| Tain | vues déjà lourdes | 36 | 422 802 | 149 |
+| Entraigues | vues déjà lourdes | 66 | 432 954 | 147 |
+| Don | vues déjà lourdes | 42 | 412 132 | 148 |
+| Aiguines | vues déjà lourdes | 19 | 411 402 | 139 |
+| Baume-les-Dames | vues déjà lourdes | 13 | 409 576 | 136 |
+| Plateau de Valensole (`outils/budget-plateau.mjs`) | dernière partie coupée | – | 443 849 | 145 |
+| Vosges (`kaysersberg`, `--ligne strasbourg-mulhouse`) | toute la zone | 36 101 | 430 082 | 150 |
+| Occitanie (`port-la-nouvelle`, `--ligne perpignan-narbonne`) | toute la zone | 29 957 | 421 249 | 126 |
+| Volcan (`la-coquille`, `--ligne limoges-clermont`) | toute la zone | 18 437 | 384 723 | 135 |
+| Amiens, la plus lourde des haltes sans village en 3D | toute la zone | 39 168 | 427 875 | 126 |
+| Lille, Arras, Aveluy, Corbie, Loriol, Saint-Paul-Trois-Châteaux, Orange, Mérindol, Manosque | toute la zone | 233 472 | 422 389 | 137 |
+| Toutes les autres haltes, Amiens comprise (231) | **échantillon** | 638 026 | 421 822 | 126 |
 
-**À alléger** : 230 vues, **toutes en appels de dessin**, jamais en triangles, et toutes sur ordinateur parmi celles que l'outil nomme. À Mirabeau, les vingt plus lourdes sont à moins d'un kilomètre du village, au sud, à 8 m du sol ; à Montélimar, à 700 m au nord et à 1 km à l'est ; au Sautet, de 2,6 à 3,2 km au sud : là, c'est le paysage de la ligne. Rien n'arrête la page. **Les autres haltes ne sont pas comptées.** Alléger ou non le paysage pendant le vol autour d'une halte sans village en 3D reste à décider, sur leur comptage.
+L'échantillon : un point tous les 500 m, tous les 15 degrés, à 8 et 70 m, sur ordinateur seul. Aucune halte n'y passe 95 % du budget ; les pires ont été recomptées sur toute la zone (Méouge 423 214 triangles et 137 appels, Zinc 437 048 et 132). Entre deux points, une vue plus lourde peut se cacher.
+
+**Ce qui tient le budget en vol** (choix de l'agent) : autour d'une gare sans village en 3D, un seul carreau entier, et les carreaux les plus loin laissent la place au relief lointain quand le sol des autres pèse plus de 180 000 triangles (`LEAN.most`, `lighten`) : une grande ville perd ses maisons à partir de 1,4 km environ. À plus de 600 m d'une gare (`BESIDE`), son village n'a plus d'ombre et la voisine n'est plus dessinée.
 
 **Choix de l'agent**, à corriger au besoin :
 
