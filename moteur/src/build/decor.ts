@@ -9,12 +9,30 @@ import mulhouseBesancon from '../../../referentiel/lignes/mulhouse-besancon/deco
 import strasbourgMulhouse from '../../../referentiel/lignes/strasbourg-mulhouse/decor.json' with { type: 'json' };
 import niceValensole from '../../../referentiel/lignes/nice-valensole/decor.json' with { type: 'json' };
 import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/decor.json' with { type: 'json' };
-import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
+import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
+import zinc from '../../../referentiel/villages/zinc.json' with { type: 'json' };
+import { spotAt, type Decor, type High, type Plan, type Spot, type Stay } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
-import type { Ground, MeshData, P, Triple } from './ground.ts';
+import { area, clip, type Ground, type MeshData, type P, type Triple } from './ground.ts';
+
+/** The whole village of each style that has one, see `Plan`. */
+export const PLANS = { zinc } as unknown as Record<string, Plan>;
+const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
+/** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
+export function settle({ z, size = 1, margin, slope, felled, ...stay }: Stay, { core, land, pieces, dressing } = PLANS[stay.style]): Decor {
+  if (!margin) return { ...stay, pieces, dressing, land: { ...land, z } };
+  const [left, right, back, front] = core.map((v, i) => v + (i % 2 ? 1 : -1) * margin[i] / size), corners = [[left, back], [right, back], [right, front], [left, front]].map(([a, b]): Spot => [a * size, b * size]);
+  const cut = (line: (Spot | High)[], off = 0) => [(p: P) => p[0] - left - off, (p: P) => right - off - p[0], (p: P) => p[1] - back - off, (p: P) => front - off - p[1]].reduce<P[]>(clip, line) as Spot[];
+  return {
+    ...stay, size, pieces: pieces.map(({ at, scale = 1, up, ...piece }) => ({ ...piece, at: [at[0] * size, at[1] * size], scale: typeof scale === 'number' ? scale * size : scale.map(v => v * size) as Triple, ...(up !== undefined && { up: up * size }) })),
+    dressing: dressing.flatMap(item => { if (!CUT.test(item.kind)) return [item]; const line = cut(item.line!, 1.1 * (item.size ?? FADES)); return line.length > 2 ? [{ ...item, line }] : []; }),
+    land: { z, line: corners, crops: [], ...(slope && { slope }), ...(felled && { felled, cleared: felled }), ...(land.crowd && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: kept.map(([a, b]): Spot => [a * size, b * size]) }] : []; }) },
+  };
+}
+const whole = (one: Decor | Stay): Decor => ('pieces' in one ? one : settle(one));
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
-export const DECORS = [...lyonValensole, ...chartresParis, ...grenobleSisteron, ...lilleAmiens, ...mulhouseBesancon, ...niceValensole, ...perpignanNarbonne, ...strasbourgMulhouse, ...limogesClermont] as Decor[];
+export const DECORS = ([...lyonValensole, ...chartresParis, ...grenobleSisteron, ...lilleAmiens, ...mulhouseBesancon, ...niceValensole, ...perpignanNarbonne, ...strasbourgMulhouse, ...limogesClermont, ...haltes] as (Decor | Stay)[]).map(whole);
 /** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */

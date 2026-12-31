@@ -8,7 +8,7 @@ import { tileKey } from '../commun/tile.ts';
 import { tileOf } from '../commun/decor.ts';
 import { pointAt } from '../commun/line.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
-import { NEAR } from '../moteur/src/build/decor.ts';
+import { DECORS, NEAR } from '../moteur/src/build/decor.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
 import { OUTFIT, STATION, TERRACE, VIEWS, ZOOMS, costAfar, costOf, flown, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
@@ -58,11 +58,11 @@ const LITTLE = { triangles: 60_000, calls: 12 }; // with less than that left at 
 const SCREENS = [[390, 651], [1280, 800]], NEARBY = 8; // metres above what stands there: near it, then at 70 m and at the ceiling of the place
 function placeOf(id, village) {
   const read = (file, none) => { try { return JSON.parse(readFileSync(new URL(`../referentiel/lignes/${id}/${file}`, import.meta.url), 'utf8')); } catch (error) { if (none && error.code === 'ENOENT') return none; throw error; } };
-  const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
+  const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = DECORS.find((one) => tiles.has(tileOf(one)) && (village === one.style || village === one.halt)), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
   const station = halt && haltOf(halt, read('sites.json', {})), perch = decor && perchOf(decor), around = perch ? aroundPerch(tiles, perch) : station && aroundHalt(line, tiles, station);
   if (!around) throw new Error(`${village}: no such place on ${id}, or no zone around it`);
   const at = station && pointAt(line, station.s), more = (cost) => sum(OUTFIT, BEACON, ...(station ? [cost, ...(perch ? [] : [TERRACE])] : [])), beside = station && more(sum(STATION, costOf(station, undefined, true))), afar = station ? more(costAfar(station)) : more();
-  return { around, perch, plain: !!station && !station.modelled, extrasAt: (x, y) => (at && Math.hypot(at.x - x, at.y - y) < BESIDE ? beside : afar) };
+  return { around, perch, plain: !!station && (!station.modelled || !!station.set), extrasAt: (x, y) => (at && Math.hypot(at.x - x, at.y - y) < BESIDE ? beside : afar) };
 }
 /** One place out of `hands`, from the `hand`-th, over the whole zone: every 250 m, every 15 degrees. The first hand counts how she is seen on her ledge too. */
 function countZone({ id, village, hand, hands }) {
@@ -70,12 +70,13 @@ function countZone({ id, village, hand, hands }) {
   for (let i = 0; i < w / 1000; i++) for (let j = 0; j < d / 1000; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));
   const top = raiseVillages(joinTops(west, south, w, d, keys.filter((key) => available.has(key)).map((key) => buildTop(read(key)))));
   const heights = [...new Set([NEARBY, CEILING, ceilingOf(around, (ax, ay) => top.height(ax, ay))])];
+  const heldAt = (px, py, [width, height]) => plain && { held: lighten(wantedTiles(px, py, available, leanLimits(false, width < height)), (key, level) => weightOf(builtOf(key, level))) }; // as the scene
   const look = (px, py) => {
     let little = false;
     for (const up of heights) for (let heading = 0; heading < 360; heading += 15) {
       const pose = { x: px, y: py, z: top.height(px, py) + up, heading, pitch: 0, bank: 0 };
       for (const size of SCREENS) {
-        const { triangles, calls } = heaviest(pose, size, ZOOMS.map((by) => flown(pose, size, top, by)), { extras: extrasAt(px, py), ...(plain && { held: lighten(wantedTiles(px, py, available, leanLimits(false, size[0] < size[1])), (key, level) => weightOf(builtOf(key, level))) }) }); // as the scene
+        const { triangles, calls } = heaviest(pose, size, ZOOMS.map((by) => flown(pose, size, top, by)), { extras: extrasAt(px, py), ...heldAt(px, py, size) });
         views.push({ triangles, calls, at: [px, py, heading, up, size.join(' × ')] });
         little ||= triangles > BUDGET.triangles - LITTLE.triangles || calls > BUDGET.drawCalls - LITTLE.calls;
       }
@@ -83,7 +84,7 @@ function countZone({ id, village, hand, hands }) {
     return little;
   };
   // an upright screen is lifted on the ledge, as in the scene
-  if (!hand && perch) for (const size of Object.values(VIEWS).flat()) { const [width, height] = size, { triangles, calls } = heaviest(perch.pose, size, ZOOMS.map((by) => (camera) => { placed(perch.pose, perch.view, by)(camera); camera.setViewOffset(width, height, 0, (height > width ? LIFT : 0) * height, width, height); }), { extras: extrasAt(perch.pose.x, perch.pose.y) }); views.push({ triangles, calls, at: ['on the ledge', size.join(' × ')] }); }
+  if (!hand && perch) for (const size of Object.values(VIEWS).flat()) { const [width, height] = size, { triangles, calls } = heaviest(perch.pose, size, ZOOMS.map((by) => (camera) => { placed(perch.pose, perch.view, by)(camera); camera.setViewOffset(width, height, 0, (height > width ? LIFT : 0) * height, width, height); }), { extras: extrasAt(perch.pose.x, perch.pose.y), ...heldAt(perch.pose.x, perch.pose.y, size) }); views.push({ triangles, calls, at: ['on the ledge', size.join(' × ')] }); }
   let n = 0;
   for (let px = west + 125; px < west + w; px += 250) for (let py = south + 125; py < south + d; py += 250) {
     if (n++ % hands === hand && look(px, py)) for (let a = -100; a <= 100; a += 50) for (let b = -100; b <= 100; b += 50) if (a || b) look(px + a, py + b);

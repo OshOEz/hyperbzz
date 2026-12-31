@@ -24,7 +24,7 @@ import { piecesOf } from './village.ts';
 
 const LINES = new URL('../../../referentiel/lignes/', import.meta.url), read = <T>(id: string, file: string): T => JSON.parse(readFileSync(new URL(`${id}/${file}`, LINES), 'utf8'));
 /** The halts of each line that has a village of ours at one. */
-const halts = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/decor.json`, LINES)) && read<Decor[]>(id, 'decor.json').some(({ halt }) => halt)).flatMap(id => {
+const halts = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/sites.json`, LINES)) && DECORS.some(({ halt }) => halt && halt in read<Sites>(id, 'sites.json'))).flatMap(id => {
   const sites = read<Sites>(id, 'sites.json'), line = read<Line>(id, 'ligne.json');
   return read<Village[]>(id, 'villages.json').map(village => ({ id: village.id, on: id, line, ...haltOf(village, sites) }));
 });

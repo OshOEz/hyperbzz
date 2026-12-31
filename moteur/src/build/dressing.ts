@@ -3,7 +3,8 @@
 import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import type { Decor, High, Item, Spot } from '../../../commun/decor.ts';
 import { localAt, yawAt, zeroOf, type Placed } from './decor.ts';
-import { EVEN, SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, moorOf, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type Ground, type MeshData, type P } from './ground.ts';
+import { Grid } from '../../../commun/tile.ts';
+import { EVEN, Ground, SIDE, Sheet, area, clamp, fill, hash, lengthOf, lerp, moorOf, mulberry32, nearest, pen, put, signedArea, smoothstep, soil, spans, strip, triangles, type MeshData, type P, type Triple } from './ground.ts';
 import { ball, block, boulder, brick, bush, cloth, clump, column, crag, crown, cypress, disc, farFir, fir, fruit, knob, melonPlant, mound, oak, patch, rod, rubble, scrub, slab, stock, stoneFace, straw, thicket, tree, trellis, tuft, vine, vineBand, windswept, type Heap, type Rnd } from './shapes.ts';
 import { STYLES, type Lamp, type Palette } from './styles.ts';
 
@@ -1012,7 +1013,22 @@ function field(item: Item, heaps: Heaps, place: Place, soil: string, gap: number
 }
 
 /** All that dresses a village, at most one mesh of each sort: `flow` holds the normal and the light of the lamps, and in `glow` how far a corner is from the middle of its bulb. `soil`: its own ground, when its land has levels, and its boulders. `pieces`: its buildings, in the order of decor.json. */
-export function dress(decor: Decor, ground: Ground, pieces: Placed[]): { meshes: Partial<Record<'earth' | 'solid' | 'wood' | 'low' | 'fine' | 'glow' | 'soil', MeshData>>; crowns: Heaps['crowns'] } {
+export function dress(decor: Decor, ground: Ground, pieces: Placed[]): Dress {
+  const { size, land } = decor;
+  if (!size || !land) return dressed(decor, ground, pieces);
+  // Drawn at the size of its plan, in the middle of a flat tile of its own: the edge of the real one cuts nothing. Then grown whole, and put in its place.
+  const M = SIDE / 2, [x0, z0] = localAt(decor, ground, [0, 0]), y0 = zeroOf(decor, () => 0), back = (x: number, z: number): P => [(x - x0) / size + M, (z - z0) / size - M], grown = (x: number, y: number, z: number): Triple => [x0 + (x - M) * size, y0 + y * size, z0 + (z + M) * size];
+  const { meshes, crowns } = dressed({ ...decor, x: M, y: M, land: { ...land, z: 0 } }, new Ground(new Grid(0, 0, SIDE, 2, new Float32Array(4))), pieces.map(piece => { const [x, z] = back(piece.x, piece.z); return { ...piece, x, y: (piece.y - y0) / size, z, scale: piece.scale / size, sides: piece.sides.map(v => v / size) as Triple, top: (piece.top - y0) / size, foot: piece.foot.map(([a, b]) => back(a, b)) }; }));
+  for (const [name, mesh] of Object.entries(meshes)) {
+    const { position: p, flow, sphere: [x, y, z, radius] } = mesh;
+    for (let i = 0; i < p.length; i += 3) p.set(grown(p[i], p[i + 1], p[i + 2]), i);
+    if (name === 'glow') for (let i = 0; i < flow!.length; i++) flow![i] *= size; // the halos
+    mesh.sphere = [...grown(x, y, z), radius * size]; mesh.box = mesh.box.map(v => v * size) as Triple;
+  }
+  return { meshes, crowns: crowns.map(({ foot, top }) => ({ foot: foot.map(([a, b]) => { const [x, , z] = grown(a, 0, b); return [x, z]; }), top: y0 + top * size })) };
+}
+type Dress = { meshes: Partial<Record<'earth' | 'solid' | 'wood' | 'low' | 'fine' | 'glow' | 'soil', MeshData>>; crowns: Heaps['crowns'] };
+function dressed(decor: Decor, ground: Ground, pieces: Placed[]): Dress {
   const { palette, pieces: cards, few } = STYLES[decor.style];
   const sheets = { earth: new Sheet('sheet', SIDE), solid: new Sheet('sheet', SIDE), wood: new Sheet('sheet', SIDE), low: new Sheet('sheet', SIDE), fine: new Sheet('sheet', SIDE), glow: new Sheet('sheet', SIDE), soil: new Sheet('ground', SIDE) }, [x0, z0] = localAt(decor, ground, [0, 0]);
   const heaps: Heaps = { ...sheets, solid: sheets.solid.at(x0, z0), wood: sheets.wood.at(x0, z0), low: sheets.low.at(x0, z0), fine: (few ? sheets.low : sheets.fine).at(x0, z0), soil: sheets.soil.at(x0, z0), lamps: [], crowns: [] };

@@ -122,7 +122,7 @@ for (const decor of DECORS) {
     const { piece: { x, z, yaw }, crowns: [crown] } = grown(2, { kind: 'cypress', spots: [[2, 6, 3]] }), [a, b] = [x + 4 * Math.cos(yaw) + 12 * Math.sin(yaw), z + 12 * Math.cos(yaw) - 4 * Math.sin(yaw)];
     near([...crown.foot[0], crown.top], [a, b, ground.height(a, b) + 6], 'a tree');
     const { position: p } = grown(2, { kind: 'spill', at: [2, 6], size: 2 }).meshes.glow!, far: number[] = [];
-    for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
+    for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02 * (decor.size ?? 1)], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
     near([Math.max(...far)], [4], 'how far it goes', ground.grid.finer ? 0.3 : undefined); // on small squares, one that is covered but for a corner of 0.1 m² is drawn whole: see `fill`
   });
   function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(real)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
