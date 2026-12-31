@@ -5,6 +5,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Ligne et lieu** : halte de `lyon-valensole`, **défilé de Mirabeau** (915 100 ; 6 291 340), km 282,9, regard 30° ; choix de l'agent, voir [lieux.md](lieux.md). La section « Le lieu » compare les haltes à leur ancienne place
 - **Bâtiments** (pièce, modèle, crédits) : Auberge du Balcon et maison bâtie, refaites d'après la photo ; Tour de l'Éperon, Maison sous Roche, Escalier de Falaise, d'après les pièces ; `village-durance-{auberge,maison,tour,troglodyte,escalier}.glb`, vus sur leurs quatre côtés. 204 crédits dépensés
 - **Dernière comparaison** : 2026-12-29, à l'œil, `--place=-3.2,42.7,16,-4.3,7.2 --ciel soleil@16 --ciel nuit`, par qui l'a construit
+- **Plan plat** : `referentiel/villages/durance.json`, pour les autres haltes de la région, facteur 1,1 (portes de maison de 1,74 m, choix de l'agent). La colline y devient une rangée de rochers derrière l'auberge, autour des maisons creusées ; la tour, qui dominait par la pente, y est à sa pleine taille
 
 ## Les pièces
 

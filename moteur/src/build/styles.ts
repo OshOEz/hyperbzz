@@ -61,7 +61,7 @@ export const STYLES: Record<string, Style> = {
     palette: { earth: '#d8b98f', track: '#a88461', stone: ['#8c7f69', '#ebdfca'], tile: '#b17c50', shutter: '#36402b', door: '#6f471e', planks: '#6a4426', rock: ['#4d4438', '#ddd3c1'] },
     pieces: {
       auberge: { file: 'village-durance-auberge.glb', most: 3200, rubble: 0.7, tint: [1.02, 0.99, 0.92, 0.45], lamps: [[-5.9, 1, 2, 1.9], [-2.85, 1, 2, 2.1], [0.39, 1, 2, 2.1], [3.28, 1, 2, 1.9], [6.08, 1, 2, 1.9]] },
-      tour: { file: 'village-durance-tour.glb', ledge: { at: [0, 13.23, 2.6], way: 0 }, most: 1400, rubble: 0, tint: [1.04, 1.01, 0.96, 0.4], lamps: [[0.3, 0.6, 3.2, 4], [-3.6, 0.6, -0.6, 4], [0, 14, 0.5, 1.6], [-1.6, 14, -0.8, 1.6]] },
+      tour: { file: 'village-durance-tour.glb', ledge: { at: [0, 13.28, 2.6], way: 0 }, most: 1400, rubble: 0, tint: [1.04, 1.01, 0.96, 0.4], lamps: [[0.3, 0.6, 3.2, 4], [-3.6, 0.6, -0.6, 4], [0, 14, 0.5, 1.6], [-1.6, 14, -0.8, 1.6]] },
       maison: { file: 'village-durance-maison.glb', most: 1000, rubble: 0.7, tint: [1.02, 0.99, 0.91, 0.4], lamps: [[-0.5, 0.9, 2, 1.6], [1.57, 1.1, 1.6, 1.4], [3.3, 1.2, 0.23, 1.2]] },
       troglodyte: { file: 'village-durance-troglodyte.glb', most: 800, rubble: 0.6, tint: [1.02, 0.99, 0.91, 0.35], lamps: [[-0.5, 0.9, 2.6, 1.6]] },
     },
@@ -116,7 +116,7 @@ export const STYLES: Record<string, Style> = {
     light: { earth: 1, glow: [0.25, 0.23, 0.27], moon: { pieces: [2.4, 3.3, 5.5], plants: [2.3, 2.4, 3], soil: [1.9, 1.9, 2.4] }, walls: 0.5, grey: 0.4, lamp: '#ffa040', woods: [0.72, 0.5, 0.6], wheat: [0.85, 0.8, 0.9] },
     pieces: {
       auberge: { file: 'village-comtat-auberge.glb', most: 3000, rubble: 0, tint: [1.12, 1.02, 0.86, 0.05], lamps: [[-4.1, 1.2, 4, 2.2], [0, 1.2, 4.2, 2.2], [4.1, 1.2, 4, 2.2], [-2, 1.7, 5.5, 1.3], [2, 1.7, 5.5, 1.3], [-6, 0.4, 5.9, 1.8], [6.4, 0.5, 2, 2], [6.4, 0.5, -2.6, 2]] },
-      tour: { file: 'village-comtat-tour.glb', ledge: { at: [0.05, 9.69, 0.42], way: 0 }, most: 1500, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
+      tour: { file: 'village-comtat-tour.glb', ledge: { at: [0, 9.69, 0.05], way: 0 }, most: 1500, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
       'maison-basse': { file: 'village-comtat-maison-basse.glb', most: 900, rubble: 0, tint: [1.15, 1.02, 0.86, 0.05], lamps: [[1, 2, 2.2, 1.4], [-1.9, 1.4, 2.2, 1.2]] },
       'maison-pignon': { file: 'village-comtat-maison-pignon.glb', most: 700, rubble: 0, tint: [1.12, 1.04, 0.84, 0.2], lamps: [[0.2, 1.9, 2, 1.4], [-3, 1.8, 0.2, 1.2]] },
       'maison-haute': { file: 'village-comtat-maison-haute.glb', most: 800, rubble: 0, tint: [1.36, 1.27, 1.05, 0.25], lamps: [[-3.7, 1.9, 2.7, 1.5], [2.6, 1.9, 2.7, 1.5], [-1, 3.4, 2.7, 1.3], [-4.7, 1.9, 0.6, 1.4]] },
