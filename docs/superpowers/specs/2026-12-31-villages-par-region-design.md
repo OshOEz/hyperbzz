@@ -35,7 +35,7 @@
 ## Ce qui se pose
 
 - **Un fichier par région**, `halte-<région>.glb` : deux maisons, la tour et le devant de l'auberge, tirés des modèles déjà faits, sans nouveau crédit. 1 900 triangles, une seule image. Fabriqué par `explorations/e6-atelier/halte.mjs` ; les pièces choisies sont dans `moteur/src/build/kits.ts`.
-- **Les maisons** remplacent les maisons-ruches, sur tous les planchers de `sites.json` (les clairières n'en montraient que trois). **La tour** remplace l'emblème : 6 m au plus, 3,6 m suspendue en l'air ou près du tube. **Une façade** remplace le mur de planches de l'auberge ; l'auvent violet, la terrasse, l'engin et ce qui porte les planchers restent.
+- **Les maisons** remplacent les maisons-ruches, sur tous les planchers de `sites.json` (les clairières n'en montraient que trois). **La tour** remplace l'emblème : 6 m au plus, 3,6 m suspendue en l'air ou près du tube. La hauteur est réduite sous le tube. **Une façade** de 3,6 × 3,05 × 0,8 m remplace le mur de planches de l'auberge, plus mince quand l'engin se pose derrière ; l'auvent violet, la terrasse, l'engin et ce qui porte les planchers restent.
 - **L'échelle** est celle du plancher : 3,2 × 3,6 × 2,2 m pour une maison. Une porte y fait 0,8 à 1 m environ, comme celles des maisons-ruches.
 - **La nuit** : deux lampes par pièce, celles de la fiche du style, et la lumière de la région.
 - **Le dessin** : toute la halte est une seule géométrie (static batching), un appel de plus et un pour son ombre ; pas d'ombre en vol libre.

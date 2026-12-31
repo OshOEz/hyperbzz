@@ -482,6 +482,11 @@ le serveur avec des milliers de vraies ruchées.
 
 ### L'auberge, le choix et l'arrivée
 
+**Les haltes sans village en 3D** montrent les bâtiments de leur région depuis le 2026-12-31 (`moteur/src/build/kits.ts`, `scene/kits.ts`,
+`referentiel/regions.json`) : maisons, tour et façade d'auberge, sur les planchers déjà posés, sans grand décor. Après une ligne ou un village
+de plus, relance `node outils/regions.mjs`. La règle et les choix de l'agent sont dans
+[la conception](superpowers/specs/2026-12-31-villages-par-region-design.md).
+
 Depuis le lot 1 des villages (2026-12-27), le joueur choisit chaque halte. L'abeille y vole seule, de jour comme de nuit, s'y pose et s'y
 repose jusqu'à ce qu'il la fasse repartir. Un seul bouton dit la chose à faire maintenant : « L'Envol : choisis une halte », puis Choisir la prochaine halte, Voir le
 paysage, La Feuille d'étape, Sortir du tube ou Faire partir une sœur.

@@ -53,7 +53,7 @@ const HUNG = 0.6; // of a tower that hangs in the air: its wires meet 4.9 m over
 const under = ({ at: [x, up] }: Floor): number => (Math.abs(x) < 5 ? Math.min(1, (-3.9 - up) / ROOM.tower.size[1]) : 1);
 /** The parts of a halt, in the axes of the station: x right, y up, z behind. `air`: it hangs from the tube. `yaw`: of its inn, that goes with the line. */
 export function standing({ inn, homes, emblem, ride }: Site, air = false, yaw = 0): Stood[] {
-  const on = ({ at: [x, up, ahead] }: Floor): Triple => [x, up, -ahead], beside = !!ride && ride.foot[0] < inn.at[0]; // the carrier lands behind the wall: only its front stands there
+  const on = ({ at: [x, up, ahead] }: Floor): Triple => [x, up, -ahead], beside = !!ride && ride.foot[0] < inn.at[0] + 0.5; // the carrier lands behind the wall, and she walks round it: only its front stands there
   return [...homes.map((home, i): Stood => ({ part: i % 2 ? 'other' : 'home', at: on(home) })), { part: 'tower', at: on(emblem), size: air ? HUNG : under(emblem) }, { part: 'inn', at: on(inn), yaw, ...(beside && { thin: 0.1 }) }];
 }
 /** The front of the wall of the inn, from the middle of its floor: that of the planks it takes the place of (scene/terrace.ts), and the middle of its length: it stops short of the end of the terrace, where the view turns around her and where she lands. */
