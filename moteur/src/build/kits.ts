@@ -14,7 +14,7 @@ export const KITS: Record<string, Record<Part, string>> = {
   comtat: { home: 'maison-pignon', other: 'maison-rose', tower: 'tour', inn: 'maison-haute' },
   durance: { home: 'troglodyte', other: 'maison', tower: 'tour', inn: 'maison' },
   valensole: { home: 'maison', other: 'sechoir', tower: 'moulin', inn: 'maison' },
-  zinc: { home: 'maison', other: 'orangerie', tower: 'tour', inn: 'auberge' },
+  zinc: { home: 'maison', other: 'orangerie', tower: 'tour', inn: 'maison' },
   tuffeau: { home: 'maison', other: 'auberge', tower: 'tour', inn: 'auberge' },
   doubs: { home: 'maison', other: 'maisonHaute', tower: 'tour', inn: 'auberge' },
   beffroi: { home: 'maison', other: 'maison-tuiles', tower: 'tour', inn: 'auberge' },
