@@ -1,6 +1,6 @@
 // Takes the pictures of an act, at chosen instants, on the trial page of the animations: one sheet for each village.
 //   npm run build && node outils/capture-animations.mjs --acte sortie|retour [--version longue|clin|courte|eclair|premiere|calme] [--village sarras]... [--heure jour|nuit]
-//     [--ecran telephone|bureau] [--rendu texture|poly] [--langue fr|en] [--vitesse 25] [--instants 2.4,4,4.8] [--tour 0,90,-90]
+//     [--ligne lille-amiens] [--ecran telephone|bureau] [--rendu texture|poly] [--langue fr|en] [--vitesse 25] [--instants 2.4,4,4.8] [--tour 0,90,-90]
 // --tour: then, once she sits, the same picture with the view turned by these degrees, positive to her right, as a finger does; it stops where the site says so.
 // --village tous: the sixteen villages with a station. Sheets go to fabrique/bruts/captures/animations/, which git ignores.
 // Every picture is 100 ms after the last one, whatever the machine takes. At an instant asked for, nothing is drawn until the picture is taken: a picture of no step would be a cut.
@@ -12,11 +12,11 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { BUDGET } from '../moteur/src/budget.ts';
 
-const { values: options } = parseArgs({ options: { acte: { type: 'string', default: 'sortie' }, version: { type: 'string', default: 'longue' }, village: { type: 'string', multiple: true, default: ['lyon'] }, heure: { type: 'string', default: 'jour' }, ecran: { type: 'string', default: 'telephone' }, rendu: { type: 'string', default: 'texture' }, langue: { type: 'string', default: 'fr' }, vitesse: { type: 'string', default: '25' }, instants: { type: 'string' }, tour: { type: 'string' } } });
+const { values: options } = parseArgs({ options: { ligne: { type: 'string', default: 'lyon-valensole' }, acte: { type: 'string', default: 'sortie' }, version: { type: 'string', default: 'longue' }, village: { type: 'string', multiple: true, default: ['lyon'] }, heure: { type: 'string', default: 'jour' }, ecran: { type: 'string', default: 'telephone' }, rendu: { type: 'string', default: 'texture' }, langue: { type: 'string', default: 'fr' }, vitesse: { type: 'string', default: '25' }, instants: { type: 'string' }, tour: { type: 'string' } } });
 const INSTANTS = { sortie: '2.4,4.9,7.2,8,9.2,10.4,11.2,12.8', retour: '1.75,3.6,4.7,5.9,7,8.4,9.3,10.5' }; // the beats of the long versions, above a village
 const SCREENS = { telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }, bureau: { viewport: { width: 1280, height: 800 } } };
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)), folder = path('../fabrique/bruts/captures/animations/');
-const known = JSON.parse(readFileSync(path('../referentiel/lignes/lyon-valensole/villages.json'), 'utf8')).map(({ id }) => id).slice(0, -1); // the end of the line has no station
+const known = JSON.parse(readFileSync(path(`../referentiel/lignes/${options.ligne}/villages.json`), 'utf8')).map(({ id }) => id).slice(0, -1); // the end of the line has no station
 const villages = options.village.includes('tous') ? known : options.village, instants = (options.instants ?? INSTANTS[options.acte] ?? '').split(',').map(Number);
 for (const [name, values] of Object.entries({ acte: Object.keys(INSTANTS), version: ['longue', 'clin', 'courte', 'eclair', 'premiere', 'calme'], heure: ['jour', 'nuit'], ecran: Object.keys(SCREENS), rendu: ['texture', 'poly'], langue: ['fr', 'en'] })) if (!values.includes(options[name])) throw new Error(`--${name} wants ${values.join(', ')}`);
 if (villages.some((id) => !known.includes(id))) throw new Error(`--village wants tous, or ${known.join(', ')}`);
@@ -74,7 +74,7 @@ for (const village of villages) {
   page.on('pageerror', (e) => report(`${name}: ${e.stack ?? e.message}`));
   page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ABORTED')) report(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(hold, instants);
-  await page.goto(new URL(`?${new URLSearchParams({ page: 'animations', acte: options.acte, version: options.version, village, heure: options.heure, rendu: options.rendu, vitesse: options.vitesse })}`, server.resolvedUrls.local[0]).href);
+  await page.goto(new URL(`?${new URLSearchParams({ page: 'animations', ligne: options.ligne, acte: options.acte, version: options.version, village, heure: options.heure, rendu: options.rendu, vitesse: options.vitesse })}`, server.resolvedUrls.local[0]).href);
   const pictures = [];
   try {
     for (const _ of instants) {

@@ -482,6 +482,11 @@ le serveur avec des milliers de vraies ruchées.
 
 ### L'auberge, le choix et l'arrivée
 
+**Les haltes sans village en 3D** montrent les bâtiments de leur région depuis le 2026-12-31 (`moteur/src/build/kits.ts`, `scene/kits.ts`,
+`referentiel/regions.json`) : maisons, tour et façade d'auberge, sur les planchers déjà posés, sans grand décor. Après une ligne ou un village
+de plus, relance `node outils/regions.mjs`. La règle et les choix de l'agent sont dans
+[la conception](superpowers/specs/2026-12-31-villages-par-region-design.md).
+
 Depuis le lot 1 des villages (2026-12-27), le joueur choisit chaque halte. L'abeille y vole seule, de jour comme de nuit, s'y pose et s'y
 repose jusqu'à ce qu'il la fasse repartir. Un seul bouton dit la chose à faire maintenant : « L'Envol : choisis une halte », puis Choisir la prochaine halte, Voir le
 paysage, La Feuille d'étape, Sortir du tube ou Faire partir une sœur.
@@ -1206,7 +1211,7 @@ Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre
 
 L'échantillon : un point tous les 500 m, tous les 15 degrés, à 8 et 70 m, sur ordinateur seul. Aucune halte n'y passe 95 % du budget ; les pires ont été recomptées sur toute la zone (Méouge 423 214 triangles et 137 appels, Zinc 437 048 et 132). Entre deux points, une vue plus lourde peut se cacher.
 
-**Ce qui tient le budget en vol** (choix de l'agent) : autour d'une gare sans village en 3D, un seul carreau entier, et les carreaux les plus loin laissent la place au relief lointain quand le sol des autres pèse plus de 180 000 triangles (`LEAN.most`, `lighten`) : une grande ville perd ses maisons à partir de 1,4 km environ. À plus de 600 m d'une gare (`BESIDE`), son village n'a plus d'ombre et la voisine n'est plus dessinée.
+**Ce qui tient le budget en vol** (choix de l'agent) : autour d'une gare sans village en 3D, un seul carreau entier, et les carreaux les plus loin laissent la place au relief lointain quand le sol des autres pèse plus de 180 000 triangles (`LEAN.most`, `lighten`) : une grande ville perd ses maisons à partir de 1,4 km environ. Le carreau entier compte aussi : plus de 530 000 triangles avec les autres (`LEAN.all`), et les plus loin partent, ce qui arrive au bord d'Amiens (Lille → Amiens) et à la gare du Mans (choix de l'agent). À plus de 600 m d'une gare (`BESIDE`), son village n'a plus d'ombre et la voisine n'est plus dessinée.
 
 **Choix de l'agent**, à corriger au besoin :
 

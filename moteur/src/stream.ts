@@ -21,10 +21,13 @@ export function wantedTiles(x: number, y: number, available: Set<string>, { full
   return near.sort((a, b) => a.d - b.d).map(({ key, edge }, rank) => ({ key, level: rank < fullTiles || edge < whole ? 0 : 1 }));
 }
 
-/** The same without the farthest tiles, once the ground of those of level 1 weighs over `LEAN.most` together. `weigh`: triangles, 0 for a tile that has never been there: it comes once, and is weighed. */
-export function lighten(wanted: Wanted[], weigh: (key: string) => number): Wanted[] {
+/** What a tile weighs for `lighten`: its ground alone at level 1, all its meshes when it is whole. */
+export const weightOf = ({ level, meshes }: { level: 0 | 1; meshes: { count: number }[] }) => (level ? meshes[0].count : meshes.reduce((sum, { count }) => sum + count, 0)) / 3;
+/** The same without the farthest tiles, once the ground of those of level 1 weighs over `LEAN.most` together, or over `LEAN.all` with the whole ones. `weigh`: triangles, see `weightOf`, 0 for a tile that has never been there: it comes once, and is weighed. */
+export function lighten(wanted: Wanted[], weigh: (key: string, level: 0 | 1) => number): Wanted[] {
+  const most = Math.min(LEAN.most, LEAN.all - wanted.reduce((all, { key, level }) => (level ? all : all + weigh(key, 0)), 0));
   let sum = 0;
-  return wanted.filter(({ key, level }) => !level || (sum += weigh(key)) <= LEAN.most);
+  return wanted.filter(({ key, level }) => !level || (sum += weigh(key, 1)) <= most);
 }
 
 export const RETRY = 5000; // milliseconds before a tile that failed is asked for again

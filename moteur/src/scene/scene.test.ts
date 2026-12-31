@@ -22,7 +22,7 @@ import { LOOKS } from './kinds/index.ts';
 import { SIXTEEN } from './village.fake.ts';
 import { piecesOf } from './village.ts';
 import { openViews } from '../build/views.ts';
-import { leanLimits, lighten, wantedTiles } from '../stream.ts';
+import { leanLimits, lighten, wantedTiles, weightOf } from '../stream.ts';
 
 // The real scene, under node: a page and a renderer that draw nothing, the model of the bee from the disk, and a line without tiles.
 let scene: GameScene, drawn: Scene, view: Camera, renderer: WebGPURenderer, published = false; // `published`: with its tiles
@@ -339,7 +339,7 @@ test('in a free flight around a station without a village of ours one tile is wh
     const pose = poseAt(line, s + 300);
     const picture = () => { other.show({ t: T, weather: CALM, pose, hovers: false, station: { s, name: 'Passe-du-Dard', ...modelled } }, 'vision', 0); for (const { key } of other.news.gone) held.delete(key); for (const { key, level } of other.news.tiles) held.set(key, level); };
     for (picture(); other.pending; picture()) await new Promise(done => setTimeout(done, 5));
-    const usual = wantedTiles(pose.x, pose.y, new Set(Object.keys(index.tiles)), limits), wants = limits ? lighten(usual, key => builtOf(key, 1).meshes[0].count / 3) : usual;
+    const usual = wantedTiles(pose.x, pose.y, new Set(Object.keys(index.tiles)), limits), wants = limits ? lighten(usual, (key, level) => weightOf(builtOf(key, level))) : usual;
     assert.equal(wants.length < usual.length, s === 94_000);
     assert.deepEqual([...held].sort(), wants.map(({ key, level }) => [key, level]).sort()); picture(); assert.equal(other.pending, 0); // and they stay away
   }

@@ -439,3 +439,10 @@ all.forEach((v, i) => { const [a, b] = uv.getElement(i, []), j = (Math.min(h - 1
 all.forEach((v, i) => { if (red.has(key(v))) p.setElement(i, [v[0], low + (1.96 + ((v[1] - low) * k - 1.96) * 0.25) / k, v[2]]); }); // metres, for a dryer 3.6 m high
 console.log(`${red.size} points de châtaignes aplatis`); await io.write(output, doc);
 ```
+
+**Les bâtiments des haltes sans village en 3D** (`halte-<région>.glb`, vingt fichiers) sont tirés des modèles `village-<région>-*.glb` ci-dessus, sans nouveau crédit Meshy : même origine, même licence. `halte.mjs` cuit la teinte, réduit chaque pièce à 420 à 600 triangles et range les pièces d'une région dans une seule texture. Depuis `explorations/e6-atelier` :
+
+```
+node halte.mjs               # les vingt régions
+node halte.mjs craie granit  # celles-là seulement
+```
