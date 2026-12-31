@@ -1,6 +1,6 @@
 # Le village entier à chaque halte, et la zone jaune — conception (2026-12-31)
 
-**État : les quatre points sont validés par OshOEz le 2026-12-31, après son essai à Paris. Paris d'abord ; les autres haltes et la mise en production attendent son oui sur les images.**
+**État : les quatre points validés par OshOEz le 2026-12-31 ; les images de Paris (échelle, ressemblance, zone jaune) validées par lui le même jour. Extension à toutes les haltes en cours. La mise en production attend son accord.**
 
 Elle remplace, dans [les villages par région](2026-12-31-villages-par-region-design.md), « Ce qui se pose » : les bâtiments miniatures sur les plateformes. La région de chaque halte (`referentiel/regions.json`) reste.
 
