@@ -8,7 +8,7 @@ import { PULL, joinOf } from '../acts/join.ts';
 import { createPlayer } from '../acts/play.ts';
 import { JULY, type Director } from '../bench.ts';
 import type { Moment, View } from '../scene/scene.ts';
-import { BEFORE, haltOf } from '../scene/station.ts';
+import { BEFORE, haltOf, perchOn } from '../scene/station.ts';
 import { HIVE, writeText } from '../ui/nectar.ts';
 
 const SHOWN = ['lyon', 'loriol', 'merindol', 'manosque', 'valence', 'villelaure', 'vienne', 'cavaillon']; // one of each kind; the others by the address (choix de l'agent)
@@ -32,7 +32,7 @@ export function createActs(texts: Texts, line: Line, villages: Village[], sites:
   title.textContent = t(texts, 'acts.title');
   const marks: (() => void)[] = [];
   const replay = (from?: HTMLElement) => {
-    const { village, version } = chosen, { site, kind } = haltOf(village, sites), back = version === 'first' ? 'short' : version, act = chosen.act === 'exit' ? { cues: exitOf(version, site, kind), pull: 0 } : { cues: joinOf(back, site, kind), pull: PULL[back] };
+    const { village, version } = chosen, { s, site, kind, perch } = haltOf(village, sites), ledge = perch && perchOn(line, s, perch), back = version === 'first' ? 'short' : version, act = chosen.act === 'exit' ? { cues: exitOf(version, site, kind, ledge), pull: 0 } : { cues: joinOf(back, site, kind, ledge), pull: PULL[back] };
     now = HOURS[chosen.hour]; flown = 0; cost = [0, 0];
     for (const mark of marks) mark();
     player.start({ ...act, stills: version === 'calm', dark: chosen.hour === 'night' }, village.name, () => from?.focus()); // the act hid it

@@ -435,11 +435,33 @@ l'agent :
 | Quadtree, stitched edges | Le sol fin autour d'un village en 3D : des carrés de 0,5 à 4 m, coupés aux coins de leurs voisins pour qu'aucune fente ne se voie | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Distance field, chamfer transform | Le bord de la roche d'un village à étages : chaque sommet sait à combien de mètres est la falaise, et un bruit brouille la limite avec l'herbe | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Triplanar mapping à deux échelles, procedural Voronoi normal map | La roche de ces villages et ses rochers : blocs, fissures et trous calculés, lus de trois côtés, sans étirement | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Procedural Voronoi normal map posée le long d'un mur | Les moellons des grands murs de pierre sèche (`rubble`) : une image, la largeur des pierres portée par les sommets, au lieu d'un bloc par pierre | Adoptée le 2026-12-30, choix de l'agent ; non vérifiée sur téléphone |
 | Stratification | Des bancs horizontaux dans cette roche, un joint sombre tous les 1,9 m, qui ondule et s'interrompt | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Purkinje shift | La nuit, autour d'un village en 3D, les plantes et le sol perdent leur couleur avant leur lumière : la forêt devient bleu nuit | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Radial colour grading | Autour d'un village en 3D, les vrais arbres et l'herbe vont des couleurs de sa photo à celles du pays, de 150 à 520 m | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
 | Procedural ashlar (running bond) | Les assises et les joints d'un mur de pierre de taille, dans le shader, filtrés avec `fwidth()` | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Light streaks (stretched mirror billboards) | La nuit, le reflet de chaque lampe sur un canal : une carte posée au point miroir, étirée vers l'œil et brisée par les rides | Adoptée le 2026-12-29 pour L'Écluse du Beffroi (choix de l'agent) ; non vérifiée sur téléphone |
 | Foliage cards, edge-on fade | Des rameaux dressés, découpés dans une image ; une carte vue par la tranche ne se dessine pas | Adoptée le 2026-12-29 ; non vérifiée sur téléphone |
+| Light shaft billboard | Le faisceau du phare d'un village : une carte additive, éteinte de jour, qui pâlit vers son bout | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Per-vertex water depth | Le bord clair d'un lac de village : chaque sommet de l'eau porte sa distance à la rive ; la couleur du lit et la hauteur des vagues viennent du style | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Voronoi cell displacement | Les falaises d'un village de calanque : le bord de chaque niveau du relief avance ou recule par blocs verticaux, fendus entre eux | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Caustics | Le filet de lumière sur le fond clair d'une crique, tiré des contours du bruit des vagues, sans calcul de réfraction | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Marching squares shoreline foam | Un ruban d'écume le long du rivage, posé sur la ligne où le relief coupe l'eau | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Procedural splatting | Le sol de garrigue d'un village : herbe sèche, touffes de trois couleurs et roche claire mêlées par des seuils de bruit, chaque touffe ombrée du côté opposé au soleil, avec des normales courbées sur les touffes (procedural normal mapping), sans image de plus | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Procedural brick courses | Les briques d'un rempart : rangs et joints calculés dans le shader sur des faces plates ; seuls le socle et le couronnement sont en vraies pierres | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Tidal band | Une bande brune, au bord irrégulier, sur la roche au ras de l'eau, dans le shader | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Alpha-tested cone tiers | Les sapins des vrais bois, autour d'un village de montagne : des cônes fermés dont le bord est découpé par le bruit des feuilles | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Light column (open cylinder, alpha blending) | L'endroit où revenir en vol libre : un cylindre sans fond ni couvercle, transparent, au-dessus de la tour ou de l'auberge | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Quadratic Bézier curve | Le décollage du replat d'une tour et la pose : un arc par trois points, hors de la carte des hauteurs | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Additive pose | À la butée d'une zone de vol, ses antennes se plient par-dessus la pose du moment | Adoptée le 2026-12-30 (choix de l'agent) ; non vérifiée sur téléphone |
+| Fluted column displacement | Les piliers de calcaire d'une falaise de village : un fût à huit pans inégaux, creusé en cannelures, le creux assombri sommet par sommet (`column`, `build/shapes.ts`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Extruded hedge ridges with foliage cards | Les rangs de vigne : une arête continue par rang, sombre au pied, qui monte avec la pente ; de près, des rameaux découpés en cassent le bord (`trellis`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Foliage card clusters | Les bois d'un versant lointain, autour d'un village : six rameaux en cartes par arbre, 12 triangles, sans tronc ni masse derrière (`clump`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Procedural texture baking | Les tuiles vernissées d'un toit, dessinées une à une dans l'image du modèle, d'après la place de chaque texel sur le toit (`explorations/e6-atelier/retuiler.mjs`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Glitter-path decals | Le reflet d'une lampe sur de petites vagues : des tirets additifs couchés sur l'eau entre son point miroir et l'œil, inégaux (`glints`) | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Anisotropic triplanar scaling | La roche d'une falaise à fissures verticales : la même image, resserrée en largeur et étirée en hauteur avant la projection sur trois faces | Adoptée le 2026-12-30 pour La Boucle des Tuiles (choix de l'agent) ; non vérifiée sur téléphone |
+| Value noise vertex colouring | La lande autour d'un village, au-delà de son sol fin : l'herbe verte et dorée, la bruyère et l'éboulis se mêlent sommet par sommet, selon un bruit et la pente, sans couture d'un maillage à l'autre (`moorOf`, `build/ground.ts`) | Adoptée le 2026-12-30 pour La Couronne de Basalte (choix de l'agent) ; non vérifiée sur téléphone |
+| Moon glitter path | La lune sur un lac : des tirets pâles couchés sur l'eau, le long d'une ligne, plus serrés au milieu (`moonpath`) | Adoptée le 2026-12-30 pour La Couronne de Basalte (choix de l'agent) ; non vérifiée sur téléphone |
 
 Techniques adoptées par le moteur au lot 4 du [plan](../plans/2026-12-26-ligne-lyon-valensole.md) (choix de
 l'agent). Le moteur a été mesuré sur un iPhone le 2026-12-26 ; aucune technique ne l'a été seule, et les deux dernières
@@ -566,7 +588,10 @@ Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première ve
 | Procedural textures, tiling texture à canaux regroupés (channel packing) | Herbe, terre, feuilles et fleurs : quatre gris dans une seule texture, calculée à l'ouverture |
 | Detail texturing à deux échelles, macro variation | Le grain du sol se répète tous les 2,5 et 10 m, et des taches de 50 et 500 m cassent la répétition |
 | Emboss bump mapping | Le relief du grain : la même texture relue un peu plus loin, du côté du soleil |
-| Normal transfer | Les rangs et les couronnes sont éclairés comme des volumes ronds, sans changer de forme |
+| Normal transfer | Les rangs sont éclairés comme des volumes ronds, sans changer de forme |
+| Spherical normals (2026-12-29, essai) | Chaque boule de feuilles d'un vrai arbre est éclairée, et enneigée, comme une sphère : ses facettes ne se voient plus. Aucun triangle de plus |
+| Procedural normal mapping sur les couronnes (2026-12-29, essai) | Des touffes d'environ 1 m et leur ombre, tirées du bruit qui sert déjà aux nuages et à l'eau |
+| Silhouette clipping (2026-12-29, essai) | Le bord des couronnes est découpé en feuilles dans le shader (`discard`), sans carte de feuillage |
 | Normal mapping procédural | Le galbe des tuiles canal |
 | Ambient occlusion peinte (baked) | Le pied des rangs et la terre entre eux s'assombrissent |
 | Percentage-closer filtering (PCF) plus large | Le bord des ombres est plus doux |

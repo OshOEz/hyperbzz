@@ -3,8 +3,9 @@ import { Box3, type Color, type Frustum, type Vector3 } from 'three';
 import { tileKey, type Grid, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
 import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
-import { Cover, Ground, Sheet, cellAt, localise, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Part, type Sphere, type Triple } from './ground.ts';
+import { Cover, Ground, Sheet, cellAt, localise, moorOf, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Part, type Sphere, type Triple } from './ground.ts';
 import { landed } from './land.ts';
+import { STYLES } from './styles.ts';
 import { topOf } from './top.ts';
 import { canopy, stands, treeInstances, woodFloor, type Stand } from './trees.ts';
 
@@ -42,19 +43,20 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const { key, local, ground, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
+  const moor = local.moor && { line: local.moor.line, paint: moorOf(STYLES[local.moor.style].palette) };
 
   if (level === 1) {
     const all = new Sheet('ground', FINE, SIDE);
     for (const { code, rings } of local.crops) lay(rings, floorOf(code));
     const coarse = ground.coarser(FAR_STEP, cover);
-    relief(coarse, local.streams, cover, floors, all);
+    relief(coarse, local.streams, cover, floors, all, moor);
     waters(coarse, { ...local, streams: [] }, all, water); // on the relief that is drawn, or it would sink in it. The streams are 4 m wide: nobody sees them from there
     canopy(ground, local, trees, all, true);
     buildings(ground, local.buildings, all, PLAIN.beyond);
     return { key, level, meshes: [...all.nested(SIDE, 0), ...water.nested(SIDE, 0)], instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
-  relief(ground, local.streams, cover, floors, near);
+  relief(ground, local.streams, cover, floors, near, moor);
   const land = new Sheet('sheet', CELL, FAR_CELL); // what lies on the ground beside the roads: the same near and far
   fields(ground, local.crops, land);
   waters(ground, local, land, water);

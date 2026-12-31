@@ -4,14 +4,14 @@ import {
   RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node, type Texture,
 } from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
+  Fn, attribute, bool, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
   positionLocal, positionView, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
 import { LOD, type Layer } from '../build/index.ts';
-import { clamp, hash, lerp, mulberry32, smoothstep as ease } from '../build/ground.ts';
-import { ROWS, SPRIGS } from '../build/shapes.ts';
+import { clamp, hash, lerp, mulberry32, smoothstep as ease, type Triple } from '../build/ground.ts';
+import { BRICK, ROWS, RUBBLE, SPRIGS } from '../build/shapes.ts';
 import { LIGHT, PLAIN, type Lamp, type Light, type Rock, type Tint } from '../build/styles.ts';
 import { SIZE, sprigTexture } from './foliage.ts';
 import { createSurfaces } from './surfaces.ts';
@@ -104,12 +104,13 @@ function cells(noise: DataTexture, size: number, wide: number, high: number, ben
     use(x, y, tone, next - near);
   }
 }
-/** A wall of rubble, 4 m a side: each stone of its own tone, its joints here dark, there filled. Red alone, 0.5 on average, so that from afar the wall keeps its colour. */
+/** A wall of rubble, 4 m a side, `RUBBLE_WIDE` stones across: each stone of its own tone, its joints here dark, there filled. Red is that tone, 0.5 on average, so that from afar the wall keeps its colour; for a wall without a picture of its own, green and blue are the slopes of its swollen stones, and alpha is 0 in its joints. */
+const RUBBLE_WIDE = 13;
 function rubbleTexture(noise: DataTexture, size = 512): DataTexture {
-  const tones = new Float32Array(size * size), grain = grainOf(noise);
-  cells(noise, size, 13, 21, 1.1, (x, y, tone, joint) => { tones[y * size + x] = (tone + grain(x, y) * 0.5) * lerp(clamp(0.75 + grain((x >> 1) + 20, y >> 1) * 1.6, 0.4, 1), 1, ease(0, 0.25, joint)); });
+  const tones = new Float32Array(size * size), height = new Float32Array(size * size), open = new Float32Array(size * size), grain = grainOf(noise), at = (x: number, y: number) => height[((y + size) % size) * size + (x + size) % size];
+  cells(noise, size, RUBBLE_WIDE, 21, 1.1, (x, y, tone, joint) => { height[y * size + x] = Math.sqrt(clamp(joint / 0.45, 0, 1)) + grain(x * 2, y * 2) * 0.12; open[y * size + x] = ease(0.02, 0.16, joint); tones[y * size + x] = (tone + grain(x, y) * 0.5) * lerp(clamp(0.75 + grain((x >> 1) + 20, y >> 1) * 1.6, 0.4, 1), 1, ease(0, 0.25, joint)); });
   const mean = tones.reduce((sum, v) => sum + v, 0) / tones.length, data = new Uint8Array(size * size * 4);
-  tones.forEach((v, i) => data.set([Math.min(255, v / mean * 127.5), 0, 0, 255], i * 4));
+  tones.forEach((v, i) => { const x = i % size, y = Math.floor(i / size); data.set([Math.min(255, v / mean * 127.5), clamp(128 + (at(x + 1, y) - at(x - 1, y)) * 300, 0, 255), clamp(128 + (at(x, y + 1) - at(x, y - 1)) * 300, 0, 255), open[i] * 255], i * 4); });
   return stony(data, size);
 }
 /** The face of a cliff, 12 m a side: blocks of about 3 × 2 m, swollen between cracks that open and close, and pitted. Red is its height, green and blue its slopes, alpha 0 in the cracks. */
@@ -151,10 +152,10 @@ const gust = (p: Vec2) => sin(dot(p, U.waves.xy).sub(U.beat.x).add(sin(dot(p, U.
 /** Lavender is what is violet: how many times more blue than green, in linear colours. It stays so under the snow and all year long (rules, section 7.4). */
 export const VIOLET = 1.3;
 const isViolet = (c: Vec3) => step(c.g.mul(VIOLET), c.b);
-/** Snow accumulation mask: what faces up whitens, the flattest first. The shape says what faces up, not the grain laid over it. */
-const snowed = (c: Vec3): Vec3 => {
+/** Snow accumulation mask: what faces up whitens, the flattest first. The shape says what faces up, not the grain laid over it, but for a crown of Texture: `up`. */
+const snowed = (c: Vec3, up: Node<'float'> = normalWorldGeometry.y): Vec3 => {
   const edge = mix(float(0.87), float(0.45), U.snow), violet = isViolet(c);
-  return mix(c, color('#e9eef8'), smoothstep(edge, edge.add(0.12), normalWorldGeometry.y).mul(U.snow).mul(violet.oneMinus()));
+  return mix(c, color('#e9eef8'), smoothstep(edge, edge.add(0.12), up).mul(U.snow).mul(violet.oneMinus()));
 };
 /** 1 for a green thing: leaves, meadows. */
 const leafy = (c: Vec3) => smoothstep(1, 1.25, c.g.div(max(c.r, c.b).add(1e-4)));
@@ -175,9 +176,11 @@ const cloudsOver = (noise: DataTexture) => (c: Vec3): Vec3 => {
 };
 
 const LUMINANCE = vec3(0.2126, 0.7152, 0.0722);
+const ROCK: Triple = [0.5, 0.4, 0.3]; // what the rock keeps of the moon of the pieces: at night the picture keeps the light for what the lamps reach (choix de l'agent)
 const WOODS = { reach: [150, 520], moon: 0.65 } as const; // metres from the middle of a village: as far as the real woods look like its own, and where nothing of it is left. Their plain crowns send back less of the moon than its cut out ones (choix de l'agent)
 /** The light of the village of ours in sight, see Light in build/styles.ts. `around`: where its middle is, x and z, and how much the land around takes after it, 0 to 1. */
-const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), wheat: uniform(new Vector4(1, 1, 1, 0)), around: uniform(new Vector3()), reach: uniform(new Vector2(...WOODS.reach)) };
+const EMBERS = 0.75; // see Light
+const air = { earth: uniform(LIGHT.earth), glow: uniform(new Vector3(...LIGHT.glow)), moon: { pieces: uniform(new Vector3()), plants: uniform(new Vector3()), soil: uniform(new Vector3()) }, walls: uniform(LIGHT.walls), grey: uniform(LIGHT.grey), embers: uniform(EMBERS), lamp: uniform(new Color(LIGHT.lamp)), woods: uniform(new Vector3(1, 1, 1)), water: uniform(new Vector4(1, 1, 1, 1)), shoal: uniform(new Vector4()), tide: uniform(new Vector3(1, 1, 1)), rock: uniform(new Vector3(...ROCK)), wheat: uniform(new Vector4(1, 1, 1, 0)), meadows: uniform(0), around: uniform(new Vector3()), reach: uniform(new Vector2(...WOODS.reach)) };
 /** Purkinje shift: at night, colours go before light does. */
 const faded = (c: Vec3): Vec3 => mix(c, vec3(dot(c, LUMINANCE)), U.night.mul(air.grey));
 const moonlit = (c: Vec3): Vec3 => faded(c).mul(mix(vec3(1), air.moon.plants.mul(WOODS.moon), U.night));
@@ -211,8 +214,9 @@ export function createMaterials(textured = false): Materials {
 
   // Field floor: uv = (rows, contrast). Procedural stripes, filtered with fwidth() so that far rows melt into their mean colour.
   const sheet = lambert(), v = uv().x, w = fwidth(v), from = fract(v).sub(0.5).abs(), stripe = smoothstep(0.12, 0.24, from);
-  const floored = ripened(real ? real.floor(crop) : crop, paint), soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
-  sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, uv().y)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
+  const wild = step(1.5, uv().y), sown = uv().y.mul(wild.oneMinus()), field = mix(real ? real.floor(crop) : crop, moonlit(real ? real.wild(crop) : crop), wild), floored = ripened(mix(field, joined(field, paint, real ? real.floor(paint) : paint), air.meadows), paint), soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
+  if (real) sheet.normalNode = real.wildNormal(wild);
+  sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, sown)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
   // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
   const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(),
@@ -244,8 +248,8 @@ export function createMaterials(textured = false): Materials {
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
   tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
   const crown = grown(paint, varying(planted.w));
-  tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1))));
-  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; }
+  tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1)), real?.treeUp));
+  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; tree.maskNode = real.treeMask; tree.maskShadowNode = bool(true); } // its shadow is that of its proxy, whole
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');
@@ -253,11 +257,14 @@ export function createMaterials(textured = false): Materials {
     const q = positionWorld.xz.sub(flow.xy.mul(fract(phase).sub(0.5)).mul(2.6)).add(jump);
     return texture(noise, q.div(12)).xyz.mul(0.55).add(texture(noise, q.div(5)).xyz.mul(0.45));
   };
-  const n = mix(layer(U.flow, 0), layer(U.flow.add(0.5), 37.3), fract(U.flow).sub(0.5).abs().mul(2)), slope = n.yz.sub(0.5).mul(1.5), normal = normalize(vec3(slope.x.negate(), 1, slope.y.negate()));
+  const n = mix(layer(U.flow, 0), layer(U.flow.add(0.5), 37.3), fract(U.flow).sub(0.5).abs().mul(2)), slope = n.yz.sub(0.5).mul(mix(float(1.5), air.water.w.mul(1.5), nearby())), normal = normalize(vec3(slope.x.negate(), 1, slope.y.negate()));
   const view = normalize(cameraPosition.sub(positionWorld)), fresnel = pow(float(1).sub(max(dot(view, normal), 0)), 4).mul(0.75).add(0.06), mirrored = view.negate().reflect(normal);
   const foam = smoothstep(0.6, 0.67, n.x.add(smoothstep(0.4, 0.02, flow.z).mul(0.3)).add(flow.w.mul(1.6)).sub(0.06)),
-    deep = smoothstep(0.05, 0.8, flow.z), tint = (real ? real.bed(deep) : mix(color('#5fe0cc'), color('#1382b4'), deep)).mul(n.x.mul(0.7).add(0.65));
-  water.colorNode = cloudShadow(mix(tint, color('#f4fffb'), real ? foam.mul(0.35) : foam).mul(U.light))
+    deep = smoothstep(0.05, 0.8, flow.z), tint = (real ? real.bed(deep) : mix(color('#5fe0cc'), color('#1382b4'), deep)).mul(n.x.mul(0.7).add(0.65)).mul(real ? mix(vec3(1), vec3(0.25, 0.5, 1.2), U.night) : vec3(1)); // at night the bed is no longer green: deep water is as blue as what it mirrors (choix de l'agent)
+  // Over a pale bed, clear water is the colour of its village: brighter along the lines where the ripples gather the light, a net drawn from the contours of their noise (caustics), and darker over the rocks of the bed.
+  const net = smoothstep(0.035, 0, n.x.sub(0.5).abs()).add(smoothstep(0.05, 0, texture(noise, positionWorld.xz.add(n.yz.mul(3)).div(4.3)).r.sub(0.5).abs())).mul(0.24).add(0.84), rocky = smoothstep(0.42, 0.62, texture(noise, positionWorld.xz.div(21)).r).mul(0.5).oneMinus(), clear = smoothstep(0.97, 0.35, deep).mul(nearby()).mul(air.shoal.w);
+  const own = tint.mul(mix(vec3(1), air.water.xyz.mul(deep.oneMinus().mul(1.6).add(1)), nearby())), shoal = air.shoal.xyz.mul(net).mul(rocky).mul(mix(vec3(1), vec3(0.25, 0.5, 1.2), U.night));
+  water.colorNode = cloudShadow(mix(mix(own, shoal, clear).mul(mix(vec3(1), air.tide, U.night.mul(nearby()))), color('#f4fffb'), (real ? foam.mul(0.35) : foam).mul(mix(float(1), smoothstep(0, 0.35, air.water.w), nearby()))).mul(U.light))
     .add(skyColour(vec3(mirrored.x, mirrored.y.abs(), mirrored.z)).mul(fresnel))
     .add(U.sunGlow.mul(pow(max(dot(mirrored, U.sunDir), 0), 180).mul(2.2)));
 
@@ -283,6 +290,7 @@ export function createMaterials(textured = false): Materials {
 /** Lamps of one material, at most: every piece has the same shader, compiled once. */
 export const LAMPS = 8;
 const COURSE = 0.36, BLOCK = 0.8, JOINT = 0.02; // metres: a stone of a wall of cut stone (choix de l'agent)
+const THIN = 0.13, LONG = 0.36; // metres: a course of thin bricks with its joint, and a brick, a little larger than real ones to be seen from her chair (choix de l'agent)
 const HALO = 1.6, BOUNCE = 0.01; // of the radius of a lamp: how far the stone around it is golden; and what all the lamps of a village give back to its walls (choix de l'agent)
 const LIMESTONE: Rock = ['#8a6f52', '#d9ccb4'];
 /** What stands in a village of ours (scene/decor.ts), the same in both looks: its models, with their own colour and normal maps, and what dresses it. Under the snow, the clouds and the night of the land around. */
@@ -290,8 +298,8 @@ export function createBuilt() {
   const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), rock = rockTexture(noise), clouds = cloudsOver(noise);
   /** Moonlight: `moon` lets the darkest channel outlive the toe of the tone mapping. */
   const outdoors = (c: Vec3, moon: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), moon, U.night));
-  const light = ({ earth, glow, moon, walls, grey, lamp, woods, wheat, reach = WOODS.reach }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
-    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; if (woods) air.woods.value.set(...woods); air.wheat.value.set(...(wheat ?? [1, 1, 1]), wheat ? 1 : 0); air.around.value.set(x, z, woods ? share : 0); air.reach.value.set(...reach);
+  const light = ({ earth, glow, moon, walls, grey, embers = EMBERS, lamp, woods, wheat, meadows, water = [1, 1, 1, 1], tide = [1, 1, 1], shoal, rock = ROCK, reach = WOODS.reach }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
+    air.lamp.value.set(lamp); air.earth.value = earth; air.glow.value.set(...glow); air.walls.value = walls; air.grey.value = grey; air.embers.value = embers; if (woods) air.woods.value.set(...woods); air.water.value.set(...water); air.tide.value.set(...tide); air.shoal.value.set(...(shoal ?? [0, 0, 0]), shoal ? 1 : 0); air.rock.value.set(...rock); air.wheat.value.set(...(wheat ?? [1, 1, 1]), wheat ? 1 : 0); air.meadows.value = meadows ? 1 : 0; air.around.value.set(x, z, woods ? share : 0); air.reach.value.set(...reach);
     for (const what of ['pieces', 'plants', 'soil'] as const) air.moon[what].value.set(...moon[what]);
   };
   light();
@@ -305,7 +313,7 @@ export function createBuilt() {
       light = light.add(near.mul(near)); core = core.add(smoothstep(0.35, 0.8, near));
     }
     const dark = smoothstep(0.13, 0.03, dot(albedo, LUMINANCE));
-    return air.lamp.mul(U.night).mul(albedo.mul(light).mul(2.4).add(min(core, 1).mul(dark).mul(0.75)));
+    return air.lamp.mul(U.night).mul(albedo.mul(light).mul(2.4).add(min(core, 1).mul(dark).mul(air.embers)));
   };
   /** Triplanar detail mapping: the stones of a wall, finer than its own picture. Only on what stands upright, light, and less red than tiles. */
   const walled = (c: Vec3, most: Node<'float'>, cut: Node<'float'>): Vec3 => {
@@ -332,18 +340,19 @@ export function createBuilt() {
     },
     /**
      * The finer ground of a village: that of the tiles, `land`, and rock. uv.x: how far the rock is, in metres, over which a noise blends them (macro variation), below 0 for a boulder; uv.y: how much of the sky it sees (baked ambient
-     * occlusion). The rock is that of `rockTexture` from three sides (triplanar mapping), at two scales, in level beds that follow the altitude (stratification), lit by the slopes of that picture over smooth normals.
+     * occlusion). The rock is that of `rockTexture` from three sides (triplanar mapping), at two scales, in level beds that follow the altitude (stratification), lit by the slopes of that picture over smooth normals. `tide`: the colour of the rock that the water wets, and its altitude: a dark band just over it, ragged by the noise (tidal band).
      */
-    soil(land: Material, [hollow, face]: Rock = LIMESTONE): MeshLambertNodeMaterial {
-      const material = new MeshLambertNodeMaterial({ flatShading: true }), p = positionLocal, smooth = normalize(attribute<'vec3'>('normal', 'vec3')), facet = normalWorldGeometry, dark = uniform(new Color(hollow)), light = uniform(new Color(face));
-      const sharp = smooth.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [p.xy, p.zy, p.xz].map(way => [texture(rock, way.div(12)), texture(rock, way.div(3.1).add(0.37))]);
+    soil(land: Material, [hollow, face, upright = 1]: Rock = LIMESTONE, tide?: { foot: string; level: number }): MeshLambertNodeMaterial {
+      const material = new MeshLambertNodeMaterial({ flatShading: true }), p = positionLocal, taller = uniform(upright), q = p.mul(vec3(taller, taller.reciprocal(), taller)), smooth = normalize(attribute<'vec3'>('normal', 'vec3')), facet = normalWorldGeometry, dark = uniform(new Color(hollow)), light = uniform(new Color(face));
+      const sharp = smooth.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [q.xy, q.zy, q.xz].map(way => [texture(rock, way.div(12)), texture(rock, way.div(3.1).add(0.37))]);
       const mixed = (k: 0 | 1) => zy[k].mul(by.x).add(xz[k].mul(by.y)).add(xy[k].mul(by.z)), [large, small] = [mixed(0), mixed(1)];
       const soft = texture(noise, p.xz.div(26)).r, wander = texture(noise, p.xz.div(7)).r.mul(0.6).add(texture(noise, p.xz.div(1.9)).r.mul(0.4)), patina = texture(noise, vec2(p.x.add(p.z).div(31), p.y.div(17))).r;
-      const bed = fract(p.y.div(1.9).add(soft.mul(2.4)).add(small.r.mul(0.18))), ledge = smoothstep(0, 0.16, bed).mul(smoothstep(1, 0.93, bed)).oneMinus().mul(by.y.oneMinus()).mul(smoothstep(0.4, 0.6, patina)); // the joint between two beds, open here and closed there
+      const bed = fract(q.y.div(1.9).add(soft.mul(2.4)).add(small.r.mul(0.18))), ledge = smoothstep(0, 0.16, bed).mul(smoothstep(1, 0.93, bed)).oneMinus().mul(by.y.oneMinus()).mul(smoothstep(0.4, 0.6, patina)); // the joint between two beds, open here and closed there
       const tone = smoothstep(0.2, 0.62, large.r.mul(0.6).add(small.r.mul(0.4)).add(patina.sub(0.5).mul(0.3))), cracks = large.a.mul(small.a.mul(0.3).add(0.7)).mul(ledge.mul(0.55).oneMinus());
-      const stone = mix(dark, light, tone).mul(mix(vec3(1), vec3(0.66, 0.68, 0.7), smoothstep(0.42, 0.7, patina))).mul(cracks.mul(0.85).add(0.15)).mul(uv().y).toVar(), shown = smoothstep(-0.12, 0.12, wander.sub(0.2).sub(uv().x.mul(0.62)));
+      const wet = uniform(new Color(tide?.foot ?? hollow)), washed = smoothstep(1.3, 0.1, p.y.sub(uniform(tide?.level ?? -1e6)).sub(patina.mul(1.7)).add(0.65)); // water level: the foot is nearly bare of light
+      const stone = mix(mix(dark, light, tone), wet.mul(tone.mul(0.9).add(0.45)), washed).mul(mix(vec3(1), vec3(0.66, 0.68, 0.7), smoothstep(0.42, 0.7, patina))).mul(cracks.mul(0.85).add(0.15)).mul(uv().y).toVar(), shown = smoothstep(-0.12, 0.12, wander.sub(0.2).sub(uv().x.mul(0.62)));
       const slopes = (k: 0 | 1) => vec3(0, zy[k].b.sub(0.5), zy[k].g.sub(0.5)).mul(by.x).add(vec3(xz[k].g.sub(0.5), 0, xz[k].b.sub(0.5)).mul(by.y)).add(vec3(xy[k].g.sub(0.5), xy[k].b.sub(0.5), 0).mul(by.z));
-      material.colorNode = mix((land as MeshLambertNodeMaterial).colorNode as Vec3, outdoors(stone, air.moon.pieces).mul(mix(vec3(1), vec3(0.5, 0.4, 0.3), U.night)), shown); // at night the picture keeps the light for what the lamps reach
+      material.colorNode = mix((land as MeshLambertNodeMaterial).colorNode as Vec3, outdoors(stone, air.moon.pieces).mul(mix(vec3(1), air.rock, U.night)), shown);
       material.normalNode = transformNormalToView(normalize(mix(facet, smooth.sub(slopes(0).mul(4.5)).sub(slopes(1).mul(2.2)).add(vec3(0, ledge.mul(-0.5), 0)), shown)));
       material.emissiveNode = bounced(stone, smooth).add(air.lamp.mul(U.night).mul(stone).mul(attribute<'float'>('light', 'float')).mul(2.4)).mul(shown);
       return material;
@@ -361,20 +370,29 @@ export function createBuilt() {
     dressed: (() => {
       const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.5 }), p = positionGeometry, cut = step(1, uv().x), picture = texture(sprigs, fract(uv())), sway = vertexColor().a, away = max(fwidth(uv().x), fwidth(uv().y).mul(ROWS / 2)).mul(SIZE);
       const sharp = normalGeometry.abs().pow(vec3(4)), by = sharp.div(dot(sharp, vec3(1))), [xy, zy, xz] = [p.xy, p.zy, p.xz].map(way => texture(noise, way.div(1.1))); // triplanar mapping: the grain runs straight on every side
-      const pits = vec3(xy.g.sub(0.5), xy.b.sub(0.5), 0).mul(by.z).add(vec3(0, zy.b.sub(0.5), zy.g.sub(0.5)).mul(by.x)).add(vec3(xz.g.sub(0.5), 0, xz.b.sub(0.5)).mul(by.y)), grain = dot(vec3(zy.r, xz.r, xy.r), by), albedo = vertexColor().rgb.mul(picture.rgb).mul(mix(grain.mul(1.4).add(0.3), grain.mul(0.4).add(0.8), cut)); // a stone cut smooth hardly shows its grain
+      // A wall of rubble: one picture laid along it, whose stones are as wide as `v` says, swollen by its slopes (normal mapping), over dark joints.
+      const stone = floor(uv().y), bricked = step(BRICK, stone), masoned = step(1, stone).sub(bricked), along = vec2(normalGeometry.z.negate(), normalGeometry.x), laid = texture(rubble, vec2(dot(p.xz, along), p.y).div(max(stone, 1).mul(RUBBLE_WIDE / RUBBLE))), relief = vec3(along.x.mul(laid.g.sub(0.5)), laid.b.sub(0.5), along.y.mul(laid.g.sub(0.5))).mul(masoned);
+      // Thin bricks in broken courses, each of its own tone, between pale joints: all of it filtered with fwidth(), so that it melts into the colour of the wall from afar.
+      const course = p.y.div(THIN), laying = dot(p.xz, along).div(LONG).add(scatter(floor(course).add(900)).mul(0.7)).add(fract(floor(course).mul(0.5))), seam = (at: Node<'float'>, most: number) => { const wide = max(fwidth(at), most); return smoothstep(wide, 0, fract(at).sub(0.5).abs().oneMinus().sub(0.5)).mul(float(most).div(wide)); };
+      const each = floor(course).mul(57).add(floor(laying)).add(700), near = smoothstep(1.1, 0.4, fwidth(course)), burnt = mix(float(0.5), scatter(each), near), baked = vec3(burnt.mul(0.3).add(0.86), burnt.mul(0.42).add(0.76), burnt.mul(0.46).add(0.74)), joints = max(seam(course, 0.2), seam(laying, 0.09)), bricks = mix(vec3(1), mix(baked, vec3(1.2, 1.45, 1.55), joints.mul(0.85)), bricked);
+      const pits = vec3(xy.g.sub(0.5), xy.b.sub(0.5), 0).mul(by.z).add(vec3(0, zy.b.sub(0.5), zy.g.sub(0.5)).mul(by.x)).add(vec3(xz.g.sub(0.5), 0, xz.b.sub(0.5)).mul(by.y)), grain = dot(vec3(zy.r, xz.r, xy.r), by), albedo = vertexColor().rgb.mul(picture.rgb).mul(bricks).mul(mix(float(1), laid.r.mul(2).mul(laid.a.mul(0.75).add(0.25)), masoned)).mul(mix(grain.mul(1.4).add(0.3), grain.mul(0.4).add(0.8), max(cut, bricked))); // a stone cut smooth hardly shows its grain
       material.colorNode = outdoors(faded(albedo), mix(air.moon.soil, air.moon.plants, step(0.001, sway))); // what no wind moves is of stone or wood
-      const facing = normalize(cross(dFdx(positionView), dFdy(positionView))).dot(normalize(positionView)).abs(), edgeOn = step(SPRIGS.bough / 2 / ROWS, uv().y).mul(smoothstep(0.4, 0.15, facing)); // a clump of leaves is as wide from all sides: a card seen edge-on would show as a streak
+      const facing = normalize(cross(dFdx(positionView), dFdy(positionView))).dot(normalize(positionView)).abs(), edgeOn = step(SPRIGS.bough / 2 / ROWS, uv().y).mul(step(1, stone).oneMinus()).mul(smoothstep(0.4, 0.15, facing)); // a clump of leaves is as wide from all sides: a card seen edge-on would show as a streak
       material.opacityNode = picture.a.mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)).mul(edgeOn.oneMinus()); // the mipmaps thin the leaves out: from afar they would vanish
-      material.normalNode = transformNormalToView(normalize(normalGeometry.add(pits.mul(cut.mul(-0.7).add(0.9))))); // the same on both sides of a leaf; pitted by the slopes of the noise
+      material.normalNode = transformNormalToView(normalize(normalGeometry.add(pits.mul(max(cut, bricked).mul(-0.7).add(0.9))).sub(relief.mul(1.8)))); // the same on both sides of a leaf; pitted by the slopes of the noise
       material.emissiveNode = air.lamp.mul(U.night).mul(albedo).mul(attribute<'float'>('light', 'float')).mul(2.4);
       material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(sin(U.beat.z.add(p.x.add(p.z).mul(3))).mul(0.05).mul(U.windForce)).mul(sway)));
       return material;
     })(),
-    /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye, three times as bright. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres. */
+    /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye, three times as bright. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres.
+     * `light`: over 0, a glint: how high a lamp hangs over the water of its foot. It lies where the eye sees that lamp mirrored, stretched towards the eye and broken by the ripples (light streaks on water). From under that water, it has no width. */
     glow: (() => {
       const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, side: DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), off = attribute<'vec2'>('corner', 'vec2'), near = max(float(1).sub(dot(uv(), uv())), 0);
-      material.positionNode = positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz);
-      material.colorNode = vertexColor().rgb.mul(near.mul(near)).mul(step(1e-4, off.length()).mul(2).add(1)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep); // the fog dims it, and adds nothing
+      const high = attribute<'float'>('light', 'float'), glint = step(1e-4, high), eye = cameraPosition.sub(modelPosition), over = max(eye.y.sub(positionLocal.y), 0.5), way = eye.xz.sub(positionLocal.xz), far = max(way.length(), 0.01), along = way.div(far), share = high.div(high.add(over)), left = far.mul(share.oneMinus());
+      const stretch = min(left.mul(left.add(over)).div(over).mul(0.1), left.mul(0.06).add(6)).mul(off.y), wide = off.x.mul(left.mul(0.02).add(1)).mul(step(positionLocal.y, eye.y)), lying = positionLocal.add(vec3(way.x, 0, way.y).mul(share)).add(vec3(along.x, 0, along.y).mul(stretch)).add(vec3(along.y.negate(), 0, along.x).mul(wide));
+      material.positionNode = mix(positionLocal.add(cameraWorldMatrix.mul(vec4(off.x, off.y, 0, 0)).xyz), lying, glint);
+      const at = varying(lying.xz), ripples = smoothstep(0.38, 0.62, texture(noise, vec2(dot(at, varying(along)).div(4).add(sin(U.beat.z).mul(0.012)), dot(at, varying(vec2(along.y.negate(), along.x))).div(14))).r);
+      material.colorNode = mix(float(1), ripples, varying(glint)).mul(vertexColor().rgb.mul(near.mul(near)).mul(step(1e-4, off.length()).mul(2).add(1)).mul(texture(noise, positionGeometry.xz.div(1.3)).r.mul(0.7).add(0.65)).mul(U.night).mul(through(true).keep)); // the fog dims it, and adds nothing
       return material;
     })(),
     dispose() { for (const thing of [noise, sprigs, rubble, rock, this.earth, this.dressed, this.glow]) thing.dispose(); },

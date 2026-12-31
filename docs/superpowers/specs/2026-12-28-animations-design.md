@@ -143,16 +143,31 @@ dans `moteur/src/acts/exit.ts`.
 
 ### 4.2 Quand elle joue
 
+> **Changé par OshOEz le 2026-12-29 ; ceci l'emporte sur 4.1, 4.2, 4.3 et 5 partout où ils disent autre chose.** Ses mots : « on va faire du vol libre dans tous les villages […] tout de suite et
+> à chaque nouveau village », puis « en fait je veux pas de bouton explorer. Je veux que quand je sors de la loop, j'arrive en haut de la tour sur le replat présent à chaque fois dans les designs 3D. Et à
+> partir de ce moment-là je peux me balader directement comme je veux. »
+>
+> - **Remplacé** : les boutons « Explorer » et « À l'auberge », et les quatre secondes de choix. Il n'y a plus rien à toucher pour voler : le premier geste sur l'image, ou la première flèche du clavier, la fait décoller.
+> - **Remplacé** : la fin de la sortie, dans un village en 3D. Du quai elle vole jusqu'au **replat de la tour**, la petite plateforme près de son sommet, s'y pose face au vide, et la vue montre le village derrière elle.
+> - **Remplacé** : le point où revenir. C'est le replat, et non plus le quai. S'y reposer, c'est être à l'abri : elle se repose. Elle en repart aussi pour rejoindre le tube.
+> - **Page rouverte pendant une halte** : elle est sur le replat, prête à voler.
+> - **Halte sans village en 3D** : pas de tour, donc sa chaise à l'auberge, comme aujourd'hui, d'où elle décolle de la même façon.
+> - **Valensole** : l'arrivée se fait sur le replat du moulin. La marge de 30 m et `?page=plateau` ne changent pas.
+> - **La scène assise à table**, dans les villages en 3D : « on la garde à l'auberge mais pour le moment on va pas l'utiliser. On la réutilisera plus tard quand on fera l'intérieur de l'auberge. » (OshOEz, 2026-12-29)
+>   Elle n'y est donc pas jouée ; son code, ses poses et ses essais restent, et rien de plus n'est préparé.
+>
+> Le [plan](../plans/2026-12-29-vol-libre-villages.md) dit comment, et ce que l'agent a choisi. L'énergie dehors (4.4) n'en fait pas partie.
+
 | Cas | Ce qui se passe |
 |---|---|
 | Elle arrive à un village, page ouverte | L'acte part quand l'état passe de `flying` à `resting` |
 | Elle est arrivée sans témoin | L'acte joue **au premier regard** depuis cette arrivée, sous le ciel de maintenant. C'est le cas le plus fréquent : sans lui, presque personne ne verrait la porte |
-| Page rechargée au milieu, ou acte passé | L'étape est notée vue dès la première image : on la retrouve à l'auberge, « Explorer » dans la barre |
-| « Explorer » touché plus tard, depuis l'auberge | Pas de porte, elle est déjà dehors : elle s'élance de la chaise (1,4 s), puis les commandes |
+| Page rechargée au milieu, ou acte passé | L'étape est notée vue dès la première image : on la retrouve sur le replat de la tour, ou à l'auberge là où il n'y en a pas (2026-12-29) |
+| Premier geste ou première flèche, plus tard (2026-12-29, à la place de « Explorer ») | Pas de porte, elle est déjà dehors : elle s'élance de là où elle est (1,4 s), puis les commandes |
 | Naissance, arrivée à Valensole, moment rejoué, abeille déjà en voyage avant cette version | Jamais. À la première ouverture de cette version, l'étape en cours est notée vue si elle date de plus d'un jour |
 
-La Feuille d'étape attend la fin : son bouton (`ui/moment.ts:13`) revient avec la fiche. « Explorer » est un **second bouton** dans la barre du moment, à côté
-de « La Feuille d'étape » ou de « Choisir la prochaine halte », comme le veut la boucle (conception des villages, section 3).
+La Feuille d'étape attend la fin : son bouton (`ui/moment.ts:13`) revient avec la fiche. ~~« Explorer » est un second bouton dans la barre du moment.~~ Remplacé le
+2026-12-29 : cette barre garde son seul bouton, et une ligne dessous dit comment décoller.
 
 ### 4.3 Le vol libre autour du village
 
@@ -175,7 +190,8 @@ passe de 30 m (`pilot.ts:20`) à 6 m dans un village. Avec un rayon de virage de
 
 **Le plafond** : `max(70, hauteur de la gare au-dessus du sol + 15)`, un champ optionnel de `Below`.
 
-**Le point où revenir** est le quai.
+**Le point où revenir** est le **replat de la tour**, ou sa chaise à l'auberge là où aucun village en 3D n'est posé (OshOEz, 2026-12-29 ; c'était le quai). La flèche dit donc
+« **Tour 240 m** » ou « **Auberge 240 m** », en anglais « Tower » et « Inn », là où ce qui suit écrit « Gare ».
 - *De près* : l'anneau d'étincelles des objets du chemin (`scene/find.ts:23-34`), en miel, 3 m, et une colonne de lumière de 60 m, un cylindre transparent
   qu'on voit au-dessus des toits (alpha blending). Il tourne lentement, sauf en moins de mouvement.
 - *Dès 25 m*, une **petite flèche** paraît en haut au centre, sous la barre du vol libre ; elle part sous 20 m. Une flèche miel cernée d'encre qui tourne :
@@ -189,9 +205,8 @@ passe de 30 m (`pilot.ts:20`) à 6 m dans un village. Avec un rayon de virage de
 export function wayHome(s: PilotState, home: Spot, shown: boolean): { angle: number; metres: number; higher: number } | null;
 ```
 
-**Rentrer.** À moins de 6 m du quai, une fois qu'elle s'en est éloignée de plus de 12 m, les commandes s'éteignent. Elle se pose sur le quai, **s'essuie les
-pieds sur le paillasson** (0,8 s, la première fois et une fois sur six), puis va s'asseoir. « Choisir la prochaine halte » l'attend : c'est
-reprendre le chemin. « Rentrer » ou Échap : le voile, et elle est assise.
+**Rentrer.** À moins de 6 m du replat ou de sa chaise, une fois qu'elle s'en est éloignée de plus de 12 m, les commandes s'éteignent et elle s'y pose en 1,2 s. « Choisir la prochaine halte »
+l'attend, et reste à portée pendant le vol. « Rentrer » ou Échap l'y ramène aussitôt. ~~Elle se pose sur le quai, s'essuie les pieds sur le paillasson, puis va s'asseoir.~~ Remplacé le 2026-12-29 : le quai n'est plus le retour.
 
 ### 4.4 L'énergie : ce que sait le serveur
 
@@ -228,7 +243,7 @@ zone vide reste une promenade : le texte ne promet rien à trouver.
 | Ses mots | Ma version | Raison |
 |---|---|---|
 | « elle ouvre comme une porte du tuyau » | Une vraie porte, et elle se trompe de sens | Un geste que tout le monde a fait. C'est ce qu'on racontera |
-| « Puis apparition des contrôles libres » | D'abord deux boutons, quatre secondes | Explorer coûte de l'énergie : cela ne doit pas commencer sans un oui |
+| « Puis apparition des contrôles libres » | ~~D'abord deux boutons, quatre secondes~~ **Annulé par OshOEz le 2026-12-29** : les commandes répondent dès qu'elle est posée sur le replat | Le premier geste vaut un oui |
 | Une sortie « pour faire une exploration » | La porte joue à l'arrivée ; depuis l'auberge, elle s'élance | L'auberge est dehors : rentrer pour ressortir serait absurde |
 | « une petite flèche […] avec la distance en m » | J'ajoute « plus haut / plus bas » | Les gares sont entre 6 et 110 m du sol |
 | « bloqué par des barrières invisibles » | Elle bute puis se retourne seule | Blocage gardé ; le demi-tour vient de la conception qu'il a approuvée, et évite de rester collée |
@@ -236,6 +251,9 @@ zone vide reste une promenade : le texte ne promet rien à trouver.
 ## 5. Animation 2 — Le retour dans la loop
 
 ### 5.1 Le déroulé, le premier matin (8,9 s)
+
+**Dans un village en 3D (2026-12-29)**, elle part du replat de la tour et non de sa chaise : le matin elle s'y étire, sans la chaise qui bascule, puis vole jusqu'au quai. La suite, de la porte à
+l'aspiration, est celle du tableau, qui vaut tel quel partout ailleurs.
 
 Réglé à l'image après la première écriture (choix de l'agent) ; les vrais temps sont dans `moteur/src/acts/join.ts` et `play.ts`.
 
@@ -470,6 +488,7 @@ Les parcours existants à adapter : `matin`, `soir`, `objet` et `plateau` attend
 ## 11. Questions pour OshOEz (aucune ne bloque)
 
 1. **Le gag de la porte** : à garder la première fois, plus souvent, ou jamais ? *Recommandé : la première fois, puis une étape sur six.*
-2. **À l'arrivée**, deux boutons ou les commandes tout de suite ? *Recommandé : deux boutons, parce qu'explorer coûte de l'énergie.*
+2. ~~**À l'arrivée**, deux boutons ou les commandes tout de suite ?~~ **Répondu par OshOEz le 2026-12-29** : aucun bouton. Elle sort du tube, se pose sur le replat en haut de la tour, « et à partir de ce moment-là je
+   peux me balader directement comme je veux ». Voir 4.2.
 3. **La rumeur** sur les hautes herbes : la garder avant que les rencontres existent ? *Recommandé : oui, elle ne promet rien.*
 4. **Le nom demandé** est aujourd'hui celui de la ruchée. Un prénom pour chaque abeille ? *Recommandé : plus tard ; il faudrait un champ de plus au serveur.*

@@ -96,7 +96,7 @@ nuit : chaque point de lumière. Une ligne par élément, même s'il paraît imp
    **Compare aussi chaque pièce au même bâtiment sur la photo d'ambiance** : nombre de baies et d'étages, longueur, toit. Si elle s'en écarte nettement, refais-la de la même façon avant la 3D :
    34 crédits en tout, contre 64 si on s'en aperçoit après. Une maison présente en plusieurs exemplaires mérite deux modèles différents si la photo en montre deux sortes.
 2. Compte les crédits : 30 par pièce ; un village numéroté dans le suivi a déjà l'accord d'OshOEz, un autre l'attend. Réglage : géométrie `latest`, texture `meshy-7`, PBR. Pas de `smart-topology` : murs et toits y sortent troués.
-   Meshy rend souvent les tuiles trop rouges et la pierre trop brune : `tuiles.mjs` ramène la couleur moyenne d'un toit à celle de la photo, avant `batiment.mjs`. Un sixième nombre, le contraste, de 1,3 à 2, marque les rangs.
+   Meshy rend souvent les tuiles trop rouges et la pierre trop brune : `tuiles.mjs` ramène la couleur moyenne d'un toit à celle de la photo, avant `batiment.mjs`. Un sixième nombre, le contraste, de 1,3 à 2, marque les rangs. Pour les murs, le bois ou la roche, sur toutes les faces : `teinte.mjs`.
 3. Range les bruts dans `explorations/e6-atelier/bruts/villages/<NN-nom>/` (ignoré par git).
 4. Depuis `explorations/e6-atelier` : `node batiment.mjs` allège, met en mètres et tourne la façade vers +Z ; `--cut … --keep …` sépare ce qui bouge. L'échelle est celle des
    abeilles : une porte fait 1,6 à 1,9 m. Jamais `alleger.mjs`, qui efface des modèles suivis.
@@ -118,6 +118,7 @@ Haltes en bois (gare, ruches, chalet) : 320 pièces par village au plus, 420 pou
    - `land` retire autour du village ce que la photo ne montre pas (relief, champs, arbres, maisons ; l'eau reste, sauf avec `drained: true`) et met ses champs lointains à la place : un contour sans creux, une altitude, `crops`. S'il a plusieurs hauteurs : `levels` (étages et rampes, le dernier gagne), `water`, `woods`, et la couleur de la roche, `rock`, dans la palette du style ; format et coûts en section 4 de `docs/superpowers/specs/2026-12-28-villages-3d-haltes-design.md`.
    - `on` fait grandir l'objet avec sa pièce : pose sans `on` ce qui garde sa taille (banc, pots, charrette).
    - `tint`, dans la fiche de style, rapproche un modèle des couleurs de la photo. L'heure compte autant : essaie `soleil@6` à `soleil@9`.
+5. Donne un `up` à la tour et un `land` au village, puis lance `node --test moteur/src/scene/perch.test.ts moteur/src/free/around.test.ts` : le replat est plat, dégagé, visible à l'arrivée avec le village, et le village a sa zone de vol.
 
 ### 4 et 5. Poser et éclairer
 
@@ -153,7 +154,14 @@ Pour que l'ensemble vive : groupes irréguliers plutôt que rangées, tailles et
 
 ### 9. Contrôler et montrer
 
-`node outils/check.mjs`, `node outils/budget.mjs`, `node outils/budget-plateau.mjs`, la descente de l'abeille dans la cour, et une relecture du code par un agent neuf. Puis la photo et le jeu côte à côte, jour et nuit, la liste
+**Le vol libre du village**, avant le reste :
+
+1. Vole autour : `npm run dev`, puis `?page=plateau&village=<style>` (et `&ligne=<ligne>` hors de Lyon-Valensole, `&ciel=nuit` pour la nuit). Elle est posée sur son replat ; décolle, fais le tour, regarde l'arrière des bâtiments, reviens t'y poser.
+2. Compte toute sa zone : `node outils/budget-villages.mjs --village <style>` (et `--ligne`), `--coeurs 2` si d'autres agents travaillent. Le budget de 450 000 triangles et 150 appels ne se relève jamais : ce qui dépasse s'allège.
+
+Rien d'autre à écrire : un village posé dans un `decor.json` gagne son vol libre tout seul.
+
+Ensuite : `node outils/check.mjs`, `node outils/budget.mjs`, `node outils/budget-plateau.mjs`, la descente de l'abeille dans la cour, et une relecture du code par un agent neuf. Puis la photo et le jeu côte à côte, jour et nuit, la liste
 « plus tard », les crédits dépensés, et ce qui n'est pas vérifié. Mets à jour `docs/passation.md`. Si une étape de ce skill a mal servi, corrige-la dans le même lot.
 
 ## Erreurs déjà faites

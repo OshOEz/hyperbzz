@@ -1,0 +1,403 @@
+diff --git a/moteur/src/free/around.ts b/moteur/src/free/around.ts
+index 09713dc98b0a85eea0fa5f9cdc1dbb1a8628f069..7b0cb629b8f5b64d9a92c480c575b3c43aec1bf2 100644
+--- a/moteur/src/free/around.ts
++++ b/moteur/src/free/around.ts
+@@ -6,15 +6,15 @@ import { AXIS, LOW, byInn, innOf } from '../acts/act.ts';
+ import type { Perch } from '../scene/perch.ts';
+ import { placeAt, type Halt } from '../scene/station.ts';
+ 
+-/** `start`: where she rests. `off`: where her take-off leads, in Lambert-93 metres and altitude; without it she is in the air at once. `perch`: how she stands on the ledge of a tower, and is seen there. `station`: the one of the halt, and `axis` where it is, for the ceiling. `margin`: see `Below`. */
+-export type Around = Plateau & { off?: { x: number; y: number; z: number }; perch?: Perch; station?: Halt; axis?: { x: number; y: number; z: number }; margin?: number };
++/** `start`: where she rests, and comes back to. `off`: where her take-off leads, in Lambert-93 metres and altitude; without it she is in the air at once. `perch`: how she stands on the ledge of a tower, and is seen there. `station`: the one of the halt, and `axis` where it is, for the ceiling. `home`: what the arrow calls the place to come back to; without it nothing brings her back. `margin`: see `Below`. */
++export type Around = Plateau & { off?: { x: number; y: number; z: number }; perch?: Perch; station?: Halt; axis?: { x: number; y: number; z: number }; home?: 'tower' | 'inn'; margin?: number };
+ const OUT = 6, UP = 1.5; // metres: how far and how high the take-off from a ledge leads
+ const NEAR = 6;          // metres: the U-turn of a village, so near the edge that she meets it first, as a bee meets a window
+ 
+ /** On the ledge, and off it. */
+-export function overPerch(perch: Perch): Pick<Around, 'start' | 'off' | 'perch'> {
++export function overPerch(perch: Perch): Pick<Around, 'start' | 'off' | 'perch' | 'home'> {
+   const { x, y, z, heading } = perch.pose, way = (heading - gridConvergence(x, y)) * Math.PI / 180;
+-  return { start: { x, y, z, heading }, off: { x: x + OUT * Math.sin(way), y: y + OUT * Math.cos(way), z: z + UP }, perch };
++  return { start: { x, y, z, heading }, off: { x: x + OUT * Math.sin(way), y: y + OUT * Math.cos(way), z: z + UP }, perch, home: 'tower' };
+ }
+ 
+ /** Around a village of ours, wherever it stands. Null without a zone. */
+@@ -27,5 +27,5 @@ export function aroundPerch(tiles: ReadonlySet<string>, perch: Perch): Around |
+ export function aroundHalt(line: Line, tiles: ReadonlySet<string>, halt: Halt): Around | null {
+   const { x, y, z } = placeAt(line, halt.s, innOf(halt.site)), off = placeAt(line, halt.s, halt.site ? byInn(halt.site, LOW) : LOW), zone = zoneAround(tiles, x, y);
+   const heading = (Math.atan2(off.x - x, off.y - y) * 180 / Math.PI + gridConvergence(x, y) + 360) % 360;
+-  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt, axis: placeAt(line, halt.s, AXIS), margin: NEAR };
++  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt, axis: placeAt(line, halt.s, AXIS), home: 'inn', margin: NEAR };
+ }
+diff --git a/moteur/src/free/free.ts b/moteur/src/free/free.ts
+index 995a782f8d407e4e2245ed9e9c4173efa45bee85..bb84ebc1ab714fdcdf45b9366ae6a4f17ea26cfc 100644
+--- a/moteur/src/free/free.ts
++++ b/moteur/src/free/free.ts
+@@ -1,5 +1,5 @@
+ // The free flight over the plateau: fingers and keys in, one pose for each picture. Nothing of it goes to the server.
+-import type { Texts } from '../../../commun/i18n.ts';
++import { t, type Texts } from '../../../commun/i18n.ts';
+ import { gridConvergence } from '../../../commun/line.ts';
+ import type { Plateau } from '../../../commun/plateau.ts';
+ import { keepAwake } from '../awake.ts';
+@@ -7,7 +7,8 @@ import type { FreeMoment, GameScene } from '../scene/scene.ts';
+ import { createFreePanel } from '../ui/free.ts';
+ import type { Around } from './around.ts';
+ import { createControls, goalAlong, type Controls } from './controls.ts';
+-import { RISES, rising } from './glide.ts';
++import { LANDS, RISES, landing, rising } from './glide.ts';
++import { isHome, leftHome, wayHome } from './home.ts';
+ import { CEILING, CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
+ import { FREE, SCHEMES, scheme, type Scheme } from './settings.ts';
+ 
+@@ -58,12 +59,14 @@ export type Free = ReturnType<typeof createFree>;
+  * `home`: false for the trial page, whose panel has no way out. `ahead`: see `startOf`. `calm`: the player asked for less motion, so she is off, and back, at once.
+  */
+ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0, home = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+-  let mode: 'rests' | 'rises' | 'flies' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
++  let mode: 'rests' | 'rises' | 'flies' | 'lands' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
++  let left = false, shown = false, from = s!; // `left`: she has been away from home. `shown`: the arrow is there. `from`: where she turned in to land
+   let scene: Ground | null = null, tops: 'none' | 'asked' | 'failed' | 'ready' = 'none', failedFor = 0;
+   const flown = Object.fromEntries(SCHEMES.map(one => [one, { seconds: 0, touches: 0 }])) as Record<Scheme, { seconds: number; touches: number }>;
+   const below: Below = { floor: (x, z) => scene!.heightAt(here!.x + x, here!.y - z), w: 0, d: 0, speed: FREE.speed };
+   /** A place of the map on the pilot's axes. */
+   const onAxes = ({ x, y, z }: Spot): Spot => ({ x: x - here!.x, y: z, z: here!.y - y });
++  const spots = () => ({ home: onAxes(here!.start), off: onAxes(here!.off!) });
+   const settle = () => { if (!here) return; s = startOf(here, ahead); Object.assign(below, { w: here.w, d: here.d, margin: here.margin, ceiling: CEILING }); };
+   const fresh = () => createControls(scheme, (px, py) => {
+     const { from, way } = scene!.aim(px, py);
+@@ -87,7 +90,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+   /** Off she goes, from where she rests. */
+   const enter = () => {
+     if (!here || mode !== 'rests') return;
+-    mode = here.off && !calm ? 'rises' : 'flies'; since = met = 0;
++    mode = here.off && !calm ? 'rises' : 'flies'; since = met = 0; left = shown = false;
+     if (!here.perch || calm) cut = true; // from a ledge the view goes on from where it was
+     if (here.off && calm) Object.assign(s!, onAxes(here.off));
+     awake = keepAwake();
+@@ -95,7 +98,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+     document.body.dataset.free = '';
+     if (home) panel.querySelector<HTMLElement>('button')!.focus();
+   };
+-  const { panel, show } = createFreePanel(texts, home ? leave : null);
++  const { panel, show, tell } = createFreePanel(texts, home ? leave : null);
+ 
+   const free = () => tops === 'ready' && here && (mode !== 'rests' || here.off) && !document.querySelector('dialog[open]');
+   bindFingers(() => (free() ? controls : null), () => { flown[scheme()].touches++; }, () => { if (mode === 'rests') enter(); });
+@@ -104,6 +107,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+     if (!here || document.querySelector('dialog[open]')) return; // Escape closes the sheet, not the flight
+     if (mode === 'rests' && (!here.off || (target as Element | null)?.closest?.('input, textarea, select, [role=group]'))) return;
+     if (key === 'Escape') leave();
++    if (mode === 'flies' && key.toLowerCase() === 'g') where();
+     if (!Object.hasOwn(ARROWS, key)) return;
+     event.preventDefault();
+     if (!keys.size) controls = fresh(); // or she would go back to the place touched before
+@@ -135,11 +139,30 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+       if (s.bump < bump) met++;
+       const count = flown[scheme()];
+       if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
++      if (!here!.home) return;
++      const { home: to } = spots(), roof = below.floor(to.x, to.z) + CLEAR;
++      left ||= leftHome(s, to);
++      if (left && isHome(s, to, roof)) { if (calm) rests(true); else { mode = 'lands'; since = 0; from = s; } }
+       return;
+     }
+-    Object.assign(s!, rising(onAxes(here!.start), onAxes(here!.off!), since), { pace: FREE.speed * Math.min(1, since / RISES) });
+-    if (since >= RISES) { mode = 'flies'; s!.y = Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR); } // the map of heights holds a whole tower at its top: from here on it counts again
++    const { home: to, off } = spots();
++    if (mode === 'rises') {
++      Object.assign(s!, rising(to, off, since), { pace: FREE.speed * Math.min(1, since / RISES) });
++      if (since >= RISES) { mode = 'flies'; s!.y = Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR); } // the map of heights holds a whole tower at its top: from here on it counts again
++    } else {
++      const k = Math.min(1, since / LANDS), end = startOf(here!).yaw, turn = Math.atan2(Math.sin(end - from.yaw), Math.cos(end - from.yaw));
++      s = { ...from, ...landing(from, to, off, since), yaw: from.yaw + turn * k * k * (3 - 2 * k), pitch: from.pitch * (1 - k), turn: 0, pace: 0 };
++      if (since >= LANDS) rests(false);
++    }
++  }
++  /** The key G: where home is, for who does not see the arrow. */
++  function where(): void {
++    const way = here!.home && wayHome(s!, spots().home, true), side = way && (Math.abs(way.angle) < Math.PI / 4 ? 'ahead' : Math.abs(way.angle) > 3 * Math.PI / 4 ? 'behind' : way.angle > 0 ? 'right' : 'left');
++    if (way) tell([t(texts, `free.home.${here!.home}`, { metres: way.metres }), t(texts, `free.side.${side}`), ...over(way.higher)].join(', '));
+   }
++  /** Ten metres and more: under that the eye finds it. */
++  const over = (higher: number): string[] => (Math.abs(higher) < 10 ? [] : [t(texts, higher > 0 ? 'free.higher' : 'free.lower', { metres: Math.abs(higher) })]);
++
+   return {
+     panel, leave, enter,
+     /** She is in the air: from the gesture that sends her off until she is home. What it costs will start and end there (conception, 4.4). */
+@@ -157,17 +180,19 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+     /** The picture to draw under the sky given; null when the page draws her itself. `seconds` since the last one. `night`: she sleeps on her ledge. */
+     next(seconds: number, sky: Pick<FreeMoment, 't' | 'weather' | 'air'> & { night?: boolean }): FreeMoment | null {
+       if (!here || !s) return null;
+-      const { night, ...air } = sky, { perch } = here;
++      const { night, ...air } = sky, { perch, station } = here;
+       if (mode !== 'rests' && tops === 'ready') step(Math.min(seconds, LONGEST));
+       if (mode === 'rests') {
+         if (!panel.hidden) show(tops === 'failed' ? 'free.failed' : 'free.perched', null);
+-        if (!perch) return null;
++        if (!perch || station) return null;
+         const moment: FreeMoment = { ...air, pose: perch.pose, hovers: false, perched: perch.view, rest: night ? 'sleep' : 'perched', ...(cut && { cut }) };
+         cut = false;
+         return moment;
+       }
+-      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null);
+-      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(s.bump < 1 && { bump: s.bump }), ...(cut && { cut }) };
++      const way = mode === 'flies' && tops === 'ready' && here.home ? wayHome(s, spots().home, shown) : null;
++      shown = !!way;
++      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null, way && { angle: way.angle, at: t(texts, `free.home.${here.home}`, { metres: way.metres }), over: over(way.higher)[0] ?? '' });
++      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(cut && { cut }) };
+       cut = false;
+       return moment;
+     },
+diff --git a/moteur/src/free/home.ts b/moteur/src/free/home.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..47de541bbc6ade82e0002bbb0c9dd2588902ca5a
+--- /dev/null
++++ b/moteur/src/free/home.ts
+@@ -0,0 +1,16 @@
++// The way back to where she took off: what the arrow says, and when she is home. Pure.
++import type { PilotState, Spot } from './pilot.ts';
++
++const SHOWS = 25, HIDES = 20, AWAY = 12, NEAR = 6; // metres
++const flatTo = (s: Spot, home: Spot) => Math.hypot(home.x - s.x, home.z - s.z);
++
++/** `angle`: radians clockwise from straight ahead, for an arrow whose top is ahead. `metres`: in a straight line, by 5 up to 100, then by 10. `higher`: metres from her up to it. Null when she is near enough to see it; `shown`: whether the arrow was there a picture ago. */
++export function wayHome(s: PilotState, home: Spot, shown: boolean): { angle: number; metres: number; higher: number } | null {
++  const away = Math.hypot(flatTo(s, home), home.y - s.y), by = away > 100 ? 10 : 5, off = s.yaw - Math.atan2(home.x - s.x, home.z - s.z);
++  return away < (shown ? HIDES : SHOWS) ? null : { angle: Math.atan2(Math.sin(off), Math.cos(off)), metres: Math.round(away / by) * by, higher: Math.round(home.y - s.y) };
++}
++
++/** Far enough from home for the next pass to be a return. */
++export const leftHome = (s: Spot, home: Spot): boolean => flatTo(s, home) > AWAY;
++/** `roof`: the least altitude that the map of heights lets her have over home, a whole tower being held at its top: she may come from there or from the side. */
++export const isHome = (s: Spot, home: Spot, roof: number): boolean => flatTo(s, home) < NEAR && s.y > home.y - NEAR && s.y < Math.max(home.y, roof) + NEAR;
+diff --git a/moteur/src/scene/find.ts b/moteur/src/scene/find.ts
+index 093606fcf75ce0fcdd750dc914d4210968c131e7..6e42a798be5f9fac231c81fd3423cca756bbb8f0 100644
+--- a/moteur/src/scene/find.ts
++++ b/moteur/src/scene/find.ts
+@@ -1,19 +1,22 @@
+-// What waits by the road: an object of the catalogue on its spot, an emissive glow, and a ring of particles that no distance makes too small to touch.
+-import { Color, Group, InstancedBufferAttribute, Mesh, MeshStandardMaterial, Sprite, SpriteNodeMaterial, Vector3, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+-import { attribute, color, float, instanceIndex, select, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
++// What waits by the road, or the place she comes back to in the free flight, which has no object but a column of light: an object of the catalogue on its spot, an emissive glow, and a ring of particles that no distance makes too small to touch.
++import { Color, CylinderGeometry, Group, InstancedBufferAttribute, Mesh, MeshBasicNodeMaterial, MeshStandardMaterial, Sprite, SpriteNodeMaterial, Vector3, type Object3D, type PerspectiveCamera } from 'three/webgpu';
++import { attribute, color, float, instanceIndex, positionLocal, select, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
+ import type { Spot } from '../../../commun/line.ts';
+ import { disposeItem, loadItem } from '../bee/gear.ts';
+ import { mulberry32 } from '../build/ground.ts';
+ import { origin } from '../camera.ts';
+ import { U } from './materials.ts';
+ 
+-/** `taken`: the player touched it, and it flies to the bee. */
+-export type Waiting = { item: string; spot: Spot; taken: boolean };
++/** `item`: '' for the place to come back to. `taken`: the player touched it, and it flies to the bee. */
++export type Waiting = { item: string; spot: Pick<Spot, 'x' | 'y' | 'z'> & { id?: string }; taken: boolean };
+ /** Pixels across: what a finger needs, and a little more (choix de l'agent). */
+ export const TOUCH = 56;
+ 
+ const SIZE = 2.6, HOVER = 0.5, RING = 2.1;      // metres: the object, the air under it, the radius of its ring
++const HIGH = 60;                                // metres: the column, over the roofs
+ const PARTICLES = 29, GLOW = new Color('#ffb52e');
++/** Metres from a spot up to the middle of its ring. */
++export const AT = HOVER + SIZE / 2;
+ const CATCH = 0.9;                              // seconds, from its spot to her
+ 
+ /** `prepare`: compiles the object before it shows. `calm`: the player asked for less motion, so it neither turns nor twinkles. */
+@@ -31,7 +34,11 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
+   const ring = new Sprite(spark), random = mulberry32(11);
+   ring.count = PARTICLES; ring.frustumCulled = false; ring.renderOrder = 2; // seen through the leaves: the object itself can be behind a branch
+   ring.geometry = ring.geometry.clone().setAttribute('seed', new InstancedBufferAttribute(Float32Array.from({ length: PARTICLES * 4 }, (_, i) => (i % 4 ? random() : (i / 4 / PARTICLES) * 2 * Math.PI)), 4)) as typeof ring.geometry;
+-  group.add(turning, ring); // visible until the first `show`, so that the warm-up compiles the ring
++  // An open cylinder, alpha blended, that fades upwards. As wide as the ring looks, so that it is seen from the edge of the map.
++  const light = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }), column = new Mesh(new CylinderGeometry(0.6, 0.6, HIGH, 12, 1, true).translate(0, HIGH / 2, 0), light);
++  light.colorNode = color('#ffd76a');
++  light.opacityNode = positionLocal.y.div(HIGH).oneMinus().mul(0.4);
++  group.add(turning, column, ring); // visible until the first `show`, so that the warm-up compiles the ring
+ 
+   let item = '', object: Object3D | null = null, grown = 0, flown = 0;
+   const glowing: MeshStandardMaterial[] = [];
+@@ -59,7 +66,7 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
+       grown = dt ? Math.min(1, grown + dt / 0.6) : 1;
+       flown = taken ? Math.min(1, flown + dt / CATCH) : 0;
+       const way = flown * flown * (3 - 2 * flown), size = (1 - (1 - grown) ** 3) * (1 - 0.9 * way);
+-      place.set(spot.x - origin.x, spot.z + HOVER + SIZE / 2, origin.y - spot.y).lerp(bee, way);
++      place.set(spot.x - origin.x, spot.z + AT, origin.y - spot.y).lerp(bee, way);
+       group.position.copy(place);
+       turning.scale.setScalar(SIZE * size);
+       if (!calm) turning.rotation.y = U.clock.value * 0.9;
+@@ -67,6 +74,8 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
+       const metresPerPixel = 2 * camera.position.distanceTo(place) * Math.tan((camera.fov * Math.PI) / 360) / Math.max(1, innerHeight);
+       radius.value = Math.max(RING, (TOUCH / 2) * metresPerPixel) * size;
+       ring.quaternion.copy(camera.quaternion);
++      column.visible = !waiting.item;
++      column.scale.set(radius.value / RING, 1, radius.value / RING);
+     },
+     /** Where it is on the page, in pixels, and how wide its ring looks. Null when it is not on the screen, or already flies to her. */
+     at(camera: PerspectiveCamera): { x: number; y: number; size: number } | null {
+@@ -75,6 +84,6 @@ export function createFind(prepare: (root: Object3D) => Promise<void>, calm = ma
+       if (z > 1 || Math.abs(x) > 1 || Math.abs(y) > 1) return null;
+       return { x: (x + 1) / 2 * innerWidth, y: (1 - y) / 2 * innerHeight, size: Math.max(TOUCH, radius.value * innerHeight / far / Math.tan((camera.fov * Math.PI) / 360)) };
+     },
+-    dispose(): void { item = ''; drop(); ring.geometry.dispose(); spark.dispose(); },
++    dispose(): void { item = ''; drop(); ring.geometry.dispose(); spark.dispose(); column.geometry.dispose(); light.dispose(); },
+   };
+ }
+diff --git a/moteur/src/scene/scene.ts b/moteur/src/scene/scene.ts
+index b073af570467a477cbdd8e65ee9e3b189bba1f88..0e124cc2a06a9dd88b32e9f7fe49764497e1483f 100644
+--- a/moteur/src/scene/scene.ts
++++ b/moteur/src/scene/scene.ts
+@@ -24,7 +24,7 @@ import { TileStream, castersAt, leanLimits, wantedTiles, type Wanted } from '../
+ import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
+ import { createDecor, decorSwatch } from './decor.ts';
+ import { farBlock, farBlocks } from './far.ts';
+-import { createFind, type Waiting } from './find.ts';
++import { AT, createFind, type Waiting } from './find.ts';
+ import { LOOKS } from './kinds/index.ts';
+ import { U, aerialPerspective, createBuilt, createMaterials, setAir, type Materials } from './materials.ts';
+ import { createNeighbours } from './neighbours.ts';
+@@ -49,8 +49,8 @@ import type { Arrived, Step } from '../ui/loading.ts';
+  * `cut`: she was elsewhere a picture ago, so nothing is eased.
+  */
+ export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
+-/** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
+-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'rest'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; alone?: boolean; fov?: number };
++/** The same, off the line: her pose is given, and there is no tube, nor anything by a road; the station and its village only where it has one. `home`: the place to come back to, under its ring and its column. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
++export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'rest' | 'station'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; home?: { x: number; y: number; z: number }; alone?: boolean; fov?: number };
+ /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
+ export type View = 'tunnel' | 'vision' | 'vision-tube';
+ /**
+@@ -243,8 +243,8 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
+ 
+   /** The station of a moment. It stays when she leaves, until the view has gone past it; a cut (`dt` 0) takes it away. */
+   const stationOf = (moment: Moment | FreeMoment, dt: number): Halt | null => {
+-    if ('pose' in moment) return null;
+     if (moment.station) return moment.station;
++    if ('pose' in moment) return null;
+     if (atInn(moment)) return { s: clearAt(moment.s), name: null };
+     return standing && dt && Math.abs(moment.s - standing.s - BEFORE) <= LEFT_BEHIND ? standing : null;
+   };
+@@ -262,7 +262,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
+     const { t, weather, air = t } = moment, free = 'pose' in moment, { rest, dressing, waiting, staged } = moment as Partial<Moment>, perched = free ? moment.perched : undefined;
+     const acts = staged && staged.posture.name !== 'rest' ? staged.posture as Omit<Played, 'long'> : undefined; // a posture of rest is that of the moment
+     standing = stationOf(moment, dt);
+-    const seated = !staged && atInn(moment) ? standing : null, s = free ? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? placeAt(line, seated.s, innOf(seated.site)) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
++    const seated = !staged && atInn(moment) ? standing : null, s = free ? standing?.s ?? line.length : moment.s, pose = free ? moment.pose : staged ? placeAt(line, standing!.s, staged.place) : seated ? placeAt(line, seated.s, innOf(seated.site)) : poseAt(line, s); // the sun of the end of the line serves the whole plateau: 0.03 degrees at most
+     const convergence = gridConvergence(pose.x, pose.y), { lon, lat } = pointAt(line, s), sun = sunAt(lon, lat, t);
+     if (rebase(pose.x, pose.y) || !size) settleAll();
+     const resized = size !== `${innerWidth} × ${innerHeight}` && innerWidth > 0 && innerHeight > 0;
+@@ -281,7 +281,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
+     bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }, free ? moment.bump : undefined); // the pot of honey goes the other way
+     terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled); // her cup waits on the table until she sits
+     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
+-    const lowered = staged ? staged.lift : seated ? 1 : 0;
++    const lowered = staged ? staged.lift : seated || free ? 1 : 0;
+     village.show(line, looks ? standing : null, lowered, staged?.prop); neighbours.show(line, looks ? standing : null, lowered);
+     if (sway) for (const { group } of [terrace, village, neighbours]) sway(group);
+     if (freely !== free) { freely = free; orbit.centre(true); } // over the plateau she is flown from the usual view, and so is the way back
+@@ -345,7 +345,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
+       outside = view !== 'tunnel';
+       const { pose, tube, held: hold } = set(moment, dt, outside, asked === 'tunnel');
+       bee.wear(moment.outfit ?? NAKED);
+-      find.show(free ? undefined : moment.waiting, outside, here, camera, dt);
++      find.show(free ? moment.home && { item: '', spot: { ...moment.home, z: moment.home.z - AT }, taken: false } : moment.waiting, outside, here, camera, dt);
+       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
+       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
+       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
+@@ -388,7 +388,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
+     zoom(by) { if (outside && !acting) orbit.zoom(by, floor, standing?.site && floor ? WITHIN : undefined); },
+     get turned() { return outside ? orbit.moved : !!orbit.aim; },
+     recentre: () => orbit.centre(),
+-    get waitingAt() { return find.at(camera); },
++    get waitingAt() { return freely ? null : find.at(camera); },
+     async openPlateau({ x, y, w, d }) {
+       const west = x - w / 2, south = y - d / 2, keys = [...available].filter(key => { const [i, j] = key.split('_').map(v => Number(v) * 1000); return i >= west && i < west + w && j >= south && j < south + d; });
+       top = joinTops(west, south, w, d, await Promise.all(keys.map(topOf)));
+diff --git a/moteur/src/style.css b/moteur/src/style.css
+index dd73aa1989c2f783c8159cdfc58423960adef8a9..adaa0a1189572c7b215b8cd04bb46f07ff14d7e8 100644
+--- a/moteur/src/style.css
++++ b/moteur/src/style.css
+@@ -359,6 +359,10 @@ body[data-free] > :not(canvas, #loading, #engine, #free, #notice, #recentre, .ra
+ @media (hover: hover) and (pointer: fine) { #free .keys { display: block; } }
+ #free > div:has(~ .flown) { border-bottom: 0; }
+ #free > .flown { padding-top: 0; border-bottom: 0; }
++/* The way home: an arrow that turns, drawn in CSS, how far and how much higher. */
++#free > .way { display: flex; align-items: center; gap: 0.5rem; width: max-content; margin: 0.5rem var(--left); padding: 0.4rem 0.7rem; border: var(--line); border-radius: 4px; background: var(--paper); font-variant-numeric: tabular-nums; }
++#free > .way[hidden] { display: none; }
++#free .way i { width: 1.1rem; height: 1.4rem; background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 50% 75%, 0 100%); }
+ #free > details { padding-top: 0; padding-bottom: 0; }
+ #free :is(.flown, details) p { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+ #free summary { min-height: 2.75rem; line-height: 2.75rem; font-weight: 700; touch-action: manipulation; }
+diff --git a/moteur/src/ui/free.ts b/moteur/src/ui/free.ts
+index 021705fab6773fdac0dd6485ff5bc9011f00c42d..4587576e66267d72178fbf1d004d72537217358f 100644
+--- a/moteur/src/ui/free.ts
++++ b/moteur/src/ui/free.ts
+@@ -6,7 +6,7 @@ import { FREE, SCHEMES, choose, scheme } from '../free/settings.ts';
+ import { settingsButton } from './settings.ts';
+ 
+ /** `leave`: null when there is nowhere to go back to. */
+-export function createFreePanel(texts: Texts, leave: (() => void) | null): { panel: HTMLElement; show(said: string | null, thumb: Thumb | null): void } {
++export function createFreePanel(texts: Texts, leave: (() => void) | null): { panel: HTMLElement; show(said: string | null, thumb: Thumb | null, way?: { angle: number; at: string; over: string } | null): void; tell(text: string): void } {
+   const panel = document.body.appendChild(document.createElement('section')), bar = panel.appendChild(document.createElement('div'));
+   const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement) => parent.appendChild(document.createElement(tag));
+   panel.id = 'free'; panel.hidden = true;
+@@ -24,14 +24,21 @@ export function createFreePanel(texts: Texts, leave: (() => void) | null): { pan
+   const status = add('p', bar), stick = add('i', panel), knob = add('i', stick);
+   Object.assign(add('p', bar), { className: 'keys', textContent: t(texts, leave ? 'free.keysHome' : 'free.keys') });
+   status.setAttribute('role', 'status');
++  // The way home, under the bar: a turning arrow, how far, and how much higher. A screen reader is not told at each picture: it asks, with the key G.
++  const home = add('p', panel), arrow = add('i', home), at = add('b', home), over = add('small', home), asked = add('p', panel);
++  home.className = 'way'; home.hidden = true; home.setAttribute('aria-hidden', 'true');
++  asked.className = 'unseen'; asked.setAttribute('role', 'status');
+   stick.id = 'stick'; stick.hidden = true;
+   stick.style.width = stick.style.height = `${2 * FREE.reach}px`;
+   return {
+     panel,
++    tell(text) { asked.textContent = text; },
+     /** Once a picture. `said`: the key of what the page has to say. */
+-    show(said, thumb) {
++    show(said, thumb, way = null) {
+       const text = said ? t(texts, said) : '';
+       if (status.textContent !== text) status.textContent = text;
++      if (home.hidden !== !way) home.hidden = !way;
++      if (way) { arrow.style.rotate = `${way.angle.toFixed(2)}rad`; if (at.textContent !== way.at) at.textContent = way.at; if (over.textContent !== way.over) over.textContent = way.over; }
+       if (stick.hidden !== !thumb) stick.hidden = !thumb;
+       if (!thumb) return;
+       const dx = thumb.x - thumb.fromX, dy = thumb.y - thumb.fromY;
+diff --git a/traductions/en.json b/traductions/en.json
+index a3c9311264af6b7d50def2f7f0be8260586d4631..4a914134c3a2609bd656560f2e19de96ca392473 100644
+--- a/traductions/en.json
++++ b/traductions/en.json
+@@ -346,6 +346,14 @@
+   "free.failed": "The plateau did not come. Trying again in a moment…",
+   "free.edge": "The edge of the plateau: she turns back.",
+   "free.map": "The map ends here.",
++  "free.home.tower": "Tower {metres} m",
++  "free.home.inn": "Inn {metres} m",
++  "free.higher": "{metres} m higher",
++  "free.lower": "{metres} m lower",
++  "free.side.ahead": "ahead",
++  "free.side.right": "on the right",
++  "free.side.behind": "behind",
++  "free.side.left": "on the left",
+   "free.keys": "On a keyboard: the arrows.",
+   "free.keysHome": "On a keyboard: the arrows, and Escape to go back.",
+   "free.measures": "Frames and drawing",
+diff --git a/traductions/fr.json b/traductions/fr.json
+index 80df0d441ee15dfdf16b9d8b7b544e54249b197b..85717b2b16a53db33ca3a081336d5b7e85a2b3d7 100644
+--- a/traductions/fr.json
++++ b/traductions/fr.json
+@@ -346,6 +346,14 @@
+   "free.failed": "Le plateau n’est pas venu. Nouvel essai dans un instant…",
+   "free.edge": "Le bord du plateau : elle fait demi-tour.",
+   "free.map": "Ici s’arrête la carte.",
++  "free.home.tower": "Tour {metres} m",
++  "free.home.inn": "Auberge {metres} m",
++  "free.higher": "{metres} m plus haut",
++  "free.lower": "{metres} m plus bas",
++  "free.side.ahead": "devant",
++  "free.side.right": "à droite",
++  "free.side.behind": "derrière",
++  "free.side.left": "à gauche",
+   "free.keys": "Au clavier : les flèches.",
+   "free.keysHome": "Au clavier : les flèches, et Échap pour rentrer.",
+   "free.measures": "Images et dessin",

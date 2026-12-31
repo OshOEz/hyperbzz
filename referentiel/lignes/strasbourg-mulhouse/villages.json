@@ -3,7 +3,7 @@
   { "id": "altorf", "s": 20840, "name": "Orgues-de-Pollen", "place": "Altorf", "kind": "roofs" },
   { "id": "mont-sainte-odile", "s": 37160, "name": "Mur-des-Alvéoles", "place": "Ottrott", "kind": "canopy" },
   { "id": "haut-koenigsbourg", "s": 61360, "name": "Grès-Rose-au-Miel", "place": "Orschwiller", "kind": "air" },
-  { "id": "kaysersberg", "s": 77860, "name": "Vendange-au-Nectar", "place": "Kaysersberg Vignoble", "kind": "canopy" },
+  { "id": "kaysersberg", "s": 78740, "name": "Vendange-au-Nectar", "place": "Ammerschwihr", "kind": "canopy" },
   { "id": "colmar", "s": 96900, "name": "Petite-Venise-au-Miel", "place": "Colmar", "kind": "roofs" },
   { "id": "neuf-brisach", "s": 117380, "name": "Demi-Lune-de-Cire", "place": "Neuf-Brisach", "kind": "clearing" },
   { "id": "grienle", "s": 132720, "name": "Grienle-au-Nectar", "place": "Oberentzen", "kind": "stilts" },

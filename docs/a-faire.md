@@ -13,8 +13,8 @@ code et pas essayées.
 - **Monter et plonger se voient sur elle** : une posture pour chacun, avec un passage doux de l'une à l'autre (**pose blending**), au lieu du seul corps qui s'incline.
 - **S'arrêter** : un geste clair pour freiner et rester sur place, sur téléphone comme au clavier. Aujourd'hui, au doigt ou aux touches, elle avance toujours ;
   elle ne s'arrête qu'en arrivant à un point touché (`moteur/src/free/pilot.ts`).
-- **Dans les villages** : l'agent des villages 3D a commencé le vol libre autour d'eux, départ posé sur la tour compris (branche locale `feat/vol-libre-villages`).
-  Partir de là, ne pas le refaire à côté.
+- **Dans les villages** : le vol libre autour d'eux est fait, départ posé sur la tour compris (branche locale `feat/vol-libre-villages`, [passation](passation.md)). Restent l'essai sur un
+  vrai téléphone, et les vues à alléger, celles de Mirabeau d'abord.
 
 ## 2. De vrais champs de lavande
 
@@ -60,6 +60,8 @@ jump) »
 - Images trop lourdes ailleurs qu'à Lyon : sept passages en vue droite, neuf lignes en vue tournée, le pire à Lille → Amiens (500 468 triangles). La liste est dans la passation, couche 5. OshOEz les a mis ici le 2026-12-30 : l'agent des villages 3D ne s'occupe que des villages.
 - Des panneaux ou une pièce du décor gênent la vue de l'auberge à Limoges, à Besançon et à Nîmes.
 - La crème solaire de Nice ne se voit pas de dos, et le pansement de Limoges se voit peu.
+- Un instant rejoué ne se rend plus comme l'instant vécu : `node outils/capture.mjs --parcours soir` échoue, 28,10 % des points diffèrent (2026-12-30). C'était déjà le cas sans le vol libre des villages (27,88 % sur `190240d8`) : hors villages, l'agent
+  des villages 3D ne l'étudie pas.
 - Pour un joueur daltonien, les pelages de Marseille et d'Aix-en-Provence se ressemblent.
 
 ## 7. L'interface, sa liste du 2026-12-30

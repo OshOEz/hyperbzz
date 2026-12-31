@@ -3,22 +3,24 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { Vector3 } from 'three';
 import { Grid, decodeTile, type Tile } from '../../../commun/tile.ts';
 import { DECORS } from './decor.ts';
-import { Ground, Sheet, localise, mulberry32, type Local } from './ground.ts';
+import { Ground, SIDE, Sheet, localise, mulberry32, type Local } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
-import { canopy, realTrees, treeInstances, type Stand } from './trees.ts';
+import { fir } from './shapes.ts';
+import { canopy, realTrees, treeInstances, treeShapes, type Stand } from './trees.ts';
 
 const flat = new Ground(new Grid(939_000, 6_309_000, 20, 51, new Float32Array(51 * 51).fill(300))), stand = (shape: Stand['shape'], x: number): Stand => ({ shape, x, z: -500.3, height: 9 });
 
 test('each tree says what the season does to it, the same near and far: 0 for an evergreen, a share between for what loses its leaves', () => {
-  for (const shape of ['conifer', 'broadleaf', 'fruit'] as const) for (const x of [410, 433.3, 471.7]) {
+  for (const shape of ['conifer', 'fir', 'broadleaf', 'fruit'] as const) for (const x of [410, 433.3, 471.7]) {
     const sheet = new Sheet('ground', 1000), [{ data }] = treeInstances(flat, [stand(shape, x)], () => 0.5);
     canopy(flat, { woods: [], hedges: [] } as unknown as Local, [stand(shape, x)], sheet, false);
     const far = new Set(sheet.meshes()[0].color.filter((_, i) => i % 4 === 3));
     assert.equal(far.size, 1);
     assert.ok(Math.abs([...far][0] / 255 - data[3]) < 1 / 255, `${shape}: ${data[3]} near, ${[...far][0] / 255} far`);
-    if (shape === 'conifer') assert.equal(data[3], 0); else assert.ok(data[3] > 0.1 && data[3] < 0.9, `${shape}: ${data[3]}`);
+    if (shape === 'conifer' || shape === 'fir') assert.equal(data[3], 0); else assert.ok(data[3] > 0.1 && data[3] < 0.9, `${shape}: ${data[3]}`);
   }
 });
 test('so do the closed woods and the hedges, seen from afar', () => {
@@ -31,20 +33,30 @@ test('so do the closed woods and the hedges, seen from afar', () => {
   for (const kind of ['Verger', 'Forêt fermée de feuillus', null]) assert.ok(growths(kind).every(v => v > 0.1 && v < 0.9), String(kind));
   assert.equal(new Set(growths('Forêt fermée mixte').map(v => v === 0)).size, 2);
 });
-test('around Les Balcons de la Durance a dense group of trees is cut in four, and none of them moves, turns or changes its girth', () => {
-  const { x, y, land } = DECORS.find(({ style }) => style === 'durance')!, many = land!.crowd! + 1, trees = Array.from({ length: many }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
-  const grown = (east: number) => treeInstances(new Ground(new Grid(x - 200 + east, y - 200, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer');
-  const looks = (groups: ReturnType<typeof grown>) => groups.flatMap(({ matrices }) => Array.from({ length: matrices.length / 16 }, (_, k) => matrices.subarray(k * 16, k * 16 + 16).join())).sort();
-  const [here, away] = [grown(0), grown(5000)];
-  assert.deepEqual([here.length, away.length], [4, 1]);
-  assert.deepEqual(looks(here), looks(away));
+/** So many conifers, close together, and what they become `east` metres from the first corner of a tile set down there. */
+const dense = (many: number): Stand[] => Array.from({ length: many }, (_, i) => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 })), grown = (trees: Stand[], x = 939_000, y = 6_309_000) => treeInstances(new Ground(new Grid(x, y, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7));
+const count = (list: ReturnType<typeof grown>, what: string) => list.filter(({ shape }) => shape === what).length;
+test('over 125 trees of one shape a cell is cut in four, wherever it is, and their shades stay together, up to the whole cell of 250 m', () => {
+  assert.deepEqual([125, 126, 301].map(many => count(grown(dense(many)), 'conifer')), [1, 4, 4]);
+  assert.deepEqual([125, 126, 301].map(many => count(grown(dense(many)), 'shade')), [1, 1, 1]);
 });
-test('around Les Pavillons de Zinc a dense group is cut in four as far as `crowdWithin` says, and is whole further on', () => {
-  const { x, y, land } = DECORS.find(({ style }) => style === 'zinc')!, trees = Array.from({ length: land!.crowd! + 1 }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
-  const groups = (east: number) => treeInstances(new Ground(new Grid(x - 187.5 + east, y - 187.5, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer').length;
-  assert.deepEqual([0, land!.crowdWithin! - 1, land!.crowdWithin! + 1].map(groups), [4, 4, 1]);
+test('around Les Pavillons de Zinc a dense group is cut in four as far as `crowdWithin` says, and is whole further on; none of its trees moves, turns or changes its girth', () => {
+  const { x, y, land } = DECORS.find(({ style }) => style === 'zinc')!, at = (east: number) => grown(dense(land!.crowd! + 1), x - 187.5 + east, y - 187.5);
+  assert.deepEqual([0, land!.crowdWithin! - 1, land!.crowdWithin! + 1].map(east => count(at(east), 'conifer')), [4, 4, 1]);
+  const looks = (east: number) => at(east).filter(({ shape }) => shape === 'conifer').flatMap(({ matrices }) => Array.from({ length: matrices.length / 16 }, (_, k) => matrices.subarray(k * 16, k * 16 + 16).join())).sort();
+  assert.deepEqual(looks(0), looks(land!.crowdWithin! + 1));
 });
-
+test('every corner of a crown says where it is in its ball of leaves, near and far, and wood that it has none', () => {
+  for (const [name, shapes] of Object.entries(treeShapes())) for (const shape of shapes) {
+    const crown = shape.getAttribute('crown'), color = shape.getAttribute('color');
+    assert.equal(crown.count, shape.getAttribute('position').count);
+    for (let i = 0; i < crown.count; i++) {
+      const out = Math.hypot(crown.getX(i), crown.getY(i), crown.getZ(i)), green = color.getY(i) > color.getX(i);
+      assert.ok(green ? out > 0.79 && out < 1.21 : out === 0, `${name}: ${out}`); // the jitter of a blob
+      assert.ok(crown.getW(i) > 0.3 && crown.getW(i) < 3, `${name}: ${crown.getW(i)}`);
+    }
+  }
+});
 /* ---------- the false trees ---------- */
 test('no lone tree in the water, more than 4 m from the bank, nor on a bridge, nor above 42 m; an island keeps its own', () => {
   const box = (a: number, b: number, r: number) => [[a - r, b - r], [a + r, b - r], [a + r, b + r], [a - r, b + r]], lake = { kind: '', permanent: false, rings: [box(300, -500, 100), box(300, -500, 20)] };
@@ -76,4 +88,22 @@ test('a false tree is planted nowhere, and all the others stand as they did with
   const tile = tileOf('690_6807'), dry = { ...tile, basins: [] }, planted = (of: typeof tile) => buildTile(of, 0).instances.filter(({ shape }) => shape !== 'row' && shape !== 'shade').flatMap(({ shape, matrices: m }) => Array.from({ length: m.length / 16 }, (_, i) => [shape, ...m.subarray(i * 16, i * 16 + 16)].join()));
   const count = (of: typeof tile) => realTrees(localise(of)).filter(Boolean).length, there = planted(tile), all = new Set(planted(dry)), lone = count(dry) - count(tile);
   assert.ok(there.every(one => all.has(one))); assert.ok(lone > 100 && all.size - there.length > lone); // and those of its woods
+});
+
+test('a fir is light, as high as it is said to be, broad at its foot and pointed at its tip', () => {
+  for (const h of [1.6, 12]) {
+    const heap = new Sheet('sheet', SIDE).at(500, -500); fir(heap, new Vector3(500, 100, -500), h, ['#2c3a1c', '#8f9c4c'], mulberry32(3));
+    const { position: p } = heap, wide = (from: number, to: number) => { let most = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] - 100 >= from * h && p[i + 1] - 100 <= to * h) most = Math.max(most, Math.hypot(p[i] - 500, p[i + 2] + 500)); return most / h; }, tops = p.filter((_, i) => i % 3 === 1);
+    assert.ok(p.length / 9 < 260, `${p.length / 9} triangles`); assert.ok(Math.abs(Math.max(...tops) - 100 - 1.02 * h) < 0.05 * h);
+    assert.ok(wide(0, 0.3) > 0.18 && wide(0, 0.3) < 0.4 && wide(0.9, 1.1) < 0.1, `${wide(0, 0.3)}, then ${wide(0.9, 1.1)}`);
+  }
+});
+
+test('a fir is one from its foot to its tip, near and far: no tier floats over the one below', () => {
+  for (const shape of treeShapes().fir) {
+    const p = shape.getAttribute('position'), crown = shape.getAttribute('crown'), tiers = Array.from({ length: p.count / 3 }, (_, t) => [3 * t, 3 * t + 1, 3 * t + 2]).filter(t => t.some(k => crown.getX(k) || crown.getZ(k))).map(t => t.map(k => p.getY(k))).map(ys => [Math.min(...ys), Math.max(...ys)]).sort((a, b) => a[0] - b[0]);
+    let up = tiers[0][0]; assert.ok(up < 0.15, `a bare trunk up to ${up}`);
+    for (const [low, high] of tiers) { assert.ok(low < up + 0.01, `nothing between ${up} and ${low}`); up = Math.max(up, high); }
+    assert.ok(Math.abs(up - 1) < 0.01);
+  }
 });

@@ -1,13 +1,20 @@
 // A village of ours, from its decor.json to what stands where. Pure: the scene, the tests and the budget share it. Local axes: those of the tile that holds it.
 import { Box3, Sphere as Ball, Vector3 } from 'three';
 import chartresParis from '../../../referentiel/lignes/chartres-paris/decor.json' with { type: 'json' };
+import grenobleSisteron from '../../../referentiel/lignes/grenoble-sisteron/decor.json' with { type: 'json' };
+import lilleAmiens from '../../../referentiel/lignes/lille-amiens/decor.json' with { type: 'json' };
+import limogesClermont from '../../../referentiel/lignes/limoges-clermont/decor.json' with { type: 'json' };
 import lyonValensole from '../../../referentiel/lignes/lyon-valensole/decor.json' with { type: 'json' };
+import mulhouseBesancon from '../../../referentiel/lignes/mulhouse-besancon/decor.json' with { type: 'json' };
+import strasbourgMulhouse from '../../../referentiel/lignes/strasbourg-mulhouse/decor.json' with { type: 'json' };
+import niceValensole from '../../../referentiel/lignes/nice-valensole/decor.json' with { type: 'json' };
+import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/decor.json' with { type: 'json' };
 import { spotAt, type Decor, type Spot } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
 import type { Ground, MeshData, P, Triple } from './ground.ts';
 
 /** Every village there is. Each is seen from any line that comes near: three of them end at Valensole. */
-export const DECORS = [...lyonValensole, ...chartresParis] as Decor[];
+export const DECORS = [...lyonValensole, ...chartresParis, ...grenobleSisteron, ...lilleAmiens, ...mulhouseBesancon, ...niceValensole, ...perpignanNarbonne, ...strasbourgMulhouse, ...limogesClermont] as Decor[];
 /** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 /** From how far each sort of its dressing is drawn: what is flat, before the simplified relief comes over it; what is low, once a few pixels high; what only thickens a field that is seen from close by. Further than `shade`, no dressing casts. */
@@ -18,8 +25,8 @@ export const RADIUS = { pieces: 23, dressing: 45 };
 export const awayFrom = ({ x, y, pieces }: Decor, at: { x: number; y: number }): number => Math.max(0, Math.hypot(at.x - x, at.y - y) - Math.max(0, ...pieces.map(({ at: [right, front] }) => Math.hypot(right, front) - RADIUS.pieces)));
 
 const beside = (decor: Decor, tile: { x: number; y: number }, { x, z }: { x: number; z: number }, within = 600): boolean => Math.hypot(tile.x + x - decor.x, tile.y - z - decor.y) < within;
-/** Whether a cell of a tile lies around the village of an arrival, `x` and `z` in the axes of the tile: what grows there is cut finer, since the village costs triangles, and no tube nor station takes draw calls. Along a line they would go over, but for the `rows` around a village only seen in flight, in the middle of fields: calls are left there (choix de l'agent). */
-export const nearArrival = (tile: { x: number; y: number }, { x, z }: { x: number; z: number }, rows = false): boolean => DECORS.some(decor => (decor.halt === undefined || (rows && decor.halt === null && !!decor.land?.crops.length)) && beside(decor, tile, { x, z }));
+/** Whether a cell of a tile lies around the village of an arrival, `x` and `z` in the axes of the tile: what grows there is cut finer, since the village costs triangles, and no tube nor station takes draw calls. Along a line they would go over (choix de l'agent). */
+export const nearArrival = (tile: { x: number; y: number }, { x, z }: { x: number; z: number }): boolean => DECORS.some(decor => decor.halt === undefined && beside(decor, tile, { x, z }));
 /** How many trees of one shape a cell may hold there, as the villages around ask for: see `crowd` in commun/decor.ts. */
 export const crowdAt = (tile: { x: number; y: number }, cell: { x: number; z: number }): number => Math.min(...DECORS.map(decor => (decor.land?.crowd && beside(decor, tile, cell, decor.land.crowdWithin) ? decor.land.crowd : Infinity)));
 

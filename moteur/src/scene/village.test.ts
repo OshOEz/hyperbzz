@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { Matrix4, MeshBasicNodeMaterial, Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import { EMBLEMS, KINDS, type Site, type Sites } from '../../../commun/kinds.ts';
-import type { Village } from '../../../commun/line.ts';
+import type { Line, Village } from '../../../commun/line.ts';
 import { tileOf } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
@@ -15,15 +15,16 @@ import { dress } from '../build/dressing.ts';
 import { Ground } from '../build/ground.ts';
 import { landed } from '../build/land.ts';
 import { STYLES } from '../build/styles.ts';
-import { costOf, modelOf } from '../build/views.ts';
+import { STATION, costAfar, costOf, modelOf } from '../build/views.ts';
 import { origin } from '../camera.ts';
 import { ROUTES, createJourneys } from '../journeys.ts';
 import { emblemOf } from './emblems/index.ts';
 import { LOOKS } from './kinds/index.ts';
+import { perchOf } from './perch.ts';
 import { haltOf, placeAt, villageAt } from './station.ts';
 import { createNeighbours } from './neighbours.ts';
 import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
-import { createVillage, piecesOf } from './village.ts';
+import { BESIDE, createVillage, piecesOf } from './village.ts';
 
 const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'entraigues');
 
@@ -33,17 +34,19 @@ test('every kind is drawn, and there is a village under each of the sixteen stat
   assert.deepEqual((villages as Village[]).filter(village => !haltOf(village, sites).site).map(({ id }) => id), [villages.at(-1)!.id]);
   const [lyon] = villages as Village[];
   assert.deepEqual([haltOf({ ...lyon, kind: undefined }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
-  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true });
+  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true, perch: perchOf(DECORS.find(({ halt }) => halt === 'lyon')!)! });
 });
 test('a halt with a village of its own in decor.json is modelled, and no other; the end of the line has no halt to model', () => {
   const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
   assert.ok(DECORS.some(({ halt }) => !halt));
   DECORS.push(own);
-  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
 });
+const LINES = new URL('../../../referentiel/lignes/', import.meta.url);
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
+  const homes = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/decor.json`, LINES))).map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`${id}/${file}.json`, LINES), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
   for (const decor of DECORS.filter(({ halt }) => halt)) {
-    const halt = haltOf((villages as Village[]).find(({ id }) => id === decor.halt)!, sites), chair = placeAt(line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
+    const home = homes.find(({ villages }) => villages.some(({ id }) => id === decor.halt))!, halt = haltOf(home.villages.find(({ id }) => id === decor.halt)!, home.sites), chair = placeAt(home.line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
     const pieces = placed(decor, ground, name => modelOf(STYLES[decor.style].pieces[name].file)), away = (x: number, z: number) => Math.hypot(x + ground.grid.x - chair.x, ground.grid.y - z - chair.y), near = new Set<string>();
     for (const [name, { position: p }] of Object.entries(dress(decor, ground, pieces).meshes)) for (let i = 0; i < p.length; i += 3) if (p[i + 1] > chair.z && away(p[i], p[i + 2]) < 6.5) near.add(`${name}, ${away(p[i], p[i + 2]).toFixed(1)} m, ${(p[i + 1] - chair.z).toFixed(1)} m over it`);
     assert.deepEqual([...near], [], decor.style);
@@ -154,6 +157,11 @@ test('what it adds is what the budget counts, and stays small', () => {
     return { calls, triangles };
   };
   for (const one of SIXTEEN.filter(({ kind }) => LOOKS[kind].ready).flatMap(halt => [halt, modelledOf(halt)])) { const counted = costOf(one), real = cost(one); assert.ok(real.calls === counted.calls && Math.abs(real.triangles - counted.triangles) <= 6 * 24, `${one.id}: ${JSON.stringify([real, counted])}`); assert.ok(counted.calls <= 6, `${one.id}: ${counted.calls} calls`); } // the line climbs along the village: a step more or less
+  for (const halt of REAL) { // from afar: no shadow, no neighbour; the shadow of the station is out of the picture by itself
+    village.show(line, halt, 0); const { position } = village.group, boxes = village.group.children[0] as InstancedMesh, { calls, triangles } = costAfar(halt), shown = village.group.children.filter(({ visible }) => visible).length;
+    assert.deepEqual([village.shade(position.clone().setX(position.x + BESIDE - 1)), boxes.castShadow], [true, true]); assert.deepEqual([village.shade(position.clone().setX(position.x + BESIDE + 1)), boxes.castShadow], [false, false]);
+    assert.equal(calls, STATION.calls - 1 + shown); assert.ok(triangles > STATION.triangles && triangles < STATION.triangles + costOf(halt).triangles); village.shade(position);
+  }
   assert.deepEqual(costOf({ s: 0, name: null }), { calls: 0, triangles: 0 }); assert.equal(costOf(REAL[0], 280).triangles - costOf(REAL[0], 0).triangles, 280 * 24);
   village.dispose(); neighbours.dispose();
 });

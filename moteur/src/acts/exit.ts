@@ -1,6 +1,6 @@
 // The way out: she brakes, opens the door of the station and goes down to the inn. Data, read by `stagedAt`; the durations and the places are held by act.test.ts.
 import type { Kind, Site } from '../../../commun/kinds.ts';
-import { ASTERN, AXIS, DECK, INN, INSIDE, LEFT, LOW, RIDES, SEATED, WAY, aboard, between, brinks, byInn, flies, innOf, reaches, riding, roundInn, type Cue, type ExitVersion, type Place, type Version } from './act.ts';
+import { ASTERN, AXIS, DECK, INN, INSIDE, LEFT, LOW, RIDES, SEATED, WAY, aboard, before, between, brinks, byInn, flies, innOf, over, reaches, riding, roundInn, stops, turned, type Cue, type ExitVersion, type Ledge, type Place, type Version } from './act.ts';
 import { GAGS } from './gags/index.ts';
 
 const TOUCH: Place = [-2.6, 0, 0.7], HANDLE: Place = [-2.6, 0, 0.32], GIVES: Place = [-2.4, 0, 0.32], OUT_OF_THE_WAY: Place = [-2.12, 0, -0.1], BACKED: Place = [-2, 0, -1], OVER: Place = [-7.5, -2.9, -0.3];
@@ -44,9 +44,22 @@ const TABLES: Record<Version, Cue[]> = {
 };
 export const EXIT: Record<ExitVersion, Cue[]> = { ...TABLES, first: TABLES.short }; // without a village under her there is nothing to meet
 
+/** The way out to the ledge of a tower: the table of today up to the platform, then out beside the station, over the village, and down on the ledge, where she turns to the void. */
+function toLedge(all: Cue[], calm: boolean, ledge: Ledge): Cue[] {
+  const { place, yaw, view } = ledge, lands = { place, yaw, view, posture: 'rest' as const, lift: 1 };
+  if (calm) return all.map(cue => (cue.place === LOW ? { ...lands, at: cue.at, say: cue.say && 'act.exit.tower' } : cue));
+  const door = all.slice(0, all.findIndex(({ place }) => place === ASTERN)), out = door.at(-1)!, near = before(ledge), leaves = { yaw: LEFT, posture: 'hover' as const, view: DOWN };
+  const past: Cue[] = [], places = stops(ledge);
+  for (const place of places) { const last = past.at(-1) ?? out; past.push({ ...leaves, at: last.at + flies(between(last.place, place)), place, ...(places.length > 1 && { ease: past.length ? 'out' : 'in' }) }); }
+  const last = past.at(-1)!, there = last.at + flies(between(last.place, near)), way = turned(Math.atan2(last.place[0] - near[0], near[2] - last.place[2]), LEFT);
+  door[door.length - 1] = { ...out, say: undefined }; // she says where she is once she is there
+  return [...door, ...past, { at: there, place: near, yaw: way, posture: 'hover', view: { ...view, back: 13 }, lift: 1 }, { ...lands, at: there + 0.9, place: over(ledge), yaw: turned(yaw, way), posture: 'hover' }, { ...lands, at: there + 1.5, yaw: turned(yaw, way), say: 'act.exit.tower' }];
+}
+
 /** The way out above a village: the table of today up to the platform, then the way down, then how she sits, around the inn of the site. Without a way down, that very table. `first`: the gag of the kind, or the plain ride when it has none. */
-export function exitOf(version: ExitVersion, site?: Site, kind?: Kind): Cue[] {
+export function exitOf(version: ExitVersion, site?: Site, kind?: Kind, ledge?: Ledge): Cue[] {
   const all = EXIT[version];
+  if (ledge) return toLedge(all, version === 'calm', ledge);
   if (!site?.ride) return all;
   const { top, foot, high } = aboard(site), round = roundInn(site), down = (cue: Cue): Cue => ({ ...cue, lift: 1 }), there = (place: Place) => (place === INN ? innOf(site) : byInn(site, place));
   if (version === 'calm') return all.map(cue => (cue.place === LOW ? { ...down(cue), place: there(LOW), say: cue.say && 'act.exit.at' } : cue));

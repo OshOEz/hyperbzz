@@ -19,7 +19,7 @@ export function rebase(x: number, y: number): boolean {
   return moved;
 }
 
-const BACK = 5.2; // metres
+export const BACK = 5.2; // metres
 /**
  * Metres, how far a zoom may take the view (choix de l'agent). Nearest: she stands 1.5 m tall and fills half the height of the screen, which depends on the screen; on the lowest ones she
  * does from the usual place already. Farthest: the line passes 5.5 m over all that lies within 10 m of it, so at 9 m the view of her flight is still clear; for that of her rest see `RESTING_LOW`.
@@ -27,6 +27,7 @@ const BACK = 5.2; // metres
  */
 const nearest = (camera: PerspectiveCamera): number => Math.min(BACK, 1.5 / Math.tan(camera.fov * Math.PI / 360));
 export const FARTHEST = 9;
+export const LIFT = 0.2; // of the height of an upright screen: how far up the picture goes while she rests, for the paper that covers its lower half
 /** Where the view stands, in radians to her side and above her, and how fast it turns with her, per second. */
 export type Stand = { side: number; tilt: number; rate: number };
 /** Along the line: a little to the side. In the free flight: straight behind her, and quicker, or a phone held upright would not show where she goes (E9). */
@@ -98,6 +99,13 @@ export function follow(camera: PerspectiveCamera, pose: Pose, dt: number, { side
   camera.position.y += camera.userData.raised = dt ? raised + (needed - raised) * (1 - Math.exp(-dt * 6)) : needed; // a tree that comes under the view does not make it jump
   camera.up.copy(up.copy(UP).applyQuaternion(view));
   camera.lookAt(bee.add(offset.set(0, 0.5, -0.7).multiplyScalar(far / BACK).applyAxisAngle(UP, at.turn).applyQuaternion(view))); // she stays at the same place in the picture, from near and from afar
+}
+
+/** Her nose is counted from another way, `by` radians to her left of the one before: the view stays where it is, and what it has left to ease goes on. `turn`: of the aim to come, reached by the shorter side. */
+export function carry(camera: PerspectiveCamera, by: number, turn: number): void {
+  const { view, aim } = camera.userData as { view?: Quaternion; aim?: Aim };
+  view?.multiply(wanted.setFromAxisAngle(UP, by)); // around her own axis: on a slope the view leans, and must not lean another way
+  if (aim) { const off = aim.turn - by - turn; aim.turn = turn + Math.atan2(Math.sin(off), Math.cos(off)); }
 }
 
 const rad = Math.PI / 180;

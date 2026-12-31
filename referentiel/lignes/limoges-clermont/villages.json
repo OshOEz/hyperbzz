@@ -9,6 +9,6 @@
   { "id": "merinchal", "s": 144440, "name": "Farine-de-Pollen", "place": "Mérinchal", "kind": "canopy" },
   { "id": "pontaumur", "s": 160100, "name": "Sioulet-des-Butineuses", "place": "Pontaumur", "kind": "roofs" },
   { "id": "montfermy", "s": 181920, "name": "Anneau-des-Alvéoles", "place": "Montfermy", "kind": "clearing" },
-  { "id": "la-coquille", "s": 201300, "name": "Lave-de-Miel", "place": "Saint-Ours", "kind": "air" },
+  { "id": "la-coquille", "s": 198800, "name": "Lave-de-Miel", "place": "Saint-Ours", "kind": "air" },
   { "id": "clermont", "s": 218319.4, "name": "Cratère-au-Miel", "place": "Clermont-Ferrand", "end": true }
 ]

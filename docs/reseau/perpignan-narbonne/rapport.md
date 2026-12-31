@@ -123,6 +123,7 @@ Cinq villages d'abeilles et l'arrivée à Narbonne, dans `villages.json` ; leurs
   Leucate : autour du km 36,8, l'abeille vole à 5,5 m de l'eau, l'outil n'y trouve la place d'aucune sorte.
 - **Une gare déplacée de 10 m** : à 15 020 m, un coin de l'auberge de Torreilles entrait de 5 m dans une cime isolée au-dessus de l'Agly. `--controle` ne le voyait pas ; le
   test de `check.mjs`, qui regarde tous les 25 cm, l'a refusé. À 15 030 m, tous les planchers sont libres.
+- **Le 2026-12-30, la gare de Port-la-Nouvelle a encore avancé**, du mètre 62 840 au mètre 64 900, pour La Porte des Étangs ([fiche](../../villages/18-occitanie.md)). Écarts : 19,8 et 17,2 km ; c'est toujours une barge.
 - **La gare de Port-la-Nouvelle a avancé de 1 140 m**, du mètre 61 700 au mètre 62 840. Vue dans le jeu, l'arrière de la barge disparaissait sous l'eau : la nappe y monte de
   0,9 m vers la berge. La barge tenait à flot dix mètres plus loin, mais à 35 m d'une route à quatre voies ; la règle en veut 100. Elle est maintenant sur l'étang de Bages, où l'eau
   est plate, à 527 m de cette route. Même sorte.

@@ -29,6 +29,8 @@ export const VIEWS = { phone: [[390, 844], [390, 651], [844, 390], [844, 340]], 
 const BEE = 8100, SKY = 20 + cloudShape().getAttribute('position').count / 3 * CLOUDS_SEEN + 2 * DROPS; // drawn in every view: her body and wings; dome, clouds, and sleet, which is heavier than the pollen it takes the place of
 /** What the scene may add to a landscape, its shadows included: `outfit`, the heaviest item on each of her anchors; then the tube over the landscape, the terrace she leaves behind and the object by the road. A test holds the sums. */
 export const OUTFIT = { calls: 18, triangles: 21_094 }, EXTRAS = { calls: OUTFIT.calls + 9, triangles: OUTFIT.triangles + 8_710 };
+/** The terrace of the inn, that the free flight around a halt keeps in the picture, without shadow or cup. */
+export const TERRACE = { calls: 2, triangles: 696 };
 /** The station, that stands as long as the terrace: until she is `LEFT_BEHIND` metres past it. Only the villages are counted, not a halt from before them. */
 export const STATION = { calls: 7, triangles: 1_134 }, LEFT_BEHIND = 69; // scene/station.ts and scene/scene.ts
 const NEIGHBOUR = { calls: 2, triangles: 616 }; // scene/neighbours.ts, with her shadow
@@ -37,6 +39,11 @@ export function costOf(halt: Halt, boxes?: number): { calls: number; triangles: 
   if (!halt.site) return { calls: 0, triangles: 0 };
   const { still, loose, carrier, pot, ropes, boards } = piecesOf(halt), count = boxes ?? [still, loose, carrier, pot, ropes].flat().length;
   return { calls: 2 + NEIGHBOUR.calls + (boards.length ? 1 : 0), triangles: count * 12 * 2 + NEIGHBOUR.triangles + boards.length * 2 };
+}
+/** The same with its station, for who is over `BESIDE` metres away: no shadow of either, and no neighbour. */
+export function costAfar(halt: Halt): { calls: number; triangles: number } {
+  const { calls, triangles } = costOf(halt), boxes = halt.site ? (triangles - NEIGHBOUR.triangles - 2 * piecesOf(halt).boards.length) / 2 : 0;
+  return { calls: STATION.calls - 1 + (halt.site ? calls - NEIGHBOUR.calls - 1 : 0), triangles: STATION.triangles + (halt.site ? triangles - NEIGHBOUR.triangles - boxes : 0) };
 }
 /** The same, with the little hive where it is drawn. */
 export const withRucher = (pose: { x: number; y: number }, { calls, triangles }: { calls: number; triangles: number }) => (seesRucher(pose) ? { calls: calls + RUCHER_COST.calls, triangles: triangles + RUCHER_COST.triangles } : { calls, triangles });

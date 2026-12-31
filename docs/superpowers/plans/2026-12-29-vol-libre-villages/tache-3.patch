@@ -1,0 +1,294 @@
+diff --git a/moteur/src/bee/bee.ts b/moteur/src/bee/bee.ts
+index ee0efb82429a73858f7599ed30b4712c847d4915..639c8e1d5649179c55ec5a3e8a1928b9e4ba0b74 100644
+--- a/moteur/src/bee/bee.ts
++++ b/moteur/src/bee/bee.ts
+@@ -1,6 +1,7 @@
+ // The bee: a model on the house skeleton, with poses and wings written by code. Her head points to +z.
+ import { Group, Quaternion, SkinnedMesh, type Material, type Mesh, type Object3D } from 'three';
+ import { addWings, beatWings, createWardrobe, hang, loader } from './gear.ts';
++import { BUMP } from '../free/pilot.ts';
+ import { POSES, inFlight, type PoseName } from './poses.ts';
+ import { Rig, type RigInfo } from './rig.ts';
+ 
+@@ -10,7 +11,7 @@ const MODEL = 'modeles/abeille-r3a-athlete-t3', SCALE = 1.5; // the model is 1 m
+ export type Rest = 'coffee' | 'sleep' | 'arrived' | 'perched';
+ /** The pose of an act. `at`: seconds since it began. `long`: how much the tube stretches her, 1 for none. `look`: where the pot of honey is, for a ride: -1 far below her, 1 far above. */
+ export type Played = { name: PoseName; at: number; long: number; look?: number };
+-type Bee = { group: Group; carry(cup: Object3D): void; wear(items: string[]): void; update(seconds: number, dt: number, roll: number, wind: number, rest?: Rest, played?: Played): void; dispose(): void };
++type Bee = { group: Group; carry(cup: Object3D): void; wear(items: string[]): void; update(seconds: number, dt: number, roll: number, wind: number, rest?: Rest, played?: Played, bump?: number): void; dispose(): void };
+ const RESTING = { coffee: 'coffee', sleep: 'sleep', arrived: 'hover', perched: 'stand' } as const;
+ /** `prepare`: compiles what she puts on before it shows. `calm`: the player asked for less motion, so she holds her cup and does not drink. */
+ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm = matchMedia('(prefers-reduced-motion: reduce)').matches): Promise<Bee> {
+@@ -39,11 +40,13 @@ export async function loadBee(prepare: (root: Object3D) => Promise<void>, calm =
+     },
+     /** Ids of the catalogue, one for each anchor. */
+     wear: wardrobe.wear,
+-    /** `seconds`: the instant, which decides the pose. `dt`: how much of a crossfade to play, 0 for a cut. `wind` from 0 to 1. `rest`: absent when she flies. `played`: in place of both. */
+-    update(seconds, dt, roll, wind, rest, played) {
++    /** `seconds`: the instant, which decides the pose. `dt`: how much of a crossfade to play, 0 for a cut. `wind` from 0 to 1. `rest`: absent when she flies. `played`: in place of both. `bump`: seconds since she met the edge of the map. */
++    update(seconds, dt, roll, wind, rest, played, bump = Infinity) {
+       const next = played?.name ?? (rest ? RESTING[rest] : inFlight(pose, roll, dt)), riding = !played && wardrobe.anchors.underfoot.children.length > 0;
+       if (next !== pose || riding !== board || !dt) { pose = next; board = riding; rig.fade(dt ? POSES[pose].fade : 0); }
+-      rig.apply(POSES[pose].at(calm && pose === 'coffee' ? 0 : played && POSES[pose].once ? played.at : seconds, { speed: 0.45, wind, roll, info, board, look: played?.look }), dt);
++      const body = POSES[pose].at(calm && pose === 'coffee' ? 0 : played && POSES[pose].once ? played.at : seconds, { speed: 0.45, wind, roll, info, board, look: played?.look });
++      if (bump < BUMP) for (const side of ['antennaL', 'antennaR'] as const) { const [x = 0, y = 0, z = 0] = body[side] ?? []; body[side] = [x - 0.9 * Math.sin(Math.PI * bump / BUMP), y, z]; } // an additive pose: flat against the pane
++      rig.apply(body, dt);
+       beatWings(wings, seconds, rig.now, wardrobe.room);
+       const long = played?.long ?? 1, across = SCALE / Math.sqrt(long);
+       group.scale.set(across, across, SCALE * long); // squash and stretch: she keeps her volume
+diff --git a/moteur/src/free/around.ts b/moteur/src/free/around.ts
+index 5a68fd6e4471feab2ffdbb554eb090e0426d0a1b..09713dc98b0a85eea0fa5f9cdc1dbb1a8628f069 100644
+--- a/moteur/src/free/around.ts
++++ b/moteur/src/free/around.ts
+@@ -2,13 +2,14 @@
+ import { gridConvergence, type Line } from '../../../commun/line.ts';
+ import type { Plateau } from '../../../commun/plateau.ts';
+ import { zoneAround } from '../../../commun/zone.ts';
+-import { LOW, byInn, innOf } from '../acts/act.ts';
++import { AXIS, LOW, byInn, innOf } from '../acts/act.ts';
+ import type { Perch } from '../scene/perch.ts';
+ import { placeAt, type Halt } from '../scene/station.ts';
+ 
+-/** `start`: where she rests. `off`: where her take-off leads, in Lambert-93 metres and altitude; without it she is in the air at once. `perch`: how she stands on the ledge of a tower, and is seen there. `station`: the one of the halt. */
+-export type Around = Plateau & { off?: { x: number; y: number; z: number }; perch?: Perch; station?: Halt };
++/** `start`: where she rests. `off`: where her take-off leads, in Lambert-93 metres and altitude; without it she is in the air at once. `perch`: how she stands on the ledge of a tower, and is seen there. `station`: the one of the halt, and `axis` where it is, for the ceiling. `margin`: see `Below`. */
++export type Around = Plateau & { off?: { x: number; y: number; z: number }; perch?: Perch; station?: Halt; axis?: { x: number; y: number; z: number }; margin?: number };
+ const OUT = 6, UP = 1.5; // metres: how far and how high the take-off from a ledge leads
++const NEAR = 6;          // metres: the U-turn of a village, so near the edge that she meets it first, as a bee meets a window
+ 
+ /** On the ledge, and off it. */
+ export function overPerch(perch: Perch): Pick<Around, 'start' | 'off' | 'perch'> {
+@@ -19,12 +20,12 @@ export function overPerch(perch: Perch): Pick<Around, 'start' | 'off' | 'perch'>
+ /** Around a village of ours, wherever it stands. Null without a zone. */
+ export function aroundPerch(tiles: ReadonlySet<string>, perch: Perch): Around | null {
+   const zone = zoneAround(tiles, perch.pose.x, perch.pose.y);
+-  return zone && { ...zone, ...overPerch(perch) };
++  return zone && { ...zone, ...overPerch(perch), margin: NEAR };
+ }
+ 
+ /** Around the station of a halt, from her chair at the inn, by the way she came to it. */
+ export function aroundHalt(line: Line, tiles: ReadonlySet<string>, halt: Halt): Around | null {
+   const { x, y, z } = placeAt(line, halt.s, innOf(halt.site)), off = placeAt(line, halt.s, halt.site ? byInn(halt.site, LOW) : LOW), zone = zoneAround(tiles, x, y);
+   const heading = (Math.atan2(off.x - x, off.y - y) * 180 / Math.PI + gridConvergence(x, y) + 360) % 360;
+-  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt };
++  return zone && { ...zone, start: { x, y, z, heading }, off: { x: off.x, y: off.y, z: off.z }, station: halt, axis: placeAt(line, halt.s, AXIS), margin: NEAR };
+ }
+diff --git a/moteur/src/free/controls.ts b/moteur/src/free/controls.ts
+index 8c14dd5ec8c784c7f8dcb2d73dcc45eeac04aebc..44abe0c9e4c1a6baafe6c476b568f03af9eba0a1 100644
+--- a/moteur/src/free/controls.ts
++++ b/moteur/src/free/controls.ts
+@@ -70,7 +70,7 @@ export function createControls(scheme: () => Scheme, goalAt: (px: number, py: nu
+  * The place under a finger: along its ray, down to what `floor` gives; in the sky, 70 m that way. `way` is a unit vector.
+  * Null where the ground is not known yet, on the way there too: what is behind it is not what the finger shows. For `createControls`, once the view has turned a pixel into a ray.
+  */
+-export function goalAlong(from: Spot, way: Spot, { floor, w, d }: Below): Spot | null {
++export function goalAlong(from: Spot, way: Spot, { floor, w, d, margin = MARGIN }: Below): Spot | null {
+   const at = (t: number): Spot => ({ x: from.x + way.x * t, y: from.y + way.y * t, z: from.z + way.z * t });
+   let t = 4, p = at(t);
+   for (; t < 260; p = at(++t)) {
+@@ -79,7 +79,7 @@ export function goalAlong(from: Spot, way: Spot, { floor, w, d }: Below): Spot |
+     if (p.y < y) break;
+   }
+   if (t >= 260) p = at(70);
+-  const x = clamp(p.x, MARGIN - w / 2, w / 2 - MARGIN), z = clamp(p.z, MARGIN - d / 2, d / 2 - MARGIN);
++  const x = clamp(p.x, margin - w / 2, w / 2 - margin), z = clamp(p.z, margin - d / 2, d / 2 - margin);
+   const ground = floor(x, z);
+   return Number.isFinite(ground) ? { x, y: Math.max(p.y, ground + 2.2), z } : null;
+ }
+diff --git a/moteur/src/free/free.ts b/moteur/src/free/free.ts
+index 9f8c9e417ebf725b9d20cdb1a6c04b1f1d8ae1f4..995a782f8d407e4e2245ed9e9c4173efa45bee85 100644
+--- a/moteur/src/free/free.ts
++++ b/moteur/src/free/free.ts
+@@ -8,13 +8,15 @@ import { createFreePanel } from '../ui/free.ts';
+ import type { Around } from './around.ts';
+ import { createControls, goalAlong, type Controls } from './controls.ts';
+ import { RISES, rising } from './glide.ts';
+-import { CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
++import { CEILING, CLEAR, createPilot, pilot, poseOf, type Below, type PilotState, type Spot } from './pilot.ts';
+ import { FREE, SCHEMES, scheme, type Scheme } from './settings.ts';
+ 
+ /** What it asks of a scene. */
+ export type Ground = Pick<GameScene, 'openPlateau' | 'heightAt' | 'aim'>;
+ const RETRY = 5; // seconds before tiles that failed are asked for again
+ const STILL = 1.2; // m/s: slower than that she hovers (E9)
++const ABOVE = 15; // metres over a station that the ceiling lets her go
++const TELLS = 4; // seconds that the page says why she went back, the first time of a flight
+ const LONGEST = 0.1; // seconds of flight in one picture, however late it comes: a page that slept goes on where it was (E9)
+ 
+ /** Where she comes out, on the pilot's axes. `heading` is counted from true north, as everywhere on the map. `ahead`: metres to skip straight on, for the captures. */
+@@ -56,13 +58,13 @@ export type Free = ReturnType<typeof createFree>;
+  * `home`: false for the trial page, whose panel has no way out. `ahead`: see `startOf`. `calm`: the player asked for less motion, so she is off, and back, at once.
+  */
+ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0, home = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+-  let mode: 'rests' | 'rises' | 'flies' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, awake: (() => void) | null = null;
++  let mode: 'rests' | 'rises' | 'flies' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
+   let scene: Ground | null = null, tops: 'none' | 'asked' | 'failed' | 'ready' = 'none', failedFor = 0;
+   const flown = Object.fromEntries(SCHEMES.map(one => [one, { seconds: 0, touches: 0 }])) as Record<Scheme, { seconds: number; touches: number }>;
+   const below: Below = { floor: (x, z) => scene!.heightAt(here!.x + x, here!.y - z), w: 0, d: 0, speed: FREE.speed };
+   /** A place of the map on the pilot's axes. */
+   const onAxes = ({ x, y, z }: Spot): Spot => ({ x: x - here!.x, y: z, z: here!.y - y });
+-  const settle = () => { if (!here) return; s = startOf(here, ahead); Object.assign(below, { w: here.w, d: here.d }); };
++  const settle = () => { if (!here) return; s = startOf(here, ahead); Object.assign(below, { w: here.w, d: here.d, margin: here.margin, ceiling: CEILING }); };
+   const fresh = () => createControls(scheme, (px, py) => {
+     const { from, way } = scene!.aim(px, py);
+     return goalAlong({ x: from.x - here!.x, y: from.y, z: from.z + here!.y }, way, below);
+@@ -85,7 +87,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+   /** Off she goes, from where she rests. */
+   const enter = () => {
+     if (!here || mode !== 'rests') return;
+-    mode = here.off && !calm ? 'rises' : 'flies'; since = 0;
++    mode = here.off && !calm ? 'rises' : 'flies'; since = met = 0;
+     if (!here.perch || calm) cut = true; // from a ledge the view goes on from where it was
+     if (here.off && calm) Object.assign(s!, onAxes(here.off));
+     awake = keepAwake();
+@@ -118,6 +120,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+     asked.openPlateau(there).then(() => {
+       if (scene !== asked || here !== there) return;
+       tops = 'ready';
++      if (there.axis) below.ceiling = Math.max(CEILING, there.axis.z + ABOVE - asked.heightAt(there.axis.x, there.axis.y)); // or at Cavaillon she could not climb back to the station
+       if (mode === 'flies') s = { ...s!, y: Math.max(s!.y, below.floor(s!.x, s!.z) + CLEAR) };
+     }, error => { if (scene === asked && here === there) { console.warn(error); tops = 'failed'; failedFor = 0; } });
+   }
+@@ -127,7 +130,9 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+     since += dt;
+     if (mode === 'flies') {
+       const pressed = [...keys].map(key => ARROWS[key]);
++      const { bump } = s!;
+       s = pilot(s!, pressed.length ? { turn: pressed.reduce((sum, k) => sum + k.turn, 0), climb: pressed.reduce((sum, k) => sum + k.climb, 0) } : controls.order(s!), dt, below);
++      if (s.bump < bump) met++;
+       const count = flown[scheme()];
+       if (count.touches) count.seconds += dt; // or the first scheme would count the time spent reading the page
+       return;
+@@ -161,8 +166,8 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
+         cut = false;
+         return moment;
+       }
+-      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back ? 'free.edge' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null);
+-      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(cut && { cut }) };
++      show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null);
++      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(s.bump < 1 && { bump: s.bump }), ...(cut && { cut }) };
+       cut = false;
+       return moment;
+     },
+diff --git a/moteur/src/free/pilot.ts b/moteur/src/free/pilot.ts
+index 9b7674db546bbbc3e0ad5b2f5e432c5bbd81d188..db963142c1af85ed8a296188a74dabe9de0237d4 100644
+--- a/moteur/src/free/pilot.ts
++++ b/moteur/src/free/pilot.ts
+@@ -5,26 +5,30 @@ import { clamp } from '../build/ground.ts';
+ import type { Pose } from '../camera.ts';
+ 
+ export type Spot = { x: number; y: number; z: number };
+-/** yaw 0 looks south and grows to her left; turn in radians per second, pace in m/s; back: she is turning round by herself. */
+-export type PilotState = Spot & { yaw: number; pitch: number; turn: number; pace: number; back: boolean };
++/** yaw 0 looks south and grows to her left; turn in radians per second, pace in m/s; back: she is turning round by herself. bump: seconds since she met the edge, Infinity otherwise. */
++export type PilotState = Spot & { yaw: number; pitch: number; turn: number; pace: number; back: boolean; bump: number };
+ /** Three kinds of order drive the same bee: a rate, -1 to 1, to her right and up; a wanted direction, in radians; a place to go to. */
+ export type Order = { turn: number; climb: number } | { yaw: number; pitch: number } | { goal: Spot | null };
+ /**
+  * `floor` is the altitude of the ground, a roof or a crown. It is asked up to 9 m past the edge by the pilot, 260 m along a finger's ray.
+  * A number that is not finite means « not known yet »: she keeps her altitude over it, and a finger points neither at it nor through it.
+  * `w` and `d` the plateau from west to east and from north to south; `speed` in m/s.
++ * `margin`: metres, MARGIN when left out. Under 9 she meets the edge before she has turned. `ceiling`: metres above the ground, CEILING when left out.
+  */
+-export type Below = { floor(x: number, z: number): number; w: number; d: number; speed: number };
++export type Below = { floor(x: number, z: number): number; w: number; d: number; speed: number; margin?: number; ceiling?: number };
+ 
+ /** Metres: U-turn before the edge of the plateau, above the ground, over whatever is below. */
+ export const MARGIN = 30, CEILING = 70, CLEAR = 1.3;
++/** Seconds that she goes back, a little, from the edge she met, and m/s. */
++export const BUMP = 0.4;
++const RECOIL = -2;
+ 
+ const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+ 
+-export const createPilot = (x: number, y: number, z: number, yaw: number): PilotState => ({ x, y, z, yaw, pitch: 0, turn: 0, pace: 0, back: false });
++export const createPilot = (x: number, y: number, z: number, yaw: number): PilotState => ({ x, y, z, yaw, pitch: 0, turn: 0, pace: 0, back: false, bump: Infinity });
+ 
+ /** Her next state, `dt` seconds later. */
+-export function pilot(before: PilotState, order: Order, dt: number, { floor, w, d, speed }: Below): PilotState {
++export function pilot(before: PilotState, order: Order, dt: number, { floor, w, d, speed, margin = MARGIN, ceiling = CEILING }: Below): PilotState {
+   const s = { ...before };
+   let turn = 0, climb = 0, pace = speed;
+   if ('goal' in order) {
+@@ -45,17 +49,21 @@ export function pilot(before: PilotState, order: Order, dt: number, { floor, w,
+   }
+ 
+   // At the edge she turns round by herself. A place to go to is never that near it, and ends a U-turn begun under another scheme.
+-  const home = wrap(Math.atan2(-s.x, -s.z) - s.yaw), outside = Math.abs(s.x) > w / 2 - MARGIN || Math.abs(s.z) > d / 2 - MARGIN;
++  const home = wrap(Math.atan2(-s.x, -s.z) - s.yaw), outside = Math.abs(s.x) > w / 2 - margin || Math.abs(s.z) > d / 2 - margin;
+   s.back = !('goal' in order) && (s.back ? Math.abs(home) > 0.3 : outside && Math.abs(home) > 1);
+   if (s.back) turn = clamp(home * 3, -2.4, 2.4);
++  if (s.bump < BUMP) pace = RECOIL; else if (s.back && s.bump < 3) pace *= Math.max(0, Math.cos(home)); // back a little, then round on the spot, or she would meet it again
+ 
+   s.turn += (turn - s.turn) * ease(8, dt);
+   s.yaw = wrap(s.yaw + s.turn * dt);
+   s.pitch += (climb - s.pitch) * ease(5, dt);
+   s.pace += (pace - s.pace) * ease(3, dt);
+   const flat = Math.cos(s.pitch) * s.pace * dt, sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
+-  s.x = clamp(s.x + sin * flat, 5 - w / 2, w / 2 - 5);
+-  s.z = clamp(s.z + cos * flat, 5 - d / 2, d / 2 - 5);
++  const x = s.x + sin * flat, z = s.z + cos * flat;
++  s.x = clamp(x, 5 - w / 2, w / 2 - 5);
++  s.z = clamp(z, 5 - d / 2, d / 2 - 5);
++  s.bump += dt;
++  if ((x !== s.x || z !== s.z) && s.bump > 1) { s.bump = 0; s.pace = RECOIL; } // as a bee against a window
+   const ground = floor(s.x, s.z);
+   if (!Number.isFinite(ground)) return s;
+   s.y += Math.sin(s.pitch) * s.pace * dt;
+@@ -67,7 +75,7 @@ export function pilot(before: PilotState, order: Order, dt: number, { floor, w,
+     if (Number.isFinite(ahead)) low = Math.max(low, ahead + CLEAR);
+   }
+   if (s.y < low) s.y += (low - s.y) * ease(Math.max(3, s.pace / 3), dt);
+-  s.y = clamp(s.y, ground + 0.4, ground + CEILING);
++  s.y = clamp(s.y, ground + 0.4, ground + ceiling);
+   return s;
+ }
+ 
+diff --git a/moteur/src/scene/scene.ts b/moteur/src/scene/scene.ts
+index fb42dec45cf6e14581e7ac26ecdbc6b316ff9a11..b073af570467a477cbdd8e65ee9e3b189bba1f88 100644
+--- a/moteur/src/scene/scene.ts
++++ b/moteur/src/scene/scene.ts
+@@ -49,8 +49,8 @@ import type { Arrived, Step } from '../ui/loading.ts';
+  * `cut`: she was elsewhere a picture ago, so nothing is eased.
+  */
+ export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; dressing?: boolean; waiting?: Waiting; cut?: boolean };
+-/** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
+-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'rest'> & { pose: Pose; hovers: boolean; perched?: Framing; alone?: boolean; fov?: number };
++/** The same, off the line: her pose is given, and there is neither tube nor inn, nor anything by a road. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
++export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'cut' | 'rest'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; alone?: boolean; fov?: number };
+ /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
+ export type View = 'tunnel' | 'vision' | 'vision-tube';
+ /**
+@@ -278,7 +278,7 @@ export async function createScene(renderer: WebGPURenderer, line: Line, textured
+     if (staged) facing = (Math.PI + staged.yaw) % (2 * Math.PI); else facing += ((rest && !perched ? SEATED : Math.PI) - facing) * (dt ? 1 - Math.exp(-dt * 4) : 1);
+     bee.group.rotation.set(0, yawOf(pose) + facing, 0); // her head points to +z
+     const sway = swayOf(!!seated, dt); sway?.(bee.group); // she, her inn and the village as one; neither the view nor the station
+-    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }); // the pot of honey goes the other way
++    bee.update(air / 1000, dt, pose.bank, Math.min(1, U.windForce.value), free && moment.hovers ? 'arrived' : rest, acts && { name: acts.name, at: acts.at, long: staged!.long, look: Math.max(-1, Math.min(1, 6 * (2 * staged!.lift - 1))) }, free ? moment.bump : undefined); // the pot of honey goes the other way
+     terrace.show(standing && placeAt(line, standing.s, innOf(standing.site)), rest === 'coffee' && !staged, staged?.chair, dt, !standing?.site?.ride, !standing?.modelled); // her cup waits on the table until she sits
+     station.show(line, looks ? standing : null, t, staged?.door ?? 0);
+     const lowered = staged ? staged.lift : seated ? 1 : 0;
+diff --git a/traductions/en.json b/traductions/en.json
+index 8349f2d0c1f070d282fe919bb25b338577040e16..a3c9311264af6b7d50def2f7f0be8260586d4631 100644
+--- a/traductions/en.json
++++ b/traductions/en.json
+@@ -345,6 +345,7 @@
+   "free.perched": "Touch the picture, or press an arrow key: she takes off.",
+   "free.failed": "The plateau did not come. Trying again in a moment…",
+   "free.edge": "The edge of the plateau: she turns back.",
++  "free.map": "The map ends here.",
+   "free.keys": "On a keyboard: the arrows.",
+   "free.keysHome": "On a keyboard: the arrows, and Escape to go back.",
+   "free.measures": "Frames and drawing",
+diff --git a/traductions/fr.json b/traductions/fr.json
+index 0e7ef6b376c98b3708078473dc680e31fa2f5676..80df0d441ee15dfdf16b9d8b7b544e54249b197b 100644
+--- a/traductions/fr.json
++++ b/traductions/fr.json
+@@ -345,6 +345,7 @@
+   "free.perched": "Pose le doigt sur l’image, ou touche une flèche du clavier : elle s’envole.",
+   "free.failed": "Le plateau n’est pas venu. Nouvel essai dans un instant…",
+   "free.edge": "Le bord du plateau : elle fait demi-tour.",
++  "free.map": "Ici s’arrête la carte.",
+   "free.keys": "Au clavier : les flèches.",
+   "free.keysHome": "Au clavier : les flèches, et Échap pour rentrer.",
+   "free.measures": "Images et dessin",

@@ -15,7 +15,7 @@ export type Item = { kind: string; at?: Spot; turn?: number; size?: number; line
 export type Decor = {
   /** The halt it stands at, by its id in villages.json. Left out: the end of the line, which has one at most. null: at no halt, seen from the flight. */
   halt?: string | null;
-  /** Its middle, in Lambert-93 metres, and the way its front looks, in degrees from the north of the grid. All of it stands on one tile. */
+  /** Its middle, in Lambert-93 metres, and the way its front looks, in degrees from the north of the grid. All of it stands on one tile, but for what says its own height. */
   style: string; x: number; y: number; heading: number;
   /** Its buildings. `turn`: degrees, positive when its own front turns to the right. `scale`: how many times as large as its model, 1 when left out, or one number for each side. `up`: metres over the `z` of its land, or over the ground where it has none. Left out: it stands on the ground. */
   pieces: { name: string; at: Spot; turn: number; scale?: number | [wide: number, high: number, deep: number]; up?: number }[];
@@ -24,21 +24,26 @@ export type Decor = {
    * The land that its picture shows, in the place of the real one: see moteur/src/build/land.ts. Left out: the real land is kept as it is. `line`: its outline, without a hollow. `z`: its altitude, the same all over. `crops`: its fields too far
    * for the dressing, by the codes of the real ones, `rows` as for an item. They never lie over one another.
    * With `levels`, `z` is only the 0 of all the heights, and `line` says what is emptied. Each level is laid over those before it, the last one wins: flat inside its `line`, or `size` metres wide along a `way` that climbs from point
-   * to point. It joins what is already there over `fade` metres: 0.3 for a cliff, 2 for a bank, 25 for a hill. `water`: still, `up` metres over `z`, over a level that is its bed; `dry`: its islands. `woods`: how many trees, and how tall.
+   * to point. It joins what is already there over `fade` metres: 0.3 for a cliff, 2 for a bank, 25 for a hill. `water`: still, `up` metres over `z`, over a level that is its bed; `dry`: its islands; `shore`: where it is shallow, and clear over 7 metres from there. `woods`: how many trees, and how tall.
+   * `crags`, on a level: its edge is of upright blocks of rock, that stand up to so many metres before it or behind it, with cracks between them.
    * `thin`: the share of their trees that the real woods of its tile keep, all of them when left out: what a village costs beside a forest.
+   * `conifers`: all its woods are of firs, with the real ones of its tile and its lone trees.
    * `flat`: how many metres its fine ground may be off, 0.3 when left out: less where low steps stand on it.
-   * `crowd`: how many real trees of one shape may stand together, within 600 m of it, before they are cut in four groups: the smaller, the fewer keep their near shape, for more draw calls. As everywhere when left out. `crowdWithin`: nearer than those 600 m, in metres, where the calls run short.
+   * `crowd`: how many real trees of one shape may stand together, within 600 m of it, before they are cut in four groups: the smaller, the fewer keep their near shape, for more draw calls. 125, as everywhere, when left out. `crowdWithin`: nearer than those 600 m, in metres, where the calls run short.
+   * `moor`: an outline inside which the bare relief is a moor and no more a meadow, on as many tiles as it covers: grass, heather and dark rock where it is steep.
    * `drained`: the real streams and ponds go from inside `line` too. Left out: they stay. `cleared`: outlines without a hollow, however far, where the real woods alone go, so that what is behind them is seen, as a river from its hillside.
    */
   land?: {
     z: number; line: Spot[]; drained?: true; crops: { code: string; rows: number; line: Spot[] }[];
-    levels?: ({ up: number; line: Spot[]; fade: number } | { way: High[]; size: number; fade: number })[];
-    water?: { up: number; line: Spot[]; dry?: Spot[][] }[];
+    levels?: ({ up: number; line: Spot[]; fade: number; crags?: number } | { way: High[]; size: number; fade: number })[];
+    water?: { up: number; line: Spot[]; dry?: Spot[][]; shore?: Spot[] }[];
     woods?: { line: Spot[]; height: number; trees: number }[];
     cleared?: Spot[][];
     thin?: number;
+    conifers?: true;
     crowd?: number; crowdWithin?: number;
     flat?: number;
+    moor?: Spot[];
   };
 };
 

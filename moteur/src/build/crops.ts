@@ -1,28 +1,32 @@
 // Fields: what the engine makes of each crop code, their floor and their rows.
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
-import { nearArrival } from './decor.ts';
 import { SIDE, cellAt, clamp, fill, hash, lerp, mulberry32, pen, spans, boundsOf, type Cell, type Ground, type Local, type P, type Sheet, type Sphere, type Triple } from './ground.ts';
 
 /** Things drawn many times: one matrix each, and four numbers. Rows: colour and height. Trees: size, phase, moment of the last touch, and what the season does to them (see habitOf in trees.ts). */
 /** The last one only casts shadows: see `withShades` in trees.ts. */
-export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'shrub' | 'shade';
+export type Shape = 'row' | 'broadleaf' | 'broadleafWide' | 'fruit' | 'conifer' | 'fir' | 'shrub' | 'shade';
 export type InstanceData = { shape: Shape; cell: Cell; sphere: Sphere; box: Triple; matrices: Float32Array; data: Float32Array };
 export const INSTANCE_CELL = 125; // metres
 const ROW_CELL = INSTANCE_CELL / 2; // rows are the heaviest thing in view: finer cells leave out more of what is beside it
 
-const THIN = { usual: 800, arrival: 450 }; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent). A full cell holds 470: only those around the village of an arrival, or one seen in flight, stay fine
+const THIN = 450; // stretches of row: a cell with fewer gives them to one twice as wide, for fewer draw calls (choix de l'agent). A full cell holds 470, and stays fine
 
 export const ROW_STEP = 2.3, SEGMENT = 3.6; // metres
+/** The `contrast` of a ground that nobody tills: no stripes, but tufts and bare rock strewn by the material (`wild` in scene/surfaces.ts). */
+export const WILD = 2;
 type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour: string; width: number; height: number } };
 // RPG codes, by the look they get. `contrast`: how much bare soil shows between the stripes of the floor. `rows` are drawn as geometry.
 const CROPS: Crop[] = [
   { codes: ['LAV', 'PRF'], floor: '#6d4bc0', contrast: 1, rows: { colour: '#a274fb', width: 1.75, height: 1.15 } },
   { codes: ['BTH', 'BDH', 'AVH', 'ORH', 'TTH', 'SGH', 'EPE'], floor: '#f6d067', contrast: 0.12, rows: { colour: '#fddc70', width: 2.35, height: 0.95 } },
   { codes: ['PME', 'ARP', 'AAR'], floor: '#8fa67a', contrast: 0.7, rows: { colour: '#a3bd86', width: 1.6, height: 0.7 } },
+  { codes: ['VIG'], floor: '#a1965a', contrast: 0.5 }, // under the vines of a village of ours, that its dressing draws: those of the IGN say VRC, and stay green
+  { codes: ['VIT'], floor: '#a88a68', contrast: 0.2 }, // the same on bare earth
   { codes: ['TRN'], floor: '#e3b62f', contrast: 0.3 },
   { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },
   { codes: ['OLI', 'VRG', 'PVT', 'PFR', 'TRU', 'PEV'], floor: '#c2b06c', contrast: 0.25 },
   { codes: ['JAC', 'SNE'], floor: '#d6c27c', contrast: 0 },
+  { codes: ['GAR'], floor: '#b48a54', contrast: WILD }, // garrigue: no code of the RPG, only villages of ours lay it, over their whole land
 ];
 const MEADOW: Crop = { codes: [], floor: '#a9bd5a', contrast: 0 }; // meadows, field edges, and every code not listed: green rather than a hole
 const SOIL = new Color('#c98d5a');
@@ -81,7 +85,7 @@ export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
       }
     }
   }
-  for (const [key, { cell, matrices, data }] of [...heaps]) if (data.length < (nearArrival(ground.grid, cell, true) ? THIN.arrival : THIN.usual) * 4) {
+  for (const [key, { cell, matrices, data }] of [...heaps]) if (data.length < THIN * 4) {
     const wide = cellAt(cell.x, cell.z, INSTANCE_CELL), name = `${wide.x}|${wide.z}|wide`, to = heaps.get(name) ?? { cell: wide, matrices: [], data: [] };
     heaps.delete(key); heaps.set(name, to);
     for (const v of matrices) to.matrices.push(v);

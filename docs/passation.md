@@ -285,6 +285,7 @@ Depuis le 2026-12-27, glisser sur l'image tourne la vue autour de l'abeille, dan
   lui reste (choix de l'agent) : la phrase « Touche la lueur… » s'efface avec elle, et « Recentrer », un vrai bouton, la ramène.
 - **Dans le tube aussi** (choix de l'agent) : le jeu s'ouvre là. La vue passe hors de la paroi (4,2 m de rayon), qui reste nette vue du dehors. Les
   règles, section 5.5, y prévoient « Balayer sur son abeille » pour une Figure, facultative : les deux gestes seront à départager.
+- **Au repos à une halte**, le doigt la fait s'envoler (« Le vol libre autour des villages », plus bas) : la vue ne s'y tourne plus. Elle se tourne encore à une auberge de fortune, et en voyage.
 - **En vol libre**, un doigt pilote : pas de rotation, et y entrer recentre la vue. Deux doigts zooment et lâchent la direction (choix de l'agent) ; « Recentrer »
   y est aussi en bas à gauche.
 - **Le zoom** (OshOEz, le 2026-12-27 : « On peut zoom et dezoom (reinit avec le bouton de recentrage ») : deux doigts, la molette, les touches `+` (ou `=`, la
@@ -565,7 +566,7 @@ redessine le lieu à cet instant, avec sa météo ; « Revenir au direct » ram�
 
 - **Le voir** : `npm run build && node outils/capture.mjs --parcours soir` vole une étape, ouvre la feuille et le carnet, rejoue un
   moment et le compare à l'image du direct au même instant. Le 2026-12-27, les deux étaient identiques au pixel près, à une image
-  arrêtée, en WebGL 2 et en rendu logiciel.
+  arrêtée, en WebGL 2 et en rendu logiciel. **Ce n'est plus vrai le 2026-12-30** : cette comparaison échoue (« Petits défauts connus » de [à faire](a-faire.md)).
 - **Les routes** : `GET /api/bees/<rang>/log` et `GET /api/bees/<rang>/stages/<n>`. Elles ne lisent que la ruchée du cookie ; un test et un essai à deux
   ruchées le montrent.
 - **La base passe en version 2** (3 depuis le lot 14, 4 depuis le lot 13) : table `stage`. Une base de la version 1 a été convertie pour de vrai, copie comprise.
@@ -717,6 +718,9 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   Durance s'en servent. Les essais gardent les treize terrasses du plan (`moteur/src/build/durance.fake.ts`).
   Leur roche, son bord et les genres communs (`rock`, `stairs`, `litStairs`, `lantern`, `tree`, `post`, `crate`, `tuft`) sont faits, essayés sur les blocs de la Durance et des Coteaux ; la clé `drained` retire l'eau vraie.
 - **Les Trois Restanques sont posées à la halte de Gervans** ([fiche](villages/02-coteaux.md)) : terrasses, vignes, verger et nuit au cadrage de la photo, avec le vrai Rhône. Écarts et budget dans la fiche.
+- **L'Écluse du Beffroi est posée à la halte de Don**, sur `lille-amiens` ([fiche](villages/10-beffroi.md)) : place, écluse, quais, quatre bras d'eau et nuit au cadrage de la photo, avec le vrai canal de la Deûle. La
+  halte passe du km 17,5 au km 19,6. Écarts et budget dans la fiche.
+  Un seul trajet passe par Don, celui de Lille. Aucun recalage d'abeilles à écrire (OshOEz, 2026-12-30).
 - **Les modèles** : `latest` et `meshy-7`, 30 crédits la pièce, allégés par `explorations/e6-atelier/batiment.mjs`. `facades.mjs` les montre de tous les côtés. `smart-topology` a été essayé et écarté : murs et toits
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
@@ -724,8 +728,15 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
 - **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
 - **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
   téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
-- **Cinq villages préparés, étapes 1 à 3** (2026-12-29) : [Alpes](villages/17-alpes.md), [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md), [Vosges](villages/14-vosges.md), [Occitanie](villages/18-occitanie.md). Vingt-huit bâtiments, photos mesurées, lieux proposés ; rien n'est posé.
-  Aucun modèle ne manque. Prochaine action pour chacun : le plan, par un Architecte neuf. À trancher : où l'abeille se pose dans le Doubs, dont la tour n'a pas de replat en saillie.
+- **Le Départ des Cimes est posé au bord du lac du Sautet** ([fiche](villages/17-alpes.md)), le 2026-12-30, à la halte qui existait déjà : 351 736 triangles et 118 appels au pire le long de la voie, 360 047 et 118 en vue tournée ; autour du village, jamais plus de 435 000 et 135. Relu et corrigé par un agent neuf le même jour. Prochaine action : le montrer à OshOEz à côté de la photo, avec sa question : de la neige sur les sommets du fond (essai décrit dans la fiche, hors du code), ou le vrai relief tel quel. Pas vérifié : un téléphone.
+- **La Boucle des Tuiles est posée au bord de la falaise d'Hyèvre** ([fiche](villages/09-doubs.md)), le 2026-12-30, sur `mulhouse-besancon` ; la halte `baume-les-dames` passe du km 134,56 au km 127,44 et s'appelle « Boucle-des-Tuiles ». 334 516 triangles et 120 appels au pire le long de la voie, 384 009 et 128 en vue tournée, 437 016 et 135 en vol libre. Le Doubs y est vidé puis reposé à plat ; l'autre rive et sa falaise sont modelées. Repris le même jour par un œil neuf : falaise, bois, roche, toits, vignes, rive et reflets. Prochaine action : la montrer à OshOEz à côté de la photo. Pas vérifié : un téléphone. Le replat (terrasse crénelée) attend le champ `above` de la branche du vol libre ; sa valeur est dans la fiche.
+- **Les Terrasses du Parfum sont posées au bord du lac de Sainte-Croix** ([fiche](villages/19-calanque.md)), le 2026-12-30, halte Turquoise-au-Miel avancée au km 135,2 et Colostre-en-Cire au km 150,3 : 354 810 triangles et 120 appels au pire le long de la voie, 375 516 et 136 en vue tournée, 443 937 et 145 en vol libre. Prochaine action : le montrer à OshOEz à côté de la photo. À la réunion avec le vol libre : poser le `ledge` de sa tour, noté dans la fiche. Pas vérifié : un téléphone.
+- **La Porte des Étangs est posée au bout de l'île Sainte-Lucie, dans l'étang de Bages-Sigean** ([fiche](villages/18-occitanie.md)), le 2026-12-30, halte Passerelle-de-Propolis avancée au km 64,9 : 345 822 triangles et 113 appels au pire le long de la voie, 377 464 et 126 en vue tournée, 420 184 et 130 en vol libre. Repris le même jour par un œil neuf : îlots, garrigue, briques, nuit. Prochaine action : le montrer à OshOEz à côté de la photo. À la réunion avec le vol libre : poser le `ledge` de sa porte, noté dans la fiche. Pas vérifié : un téléphone.
+- **Les Caves du Grès Rose sont posées sur un coteau de vignes au sud de Kaysersberg** ([fiche](villages/14-vosges.md)), le 2026-12-30, sur `strasbourg-mulhouse` ; la halte `kaysersberg` (Vendange-au-Nectar) passe du km 77,86 au km 78,74, sur Ammerschwihr. 303 121 triangles et 123 appels au pire le long de la voie, 361 457 et 132 en vue tournée, 444 717 et 135 en vol libre. Repris le même jour par un œil neuf : vignes, crête, forêt, ardoise, murs. Prochaine action : les montrer à OshOEz à côté de la photo. **Aucun trajet du jeu n'emprunte encore cette ligne** : le village ne se voit que sur la page des villages, tant que Strasbourg n'est pas ouverte. Le replat de la tour attend le champ `rise` et le retour vers une gare `canopy`, dans la branche du vol libre ; ses valeurs sont dans la fiche. Pas vérifié : un téléphone.
+- **La Couronne de Basalte est posée au bord du cratère du puy de Louchadière** ([fiche](villages/16-volcan.md)), le 2026-12-30, sur `limoges-clermont` ; la halte `la-coquille` passe du km 201,3 au km 198,8. 273 765 triangles et 114 appels au pire le long de la voie, 338 098 et **150** en vue tournée, 341 764 et 103 en vol libre autour du village. Le cratère est déboisé, fermé et rempli d'un lac ; son sol est peint sommet par sommet (`moor`). Prochaine action : la montrer à OshOEz à côté de la photo. **Aucun appel de dessin de marge** au km 200,35, vue tournée : la forêt en fait 149 sans le village. Le replat de la tour attend le champ `ledge` de la branche du vol libre ; sa valeur est dans la fiche. Pas vérifié : un téléphone, ni un œil neuf.
+- **Quatre villages préparés, étapes 1 à 3** (2026-12-29) : [Calanque](villages/19-calanque.md), [Doubs](villages/09-doubs.md) et [Vosges](villages/14-vosges.md), [Occitanie](villages/18-occitanie.md), posés depuis. Vingt-huit bâtiments, photos mesurées, lieux proposés.
+  Trois autres le même jour : [Granit](villages/12-granit.md), [Volcan](villages/16-volcan.md), posé depuis, [Corse](villages/20-corse.md), seize bâtiments, replat de chaque tour mesuré.
+  Aucun modèle ne manque. Prochaine action pour chacun : le plan, par un Architecte neuf.
 - **Pas vérifié** : la fluidité et la mémoire sur un vrai téléphone.
 
 ### La ligne passe par les vrais lieux des photos
@@ -1155,6 +1166,77 @@ Choix de l'agent, à corriger au besoin :
 
 Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
+### Le vol libre autour des villages
+
+Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre-villages.md)). Les sept tâches sont faites sur `feat/vol-libre-villages`, relues sauf la dernière. **Rien n'est montré à OshOEz, rien n'a été vu sur un téléphone.**
+
+**Ce qui marche :**
+
+- **À une halte qui a un village en 3D**, elle sort du tube et se pose en haut de la tour, le village sous elle. Un doigt glissé ou levé sur l'image, ou une flèche du clavier, et elle s'envole.
+- **En vol** : une flèche dit où est la tour, à combien de mètres et combien plus haut ou plus bas ; la touche G le dit à un lecteur d'écran. Elle rentre en revenant se poser, par « Rentrer » ou par Échap. Au bord de la zone, une butée douce lui fait faire demi-tour.
+- **On choisit la prochaine halte sans rentrer** : le bouton du moment est aussi dans la barre du vol. Elle repart alors du replat vers le tube.
+- **À une halte sans village en 3D**, le même vol part de l'auberge et y revient. **À une auberge de fortune**, il n'y en a pas : le doigt y tourne la vue, comme avant.
+- **Un nouveau village n'a rien à coder** : une ligne `ledge` sur sa tour dans `build/styles.ts`, et `perch.test.ts` vérifie que ni elle ni la vue ne traversent un mur, un toit, un arbre ou la gare. Les dix villages posés l'ont, Le Départ des Cimes compris.
+- **Rien du vol n'est envoyé** au serveur.
+
+- **L'essayer** : `npm run dev`, puis `?page=plateau&village=<style>`.
+- **Le voir** : `npm run build`, puis `node outils/capture.mjs --parcours plateau` (le vol à Lyon et à Valensole) et `--parcours animations` (le départ de la tour de Lyon, l'arrivée sur celle de Montélimar, et un départ depuis l'air).
+- **Compter un lieu** : `node outils/budget-villages.mjs --village <style ou halte> [--ligne lyon-valensole] [--coeurs 4]`, code de sortie 1 s'il y a un dépassement.
+
+**Le budget** (450 000 triangles, 150 appels de dessin), compté le 2026-12-31, après l'allègement. **Aucune vue comptée ne dépasse** :
+
+| Lieu | Compte | Vues | Triangles au plus | Appels au plus |
+|---|---|---|---|---|
+| Mirabeau | vues déjà lourdes | 1 179 | 437 447 | 149 |
+| Lac du Sautet | vues déjà lourdes | 251 | 396 424 | 150 |
+| Montélimar | vues déjà lourdes | 422 | 404 096 | 147 |
+| Lyon | vues déjà lourdes | 80 | 417 669 | 146 |
+| Tain | vues déjà lourdes | 36 | 422 802 | 149 |
+| Entraigues | vues déjà lourdes | 66 | 432 954 | 147 |
+| Don | vues déjà lourdes | 42 | 412 132 | 148 |
+| Aiguines | vues déjà lourdes | 19 | 411 402 | 139 |
+| Baume-les-Dames | vues déjà lourdes | 13 | 409 576 | 136 |
+| Plateau de Valensole (`outils/budget-plateau.mjs`) | dernière partie coupée | – | 443 849 | 145 |
+| Vosges (`kaysersberg`, `--ligne strasbourg-mulhouse`) | toute la zone | 36 101 | 430 082 | 150 |
+| Occitanie (`port-la-nouvelle`, `--ligne perpignan-narbonne`) | toute la zone | 29 957 | 421 249 | 126 |
+| Volcan (`la-coquille`, `--ligne limoges-clermont`) | toute la zone | 18 437 | 384 723 | 135 |
+| Amiens, la plus lourde des haltes sans village en 3D | toute la zone | 39 168 | 427 875 | 126 |
+| Lille, Arras, Aveluy, Corbie, Loriol, Saint-Paul-Trois-Châteaux, Orange, Mérindol, Manosque | toute la zone | 233 472 | 422 389 | 137 |
+| Toutes les autres haltes, Amiens comprise (231) | **échantillon** | 638 026 | 421 822 | 126 |
+
+L'échantillon : un point tous les 500 m, tous les 15 degrés, à 8 et 70 m, sur ordinateur seul. Aucune halte n'y passe 95 % du budget ; les pires ont été recomptées sur toute la zone (Méouge 423 214 triangles et 137 appels, Zinc 437 048 et 132). Entre deux points, une vue plus lourde peut se cacher.
+
+**Ce qui tient le budget en vol** (choix de l'agent) : autour d'une gare sans village en 3D, un seul carreau entier, et les carreaux les plus loin laissent la place au relief lointain quand le sol des autres pèse plus de 180 000 triangles (`LEAN.most`, `lighten`) : une grande ville perd ses maisons à partir de 1,4 km environ. À plus de 600 m d'une gare (`BESIDE`), son village n'a plus d'ombre et la voisine n'est plus dessinée.
+
+**Choix de l'agent**, à corriger au besoin :
+
+| Choix | Raison |
+|---|---|
+| Premier geste : doigt glissé de 8 px, doigt levé, ou flèche du clavier | Le pincement zoome encore. Prix : posée à une halte, la vue ne se tourne plus au doigt |
+| Debout sur le replat le jour, sans tasse ; assise endormie la nuit | Le repos se voit sans la table. Bulletin, Feuille et choix de la halte ne changent pas |
+| En vol, le bouton du moment passe dans la barre et ouvre la même carte | Un seul choix de halte dans le jeu. Il montre la Feuille d'abord si elle n'est pas lue, comme au sol |
+| Au repos, la vue est à 9 m, à l'opposé du village, penchée de 0,42 à 0,65 rad selon sa profondeur sous elle | Une seule règle pour tous : le ciel se voit sur un ordinateur, sauf où le village sortirait de l'image (Coteaux, Mirabeau et Lyon, entre autres) |
+| Décollage en 1,4 s et pose en 1,2 s hors de la carte des hauteurs | Cette carte tient une tour à son sommet : elle jetterait l'abeille en l'air |
+| Flèche dès 25 m, cachée sous 20 ; arrondi à 5 puis 10 m | Elle ne clignote pas |
+| « Tour » aussi pour le moulin de Valensole | Un seul mot à traduire |
+| Auberge de fortune : pas de vol libre | Pas de village, et les règles n'y promettent rien |
+| Le gag de la porte et la chaise qui bascule restent aux haltes sans tour ; sur une tour, la version « première fois » n'a pas la nacelle qui part sans elle | Elle ne prend plus la nacelle pour descendre |
+| Les hauteurs se chargent dès le repos | Elle répond au premier geste. Prix : les carreaux de la zone sont téléchargés même si elle ne vole pas |
+| « Plateau » disparaît une fois arrivée à Valensole | Elle est déjà posée dessus, au moulin, à 430 m du petit rucher |
+| La tour du Beffroi a un côté de sa galerie avancé de 0,7 m | Son plancher ne convenait pas : la cloche et un pilier la touchaient. Le modèle est changé, sans un triangle de plus : à regarder |
+| À une tour à droite de la ligne (Don), elle passe au-dessus du tube | La gare est à gauche : tout droit, elle traversait le tube |
+| Sur un téléphone droit, la ligne « Pose le doigt sur l'image… » prend sa place pour moitié à l'image et pour moitié au bulletin, dont le bas s'efface en fondu | Une ligne du bulletin était coupée au bord du bouton |
+
+**Limites connues :**
+
+- elle traverse la gare et les maisons en bois des haltes sans village en 3D : la carte des hauteurs ne les connaît pas ;
+- les villages modelés et pas encore posés n'ont pas de replat noté : `perch.test.ts` échouera le jour où on les pose sans `ledge`. L'étape à ajouter au skill `creer-village` attend l'accord d'OshOEz ;
+- sur un téléphone droit, au repos, l'horizon ne se voit pas : le bandeau du haut le couvre ;
+- sur un téléphone droit, la coupure du bulletin au bord du bouton est **adoucie, pas supprimée** : un bulletin plus haut que sa place est encore coupé, sous un fondu, et se lit en le faisant défiler ;
+- après un rejeu ou un saut, elle peut se voir quelques secondes sans sa tour, le temps que les carreaux du lieu arrivent. Vu dans `--parcours soir`, en rendu logiciel ; la durée sur un vrai téléphone n'est pas connue.
+
+**À voir sur un vrai téléphone** : le premier geste (part-elle quand on le veut, et seulement là ?), les trois façons de voler près des murs, les images par seconde au-dessus de Lyon et de Mirabeau, la lecture de la flèche en plein soleil, le retour sur la tour. Pas vérifiés non plus : WebGPU, un lecteur d'écran.
+
 ### Le vol libre au plateau
 
 Depuis le lot 14, une abeille arrivée peut **sortir du tube** et voler librement au-dessus de Valensole, pilotée au pouce.
@@ -1255,6 +1337,12 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
 
+**Les vrais arbres ne sont plus des cailloux à facettes, essai du 2026-12-29 (choix de l'agent, à montrer à OshOEz)** : en Texture seulement, leurs couronnes sont
+arrondies, feuillues et découpées par le shader ([lexique](superpowers/specs/2026-12-26-hyperbzz-orientations-design.md), section 7.1), partout et sans réglage par
+village ; ni triangle, ni appel de dessin, ni texture de plus ; Poly ne change pas. Sur une puce Apple M4 Pro, avec quatre fois les pixels du jeu, l'image coûte 0 à
+1 % de plus sans la découpe, 6 à 10 % avec elle là où les arbres remplissent la vue, à 1 % près (`moteur=webgl`). **Jamais mesuré sur un téléphone.** La découpe tient dans `maskNode` et `maskShadowNode` de l'arbre
+(`moteur/src/scene/materials.ts`) : les ôter la retire seule. Restent à facettes : au-delà de 250 m, les pyramides et les bois fermés.
+
 **À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
 (`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.
 
@@ -1269,7 +1357,9 @@ d'appels plus haut pour ce mode.
   reste au même endroit, et une seule boucle d'animation survit, même après plusieurs touchers de suite ;
 - **avec les villes allégées**, vu à Orange, à Valence, en forêt et en vallée : tuiles et enduit suivent aussi les bâtiments simplifiés du lointain, qui gardent leurs toits en pente et leurs
   fenêtres ;
-- un moment rejoué rend l'image du direct dans les deux rendus (`--parcours soir`) ; le filet a été vu avec une carte qui refuse tout programme ;
+- un moment rejoué **rendait** l'image du direct dans les deux rendus. Le 2026-12-30, `--parcours soir` échoue là-dessus, en Texture (Poly pas relancé) : 28,10 % des points diffèrent. Il échouait déjà
+  sans le vol libre (27,88 % sur `190240d8`). Cause pas cherchée : c'est dans [à faire](a-faire.md) ;
+- le filet a été vu avec une carte qui refuse tout programme ;
 - **pas vérifiés** : le temps d'image des deux rendus et les seuils de la veille sur un vrai appareil, le filet en WebGPU, et Texture sur une vraie carte en WebGPU.
 
 Choix de l'agent, à corriger au besoin :
