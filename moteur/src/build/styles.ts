@@ -175,7 +175,7 @@ export const STYLES: Record<string, Style> = {
   },
   volcan: {
     few: true,
-    palette: { earth: '#7a6b56', track: '#4b4238', stone: ['#4a4643', '#8c857b'], tile: '#4a4a4c', shutter: '#8f4a23', door: '#8f4a23', planks: '#8f4a23', rock: ['#1b1a19', '#56534e', 1.8], leaf: ['#2c3a18', '#717a34'], grass: '#a0745c', verge: '#7b8a38', sheer: 3, bloom: ['#b98478', '#ecc4b6'], blocks: 0.46 },
+    palette: { earth: '#7a6b56', track: '#4b4238', stone: ['#4a4643', '#8c857b'], tile: '#4a4a4c', shutter: '#8f4a23', door: '#8f4a23', planks: '#8f4a23', rock: ['#1b1a19', '#56534e', 1.8], leaf: ['#2c3a18', '#717a34'], grass: '#747d3a', verge: '#7b8a38', sheer: 3, bloom: ['#b98478', '#ecc4b6'], blocks: 0.46 },
     light: { ...LIGHT, moon: { pieces: [3.1, 3.8, 5], plants: [2.6, 2.9, 5], soil: [2.7, 3, 3.8] }, walls: 0.85, grey: 0.75, lamp: '#ff9f3a', reach: [400, 1000], woods: [0.78, 0.7, 0.48], meadows: true, water: [0.09, 0.2, 0.22, 0.15] },
     pieces: {
       auberge: { file: 'village-volcan-auberge.glb', most: 8000, rubble: 0, tint: [0.86, 0.9, 0.98, 0.6], lamps: [[-4, 2, 2.5, 2.2], [0, 2, 2.5, 2.2], [4, 2, 2.5, 2.2], [-4, 5.2, 4.2, 1.2], [0, 5.2, 4.2, 1.2], [4, 5.2, 4.2, 1.2]] },
