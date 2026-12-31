@@ -300,7 +300,7 @@ node tuiles.mjs --thatch village-vosges-tour.glb village-vosges-tour.glb 84,95,1
 
 La dernière rend à la tour son ardoise gris-bleu : elle sortait brune. `0.66` ne prend que ce qui est au-dessus des deux tiers de la hauteur, pour laisser le grès.
 
-Ceux de la Porte des Étangs, avec les mêmes réglages ; `--brick` recolore les murs de brique de la maison et de la porte :
+Ceux de la Porte des Étangs, avec les mêmes réglages ; `--brick` recolore les murs de brique de la maison et de la porte, `teinte.mjs` assourdit les volets bleus :
 
 ```
 node tuiles.mjs auberge.glb      auberge-tuiles.glb      128,68,38,0,1,1.5
@@ -308,11 +308,13 @@ node tuiles.mjs tour.glb         tour-tuiles.glb         128,78,50,0,1,1.2
 node tuiles.mjs maison-longue.glb maison-longue-tuiles.glb 138,80,47,0,1,1.5
 node tuiles.mjs maison.glb       maison-tuiles.glb       119,69,41,0,1,1.5
 node tuiles.mjs --brick maison-tuiles.glb maison-brique.glb 176,112,86,0,1,1.2
+node teinte.mjs maison-longue-tuiles.glb maison-longue-volets.glb cold=44,58,60,0.6
+node teinte.mjs maison-brique.glb maison-volets.glb    cold=44,58,60,0.6
 node tuiles.mjs --brick porte.glb porte-brique.glb       200,150,120,0,1,0.8
 node batiment.mjs auberge-tuiles.glb       village-occitanie-auberge.glb       --triangles 8000 --height 10
 node batiment.mjs tour-tuiles.glb          village-occitanie-tour.glb          --triangles 6000 --height 29.3
-node batiment.mjs maison-longue-tuiles.glb village-occitanie-maison-longue.glb --triangles 2600 --height 4.5
-node batiment.mjs maison-brique.glb        village-occitanie-maison.glb        --triangles 3000 --height 5.2
+node batiment.mjs maison-longue-volets.glb village-occitanie-maison-longue.glb --triangles 2600 --height 4.5
+node batiment.mjs maison-volets.glb        village-occitanie-maison.glb        --triangles 3000 --height 5.2
 node batiment.mjs porte-brique.glb         village-occitanie-porte.glb         --triangles 4000 --height 8
 ```
 

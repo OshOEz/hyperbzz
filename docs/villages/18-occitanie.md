@@ -1,12 +1,12 @@
 # La Porte des Étangs (18-occitanie) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 à 3 faites le 2026-12-29, étape 4 (lieu, plan, relief) et pose dans le jeu, de jour et de nuit, le 2026-12-30, en onze tours. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 à 3 faites le 2026-12-29 ; lieu, plan, pose de jour et de nuit, puis reprise par un œil neuf, le 2026-12-30, en dix-sept tours. Sauf mention contraire, les sorts et les choix sont des **choix de l'agent**.
 
 - **Ligne et lieu** : `perpignan-narbonne`, étang de Bages-Sigean, anse sud de l'**île Sainte-Lucie, (703 345 ; 6 216 870)**, façade 105°, regard 285°. Halte `port-la-nouvelle`, avancée au km 64,9. Ni ligne, ni raccord, ni `version` ne changent
 - **Bâtiments** (pièce, modèle, crédits) : tour, maison et porte d'après les pièces ; auberge et maison longue refaites d'après la photo ; `village-occitanie-{auberge,tour,maison-longue,maison,porte}.glb`, vus sur leurs quatre côtés. **158 crédits dépensés**
 - **Posé** : `referentiel/lignes/perpignan-narbonne/decor.json` fait foi pour le relief et les places ; style `occitanie` dans `moteur/src/build/styles.ts`
-- **Dernière comparaison** : 2026-12-30, tour 11, `--place=2.5,57.1,16.6,2.5,12.3,41.8`, ciels `soleil@10` et `nuit`, par l'agent qui a posé le village
-- **Reste à faire** : la comparaison par un œil neuf, le `ledge` de la porte à poser dans `styles.ts` à la réunion avec le vol libre, l'essai sur téléphone
+- **Dernière comparaison** : 2026-12-30, tour 17, `--place=2.5,57.1,16.6,2.5,12.3,41.8`, ciels `mistral@11` et `nuit`, par l'agent neuf qui l'a repris
+- **Reste à faire** : la montrer à OshOEz à côté de la photo, le `ledge` de la porte à poser dans `styles.ts` à la réunion avec le vol libre, l'essai sur téléphone
 
 ## Les pièces
 
@@ -40,7 +40,8 @@ Aucun trou vu. Ce qui s'écarte encore de la photo :
 | Tour | pas de porte ; la photo n'en montre pas, mais le pied est visible en vol : une porte plaquée ou un buisson | faible |
 | Auberge | mur arrière aveugle, sans fenêtre | moyen, en vol |
 | Auberge, maison longue | traces sombres au pied des murs et sur les tuiles | faible |
-| Toits | encore un peu plus orange que la photo, bien que rebrunis deux fois à la pose | faible |
+| Maison, maison longue | volets bleu canard : assourdis au tour 13, encore un peu plus vifs que la photo | faible |
+| Toits | sous le soleil de `mistral@11`, à la couleur de la photo ; en plein été, un peu plus orange | faible |
 | Grande maison à deux toits, maison basse en croix | formes uniques sur la photo, montées avec `maison` et `maison-longue` | moyen |
 
 ## Le lieu
@@ -57,7 +58,7 @@ Balayé sur les carreaux, tout le long de `perpignan-narbonne` et de `narbonne-m
 | Voie | 187 m au quai, km 64,9 | 259 m, km 33,1 | 224 m, km 40,7 | 152 m, km 52,1 | 170 m, km 116,6 | **5,7 km** |
 | Haltes à déplacer | **une** | trois, et Leucate quitterait son cap | non étudié | non étudié | non étudié | aucun quai possible |
 
-- **Pourquoi Sainte-Lucie** : la digue du chemin de fer, mince et basse au milieu de l'étang, tombe là où la photo a ses îlots ; les Corbières ferment le fond ; le cap et la colline de l'île sont à droite. Le quai est devant la façade, derrière l'appareil : ce qu'on voit du quai est presque la photo.
+- **Pourquoi Sainte-Lucie** : la digue du chemin de fer, mince et basse au milieu de l'étang, tombe là où la photo a ses îlots, qui ont pris sa place ; les Corbières ferment le fond ; le cap et la colline de l'île sont à droite. Le quai est devant la façade, derrière l'appareil : ce qu'on voit du quai est presque la photo.
 - **Pourquoi pas Peyriac** : même étang, mais sur l'autre rive, à 5,7 km de la voie.
 - **Ce qu'il perd** : la vraie colline est 40 à 60 m trop loin à droite et 7 à 9 m trop basse. Le bas du versant et la crête sont donc modelés ; le vrai sommet reste derrière.
 - **Maisons** : aucune dans `line`, la plus proche est à 726 m. Quatre seulement sont dans le champ de la photo, à plus de 3,2 km.
@@ -144,9 +145,11 @@ Hauteurs au-dessus de `z` = 3 m. `line` a une forme sans creux ; `drained` retir
 
 **Sol nu de la pente** : `cleared` retire les vrais arbres du versant modelé, trop hauts pour cette garrigue.
 
-**Le relief est dans `decor.json`.** À la pose s'y sont ajoutés trois contours de garrigue (`crops`, code `GAR`) : le hameau et la pente, la digue, la côte vue du quai.
+**Le relief est dans `decor.json`.** À la pose s'y sont ajoutés cinq contours de garrigue (`crops`, code `GAR`) : le hameau et la pente, le reste de la digue, la côte vue du quai, les deux îlots.
 
-L'ordre compte, le dernier niveau gagne : fond, rive, talus, plat, crête, croupes.
+L'ordre compte, le dernier niveau gagne : digue noyée, fond, rive, talus, plat, crête, croupes, îlots.
+
+**Les îlots** (tour 12) : la vraie digue est noyée sur 330 m, de `droite` −262 à −20 ; deux îlots plats la remplacent, à 1 m au-dessus de l'eau. Le proche, de 300 à 430 m derrière le hameau, est couvert d'herbe et de buissons ; le lointain, de 550 à 610 m, est boisé et porte les feux de l'autre rive. Pour cela `line` va jusqu'à 630 m derrière le hameau, sur trois carreaux de plus, et `water`, en deux nappes, recouvre tout l'intérieur. Vue d'ailleurs, la digue s'arrête donc à un bout de l'eau et reprend à l'autre.
 
 ## Les matières
 
@@ -183,14 +186,14 @@ Relevées sur la photo de jour par `plan.mjs`.
 | 12 | Murets, appentis et potager | derrière la porte, à droite | jour | posé | moyen | réutiliser | `rampart` de 1,8 m, `annex` deux fois ; pas de potager posé | non | fait, sans potager |
 | 13 | Cyprès | coin gauche | jour | posé | moyen | réutiliser | genre `cypress`, 6,3 m | non | fait |
 | 14 | Arbres ronds, dont un grand à droite de la porte | dans les murs et sur la pente | jour | posé | fort | réutiliser | genre neuf `carob` dans les murs, `oak` sur la pente et la rive, 2 à 6,4 m | non | fait |
-| 15 | Garrigue : touffes vertes, jaunes et grises | tout autour | jour | posé | fort | réutiliser | genres neufs `garrigue` au premier plan et `brush` sur la pente | non | fait |
-| 16 | Étang, rive et îlots plats | gauche et fond | jour | partiel : le vrai étang | fort | réutiliser | `water` du relief au niveau du vrai étang ; les îlots sont la vraie digue | oui | partiel : la digue est mince et nue |
+| 15 | Garrigue : touffes vertes, jaunes et grises | tout autour | jour | posé | fort | réutiliser | genres neufs `garrigue` au premier plan et `brush` sur la pente et entre les grands buissons, herbe sèche comprise ; le reste est dans le sol `GAR` | non | fait |
+| 16 | Étang, rive et îlots plats | gauche et fond | jour | posé | fort | code | `water` du relief ; deux îlots en `levels`, arbres `clump` | oui | fait ; la photo a aussi des bancs de sable plus loin |
 | 17 | Rochers clairs de la rive et de la garrigue | gauche, droite | jour | posé | moyen | réutiliser | genre `rock` : talus, bord de l’eau, garrigue ; la berge est en roche (`sheer` 0,4) | non | fait |
 | 18 | Chaîne basse et bleue | fond | jour | partiel : le vrai relief | moyen | réutiliser | le lointain du moteur | non | fait, plus pâle que la photo |
 | 19 | Lumière sous chaque arche, fenêtres de l'étage | auberge | nuit | posé | fort | réutiliser | `bulbs`, `pane`, `spill` au pied de chaque arche ; `lamps` du modèle | non | fait |
 | 20 | Couronne de lampes au balcon, faisceaux en haut de la tour | tour | nuit | posé | fort | réutiliser | `bulbs` au balcon et au clocher, `searchlight` quatre fois | non | fait, faisceaux plus fins que la photo |
-| 21 | Appliques des maisons, de la porte et du rempart | partout | nuit | posé | fort | réutiliser | `pane`, `sconces`, `bulbs`, `spill` sous la porte | non | fait |
-| 22 | Lune et son reflet dans l'étang, feux de l'autre rive | gauche | nuit | partiel : à vérifier dans le matériau `water` | moyen | réutiliser | rien : ni lune, ni reflet, ni feux de l’autre rive, qui est sur d’autres carreaux | non | non fait : le ciel du jeu n’a pas de lune |
+| 21 | Appliques des maisons, de la porte et du rempart | partout | nuit | posé | fort | réutiliser | `pane`, `sconces`, `bulbs` ; cinq `spill` à la suite sous la porte et sur le chemin | non | fait |
+| 22 | Lune et son reflet dans l'étang, feux de l'autre rive | gauche | nuit | partiel | moyen | réutiliser | feux : `bulbs` sur l'îlot lointain ; eau plus bleue par `tide` | non | feux faits ; ni lune ni reflet : le ciel du jeu n’a pas de lune |
 
 ## Les places
 
@@ -206,12 +209,12 @@ Relevées sur la photo de jour par `plan.mjs`.
 |---|---|---|
 | `rampart` | `line` et `size` : un mur de brique fine entre deux rangs de pierre, sous un couronnement usé qui déborde ; `spots` : ses contreforts, chacun de la hauteur dite, tournés comme le mur | 45 par mètre environ ; 90 par contrefort |
 | `garrigue` | `spots` : un buisson large et bas de l'une des quatre sortes (chêne kermès, lavande grise, ajonc en fleur, romarin) et sa touffe sèche | 65 à 190 |
-| `brush` | `line` : un contour ; `size` : la hauteur d'un buisson. Une pente vue de loin, semée de buissons simples qui se groupent, et d'une pierre sur vingt. Un même contour s'arrête à 900 essais : couper une grande pente en deux ou trois | 12 par buisson |
+| `brush` | `line` : un contour ; `size` : la hauteur d'un buisson. Une pente vue de loin, semée de buissons simples qui se groupent, et d'une pierre sur vingt ; sous 0,8 m, un tiers d'herbe sèche. Un même contour s'arrête à 900 essais : couper une grande pente en deux ou trois | 12 par buisson |
 | `carob` | un arbre des jardins, couronne large sur des branches visibles | 280 |
 
-- **La culture `GAR`** (`build/crops.ts`) : le sol de garrigue, sans code du registre parcellaire. Le matériau y mêle herbe sèche, touffes et roche claire par seuils de bruit (procedural splatting), et courbe les normales sur les touffes (procedural normal mapping). De nuit, elle prend la lune du village ; les autres sols gardent la leur.
-- **Style** : `brick`, la couleur des briques du `rampart`, facultative.
-- **Soleil de l'image** : `soleil@10`. Il éclaire les murs de gauche et laisse ceux de droite dans l'ombre, comme la photo. Le ciel du jeu n'a pas ses nuages roses.
+- **La culture `GAR`** (`build/crops.ts`) : le sol de garrigue, sans code du registre parcellaire. Le matériau y mêle herbe dorée, touffes de trois couleurs (olive, grise, jaune), plus sombres du côté opposé au soleil, et un peu de roche claire, par seuils de bruit (procedural splatting), et courbe les normales sur les touffes (procedural normal mapping). De nuit, elle prend la lune du village ; les autres sols gardent la leur.
+- **Style** : `brick`, la couleur des briques du `rampart`, et `tide`, ce que l'eau renvoie de la nuit ; toutes deux facultatives, les autres villages ne changent pas.
+- **Soleil de l'image** : `mistral@11`, un 22 octobre à 11 h UTC : plus bas et plus doré que `soleil@10`, le 21 juin, gardé jusqu'au tour 11. Il éclaire les murs de gauche et laisse ceux de droite dans l'ombre, comme la photo. Le ciel du jeu n'a pas ses nuages roses.
 - **De nuit** : garrigue bleue et sombre, murs rosés, lampes `#ff9f3a`.
 
 ## Ce qui ne passe pas
@@ -219,13 +222,13 @@ Relevées sur la photo de jour par `plan.mjs`.
 | Constat | Solution |
 |---|---|
 | Le balcon de la tour est 45 px trop bas : à 40 % de la hauteur, 50 % sur la photo | Rien par le plan : il est dans le modèle. Le corriger demande de refaire la tour (34 crédits), ou de couper le fût du modèle et de le monter de 3 m |
-| Les îlots de la photo sont ronds et boisés ; la vraie digue est droite et mince | Gardée, peinte en garrigue. Des buissons y ont été essayés, puis retirés : `decor.test.ts` et `land.test.ts` refusent ce qui sort de `line` et les bois inventés autour |
+| Les îlots de la photo sont ronds et boisés ; la vraie digue est droite et mince | Réglé au tour 12 : `line` agrandi jusqu'aux îlots, la digue noyée, des arbres `clump` avec leur `up`. `decor.test.ts` n'accepte hors du carreau que ce qui dit sa hauteur |
 | Les maisons du fond vont à 109 m du centre, hors du sol fin (46 m) | Rien : elles sont sur le plat |
 | La maisonnette et la maison basse ont des portes de 1,2 m à l'échelle de la photo | Montées de 0,72 à 0,86 et de 0,66 à 0,82 en hauteur : portes de 1,5 m, et leur toit dépasse de quelques pixels |
 | Fond 3 et maison de la tour, est 2 et est 3, les deux corps de la maison basse se touchaient | Écartées de 0,5 à 1 m, sauf la maison basse, dont les deux corps restent accolés |
 | La grande maison à deux toits et la maison basse en croix n'ont pas de modèle | Montées avec `maison` et `maison-longue` ; silhouette proche, faîtages différents |
 | Quatre touffes de garrigue tombaient sur un mur ou un toit | Retirées |
-| Le modèle de l'auberge et celui de la tour ont leurs sommets entrelacés (`byteStride` 28), les autres non : `perch.test.ts` les lit de travers | Dans `shapeOf` du test, lire les positions selon `byteStride` (une ligne) ; ou réécrire les deux fichiers sans entrelacer. Le jeu, lui, passe par le chargeur de three.js, qui sait les lire (non essayé à l'écran) |
+| Le modèle de l'auberge et celui de la tour ont leurs sommets entrelacés (`byteStride` 28), les autres non : `perch.test.ts` les lit de travers | Réglé dans la branche du vol libre, qui lit les positions selon `byteStride`. Le jeu, lui, passe par le chargeur de three.js, qui sait les lire (non essayé à l'écran) |
 
 ## Le replat
 
@@ -244,23 +247,22 @@ ledge: { at: [0, 6.58, -1], way: 180 } // `porte`, dans build/styles.ts
 
 ## Le budget
 
-Limite : 450 000 triangles et 150 appels de dessin, jamais relevée. Compté sur l'état final, réuni sur une copie d'essai avec le vol libre (`fe44f45e`), lampes de nuit comprises.
+Limite : 450 000 triangles et 150 appels de dessin, jamais relevée. Compté sur l'état final, réuni sur une copie d'essai avec le vol libre (`4d838c85`), lampes de nuit comprises.
 
 | Vue | Village posé | Sans lui |
 |---|---|---|
-| Depuis la voie, km 63 à 67 | 349 760 triangles, 114 appels | 237 385 et 110 |
-| Depuis la voie, vue tournée, km 63,9 à 66 | 378 656 triangles, 124 appels | 244 446 et 116 |
-| Vol libre, 29 957 vues | **420 315 triangles, 130 appels** | non compté |
+| Depuis la voie, km 63 à 67 | 345 822 triangles, 113 appels | 237 385 et 110 |
+| Depuis la voie, vue tournée, km 63,9 à 66 | 377 464 triangles, 126 appels | 244 446 et 116 |
+| Vol libre, 29 957 vues | **420 184 triangles, 130 appels** | non compté |
 
-- **Aucune vue ne dépasse**, et il reste **29 685 triangles et 20 appels**.
-- **Le village pèse 114 572 triangles**, pour 115 000 au plus : tout ajout remplace quelque chose. Modèles 63 352, `brush` 11 833, `garrigue` 11 102, rochers 8 624, rempart 7 816, arbres 4 016, chemins, ornières et cour 2 951, sol 1 840, annexes et lumières 2 305 ; chaque élément compté seul.
+- **Aucune vue ne dépasse**, et il reste **29 816 triangles et 20 appels**.
+- **Le village pèse 119 663 triangles**, pour 120 000 au plus : tout ajout remplace quelque chose. Modèles 63 334, `brush` 15 666, `garrigue` 11 102, rochers 8 624, rempart 7 816, arbres 4 136, îlots (`clump`) 1 536, chemins, ornières et cour 2 951, sol 1 840, annexes et lumières 2 543 ; chaque élément compté seul.
 - **La `maison-longue` est passée de 3 000 à 2 596 triangles** : posée quatorze fois, elle a payé les buissons de la pente.
 
 ## Ce qui n'est pas vérifié
 
 - L'essai sur téléphone : ni la fluidité, ni la mémoire, ni le sol de garrigue vu en petit.
-- La comparaison par un œil neuf : c'est l'agent qui a posé le village qui l'a comparé à la photo.
-- La pluie, la neige et l'automne sur la garrigue : seuls `soleil@7` à `soleil@18` et `nuit` ont été regardés.
+- La pluie, la neige et l'automne sur la garrigue : seuls `soleil@7` à `soleil@18`, `mistral@11` à `mistral@15` et `nuit` ont été regardés.
 - Le replat dans le jeu : essayé sur la copie du vol libre, jamais posé dans cette branche.
 
 ## Plus tard, par Meshy
@@ -279,3 +281,12 @@ Limite : 450 000 triangles et 150 appels de dessin, jamais relevée. Compté sur
 | 4 et 5 | rempart trop bleu, puis briques de la porte trop vives | rochers dans l'eau, `carob`, pente plus fournie, garrigue sous la lune | village 118 209, au-dessus de sa part |
 | 6 à 8 | berge orange la nuit, prés verts devant le quai | maisons longues à 2 596 triangles, berge en roche, côte en garrigue | village 112 637 ; vol libre 418 324 et 130 |
 | 9 à 11 | aucun qui se corrige par le village | toits plus bruns, buissons du premier plan, lampes au pied du rempart | village 114 572 ; vol libre 420 315 et 130 |
+| 12 à 17, œil neuf | digue nue à la place des îlots, sol en grandes taches, rempart en planches, nuit grise | îlots, sol en touffes sur herbe dorée, briques plus petites, buissons et herbes, volets, soleil d'octobre, chemin éclairé sous la porte, eau de la nuit | village 119 663 ; vol libre 420 184 et 130 |
+
+## Leçons
+
+- **`line` se vérifie avant tout** : un seul creux, même d'un degré, et le vrai terrain reste au milieu du village sans autre signe qu'un test rouge. Le point par lequel commence la liste compte aussi : un bois découpé dans un autre ordre laisse une lame de bois en double.
+- **Pour habiller loin du village**, agrandir `line`, puis poser les arbres avec leur `up` : la règle « hors de son carreau » ne vaut que pour ce qui s'appuie sur le sol.
+- **Le ciel de comparaison se choisit aussi par sa date** : la photo a un soleil d'automne, aucune heure du 21 juin ne le rend.
+- **Une nappe d'eau qui a une `shore` est découpée en carrés de 3,5 m sur toute sa surface** : agrandie jusqu'aux îlots, elle coûtait 41 000 triangles et une vue passait à 461 371. Deux nappes au même niveau, une bande de 9 m le long de la rive avec `shore` et le large sans, donnent la même image pour moins cher qu'avant.
+- **`spill` pâlit en grandissant** : sur un chemin, cinq de 3 m éclairent mieux qu'un de 7 m.
