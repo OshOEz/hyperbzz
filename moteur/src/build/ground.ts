@@ -460,11 +460,12 @@ function draw(ground: Ground, part: P[], facet: number, lift: number, { sheet, c
   for (let i = 1; i + 1 < up.length; i++) for (const p of [up[0], up[i], up[i + 1]]) { put(heap, p[0], ground.height(p[0], p[1]) + lift, p[1], tint); write(heap, p); }
 }
 
-/** Fills an outline. `carry` gives what each point carries. A facet entirely inside is one triangle, not the pieces left by the triangulation. */
-export function fill(ground: Ground, rings: P[][], lift: number, use: Pen, carry: (p: P) => number[]): void {
+/** Fills an outline. `carry` gives what each point carries. A facet entirely inside is one triangle, not the pieces left by the triangulation. `above`: only the facets that rise over this altitude. */
+export function fill(ground: Ground, rings: P[][], lift: number, use: Pen, carry: (p: P) => number[], above = -Infinity): void {
   const facets = new Map<number, P[][]>(), { step: s, cells: n } = ground;
   for (const t of triangles(rings)) drape(ground, t, (part, k) => { const parts = facets.get(k); if (parts) parts.push(part); else facets.set(k, [part]); });
   for (const [k, parts] of facets) {
+    if (!parts.some(part => part.some(([x, z]) => ground.height(x, z) > above))) continue;
     const i = (k >> 1) % n, j = Math.floor((k >> 1) / n), side = ground.square(i, j).size * s, x = i * s, z = j * s - SIDE, whole = parts.reduce((sum, p) => sum + area(p), 0) > (side * side) / 2 - Math.min(0.1, side * side / 100);
     for (const part of whole ? [[[x, z], [x + side, z + side], k & 1 ? [x, z + side] : [x + side, z]]] : parts) draw(ground, part.map(p => [...p, ...carry(p)]), k, lift, use);
   }
@@ -562,11 +563,13 @@ export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet,
       if (permanent) strip(ground, part, [-half, 0, half], 0, (k, t) => { const v = k === 1 ? speed : speed * 0.3; return [t[0] * v, t[1] * v, k === 1 ? 1 : 0, fall]; }, 0.2, wet, EVEN);
     }
   }
+  const banks = ground.grid.finer && real.length === basins.length; // beside a village that draws no water of its own, the banks too: they rise through the flat water, and cut its edge in teeth. Not elsewhere: up to 14,000 triangles a tile
   for (const { rings, up, shore } of basins) {
     const level = up ?? levelOf(ground, rings);
-    if (level === undefined) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0]);
+    if (level === undefined || (up === undefined && banks)) fill(ground, rings, 0.2, wet, () => [0, 0, 1, 0], level === undefined ? undefined : level + 0.2);
+    if (level === undefined) continue;
     // Still water is flat: its outline alone is cut in triangles. Shallow along the shore of a village: small squares there, whose corners say how deep it is.
-    else for (const t of triangles(rings)) for (const part of shore ? squares(t, SHALLOW / 2) : [t]) draw(ground.like({ height: () => level }), part.map(p => [...p, 0, 0, shore ? lerp(0.3, 1, smoothstep(0, SHALLOW, nearest(p, shore).far)) : 1, 0]), 0, up === undefined ? 0.2 : 0, wet);
+    for (const t of triangles(rings)) for (const part of shore ? squares(t, SHALLOW / 2) : [t]) draw(ground.like({ height: () => level }), part.map(p => [...p, 0, 0, shore ? lerp(0.3, 1, smoothstep(0, SHALLOW, nearest(p, shore).far)) : 1, 0]), 0, up === undefined ? 0.2 : 0, wet);
   }
 }
 

@@ -177,6 +177,16 @@ test('a path is laid from end to end on even ground, and follows the relief wher
   assert.ok(flat.triangles <= 2 * 64, `${flat.triangles}`); assert.ok(over.triangles > 2 * flat.triangles);
   for (const { position: p } of over.meshes()) for (let i = 0; i < p.length; i += 9) for (const t of [0.25, 0.5, 0.75]) { const at = (c: number) => p[i + c] * t + p[i + 3 + c] * (1 - t); assert.ok(at(1) > bumps.height(at(0), at(2)) + 0.1); } // over the fields, that lie at 0.1
 });
+test('at Lyon the water of the Rhône covers its banks up to its real edge', () => {
+  const tile = decodeTile(JSON.parse(readFileSync(new URL('../../../referentiel/carreaux/842_6518.json', import.meta.url), 'utf8'))), ground = groundOf(tile), rhone = tile.basins.reduce((a, b) => (sizeOf(a.rings) > sizeOf(b.rings) ? a : b));
+  const wet = buildTile(tile, 0).meshes.filter(({ layer }) => layer === 'water').flatMap(({ position: p }) => Array.from({ length: p.length / 9 }, (_, i) => [0, 3, 6].map(k => [p[i * 9 + k], p[i * 9 + k + 2], p[i * 9 + k + 1]] as P)));
+  let banks = 0;
+  for (let x = 2; x < SIDE; x += 10) for (let z = -SIDE + 2; z < 0; z += 10) if (ground.height(x, z) > 162.5 && spans(rhone.rings as P[][], [1, 0], tile.ground.y - z).some(([a, b]) => tile.ground.x + x > a + 0.1 && tile.ground.x + x < b - 0.1)) {
+    banks++;
+    assert.ok(wet.some(t => spans([t], [1, 0], z).some(([a, b]) => x > a - 0.01 && x < b + 0.01) && Math.max(...t.map(p => p[2])) > ground.height(x, z)), `dry at ${x}, ${z}`);
+  }
+  assert.ok(banks > 50, `${banks}`);
+});
 test('woods are planted where the picture shows them, shared between the tiles, and nothing real is left in the outline', () => {
   const decor = village({ woods: [{ line: box(450, 0, 200, 100), height: 12, trees: 300 }] }), mine = [500_000, 501_000].map(west => landed({ ...plain(0, west), trees: [{ x: 500_503, y: 6_500_497, height: 5 }, { x: west + 900, y: 6_500_900, height: 5 }] }, [decor]));
   assert.equal(mine.reduce((sum, { woods }) => sum + woods[0].trees, 0), 300);
