@@ -42,11 +42,12 @@ Toutes les façades regardent +Z. Les hauteurs se tiennent entre elles comme sur
 - **Maison longue** : mur à z 2,2, avancée à z 3,1 et x 1,4 à 4,4 ; porte à x 2,9 ; quatre fenêtres à x −3,8 et −0,2, y 1,4 et 4 ; fenêtre de l'avancée à y 4. Six fenêtres au dos, pignons nus.
 - **Écluse** : porte à z 0,4, de x −2,1 à 1,8 ; pile gauche jusqu'à z 1,9 ; pile droite jusqu'à z 1,6, marches à droite. Le niveau 0 est l'eau, pas le quai.
 
-**Le replat de la tour** (où l'abeille se pose en arrivant) : le **plancher du clocher**, à **y 13,0**, sous le toit.
+**Le replat de la tour** (où l'abeille se pose en arrivant) : la **galerie de pierre**, à **y 12,49**, élargie sur un seul côté.
 
-- Place : 2,6 × 2,6 m, ouverte sur ses quatre côtés, 2,4 m sous le toit. Une cloche occupe le milieu, de y 13,5 à 14,5 et de 0,5 m de rayon : se poser à 1 m de l'axe.
-- Point proposé : **[0 ; 13,0 ; 1,0]** dans le repère du modèle. La tour est posée en [9,1 ; −23,1], tournée de −42°, à l'échelle 1 : le plancher est donc à 13,0 m au-dessus de la place, à 35,0 m d'altitude.
-- La galerie de pierre, à y 12,5, dépasse de 0,4 m seulement : trop étroite. Un essai garde le plancher libre et de niveau.
+- **Choix de l'agent, à regarder** : ce côté de la galerie (−Z, à l'opposé du village sur le plan) a été avancé de 0,7 m par `replat.mjs`, encorbellement compris, sans un triangle de plus. La galerie faisait 0,4 m de profondeur ; elle en fait 1,1 à cet endroit, sur toute la largeur. Les trois autres côtés n'ont pas bougé.
+- **Le plancher du clocher ne convient pas.** Le point d'abord proposé, [0 ; 13,0 ; 1,0], touche la cloche et le pilier du milieu de la baie, et le toit cache l'abeille à la caméra (`perch.test.ts`).
+- Point de pose (`ledge` dans `styles.ts`) : **[0 ; 12,49 ; −2,45]**, `way` 180. La tour est tournée de −42° : elle regarde au cap 48°, le village derrière elle.
+- La tour est **à droite de la ligne**, seule dans ce cas : de la gare, l'abeille monte au-dessus du quai puis passe par-dessus le tube (`stops`, `acts/act.ts`).
 
 **Le porche de l'auberge** est vraiment ouvert dans le modèle, sur 4,4 m : il semblait muré parce que son fond était aussi clair que la façade. Sa texture a été assombrie à la main en allant vers le fond (0,46 au plus loin, 69 452 pixels), sans un triangle ni un crédit de plus : **choix de l'agent**. La nuit, ses six lampes sont passées à l'intérieur, à z 3.
 

@@ -1,0 +1,78 @@
+diff --git a/moteur/src/free/village.test.ts b/moteur/src/free/village.test.ts
+index e98d131ca68eeb547c736b7e9edf5683dba50403..d399a7f072adf0d1a690904e24896b6ed1ed6d7a 100644
+--- a/moteur/src/free/village.test.ts
++++ b/moteur/src/free/village.test.ts
+@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
+ import test, { beforeEach } from 'node:test';
+ import type { Vector3 } from 'three';
+ import fr from '../../../traductions/fr.json' with { type: 'json' };
++import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
++import sites from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
++import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
+ import carreaux from '../../../referentiel/lignes/lyon-valensole/carreaux.json' with { type: 'json' };
++import type { Sites } from '../../../commun/kinds.ts';
++import type { Line, Village } from '../../../commun/line.ts';
+ import { CALM } from '../../../commun/weather.ts';
+ import { DECORS } from '../build/decor.ts';
+ import { perchOf } from '../scene/perch.ts';
++import { haltOf } from '../scene/station.ts';
+ import { fakePage } from '../ui/dom.fake.ts';
+-import { aroundPerch, type Around } from './around.ts';
++import { aroundHalt, aroundPerch, type Around } from './around.ts';
+ import { createFree, type Ground } from './free.ts';
+ import { choose } from './settings.ts';
+ 
+@@ -19,13 +25,13 @@ const height = (x: number, y: number) => (Math.hypot(x - start.x, y - start.y) <
+ function open(here: Around = village, options = {}) {
+   const { page } = fakePage(), canvas = page.createElement('canvas');
+   canvas.id = 'stage';
+-  let come = () => {};
+-  const scene: Ground = { openPlateau: () => new Promise(done => { come = done; }), heightAt: height, aim: () => ({ from: {} as Vector3, way: {} as Vector3 }) };
++  let come = () => {}, lose = () => {};
++  const scene: Ground = { openPlateau: () => new Promise((done, fail) => { come = done; lose = () => fail(new Error('no network')); }), heightAt: height, aim: () => ({ from: {} as Vector3, way: {} as Vector3 }) };
+   const free = createFree(fr, here, { calm: false, ...options });
+   const finger = (type: string, x: number, y: number, pointerId = 1) => { const event = Object.assign(new Event(type), { pointerId, clientX: x, clientY: y, button: 0, isPrimary: pointerId === 1 }); Object.defineProperty(event, 'target', { value: canvas }); page.dispatchEvent(event); };
+-  const key = (name: string, type = 'keydown') => page.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { key: name }));
++  const key = (name: string, type = 'keydown', within = '') => { const event = Object.assign(new Event(type, { cancelable: true }), { key: name }); if (within) Object.defineProperty(event, 'target', { value: { closest: (asked: string) => (asked.split(', ').includes(within) ? {} : null) } }); page.dispatchEvent(event); };
+   const fly = (seconds: number) => { const all = []; for (let i = 0; i < Math.round(seconds * 60); i++) { all.push(free.next(IMAGE, SKY)); free.drawn(scene, IMAGE); } return all; };
+-  const ready = async () => { fly(0.1); come(); await new Promise(done => setImmediate(done)); };
++  const ready = async (fails = false) => { fly(0.1); if (fails) lose(); else come(); await new Promise(done => setImmediate(done)); };
+   return { page, free, finger, key, fly, ready };
+ }
+ const away = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+@@ -74,3 +80,35 @@ test('Escape brings her home at once, with a cut; another place ends the flight'
+   const [home] = fly(IMAGE); assert.deepEqual([free.on, home!.cut, home!.pose, 'free' in page.body.dataset], [false, true, perch.pose, false]);
+   key('ArrowUp', 'keyup'); key('ArrowUp'); assert.equal(free.on, true); free.rest(null); assert.deepEqual([free.on, free.next(IMAGE, SKY)], [false, null]);
+ });
++const lyon = haltOf((villages as Village[])[0], sites as unknown as Sites), halt = aroundHalt(line as unknown as Line, new Set(Object.keys(carreaux.tiles)), lyon)!;
++test('at a halt with a tower she flies from its ledge, over the same zone, with her station in the picture; at rest the page draws her', async () => {
++  assert.deepEqual([halt.start, halt.off, halt.home, halt.x, halt.y, halt.w, halt.d], [start, off, 'tower', village.x, village.y, village.w, village.d]);
++  const { key, fly, ready } = open(halt); await ready(); assert.equal(fly(IMAGE)[0], null);
++  key('ArrowUp'); assert.equal(fly(IMAGE)[0]!.station, lyon);
++});
++test('while she chooses her next halt she hovers where she is', async () => {
++  const { page, key, fly, ready } = open(halt); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); const before = fly(4).at(-1)!;
++  const sheet = page.body.appendChild(page.createElement('dialog')); sheet.showModal();
++  const now = fly(2).at(-1)!; assert.deepEqual([now.pose, now.hovers], [before.pose, true]);
++});
++test('from a place without a station the picture is cut, both ways: the one before was somewhere else', async () => {
++  const { free, fly, ready } = open(); await ready(); free.rest(null); fly(IMAGE); assert.equal(free.back(), true);
++  free.rest(village); const [first, then] = fly(2 * IMAGE); assert.deepEqual([first!.cut, then!.cut], [true, undefined]);
++  free.rest(null); assert.equal(free.back(), true); free.rest(halt); fly(IMAGE); assert.equal(free.back(), false);
++});
++test('without a network she waits on her ledge, says so once she is asked to go, and goes when it is back', async t => {
++  t.mock.method(console, 'warn', () => {});
++  const { page, free, key, fly, ready } = open(); await ready(true); key('ArrowUp'); key('ArrowUp', 'keyup');
++  assert.ok(away(fly(1).at(-1)!.pose, start) < 0.01 && page.body.textContent.includes(fr['free.failed'])); fly(60); await ready(); fly(3); assert.ok(free.flying);
++});
++test('asked for less motion she is off at once, and home at once, each with a cut', async () => {
++  const { free, key, fly, ready } = open(village, { calm: true }); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup');
++  const [first] = fly(IMAGE); assert.ok(first!.cut && free.flying && away(first!.pose, off!) < 0.3);
++});
++test('an arrow that scrolls the bulletin does not send her off', async () => { const { free, key, ready } = open(halt); await ready(); key('ArrowDown', 'keydown', '.sheet'); assert.equal(free.on, false); });
++test('a finger that was down when a sheet opened flies her no more once it has closed', async () => {
++  const { page, finger, key, fly, ready } = open(halt); await ready(); key('ArrowUp'); key('ArrowUp', 'keyup'); fly(2); finger('pointerdown', 200, 600); finger('pointermove', 260, 600); fly(IMAGE);
++  const sheet = page.body.appendChild(page.createElement('dialog')); sheet.showModal(); fly(IMAGE); finger('pointerup', 260, 600); sheet.close();
++  const [a, b] = [fly(3).at(-1)!, fly(1).at(-1)!]; assert.ok(Math.abs(a.pose.heading - b.pose.heading) < 0.1, `${a.pose.heading}, ${b.pose.heading}`);
++});
++test('where she may not fly a finger does nothing', async () => { const { free, finger, ready } = open(); await ready(); free.rest(null); finger('pointerdown', 200, 600); finger('pointermove', 200, 500); finger('pointerup', 200, 500); assert.equal(free.on, false); });

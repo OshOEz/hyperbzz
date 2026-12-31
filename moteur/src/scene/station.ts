@@ -5,23 +5,24 @@ import { color, texture } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Emblem, Kind, Site, Sites } from '../../../commun/kinds.ts';
 import { partsOf, type Line, type Village } from '../../../commun/line.ts';
-import type { Place } from '../acts/act.ts';
+import type { Ledge, Place } from '../acts/act.ts';
 import { DECORS } from '../build/decor.ts';
 import { origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { BLOCKED } from './blocked.ts';
 import { LOOKS, type Words } from './kinds/index.ts';
 import { U } from './materials.ts';
+import { perchOf, type Perch } from './perch.ts';
 import { DARK, WOOD, joinery, setBox, type Box } from './terrace.ts';
 import { HOLE, MIDDLE, RADIUS } from './tunnel.ts';
 
 /** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. `site`: the village under it, absent where the inn hangs alone; it never goes without its `kind`. `modelled`: decor.json has a village of ours there, in 3D: neither homes, nor emblem, nor chalet. */
-export type Halt = { s: number; name: string | null; kind?: Kind; emblem?: Emblem; site?: Site; modelled?: true };
+export type Halt = { s: number; name: string | null; kind?: Kind; emblem?: Emblem; site?: Site; modelled?: true; perch?: Perch };
 /** The edge of the platform, where a kind that slides has the top of its way. */
 const EDGE: Place = [-7.4, -0.9, 1.4];
 /** The halt of a village with what stands under it, ready to be drawn or not. */
 export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites): Halt {
-  const site = sites[id];
-  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(DECORS.some(({ halt }) => halt === id) && { modelled: true }) } : { s, name };
+  const site = sites[id], decor = DECORS.find(({ halt }) => halt === id), perch = decor && perchOf(decor);
+  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(decor && { modelled: true }), ...(perch && { perch }) } : { s, name };
 }
 /** The same for the game: a kind that is not ready hangs under the tube, without a village. */
 export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });
@@ -35,8 +36,20 @@ export const BEFORE = 9;
 
 /** The pose of a place of the station of the halt at `s`: along the line, then sideways on the level. Every object of the station stands there by this alone. */
 export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose {
-  const pose = poseAt(line, s + BEFORE + ahead), yaw = yawOf(pose);
-  return { ...pose, x: pose.x + right * Math.cos(yaw), y: pose.y + right * Math.sin(yaw), z: pose.z + up };
+  const pose = poseAt(line, s + BEFORE + ahead), yaw = yawOf(pose), leans = Math.min(1, Math.max(0, 1.5 - Math.abs(right) / 20)); // up to 10 m from the line she leans with it, from 30 m on she flies level: over a village it may be in a tight turn
+  return { ...pose, pitch: pose.pitch * leans, bank: pose.bank * leans, x: pose.x + right * Math.cos(yaw), y: pose.y + right * Math.sin(yaw), z: pose.z + up };
+}
+
+/** The same in the axes of the station at `s`, for the acts, which count a yaw from the line, to her left, and a view from the line too. */
+export function perchOn(line: Line, s: number, { pose, view, rise }: Perch): Ledge {
+  let place: Place = [0, 0, 0], at = placeAt(line, s, place);
+  for (let i = 0; i < 12; i++) { // the line turns, so `placeAt` has no inverse of its own: each round leaves a hundredth of the miss, a fifth in the tightest turns
+    const yaw = yawOf(at), dx = pose.x - at.x, dy = pose.y - at.y;
+    place = [place[0] + dx * Math.cos(yaw) + dy * Math.sin(yaw), place[1] + pose.z - at.z, place[2] + dy * Math.cos(yaw) - dx * Math.sin(yaw)];
+    at = placeAt(line, s, place);
+  }
+  const left = ((at.heading - pose.heading) % 360 + 360) % 360 * Math.PI / 180, turn = view.turn + left;
+  return { place, yaw: left, view: { ...view, turn: Math.atan2(Math.sin(turn), Math.cos(turn)) }, ...(rise && { rise }) };
 }
 
 /** The words on the boards, already in the language of the player. */

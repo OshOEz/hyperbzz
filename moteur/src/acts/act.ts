@@ -36,6 +36,18 @@ export function aboard({ ride }: Site): { top: Place; foot: Place; high: number 
   const { top, foot } = ride!, on = ([right, up, ahead]: Place): Place => [right, up + STANDS, ahead];
   return { top: on(top), foot: on(foot), high: Math.hypot(...top.map((v, axis) => v - foot[axis])) };
 }
+/** The ledge of a tower in the axes of the station, see `perchOn`. */
+export type Ledge = { place: Place; yaw: number; view: Framing; rise?: number };
+/** Where she comes in to a ledge from, and leaves it to: 6 m before it, over the void, and 1.5 m higher. */
+export const before = ({ place: [right, up, ahead], yaw }: Ledge): Place => [right - 6 * Math.sin(yaw), up + 1.5, ahead + 6 * Math.cos(yaw)];
+/** Above a ledge: she comes down on it and goes up from it there, clear of a railing 1 m high, however near it stands, unless the ledge says its own `rise`. */
+export const over = ({ place: [right, up, ahead], rise = 1.4 }: Ledge): Place => [right, up + rise, ahead];
+/** Where she stops a moment between the platform and a tower, beside what carries down to the village: straight from one to the other she would go through the sign of the station, and through the posts of the carrier. */
+export const BESIDE: Place = [ASTERN[0] - 4.6, 0.6, ASTERN[2]];
+/** Where she stops between the platform and a ledge. The station is to the left of the line: to a tower on its right she goes up and back, from under the crane of a canopy, which hangs over the platform, then over the tube. */
+export const stops = ({ place: [right] }: Ledge): Place[] => (right > 0 ? [[DECK[0], 7.5, DECK[2] - 5.4]] : [ASTERN, BESIDE]);
+/** The nearest yaw to `from` that looks the same way: she turns by the shorter side. */
+export const turned = (yaw: number, from: number): number => yaw + 2 * Math.PI * Math.round((from - yaw) / (2 * Math.PI));
 /** Metres from a place to another. */
 export const between = (a: Place, b: Place): number => Math.hypot(...a.map((v, axis) => v - b[axis]));
 /** Seconds to fly some metres from rest to rest: never over 0.34 m a picture. */

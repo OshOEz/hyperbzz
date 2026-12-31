@@ -70,7 +70,7 @@ export function createControls(scheme: () => Scheme, goalAt: (px: number, py: nu
  * The place under a finger: along its ray, down to what `floor` gives; in the sky, 70 m that way. `way` is a unit vector.
  * Null where the ground is not known yet, on the way there too: what is behind it is not what the finger shows. For `createControls`, once the view has turned a pixel into a ray.
  */
-export function goalAlong(from: Spot, way: Spot, { floor, w, d }: Below): Spot | null {
+export function goalAlong(from: Spot, way: Spot, { floor, w, d, margin = MARGIN }: Below): Spot | null {
   const at = (t: number): Spot => ({ x: from.x + way.x * t, y: from.y + way.y * t, z: from.z + way.z * t });
   let t = 4, p = at(t);
   for (; t < 260; p = at(++t)) {
@@ -79,7 +79,7 @@ export function goalAlong(from: Spot, way: Spot, { floor, w, d }: Below): Spot |
     if (p.y < y) break;
   }
   if (t >= 260) p = at(70);
-  const x = clamp(p.x, MARGIN - w / 2, w / 2 - MARGIN), z = clamp(p.z, MARGIN - d / 2, d / 2 - MARGIN);
+  const x = clamp(p.x, margin - w / 2, w / 2 - margin), z = clamp(p.z, margin - d / 2, d / 2 - margin);
   const ground = floor(x, z);
   return Number.isFinite(ground) ? { x, y: Math.max(p.y, ground + 2.2), z } : null;
 }

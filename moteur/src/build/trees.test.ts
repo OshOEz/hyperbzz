@@ -33,18 +33,18 @@ test('so do the closed woods and the hedges, seen from afar', () => {
   for (const kind of ['Verger', 'Forêt fermée de feuillus', null]) assert.ok(growths(kind).every(v => v > 0.1 && v < 0.9), String(kind));
   assert.equal(new Set(growths('Forêt fermée mixte').map(v => v === 0)).size, 2);
 });
-test('around Les Balcons de la Durance a dense group of trees is cut in four, and none of them moves, turns or changes its girth', () => {
-  const { x, y, land } = DECORS.find(({ style }) => style === 'durance')!, many = land!.crowd! + 1, trees = Array.from({ length: many }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
-  const grown = (east: number) => treeInstances(new Ground(new Grid(x - 200 + east, y - 200, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer');
-  const looks = (groups: ReturnType<typeof grown>) => groups.flatMap(({ matrices }) => Array.from({ length: matrices.length / 16 }, (_, k) => matrices.subarray(k * 16, k * 16 + 16).join())).sort();
-  const [here, away] = [grown(0), grown(5000)];
-  assert.deepEqual([here.length, away.length], [4, 1]);
-  assert.deepEqual(looks(here), looks(away));
+/** So many conifers, close together, and what they become `east` metres from the first corner of a tile set down there. */
+const dense = (many: number): Stand[] => Array.from({ length: many }, (_, i) => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 })), grown = (trees: Stand[], x = 939_000, y = 6_309_000) => treeInstances(new Ground(new Grid(x, y, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7));
+const count = (list: ReturnType<typeof grown>, what: string) => list.filter(({ shape }) => shape === what).length;
+test('over 125 trees of one shape a cell is cut in four, wherever it is, and their shades stay together, up to the whole cell of 250 m', () => {
+  assert.deepEqual([125, 126, 301].map(many => count(grown(dense(many)), 'conifer')), [1, 4, 4]);
+  assert.deepEqual([125, 126, 301].map(many => count(grown(dense(many)), 'shade')), [1, 1, 1]);
 });
-test('around Les Pavillons de Zinc a dense group is cut in four as far as `crowdWithin` says, and is whole further on', () => {
-  const { x, y, land } = DECORS.find(({ style }) => style === 'zinc')!, trees = Array.from({ length: land!.crowd! + 1 }, (_, i): Stand => ({ shape: 'conifer', x: 126 + (i * 37) % 122, z: -(126 + (i * 53) % 122), height: 9 }));
-  const groups = (east: number) => treeInstances(new Ground(new Grid(x - 187.5 + east, y - 187.5, 20, 51, new Float32Array(51 * 51).fill(300))), trees, mulberry32(7)).filter(({ shape }) => shape === 'conifer').length;
-  assert.deepEqual([0, land!.crowdWithin! - 1, land!.crowdWithin! + 1].map(groups), [4, 4, 1]);
+test('around Les Pavillons de Zinc a dense group is cut in four as far as `crowdWithin` says, and is whole further on; none of its trees moves, turns or changes its girth', () => {
+  const { x, y, land } = DECORS.find(({ style }) => style === 'zinc')!, at = (east: number) => grown(dense(land!.crowd! + 1), x - 187.5 + east, y - 187.5);
+  assert.deepEqual([0, land!.crowdWithin! - 1, land!.crowdWithin! + 1].map(east => count(at(east), 'conifer')), [4, 4, 1]);
+  const looks = (east: number) => at(east).filter(({ shape }) => shape === 'conifer').flatMap(({ matrices }) => Array.from({ length: matrices.length / 16 }, (_, k) => matrices.subarray(k * 16, k * 16 + 16).join())).sort();
+  assert.deepEqual(looks(0), looks(land!.crowdWithin! + 1));
 });
 test('every corner of a crown says where it is in its ball of leaves, near and far, and wood that it has none', () => {
   for (const [name, shapes] of Object.entries(treeShapes())) for (const shape of shapes) {

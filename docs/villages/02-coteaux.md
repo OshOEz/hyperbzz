@@ -647,6 +647,7 @@ Tirées du plan (relevé du 2026-12-29), en mètres : [droite, devant] ; dans `s
 - **L'arrière**, regardé de trois côtés : rien d'ouvert, de troué ni de flottant. Le dos de l'auberge a cinq volets, celui des cabanons une fenêtre ; les terrasses y finissent en roche.
 - **Le replat de la tour** est dégagé, et un essai le tient (`coteaux.test.ts`). Son milieu, dans le modèle : [0 ; 13,70 ; 1,65]. Sur le plan : 14,8 m à gauche, 33,8 m derrière, 30,4 m au-dessus du niveau 0 (altitude 198,4 m).
 - **Sa taille** : environ 1,5 m de large entre deux rebords de 0,6 m, 2,5 m de long, ouvert au bout, adossé à l'ouverture de la tour. Assez pour se poser, **pas pour une caméra derrière elle** : elle doit se tenir au-dessus ou devant.
+- **Où elle se pose** (`ledge` dans `styles.ts`) : [0 ; 13,70 ; 2,6], vers le bout ouvert, `way` 0. **Choix de l'agent** : au milieu, la tour la cachait à la caméra qui la regarde de derrière (`perch.test.ts`) ; de 2,3 à 2,6 devant, tout passe.
 - **La vue du replat** : il s'ouvre au cap 324° sur le vrai bourg, le toit de l'auberge et le verger dessous, le Rhône à gauche.
 
 **Assise, le village est en face d'elle** : `faces` `[15, −15]`. Elle est au pied du verger ; au-dessus, l'auberge, ses arcs et la tour qui dépasse du toit. Regardé sur ordinateur et sur un téléphone droit, où la tour est au bord gauche.

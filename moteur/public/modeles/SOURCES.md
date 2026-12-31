@@ -144,6 +144,8 @@ node batiment.mjs maison-longue.glb village-beffroi-maison-longue.glb --triangle
 node batiment.mjs ecluse-nette.glb  village-beffroi-ecluse.glb        --triangles 3000 --height 4.7
 ```
 
+Le beffroi reçoit ensuite, une fois mis en mètres, le côté élargi de sa galerie, où l'abeille se pose : `node replat.mjs beffroi village-beffroi-tour.glb village-beffroi-tour.glb`.
+
 `ecluse-nette.glb` est le brut `ecluse.glb` sans les fers fins au-dessus de la porte, que la simplification changeait en pointes ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
 
 ```js

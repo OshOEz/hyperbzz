@@ -10,6 +10,7 @@ import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' 
 import { aboard, byInn, innOf, stagedAt, type Cue, type Place } from '../acts/act.ts';
 import { exitOf } from '../acts/exit.ts';
 import { PULL, joinOf } from '../acts/join.ts';
+import { DECORS } from '../build/decor.ts';
 import { ALONG, follow, origin } from '../camera.ts';
 import { LOOKS } from './kinds/index.ts';
 import { placeAt, villageAt, type Halt } from './station.ts';
@@ -17,10 +18,15 @@ import type { Box } from './terrace.ts';
 import { CAP, CORNERS, createVillage, piecesOf } from './village.ts';
 
 /** The sixteen villages of the line with what stands under them, drawn in the game or not yet; each as an ordinary halt, whatever decor.json has there. */
-export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) })).map(({ modelled, ...halt }) => halt as Halt & { id: string; name: string; kind: Kind; site: Site });
+export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) })).map(({ modelled, perch, ...halt }) => halt as Halt & { id: string; name: string; kind: Kind; site: Site });
 export type Drawn = (typeof SIXTEEN)[number];
 /** The same halt with a village of its own in 3D, whether decor.json has one there or not. */
 export const modelledOf = (village: Drawn): Drawn => ({ ...village, id: `${village.id}, modelled`, modelled: true });
+/** Runs with nothing of ours at a halt, whatever decor.json has there: she then sits at its inn. */
+export function towerless(id: string, run: () => void): void {
+  const at = DECORS.findIndex(({ halt }) => halt === id), taken = at < 0 ? [] : DECORS.splice(at, 1);
+  try { run(); } finally { DECORS.splice(at, 0, ...taken); }
+}
 /** Every act of a village, but the still ones. */
 export const actsOf = ({ site, kind }: Pick<Drawn, 'site' | 'kind'>): [string, Cue[]][] => [...(['long', 'wink', 'short', 'quick', 'first'] as const).map((v): [string, Cue[]] => [`exit ${v}`, exitOf(v, site, kind)]), ...(['long', 'wink', 'short', 'quick'] as const).map((v): [string, Cue[]] => [`join ${v}`, joinOf(v, site, kind)])];
 
@@ -32,16 +38,17 @@ export function away([x, y, z]: number[], [bx, by, bz, w, h, d, , tilt = 0]: Box
 /** The lowest point of a box. */
 export const lowest = ([, y, , w, h, , , tilt = 0]: Box) => y - (Math.abs(w * Math.sin(tilt)) + Math.abs(h * Math.cos(tilt))) / 2;
 /** Half of what a box takes across and up, however it leans. */
-const spread = ([, , , w, h, , , tilt = 0]: Box) => [(Math.abs(w * Math.cos(tilt)) + Math.abs(h * Math.sin(tilt))) / 2, (Math.abs(w * Math.sin(tilt)) + Math.abs(h * Math.cos(tilt))) / 2];
+export const spread = ([, , , w, h, , , tilt = 0]: Box) => [(Math.abs(w * Math.cos(tilt)) + Math.abs(h * Math.sin(tilt))) / 2, (Math.abs(w * Math.sin(tilt)) + Math.abs(h * Math.cos(tilt))) / 2];
 /** The lowest and the highest of a box between two x: a long stay that leans is not all of the room around it. */
-const between = (box: Box, from: number, to: number): [low: number, high: number] => {
+export const between = (box: Box, from: number, to: number): [low: number, high: number] => {
   const [x, y, , w, h, , , tilt = 0] = box, [wide, tall] = spread(box); if (Math.abs(tilt) > 1 || w < 1) return [y - tall, y + tall];
   const ends = [Math.max(from, x - wide), Math.min(to, x + wide)].map(at => y + (at - x) * Math.tan(tilt)), half = h / 2 / Math.cos(tilt); return [Math.min(...ends) - half, Math.max(...ends) + half];
 };
-const PLATFORM: Box[] = [[-4.65, -0.95, -1.4, 2.4, 0.1, 2.6, ''], [-4.65, 0.9, -2.75, 2.4, 1.2, 0.1, '']];
+/** The planks of the station, its sign, and its clock. */
+export const PLATFORM: Box[] = [[-4.65, -0.95, -1.4, 2.4, 0.1, 2.6, ''], [-4.65, 0.9, -2.75, 2.4, 1.2, 0.1, ''], [-4.65, 1.93, -2.75, 0.8, 0.8, 0.2, '']];
 /** The inn around her chair, as boxes: its eaves, its wall and its table. */
 const innAround = (site: Site): Box[] => ([[[-7.875, -1.6, 0.9], [3.05, 0.6, 5.1]], [[-9.45, -3, 0.9], [0.1, 3.05, 4.8]], [[-6.41, -4.03, 0], [0.62, 0.73, 0.64]]] as [Place, number[]][]).map(([at, [w, h, d]]) => { const [x, y, ahead] = byInn(site, at); return [x, y, -ahead, w, h, d, '']; });
-const HER = 0.9; // metres that she takes across, wings folded
+export const HER = 0.9; // metres that she takes across, wings folded
 const RESTS = [4.4, 5.2, 6]; // metres from her chair to the view, wherever a zoom takes it
 
 /** `kind`: every village of that kind is looked at, whether it is `ready` or not, then again as a modelled one. */

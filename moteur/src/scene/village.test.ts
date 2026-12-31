@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { Matrix4, MeshBasicNodeMaterial, Vector3, type InstancedMesh, type Mesh } from 'three/webgpu';
 import { EMBLEMS, KINDS, type Site, type Sites } from '../../../commun/kinds.ts';
@@ -20,6 +20,7 @@ import { origin } from '../camera.ts';
 import { ROUTES, createJourneys } from '../journeys.ts';
 import { emblemOf } from './emblems/index.ts';
 import { LOOKS } from './kinds/index.ts';
+import { perchOf } from './perch.ts';
 import { haltOf, placeAt, villageAt } from './station.ts';
 import { createNeighbours } from './neighbours.ts';
 import { SIXTEEN, away, holdsTo, modelledOf } from './village.fake.ts';
@@ -33,16 +34,17 @@ test('every kind is drawn, and there is a village under each of the sixteen stat
   assert.deepEqual((villages as Village[]).filter(village => !haltOf(village, sites).site).map(({ id }) => id), [villages.at(-1)!.id]);
   const [lyon] = villages as Village[];
   assert.deepEqual([haltOf({ ...lyon, kind: undefined }, sites), haltOf(lyon, {})], Array(2).fill({ s: 0, name: 'Traboule-Miel' }));
-  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true });
+  assert.deepEqual(haltOf(lyon, sites), { s: 0, name: 'Traboule-Miel', kind: 'clearing', emblem: 'passage', site: sites.lyon, modelled: true, perch: perchOf(DECORS.find(({ halt }) => halt === 'lyon')!)! });
 });
 test('a halt with a village of its own in decor.json is modelled, and no other; the end of the line has no halt to model', () => {
   const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
   assert.ok(DECORS.some(({ halt }) => !halt));
   DECORS.push(own);
-  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...halt, modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
 });
+const LINES = new URL('../../../referentiel/lignes/', import.meta.url);
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
-  const homes = ['lyon-valensole', 'grenoble-sisteron', 'lille-amiens', 'mulhouse-besancon', 'nice-valensole', 'perpignan-narbonne', 'strasbourg-mulhouse', 'limoges-clermont'].map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`../../../referentiel/lignes/${id}/${file}.json`, import.meta.url), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
+  const homes = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/decor.json`, LINES))).map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`${id}/${file}.json`, LINES), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
   for (const decor of DECORS.filter(({ halt }) => halt)) {
     const home = homes.find(({ villages }) => villages.some(({ id }) => id === decor.halt))!, halt = haltOf(home.villages.find(({ id }) => id === decor.halt)!, home.sites), chair = placeAt(home.line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
     const pieces = placed(decor, ground, name => modelOf(STYLES[decor.style].pieces[name].file)), away = (x: number, z: number) => Math.hypot(x + ground.grid.x - chair.x, ground.grid.y - z - chair.y), near = new Set<string>();
