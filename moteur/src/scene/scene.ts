@@ -409,7 +409,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
-      const plain = free && !!standing && !standing.modelled; // free around a station without a village of ours, she keeps the limits of its inn: a town or a wood goes over the budget seen from everywhere
+      const plain = free && !!standing && (!standing.modelled || !!standing.set); // free around a station without a village of ours, or with one set in a real town, she keeps the limits of its inn: a town or a wood goes over the budget seen from everywhere
       wanted = wantedTiles(middle.x, middle.y, available, lean || plain ? leanLimits(heavy, innerWidth < innerHeight) : undefined);
       if (plain) wanted = lighten(wanted, (key, level) => weights.get(`${key} ${level}`) ?? 0);
       const changed = stream.update(wanted, performance.now());

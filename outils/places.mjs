@@ -15,7 +15,7 @@ import { perchOf } from '../moteur/src/scene/perch.ts';
 import { perchOn, placeAt } from '../moteur/src/scene/station.ts';
 
 const REACH = 320, STEP = 10, TURN = 10, CELL = 5; // metres from the station to the middle of the village, between two trials, degrees between two of them, metres of a cell of the maps
-const CLEAR = 4, MARGIN = 50, LEAST = 10, BANK = 8, WAY = 14, RIDGE = 5; // metres: from the tube to the core; of land around the core at most and at least; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands; of the highest ridge over its eave
+const CLEAR = 4, MARGIN = 40, LEAST = 10, BANK = 8, WAY = 14, RIDGE = 5; // metres: from the tube to the core; of land around the core at most and at least; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave
 /** Points lost: for each metre from the station to its nearest wall over GOOD, for each degree its front looks away from the station, for each metre between its highest and its lowest ground, for each metre of margin that lacks, for a second tile. */
 const LOST = { far: 0.25, aside: 0.8, uneven: 4, narrow: 0.25, edge: 6 }, GOOD = 60;
 
@@ -64,7 +64,7 @@ for (let dx = -REACH; dx <= REACH; dx += STEP) for (let dy = -REACH; dy <= REACH
   const z = Math.round(heights.sort((a, b) => a - b)[heights.length >> 1] * 10) / 10, ledge = perchOn(line, village.s, perchOf(settle({ ...stay, z, margin }))).place;
   const way = Array.from({ length: 41 }, (_, k) => placeAt(line, village.s, ledge.map((v) => v * k / 40))), beside = way.filter((_, k) => k % 5 === 0).flatMap(({ x: p, y: q }) => [[-WAY, 0], [WAY, 0], [0, -WAY], [0, WAY]].map(([e, f]) => axes(p + e, q + f))); // as the acts go, in the axes of the station: the line turns, and so does she
   if (way.some(({ x: p, y: q, z: up }, k) => { const [u, v] = axes(p, q); return k > 3 && !(u > land[0] && u < land[1] && v > land[2] && v < land[3]) && [[0, 0], [-CELL, 0], [CELL, 0], [0, -CELL], [0, CELL]].some(([e, f]) => roofs[cell(p + e, q + f)] > up - 3); })) continue;
-  const felled = [hull(beside).map((spot) => spot.map(Math.round))];
+  const felled = [hull([...beside, [left, front], [right, front]]).map((spot) => spot.map(Math.round))];
   const far = least([[station.x, station.y]]), to = Math.atan2(station.x - x, station.y - y) * 180 / Math.PI, aside = Math.abs(((to - heading) % 360 + 540) % 360 - 180), uneven = over(high, land, Math.max) - over(high, land, Math.min);
   const corners = [[land[0], land[2]], [land[1], land[2]], [land[1], land[3]], [land[0], land[3]]].map(([a, b]) => at(a, b)), across = new Set(corners.map(([a, b]) => tileKey(Math.floor(a / 1000), Math.floor(b / 1000)))).size > 1;
   const points = 100 - LOST.far * Math.max(0, far - GOOD) - LOST.aside * aside - LOST.uneven * Math.max(0, uneven - 2) - LOST.narrow * margin.reduce((sum, m) => sum + MARGIN - m, 0) - (across ? LOST.edge : 0);

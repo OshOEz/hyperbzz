@@ -26,7 +26,7 @@ export function settle({ z, size = 1, margin, slope, felled, ...stay }: Stay, { 
   return {
     ...stay, size, pieces: pieces.map(({ at, scale = 1, up, ...piece }) => ({ ...piece, at: [at[0] * size, at[1] * size], scale: typeof scale === 'number' ? scale * size : scale.map(v => v * size) as Triple, ...(up !== undefined && { up: up * size }) })),
     dressing: dressing.flatMap(item => { if (!CUT.test(item.kind)) return [item]; const line = cut(item.line!, 1.1 * (item.size ?? FADES)); return line.length > 2 ? [{ ...item, line }] : []; }),
-    land: { z, line: corners, crops: [], ...(slope && { slope }), ...(felled && { felled }), ...(land.crowd && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: kept.map(([a, b]): Spot => [a * size, b * size]) }] : []; }) },
+    land: { z, line: corners, crops: [], ...(slope && { slope }), ...(felled && { felled, cleared: felled }), ...(land.crowd && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: kept.map(([a, b]): Spot => [a * size, b * size]) }] : []; }) },
   };
 }
 const whole = (one: Decor | Stay): Decor => ('pieces' in one ? one : settle(one));
