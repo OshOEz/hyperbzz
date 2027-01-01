@@ -60,9 +60,9 @@ export type Plan = Pick<Decor, 'style' | 'pieces' | 'dressing'> & { size: number
 /**
  * Where such a village stands: an entry of a decor.json without pieces, or of referentiel/haltes.json. `z`: the altitude of its land.
  * `margin`: metres of its land around its core, on the same four sides; what of its wood lies beyond is cut. Left out: the whole land of its plan, in the metres of that plan. `small`: only the smaller core of its plan stands there.
- * `slope` and `felled`: as in the land of a Decor. outils/places.mjs writes the entry.
+ * `slope`, `felled` and `crowd`, this one as far as the village is drawn: as in the land of a Decor. outils/places.mjs writes the entry.
  */
-export type Stay = Pick<Decor, 'halt' | 'style' | 'x' | 'y' | 'heading'> & { z: number; margin?: Plan['core']; small?: true; slope?: number; felled?: Spot[][] };
+export type Stay = Pick<Decor, 'halt' | 'style' | 'x' | 'y' | 'heading'> & { z: number; margin?: Plan['core']; small?: true; slope?: number; felled?: Spot[][]; crowd?: number };
 
 /** Lambert-93 metres of a spot. */
 export function spotAt({ x, y, heading }: Decor, [right, front]: Spot | High): [x: number, y: number] {

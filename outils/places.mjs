@@ -28,7 +28,9 @@ import { VOID, checksAt, openLine, siteAt } from './villages.mjs';
 /** The halts whose place OshOEz has validated: they are never moved. */
 const KEPT = ['paris'];
 /** The halts where the whole village passes the budget of the free flight, measured by outils/budget-villages.mjs: its smaller core at once. */
-const HEAVY = ['aigremont', 'auvillar', 'castellane', 'grimbosq', 'la-boulaye', 'lafrancaise', 'lagrasse'];
+const HEAVY = ['lafrancaise', 'lagrasse', 'narbonne'];
+/** The `crowd` of the halts among woods that pass it otherwise: more trees together where the draw calls run short, fewer where the triangles do. */
+const CROWD = { aigremont: 170, auvillar: 170, castellane: 145, 'la-boulaye': 170, 'mont-sainte-odile': 170, grimbosq: 110, lafrancaise: 110, lagrasse: 100 };
 const STEP = 10, TURN = 10, CELL = 5; // metres between two trials, degrees between two of them, metres of a cell of the maps
 const CLEAR = 4, BANK = 8, WAY = 14, RIDGE = 5, EDGE = 700; // metres: from the tube to the core; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave; from the tower to the edge of the zone of the free flight, see free/around.test.ts
 const EYE = [-9, 5, 0], SEEN = 0.5; // in the axes of the station, the view behind her on the platform; the least share of the buildings that show from there (choix de l'agent, on pictures)
@@ -88,7 +90,7 @@ function search({ halt, station, dry, high, cell, proud, tube }, { room: [most, 
   const walls = placed(settle({ style, x: 0, y: 0, heading: 180, z: 0, margin: [0, 0, 0, 0], ...(small && { small }) }), { grid: { x: 0, y: 0 }, height: () => 0 }, (name) => modelOf(cards[name].file)).flatMap(({ foot }) => foot); // in its own axes
   const near = (points) => points.filter(([x, y]) => Math.hypot(x - station.x, y - station.y) < reach * Math.SQRT2 + wide + CLEAR), pipes = near(tube), monuments = proud.filter((ring) => near(ring).length);
   for (let dx = -reach; dx <= reach; dx += STEP) for (let dy = -reach; dy <= reach; dy += STEP) for (let heading = 0; heading < 360; heading += TURN) {
-    const no = (why) => { lost[why] = (lost[why] ?? 0) + 1; }, x = Math.round(station.x + dx), y = Math.round(station.y + dy), stay = { halt, style, x, y, heading, ...(small && { small }) }, a = heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + v * s - u * c, y + v * c + u * s]; // spotAt, of commun/decor.ts, with its sine kept
+    const no = (why) => { lost[why] = (lost[why] ?? 0) + 1; }, x = Math.round(station.x + dx), y = Math.round(station.y + dy), stay = { halt, style, x, y, heading, ...(small && { small }), ...(CROWD[halt] && { crowd: CROWD[halt] }) }, a = heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + v * s - u * c, y + v * c + u * s]; // spotAt, of commun/decor.ts, with its sine kept
     /** The least of a map over a rectangle of its axes, NaN out of the tiles. */
     const over = (map, [a, b, c, d], pick) => { let out = null; for (let u = a; u < b + 9.9; u += 10) for (let v = c; v < d + 9.9; v += 10) { const k = cell(...at(Math.min(u, b), Math.min(v, d))), value = k < 0 ? NaN : map[k]; if (Number.isNaN(value)) return NaN; out = out === null ? value : pick(out, value); } return out; };
     const cornersOf = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]].map(([u, v]) => at(u, v)), onOne = (land) => new Set(cornersOf(land).map(([a, b]) => tileKey(Math.floor(a / 1000), Math.floor(b / 1000)))).size === 1;
