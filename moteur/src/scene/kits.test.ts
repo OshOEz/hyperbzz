@@ -95,7 +95,7 @@ test('the parts of a halt go into one geometry: each on its floor, with where it
   assert.deepEqual([[...spot.array].slice(0, 6), [...index!.array]], [[APART, 0, 0, APART + 1, 0, 0], [0, 1, 2, 3, 4, 5]]);
 });
 test('the budget counts the buildings: a draw call and its shadow, none in free flight', () => {
-  const { halt } = PLAIN.find(({ id }) => id === 'amiens')!, { region, ...straw } = halt, own = piecesOf(halt, true), kit = kitOf(region!), houses = own.stood.reduce((sum, { part }) => sum + kit[part].triangles, 0), boxes = (all: ReturnType<typeof piecesOf>) => [all.still, all.loose, all.carrier, all.pot, all.ropes].flat().length;
+  const { halt } = PLAIN[0], { region, ...straw } = halt, own = piecesOf(halt, true), kit = kitOf(region!), houses = own.stood.reduce((sum, { part }) => sum + kit[part].triangles, 0), boxes = (all: ReturnType<typeof piecesOf>) => [all.still, all.loose, all.carrier, all.pot, all.ropes].flat().length;
   const [before, after, flying] = [costOf(straw), costOf(halt), costOf(halt, undefined, true)];
   const lost = [flying, costAfar(halt)].map(({ calls }) => calls), plain = [costOf(straw, undefined, true), costAfar(straw)].map(({ calls }) => calls); // from afar the buildings stay, once
   assert.deepEqual([lost[0] - plain[0], lost[1] - plain[1]], [1, 1]); assert.ok(costAfar(halt).triangles - STATION.triangles < flying.triangles);

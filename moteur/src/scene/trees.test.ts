@@ -8,7 +8,7 @@ import { openViews } from '../build/views.ts';
 import { ALONG, follow, origin, rebase } from '../camera.ts';
 import { placeAt } from './station.ts';
 import { fell } from './tile.ts';
-import { SIXTEEN, actsOf } from './village.fake.ts';
+import { SIXTEEN, actsOf, bare } from './village.fake.ts';
 
 const { line, available, builtOf } = openViews('lyon-valensole'), shapes = treeShapes(), leaves = new MeshBasicMaterial({ side: DoubleSide });
 /** The real trees less than 60 m from a station, as they are drawn. */
@@ -29,7 +29,7 @@ function treesAround(s: number) {
 test('in none of the sixteen villages does she go through a tree, nor does one hide her from the view, in any act', () => {
   const camera = new PerspectiveCamera(60, 390 / 844, 1, 9000), ray = new Raycaster(), near = new Vector3(), found = new Set<string>();
   for (const village of SIXTEEN) {
-    const trees = treesAround(village.s);
+    const trees = bare(() => treesAround(village.s));
     for (const [act, cues] of actsOf(village)) {
       delete camera.userData.view; delete camera.userData.aim; delete camera.userData.back;
       for (let i = 0; i <= cues.at(-1)!.at * 60; i++) {

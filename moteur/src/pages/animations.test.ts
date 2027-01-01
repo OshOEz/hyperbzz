@@ -11,7 +11,7 @@ import { EXIT, exitOf } from '../acts/exit.ts';
 import { joinOf } from '../acts/join.ts';
 import type { GameScene, Moment } from '../scene/scene.ts';
 import { haltOf } from '../scene/station.ts';
-import { towerless } from '../scene/village.fake.ts';
+import { bare, towerless } from '../scene/village.fake.ts';
 import { fakePage } from '../ui/dom.fake.ts';
 import { createActs } from './animations.ts';
 
@@ -25,7 +25,7 @@ function open(address = '', calm = false) {
   return { page, director, next, end, buttons, press: (text: string) => { const button = buttons.find(b => b.textContent === text); assert.ok(button, text); button.click(); }, chosen: () => buttons.filter(b => b.attributes['aria-pressed'] === 'true').map(b => b.textContent) };
 }
 
-test('one village of each kind, day or night, six versions, two acts: each button replays at once', () => {
+test('one village of each kind, day or night, six versions, two acts: each button replays at once', () => bare(() => {
   const { buttons, chosen, next, end, press, director } = open();
   assert.deepEqual(buttons.map(b => b.textContent), ['Traboule-Miel', 'Gué-des-Butineuses', 'Rive-Bourdonnante', 'Mont-Nectar', 'Essaim-du-Midi', 'Château-Propolis', 'Gradins-Dorés', 'Pollen-les-Melons', 'Jour', 'Nuit', 'Longue', 'Clin d’œil', 'Courte', 'Éclair', 'Première fois', 'Calme', 'La sortie', 'Le retour']);
   assert.deepEqual(chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
@@ -45,27 +45,27 @@ test('one village of each kind, day or night, six versions, two acts: each butto
   const away = end(), later = next();
   assert.deepEqual([away.rest, away.speed], [undefined, 25]);
   assert.ok(away.s > 243_262 + 9 && later.s > away.s, `${away.s} ${later.s}`);
-});
+}));
 test('the veil of a night is dark', () => {
   const { page, press } = open('heure=nuit'), veil = page.body.all('div').find(({ id }) => id === 'veil')!;
   assert.equal(veil.className, 'dark'); press('Jour'); assert.equal(veil.className, '');
 });
-test('the address chooses', () => {
+test('the address chooses', () => bare(() => {
   const { chosen, next, end } = open('village=orange&heure=nuit&version=courte&acte=retour&vitesse=5');
   assert.deepEqual(chosen(), ['Nuit', 'Courte']); // Orange has no button
   const first = next();
   assert.deepEqual([first.station, first.staged!.place, new Date(first.t).getUTCHours()], [haltAt('orange'), joinOf('short', sites.orange, 'roofs')[0].place, 22]);
   assert.equal(end().speed, 5);
   assert.deepEqual(open('village=paris&version=rapide').chosen(), ['Traboule-Miel', 'Jour', 'Longue']);
-});
-test('the first time of a kind: the carrier leaves without her above a village, and she simply rides where the kind has no gag', () => {
+}));
+test('the first time of a kind: the carrier leaves without her above a village, and she simply rides where the kind has no gag', () => bare(() => {
   towerless('entraigues', () => {
     const inn = open('version=premiere&village=entraigues'), said = inn.page.body.all('p').at(-1)!, heard = new Set<string>(); assert.deepEqual(inn.chosen(), ['Jour', 'Première fois']);
     for (let i = 0; i < 100; i++) { inn.next(); heard.add(said.textContent); }
     assert.ok(heard.has(fr['act.exit.left']) && exitOf('first', sites.entraigues, 'clearing') !== EXIT.short);
   });
   const barge = open('version=premiere&village=merindol'); let last = 0; for (; barge.next().staged; last++); assert.ok(Math.abs(last / 10 - exitOf('short', sites.merindol, 'barge').at(-1)!.at) < 0.3, `${last}`);
-});
+}));
 test('it writes the instant and the cost of the act, for the pictures', () => {
   const { page, next, end } = open(), { dataset } = page.body;
   next(); assert.equal(dataset.at, '0.00');

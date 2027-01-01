@@ -50,7 +50,7 @@ for (const open of [...opened, chartres]) {
 /* ---------- the view at rest, as the scene places it ---------- */
 test('wherever the player turns the view of her on her chair, as far as the site lets it go, it is over all that stands there', () => {
   const camera = new PerspectiveCamera();
-  for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) {
+  for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) if (!DECORS.some(({ halt, set }) => halt === id && set)) { // there she lands on a tower, and never sits
     const { s } = open.villages.find((one) => one.id === id), chair = placeAt(open.line, s, innOf(site)), [left, right] = site.turn ?? [-180, 180];
     for (let turn = left; turn <= right; turn += 2) for (const above of [site.ride ? 0 : RESTING_LOW, ALONG.tilt]) for (const back of [4.4, 5.2, 6]) {
       follow(camera, chair, 0, ALONG, undefined, { turn: turn * Math.PI / 180, tilt: above - ALONG.tilt }, back);
