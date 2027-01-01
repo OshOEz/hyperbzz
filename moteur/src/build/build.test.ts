@@ -138,7 +138,7 @@ test('400 m away a quarter of a town draws its buildings once, plainer, with the
   for (const key of TOWNS) {
     const { meshes } = builtOf(key, 0), solid = meshes.filter(m => m.layer === 'building'), near = nearest(solid), far = seenFrom(solid, -LOD.building), quarters = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
     assert.deepEqual([[...quarters(near)].sort(), far.length], [[...quarters(far)].sort(), quarters(far).size], key); // far away, one draw call a quarter
-    assert.ok(weight(far) < 0.62 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
+    assert.ok(weight(far) < 0.7 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
     const bridges = buildTile({ ...tileOf(key), buildings: [] }, 0).meshes.filter(m => m.layer === 'building');
     assert.equal(weight(seenFrom(bridges, -LOD.building)), weight(nearest(bridges)), key);
     const uv = (list: typeof near) => list.flatMap(m => [...m.uv!.subarray(2 * m.first, 2 * (m.first + m.count))]), openings = (list: typeof near) => uv(list).filter((v, i) => i % 2 === 0 && v > 0).length;

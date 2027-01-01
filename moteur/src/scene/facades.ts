@@ -20,16 +20,17 @@ export function createFacades(real: { grain: (q: Vec2) => Vec4; stain: (q: Vec2)
 
   /* ----- walls ----- */
   const roofed = step(v, -75), opened = step(0, v), walled = step(v, -3).mul(roofed.oneMinus()).add(opened); // what is left: a bridge
-  const count = floor(u.add(1).div(64)), storeys = floor(v.add(20).div(64)), along = mix(u, u.sub(count.mul(64)), opened), level = v.sub(storeys.mul(64)), left = storeys.sub(level); // `left`: storeys up to the eave
+  const attic = both(opened, step(4095, u)), count = floor(u.add(1).div(64)).sub(attic.mul(64)), storeys = floor(v.add(20).div(64)), along = mix(u, u.sub(count.mul(64)).sub(attic.mul(4096)), opened), level = v.sub(storeys.mul(64)), left = storeys.sub(level); // `left`: storeys up to the eave
   const sort = field(1, 8), shutters = field(8, 4), shop = field(32, 2), town = field(64, 2), dressed = field(128, 2).mul(opened).mul(walled);
   const brick = is(sort, WALL.brick), ashlar = is(sort, WALL.ashlar), rubble = is(sort, WALL.rubble), timber = is(sort, WALL.timber).mul(opened), chalet = is(sort, WALL.chalet).mul(opened), ribbed = is(sort, WALL.cladding), modern = is(sort, WALL.modern);
   const metres = vec2(mix(u, along.mul(3.3), opened), mix(v.add(50), level.mul(2.9), opened)); // along the wall and up it, or nearly
   const cell = vec2(floor(along), floor(level)), hole = vec2(fract(along), fract(level)), aside = hole.x.sub(0.5).abs(), ground = step(level, 1), blur = smoothstep(0.5, 0.15, max(fwidth(u), fwidth(v))), fine = smoothstep(0.24, 0.08, fwidth(metres.x).add(fwidth(metres.y)));
+  const lofty = both(attic, step(level, storeys), step(storeys.sub(1), level)); // a mansard that is only painted, over the last storey
   const bay = both(opened, step(0, level), step(level, storeys)), chosen = floor(roll(vec2(count, storeys), 5).mul(count).min(count.sub(1))), entrance = both(bay, ground, within(cell.x, chosen.sub(0.5), chosen.add(0.5)), step(0.35, roll(vec2(count, storeys), 6)));
   // A house of a village has walls without an opening here and there; a town keeps its rows.
-  const pierced = both(bay, max(town, step(0.24, roll(cell, 1))), entrance.oneMinus()), sold = both(bay, shop, ground);
+  const lodged = lofty.oneMinus(), pierced = both(bay, max(town, step(0.24, roll(cell, 1))), entrance.oneMinus()), sold = both(bay, shop, ground);
   const wide = mix(mix(float(0.13), float(0.155), town), float(0.36), modern).mul(own.mul(0.2).add(0.9)), sill = mix(mix(float(0.33), float(0.16), town), float(0.3), modern), head = mix(float(0.76), float(0.82), town);
-  const tall = within(hole.y, sill, head), pane = both(pierced, sold.oneMinus(), step(aside, wide), tall), closed = both(pane, step(0.5, shutters), step(roll(cell, 2), 0.13)), leaf = both(pierced, sold.oneMinus(), step(0.5, shutters), step(aside, wide.mul(1.95)), step(wide, aside), tall);
+  const tall = within(hole.y, sill, head), pane = both(pierced, sold.oneMinus(), step(aside, wide), tall), closed = both(pane, lodged, step(0.5, shutters), step(roll(cell, 2), 0.13)), leaf = both(pierced, lodged, sold.oneMinus(), step(0.5, shutters), step(aside, wide.mul(1.95)), step(wide, aside), tall);
   const wings = mix(mix(three(own, '#7f95a3', '#93a08a', '#b9b29d'), three(own, '#6b3a30', '#47584a', '#5b4335'), is(shutters, SHUTTERS.dark)), three(own, '#dcd8cd', '#a9b0ae', '#c5bda9'), is(shutters, SHUTTERS.pale));
   const door = both(entrance, sold.oneMinus(), step(aside, mix(float(0.15), float(0.36), both(town.oneMinus(), step(0.55, own)))), step(hole.y, 0.74)), gate = three(fract(own.mul(7)), '#5d4535', '#7c8a86', '#8d8477');
   const glazed = both(sold, step(aside, 0.43), within(hole.y, 0.06, 0.74)), sign = both(sold, step(aside, 0.47), within(hole.y, 0.74, 0.95)), signs = three(fract(own.mul(13)), '#6d3b34', '#3c4f5c', '#55604c');
@@ -39,8 +40,8 @@ export function createFacades(real: { grain: (q: Vec2) => Vec4; stain: (q: Vec2)
     return both(timber, step(1, level.add(step(storeys, 1.5))), either(post, rail, both(braced, step(mix(lean, lean.oneMinus(), step(0.72, own)).sub(hole.y).abs(), 0.06))), pane.add(leaf).min(1).oneMinus());
   })();
   const edge = min(along, count.sub(along)).mul(3.3), quoin = both(dressed, step(edge, mix(float(0.32), float(0.55), step(0.5, fract(metres.y.div(0.8)))))), surround = both(dressed, pierced, sold.oneMinus(), step(aside, wide.add(0.035)), within(hole.y, sill.sub(0.05), head.add(0.05)), pane.oneMinus(), leaf.oneMinus());
-  const string = both(opened, max(dressed, town), step(0.9, level), step(hole.y, 0.045), step(0.5, left)), cornice = both(opened, max(dressed, town), within(left, 0, 0.09)), balcony = both(modern, opened, step(0.5, level), step(hole.y, 0.2), step(level, storeys));
-  const trim = either(quoin, surround, string, cornice), dressing = mix(paint.mul(1.25).add(0.03), flat('#d9ceb6'), brick.mul(0.75));
+  const string = both(opened, lodged, max(dressed, town), step(0.9, level), step(hole.y, 0.045), step(0.5, left)), cornice = both(opened, max(dressed, town), within(left, 0, 0.09)), balcony = both(modern, opened, step(0.5, level), step(hole.y, 0.2), step(level, storeys));
+  const trim = either(quoin.mul(lodged), surround, string, cornice, both(attic, within(left.sub(1).abs(), 0, 0.05)), both(lofty, pierced, step(aside, wide.add(0.05)), step(hole.y, 0.9), pane.oneMinus())), dressing = mix(paint.mul(1.25).add(0.03), flat('#d9ceb6'), brick.mul(0.75));
   const loft = both(chalet, step(mix(float(1), float(0.55), step(storeys, 1.5)), level)), planks = mix(flat('#7a5638'), flat('#93704c'), own);
 
   const facade = (() => {
@@ -48,7 +49,7 @@ export function createFacades(real: { grain: (q: Vec2) => Vec4; stain: (q: Vec2)
     if (real && grain) {
       const course = floor(metres.y.div(0.16)), bricks = vec2(metres.x.div(0.44).add(course.mul(0.5)), metres.y.div(0.16)), bricked = mix(float(1), roll(floor(bricks), 7).mul(0.34).add(0.8), fine), joint = either(step(fract(bricks.x), 0.06), step(fract(bricks.y), 0.16)).mul(fine);
       const row = floor(metres.y.div(0.42)), blocks = vec2(metres.x.div(0.95).add(row.mul(0.37)), metres.y.div(0.42)), cut = either(step(fract(blocks.x), 0.025), step(fract(blocks.y), 0.055)).mul(fine), tint = mix(float(1), roll(floor(blocks), 9).mul(0.14).add(0.93), fine);
-      const stones = grain(metres.div(3.1)), patch = real.stain(metres.div(vec2(37, 53)).add(own)), plaster = grain(metres.div(2.5)).g.mul(0.22).add(0.78);
+      const stones = grain(metres.div(3.1)), patch = real.stain(metres.div(vec2(37, 53)).add(own)), plaster = grain(metres.div(2.5)).g.mul(0.22).add(0.86);
       wall = wall.mul(mix(mix(mix(plaster, tint.mul(cut.mul(-0.22).add(1)).mul(plaster.mul(0.4).add(0.6)), ashlar), stones.g.mul(0.6).add(stones.a.mul(0.25)).add(0.15), rubble), bricked, brick.mul(trim.oneMinus())));
       wall = mix(wall, flat('#b7a897'), joint.mul(brick).mul(trim.oneMinus()).mul(0.55));
       wall = wall.mul(mix(float(1), smoothstep(0.1, 0.35, fract(metres.x.div(0.3)).sub(0.5).abs()).mul(0.16).add(0.88), ribbed.mul(fine))).mul(mix(float(1), step(fract(metres.x.div(0.22)), 0.1).mul(-0.35).add(1), loft.mul(fine)));
@@ -57,8 +58,9 @@ export function createFacades(real: { grain: (q: Vec2) => Vec4; stain: (q: Vec2)
     const foot = smoothstep(0.55, 0.05, mix(metres.y.div(2.9), level, opened)).mul(own.mul(0.22).add(0.08)), shade = both(opened, smoothstep(0.3, 0, left.abs())).mul(0.3); // damp and splashes at the foot, and the shadow of the eave (baked ambient occlusion)
     wall = mix(wall, flat('#6b5340').mul(own.mul(0.5).add(0.75)), beams.mul(blur)).mul(foot.add(shade).oneMinus());
     wall = mix(wall, mix(paint.mul(1.12).add(0.05), paint.mul(0.6), step(0.14, hole.y)), balcony.mul(blur));
+    wall = mix(wall, flat('#8a8f95').mul(own.mul(0.25).add(0.85)).mul(grain ? step(fract(metres.y.div(0.3)), 0.12).mul(-0.25).mul(fine).add(1) : 1), both(lofty, trim.oneMinus())); // its slates
     const lattice = grain ? sin(hole.y.mul(190)).mul(0.1).mul(fine).add(0.94) : float(0.95), bars = grain ? max(step(aside, 0.009), step(hole.y.sub(sill.add(head).div(2)).abs(), 0.009)).mul(modern.oneMinus()) : float(0), frame = grain ? both(pane, max(step(wide.sub(0.02), aside), step(head.sub(0.025), hole.y))) : float(0);
-    const glass = mix(flat('#2f353a'), flat('#87969f'), roll(cell, 4).mul(0.4).add(hole.y.mul(0.3))), lit = mix(glass, flat('#dcd7ca'), max(bars, frame).mul(0.85));
+    const glass = mix(flat('#2f353a'), flat('#87969f'), roll(cell, 4).mul(roll(cell, 21)).mul(0.9).add(hole.y.mul(0.3))), lit = mix(glass, flat('#dcd7ca'), max(bars, frame).mul(0.85));
     wall = mix(wall, wings.mul(lattice), leaf.add(closed).min(1).mul(blur));
     wall = mix(wall, lit, pane.mul(closed.oneMinus()).mul(blur));
     wall = mix(wall, gate.mul(grain ? step(fract(aside.mul(18)), 0.1).mul(-0.2).add(1) : 1), door.mul(blur));

@@ -70,7 +70,7 @@ function houseOf(ground: Ground, { kind, height, all, rings }: Raised) {
   const region = regionAt(ground.grid.x + cx, ground.grid.y - cz), shape = shapeOf(ground, { kind, height, rings }), { mean, least, half, long, side, along } = shape, wide = rings === all ? half : shapeOf(ground, { kind, height, rings: all }).half, squat = all[0].length > 6 && !convex(all[0]) && wide > 7; // what it is depends on the true outline alone
   const walls = drawn(region.walls.map(one => [one, one.of]), rnd()), roofs = drawn(region.roofs.map(one => [one, one.of]), rnd()), chance = rnd(), choice = rnd(), slope = region.pitch[0] + (region.pitch[1] - region.pitch[0]) * rnd(), shutters = drawn(Object.entries(region.shutters) as [keyof typeof SHUTTERS, number][], rnd());
   // `eaves`: the tops of top.ts are read every 4 m, and say nothing of what passes the walls: the higher the wall, the less it passes.
-  const own = { wall: WALL[walls.is] as number, dye: pick(walls.dye), cover: COVER[roofs.is] as number, top: pick(roofs.dye), pitch: slope, form: 'gable' as 'gable' | 'hip' | 'mansard' | 'lean' | 'flat', eaves: Math.min(region.eaves, 4 * UNDER / tall), bay: region.bay * (0.9 + 0.25 * rnd()), storey: 2.9, shutters: SHUTTERS[shutters] as number, shop: false, town: tall >= 8.5, dressed: chance < 0.35, blind: false };
+  const own = { attic: false, wall: WALL[walls.is] as number, dye: pick(walls.dye), cover: COVER[roofs.is] as number, top: pick(roofs.dye), pitch: slope, form: 'gable' as 'gable' | 'hip' | 'mansard' | 'lean' | 'flat', eaves: Math.min(region.eaves, 4 * UNDER / tall), bay: region.bay * (0.9 + 0.25 * rnd()), storey: 2.9, shutters: SHUTTERS[shutters] as number, shop: false, town: tall >= 8.5, dressed: chance < 0.35, blind: false };
   const as = (other: Partial<typeof own>) => Object.assign(own, other), dyed = (wall: number, dye: string[], cover: number, top: string[]) => ({ wall, dye: pick(dye), cover, top: pick(top) });
   const block = () => as({ ...dyed(WALL.modern, ['#dcd8cf', '#cfcac0', '#c8c9c6', '#e4e0d6', '#d6c8b4'], COVER.terrace, GREY), form: 'flat', shutters: 0, dressed: false, storey: 2.8, bay: 3.3, eaves: 0 });
   if (is(/^Serre/)) as({ ...dyed(WALL.cladding, ['#cfe0dd'], COVER.glass, ['#d3e4e1']), pitch: 0.3, blind: true, eaves: 0 });
@@ -85,10 +85,10 @@ function houseOf(ground: Ground, { kind, height, all, rings }: Raised) {
   }
   else if (is(/^Industriel/) || (size > 260 && is(/Agricole$/))) as({ ...(choice < 0.45 ? dyed(WALL.cladding, BOARD, COVER.metal, SHED) : { cover: choice < 0.7 ? COVER.metal : own.cover }), pitch: Math.min(0.45, slope), blind: chance < 0.7, shutters: 0 });
   else if (is(/Annexe$/) || size < 32) as({ ...(choice < 0.3 && dyed(WALL.cladding, BOARD, own.cover, roofs.dye)), pitch: Math.min(0.5, slope), form: chance < 0.5 && wide < 3.5 ? 'lean' : 'gable', blind: true, eaves: own.eaves * 0.6 });
-  else if (tall >= 11 && size > 220 && choice < (tall > 17 ? 0.6 : 0.22) && is(/^Indiff/)) block();
-  else if (tall >= 11.5 && choice > 1 - (region.mansard ?? 0) && wide > 3) as({ form: squat ? 'flat' : all[0].length > 6 ? 'gable' : 'mansard', cover: COVER[region.roofs.some(({ is }) => is === 'zinc') ? 'zinc' : 'slate'], top: pick(ZINCS), shop: chance < 0.45, dressed: chance < 0.8, pitch: 0.25, eaves: 0 });
+  else if (tall >= 11 && size > 220 && choice < (region.mansard! > 0.5 ? 0.12 : tall > 17 ? 0.6 : 0.22) && is(/^Indiff/)) block();
+  else if (tall >= 11.5 && choice > 1 - (region.mansard ?? 0) && wide > 3) as({ form: squat ? 'flat' : all[0].length > 6 ? 'gable' : 'mansard', attic: squat || all[0].length > 6, cover: COVER[region.roofs.some(({ is }) => is === 'zinc') ? 'zinc' : 'slate'], top: pick(ZINCS), shop: chance < 0.45, dressed: chance < 0.8, pitch: 0.25, eaves: 0 });
   else if (squat && tall >= 8.5 && choice < 0.6) as({ form: 'flat', cover: COVER.terrace, top: pick(GREY), shop: chance < 0.3, eaves: 0 });
-  else if (tall >= 8.5) as({ ...(tall >= 11.5 && region.mansard! > 0.5 && { cover: COVER.zinc, top: pick(ZINCS), pitch: 0.3 }), shop: chance < 0.3 || is(/Commercial et services$/), form: choice < region.hips && all[0].length < 7 ? 'hip' : 'gable', wall: own.wall === WALL.chalet ? WALL.render : own.wall });
+  else if (tall >= 8.5) as({ ...(tall >= 11.5 && region.mansard! > 0.5 && { cover: COVER.zinc, top: pick(ZINCS), pitch: 0.3, attic: true }), shop: chance < 0.3 || is(/Commercial et services$/), form: choice < region.hips && all[0].length < 7 ? 'hip' : 'gable', wall: own.wall === WALL.chalet ? WALL.render : own.wall });
   else as({ form: choice < region.hips && size > 70 && all[0].length < 7 ? 'hip' : 'gable', wall: size > 300 && own.wall === WALL.timber ? WALL.render : own.wall });
   const { form } = own, edge = (form === 'lean' ? 2 : 1) * half, full = shape.eave + shape.pitch * half, highest = form === 'gable' || form === 'hip' ? full - UNDER : shape.eave - (form === 'mansard' ? UNDER : form === 'lean' ? 0.3 : 0), floor = Math.min(highest, Math.max(mean + LOWEST, least - 0.1));
   // As steep as its region has it, as long as the walls keep a storey: the ridge stays where it was and the eave comes down.
@@ -109,6 +109,7 @@ function houseOf(ground: Ground, { kind, height, all, rings }: Raised) {
   const stacks = !own.blind && form !== 'lean' && size > (form === 'flat' ? 200 : 55) && !is(/Religieux|^Tour/) ? [1, -1].slice(0, chance * 97 % 1 < (own.town ? 0.3 : 0.1) ? 2 : 1).map(s => (choice < 0.5 ? s : -s) * (form === 'flat' ? long * 0.45 : Math.max(0, long - (form === 'hip' ? half * 0.9 : 0.5)))) : [];
   return { ...own, wall, cx, cz, shape, rise, eave, slopes, roof, storeys, stacks, soot: pick(own.wall === WALL.render || own.wall === WALL.timber ? walls.dye : BRICKS) };
 }
+const CROWD = 2200; // buildings: a tile with more has no chimney, for its triangles (choix de l'agent)
 const SOOT = new Color('#4b4641');
 type House = ReturnType<typeof houseOf>;
 
@@ -144,7 +145,7 @@ function widened(ring: P[], out: number[]): P[] {
 /**
  * Raises walls and roofs; their openings, shutters, bricks and tiles are drawn by the material from uv (scene/facades.ts). Without `plain`, near: every building as it is. With it, from afar (discrete
  * LOD), a plainer massing: a plainer outline under the same roof, and no shed.
- * uv of a wall with openings: (64 × how many it has + openings along it, 64 × its storeys + storeys up); its foot on a slope is a few storeys below 0. Without: (metres along the wall, metres up - 50). Of a roof:
+ * uv of a wall with openings: (64 × how many it has + openings along it, 4096 more when its last storey is a mansard that is only painted, 64 × its storeys + storeys up); its foot on a slope is a few storeys below 0. Without: (metres along the wall, metres up - 50). Of a roof:
  * (metres along it, -100 less the metres down the slope). The fourth byte of the colour, which means nothing else on this layer, says what it is made of.
  */
 export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet, plain?: Plain): void {
@@ -164,7 +165,7 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
         const ya = roof(a), yb = roof(b), at = (k: number): P => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], breaks: number[] = []; // where the roof over the wall changes its slope
         for (let i = 0; i < slopes.length; i++) for (let j = 0; j < i; j++) { const from = slopes[i].up(a) - slopes[j].up(a), to = slopes[i].up(b) - slopes[j].up(b), k = from / (from - to); if (from * to < 0 && Math.abs(eave + slopes[i].up(at(k)) - roof(at(k))) < 1e-4 && roof(at(k)) > ya + (yb - ya) * k + 0.02) breaks.push(k); }
         const corners: [P, number, number][] = [[a, low, 0], [a, ya, 0], ...breaks.sort((p, q) => p - q).map((k): [P, number, number] => [at(k), roof(at(k)), k]), [b, yb, 1], [b, low, 1]]; // in one piece
-        for (let k = 1; k + 1 < corners.length; k++) for (const [p, y, t] of [corners[0], corners[k], corners[k + 1]]) point(p, y, house.dye, house.wall, n ? 64 * n + t * n : t * l, n ? 64 * storeys + Math.max(-19, (y - mean) / (eave - mean) * storeys) : Math.max(-74, Math.min(-5, y - mean - 50)));
+        for (let k = 1; k + 1 < corners.length; k++) for (const [p, y, t] of [corners[0], corners[k], corners[k + 1]]) point(p, y, house.dye, house.wall, n ? 4096 * Number(house.attic) + 64 * n + t * n : t * l, n ? 64 * storeys + Math.max(-19, (y - mean) / (eave - mean) * storeys) : Math.max(-74, Math.min(-5, y - mean - 50)));
         return house.eaves;
       });
       if (r === ring) { edge = way; out = over; }
@@ -176,10 +177,10 @@ export function buildings(ground: Ground, list: Local['buildings'], sheet: Sheet
       const up = signedArea(part) < 0 ? part : [...part].reverse(), down = Math.hypot(1, one.steep);
       for (let k = 1; k + 1 < up.length; k++) for (const p of [up[0], up[k], up[k + 1]]) point(p, eave + one.up(p), one.dye, one.cover, one.u(p), -100 - (one.steep ? (one.top - one.up(p)) / one.steep * down : house.shape.half + house.shape.side(p)));
     }
-    if (!plain && drawnHere) for (const at of house.stacks) chimney(at);
+    if (!plain && drawnHere && list.length < CROWD) for (const at of house.stacks) chimney(at);
     function chimney(at: number) {
       const { shape: { along, side, roof: most } } = house, [x, z] = ring[0], a0 = along([x, z]), s0 = side([x, z]), ex = along([x + 1, z]) - a0, ez = along([x, z + 1]) - a0; // the way of the ridge
-      const spot = (a: number, s: number): P => { const da = a - a0, ds = s - s0; return [x + da * ex - ds * ez, z + da * ez + ds * ex]; }, lift = house.form === 'flat', [wide, deep] = lift ? [1.9, 1.5] : [0.28, 0.45], feet = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, s]) => spot(at + a * wide, s * deep));
+      const spot = (a: number, s: number): P => { const da = a - a0, ds = s - s0; return [x + da * ex - ds * ez, z + da * ez + ds * ex]; }, lift = house.cover === COVER.terrace, [wide, deep] = lift ? [1.9, 1.5] : [0.28, 0.45], feet = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, s]) => spot(at + a * wide, s * deep));
       if (!feet.every(p => inside(ring, ...p as [number, number]))) return;
       const foot = Math.min(...feet.map(roof)), head = Math.min(Math.min(...feet.map(most)) - 0.1, roof(spot(at, 0)) + (lift ? 2.3 : 1.3)), way = signedArea(feet) > 0 ? feet : feet.reverse();
       if (head < foot + 0.5) return;
