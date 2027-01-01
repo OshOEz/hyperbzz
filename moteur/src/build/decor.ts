@@ -31,7 +31,7 @@ import vosges from '../../../referentiel/villages/vosges.json' with { type: 'jso
 import zinc from '../../../referentiel/villages/zinc.json' with { type: 'json' };
 import { spotAt, type Decor, type High, type Item, type Plan, type Spot, type Stay } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
-import { area, clip, hash, lerp, signedArea, smoothstep, type Ground, type MeshData, type P, type Triple } from './ground.ts';
+import { area, clip, lerp, signedArea, type Ground, type MeshData, type P, type Triple } from './ground.ts';
 
 /** The whole village of each style that has one, see `Plan`. */
 export const PLANS = { alpes, beffroi, bocage, calanque, comtat, confluence, coteaux, craie, doubs, durance, estuaire, granit, montelimar, occitanie, tuffeau, valensole, volcan, vosges, zinc } as unknown as Record<string, Plan>;
@@ -56,13 +56,12 @@ function lessen({ small, core, pieces, dressing, ...plan }: Plan): Plan {
 /** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
-const LAWN = { soft: [8, 20], step: 4, round: 4, wave: 11, in: 9 }; // plan units: over how many the great lawn of a village fades, at least where its land is narrow and at most, between two points of its edge, how many points are averaged to round its corners, how long the waves of that edge are, and how far in they go (choix de l'agent)
-/** The great lawn of a plan, drawn with a few corners, as it grows: its corners rounded, its edge wandering inwards (value noise along the normals), never the same twice: `seed`. */
-function wander(line: Spot[], seed: number): Spot[] {
-  const points = line.flatMap((a, i) => { const b = line[(i + 1) % line.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / LAWN.step)); return Array.from({ length: n }, (_, k): P => [lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); }), n = points.length, out = Math.sign(signedArea(line));
-  const at = (list: P[], i: number) => list[(i + n) % n], near = Array.from({ length: 2 * LAWN.round + 1 }, (_, k) => k - LAWN.round), round = points.map((_, i): P => [0, 1].map(c => near.reduce((sum, k) => sum + at(points, i + k)[c], 0) / near.length));
-  const waves = Math.max(3, Math.round(n * LAWN.step / LAWN.wave)), noise = (t: number) => { const i = Math.floor(t); return lerp(hash(i % waves, seed), hash((i + 1) % waves, seed), smoothstep(0, 1, t - i)); };
-  return round.map((p, i) => { const a = at(round, i - 1), b = at(round, i + 1), long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, deep = LAWN.in * noise(i / n * waves) * out; return [p[0] - (b[1] - a[1]) / long * deep, p[1] + (b[0] - a[0]) / long * deep]; });
+const LAWN = { soft: [8, 20], step: 4, round: 4, in: 5 }; // plan units: over how many the great lawn of a village fades, at least where its land is narrow and at most, between two points of its edge, how many of these are averaged to round its corners, and how far in it then goes (choix de l'agent)
+/** The great lawn of a plan, drawn with a few corners: round, or what fades around it would fold over itself. Its material makes its edge wander. */
+function rounded(line: Spot[]): Spot[] {
+  const points = line.flatMap((a, i) => { const b = line[(i + 1) % line.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / LAWN.step)); return Array.from({ length: n }, (_, k): P => [lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); });
+  const at = (list: P[], i: number) => list[(i + list.length) % list.length], near = Array.from({ length: 2 * LAWN.round + 1 }, (_, k) => k - LAWN.round), round = points.map((_, i): P => [0, 1].map(c => near.reduce((sum, k) => sum + at(points, i + k)[c], 0) / near.length)), within = LAWN.in * Math.sign(signedArea(line));
+  return round.map((p, i) => { const a = at(round, i - 1), b = at(round, i + 1), long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / long * within, p[1] + (b[0] - a[0]) / long * within]; });
 }
 /** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
 export function settle({ z, margin, small, slope, felled, crowd, ...stay }: Stay, plan = PLANS[stay.style]): Decor {
@@ -70,11 +69,11 @@ export function settle({ z, margin, small, slope, felled, crowd, ...stay }: Stay
   if (!margin) return { ...stay, pieces, dressing, land: { ...land, z } };
   const [left, right, back, front] = core.map((v, i) => v + (i % 2 ? 1 : -1) * margin[i] / size), corners = [[left, back], [right, back], [right, front], [left, front]].map(([a, b]): Spot => [a * size, b * size]);
   const cut = (line: (Spot | High)[], off = 0) => [(p: P) => p[0] - left - off, (p: P) => right - off - p[0], (p: P) => p[1] - back - off, (p: P) => front - off - p[1]].reduce<P[]>(clip, line) as Spot[];
-  const soft = Math.min(LAWN.soft[1], Math.max(LAWN.soft[0], Math.min(...margin) / size - 2)); // within its land: it goes 6 metres past the core, and its edge comes back in by about 4
+  const soft = Math.min(LAWN.soft[1], Math.max(LAWN.soft[0], Math.min(...margin) / size - 2)); // within its land: it goes 6 metres past the core, and its edge comes back in by 5
   const grow = (line: Spot[]) => line.map(([a, b]): Spot => [a * size, b * size]);
   return {
     ...stay, size, ...(stay.halt && { set: true as const }), pieces: pieces.map(({ at, scale = 1, up, ...piece }) => ({ ...piece, at: [at[0] * size, at[1] * size], scale: typeof scale === 'number' ? scale * size : scale.map(v => v * size) as Triple, ...(up !== undefined && { up: up * size }) })),
-    dressing: dressing.flatMap(item => { if (!CUT.test(item.kind)) return [item]; const line = cut(item.line!, 1.1 * (item.size ?? FADES)); return line.length < 3 ? [] : item.kind === 'undergrowth' && (item.size ?? FADES) >= 6 ? [{ ...item, size: soft, line: wander(line as Spot[], stay.x + stay.y) }] : [{ ...item, line }]; }),
+    dressing: dressing.flatMap(item => { if (!CUT.test(item.kind)) return [item]; const line = cut(item.line!, 1.1 * (item.size ?? FADES)); return line.length < 3 ? [] : item.kind === 'undergrowth' && (item.size ?? FADES) >= 6 ? [{ ...item, size: soft, line: rounded(line as Spot[]) }] : [{ ...item, line }]; }),
     land: { z, line: corners, crops: [], ...(land.water && { water: land.water.flatMap(({ up, line, shore }) => { const kept = cut(line); return kept.length > 2 ? [{ up: up * size, line: grow(kept), ...(shore && { shore: grow(shore) }) }] : []; }) }), ...(slope && { slope }), ...(felled && { felled, cleared: felled }), ...(land.conifers && { conifers: true as const }), ...(crowd ? { crowd, crowdWithin: REACH.draw } : land.crowd && !stay.halt && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: grow(kept) }] : []; }) },
   };
 }
