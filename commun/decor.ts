@@ -19,6 +19,8 @@ export type Decor = {
   style: string; x: number; y: number; heading: number;
   /** Set by a village of a style that is set down larger than its plan, see `Stay`: its pieces and its land are already as large as they stand, its dressing is in the metres of the plan, and grows whole. Its land is level. */
   size?: number;
+  /** It was set down by outils/places.mjs, in the middle of a real town, where no one has cleared the land by hand. */
+  set?: true;
   /** Its buildings. `turn`: degrees, positive when its own front turns to the right. `scale`: how many times as large as its model, 1 when left out, or one number for each side. `up`: metres over the `z` of its land, or over the ground where it has none. Left out: it stands on the ground. */
   pieces: { name: string; at: Spot; turn: number; scale?: number | [wide: number, high: number, deep: number]; up?: number }[];
   dressing: Item[];
@@ -51,14 +53,14 @@ export type Decor = {
   };
 };
 
-/** The whole village of a style, written once: referentiel/villages/<style>.json. `core`: what its buildings and its gardens cover, in metres of its plan. */
-export type Plan = Pick<Decor, 'style' | 'pieces' | 'dressing'> & { core: [left: number, right: number, back: number, front: number]; land: Omit<NonNullable<Decor['land']>, 'z'> };
+/** The whole village of a style, written once: referentiel/villages/<style>.json. `size`: how many times larger than this plan all of it stands at a halt, so that the door of a house is 1.7 to 1.9 m high. `core`: what its buildings and its gardens cover, in metres of its plan. `small`: a part of that core, with its inn and its tower, that is a village by itself where the whole one has no room: what stands beyond goes, and nothing shrinks. */
+export type Plan = Pick<Decor, 'style' | 'pieces' | 'dressing'> & { size: number; core: [left: number, right: number, back: number, front: number]; small?: Plan['core']; land: Omit<NonNullable<Decor['land']>, 'z'> };
 /**
- * Where such a village stands: an entry of a decor.json without pieces, or of referentiel/haltes.json. `z`: the altitude of its land. `size`: how many times larger than its plan all of it is.
- * `margin`: metres of its land around its core, on the same four sides; what of its wood lies beyond is cut. Left out: the whole land of its plan.
+ * Where such a village stands: an entry of a decor.json without pieces, or of referentiel/haltes.json. `z`: the altitude of its land.
+ * `margin`: metres of its land around its core, on the same four sides; what of its wood lies beyond is cut. Left out: the whole land of its plan, in the metres of that plan. `small`: only the smaller core of its plan stands there.
  * `slope` and `felled`: as in the land of a Decor. outils/places.mjs writes the entry.
  */
-export type Stay = Pick<Decor, 'halt' | 'style' | 'x' | 'y' | 'heading'> & { z: number; size?: number; margin?: Plan['core']; slope?: number; felled?: Spot[][] };
+export type Stay = Pick<Decor, 'halt' | 'style' | 'x' | 'y' | 'heading'> & { z: number; margin?: Plan['core']; small?: true; slope?: number; felled?: Spot[][] };
 
 /** Lambert-93 metres of a spot. */
 export function spotAt({ x, y, heading }: Decor, [right, front]: Spot | High): [x: number, y: number] {

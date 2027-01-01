@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test, { before } from 'node:test';
 import { InstancedMesh, Matrix4, MeshBasicNodeMaterial, type Material } from 'three/webgpu';
 import { tileOf, type Decor } from '../../../commun/decor.ts';
-import { DECORS, REACH } from '../build/decor.ts';
+import { DECORS, REACH, awayFrom } from '../build/decor.ts';
 import { RETRY, TRIES } from '../stream.ts';
 import type { Dressed } from '../worker.ts';
 import { createDecor, spinOf } from './decor.ts';
@@ -72,8 +72,17 @@ test('a village is freed once she is 3 km away, asked for once more when she com
   assert.deepEqual([asked.mock.callCount(), village.group.visible, meshes().length], [2, true, first.length]);
   village.dispose();
 });
-test('two villages are never there together: 5 km apart at least, or they would have to share their models', () => {
-  DECORS.forEach((one, i) => { for (const other of DECORS.slice(i + 1)) assert.ok(Math.hypot(one.x - other.x, one.y - other.y) >= REACH.load + REACH.free, `${one.style} and ${other.style}`); });
+test('of two villages near each other the nearest alone is held: the other one is not asked for, and is freed once it is out of sight', async t => {
+  const asked = t.mock.fn(dressOf(decor)), village = createDecor(decor, { dress: asked, prepare: async () => {}, settle() {}, built: createBuilt(), land: new MeshBasicNodeMaterial(), calm: false }), show = (away: number, nearest: boolean) => village.show({ x: decor.x + away, y: decor.y }, true, null, 1, nearest);
+  show(1900, false); assert.deepEqual([asked.mock.callCount(), village.pending], [0, false]);
+  show(1900, true); while (village.pending) await tick();
+  show(850, false); assert.equal(village.group.visible, true);
+  show(1100, true); assert.notEqual(village.group.children.length, 0);
+  show(1100, false); assert.equal(village.group.children.length, 0);
+  village.dispose();
+});
+test('two villages are never in one picture: they would have to share their light', () => {
+  DECORS.forEach((one, i) => { for (const other of DECORS.slice(i + 1)) assert.ok(awayFrom(one, other) + awayFrom(other, one) - Math.hypot(one.x - other.x, one.y - other.y) >= 2 * REACH.draw, `${one.halt ?? one.style} and ${other.halt ?? other.style}`); });
 });
 test('the sails take 12 s in a mean wind, follow it, and never stop', () => {
   assert.equal(spinOf(0.5), 1);

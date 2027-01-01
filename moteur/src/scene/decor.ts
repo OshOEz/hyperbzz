@@ -112,11 +112,11 @@ export function createDecor(decor: Decor, { dress, prepare, settle, built, calm,
     group,
     /** Whether it is on its way, between two tries too. */
     get pending() { return coming; },
-    /** Once a picture. `at`: where she is, in Lambert-93 metres. `outside`: the landscape shows. `top`: the heights of a plateau, once known: its pieces rise from them. `dt`: seconds since the last picture. */
-    show(at: { x: number; y: number }, outside: boolean, top: Grid | null, dt: number): void {
+    /** Once a picture. `at`: where she is, in Lambert-93 metres. `outside`: the landscape shows. `top`: the heights of a plateau, once known: its pieces rise from them. `dt`: seconds since the last picture. `nearest`: no other village of the line is nearer; one alone is held at a time, but for what she still sees. */
+    show(at: { x: number; y: number }, outside: boolean, top: Grid | null, dt: number, nearest = true): void {
       away = awayFrom(decor, at);
-      if (stands && away > REACH.free) { clear(); stands = null; asked = false; failures = 0; }
-      if (!asked && away < REACH.load) { asked = coming = true; ask(); }
+      if (stands && away > (nearest ? REACH.free : REACH.draw)) { clear(); stands = null; asked = false; failures = 0; }
+      if (!asked && nearest && away < REACH.load) { asked = coming = true; ask(); }
       const shown = group.visible;
       group.visible = !!stands && outside && away < REACH.draw;
       if (stands && top && raised !== top) { raised = top; raiseTops(top, { grid: { x: kx, y: ky } }, stands); }

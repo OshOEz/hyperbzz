@@ -11,11 +11,12 @@ import { Cover, EVEN, Ground, SIDE, Sheet, area, pen, soil, spans, strip, type P
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
 import { FIR_WOOD } from './trees.ts';
+import { TRIED } from './tried.fake.ts';
 
 const sizeOf = ([outer, ...holes]: Point[][]) => area(outer) - holes.reduce((sum, hole) => sum + area(hole), 0);
 const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring => ring.map(([x, y]) => new Vector2(x, y))), all = [outer, ...holes].flat(); return ShapeUtils.triangulateShape(outer, holes).reduce((sum, [a, b, c]) => sum + Math.abs((all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[c].x - all[a].x) * (all[b].y - all[a].y)) / 2, 0); };
 
-for (const decor of DECORS) if (decor.land) {
+for (const decor of TRIED) if (decor.land) {
   const { z: level, line, crops, levels, cleared = [] } = decor.land, tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), mine = landed(tile), own = line.map(spot => spotAt(decor, spot) as Point);
   const inside = ([x, y]: Point | P, rings: Point[][] = [own], edge = 0.05) => spans(rings as P[][], [1, 0], y).some(([a, b]) => x > a + edge && x < b - edge);
   const { x, y } = tile.ground, spots: Point[] = [];

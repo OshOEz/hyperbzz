@@ -23,7 +23,7 @@ const EDGE: Place = [-7.4, -0.9, 1.4];
 /** The halt of a village with what stands under it, ready to be drawn or not. */
 export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites): Halt {
   const site = sites[id], decor = DECORS.find(({ halt }) => halt === id), perch = decor && perchOf(decor);
-  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(decor ? { modelled: true, ...(decor.size && { set: true }) } : { region: (regions as Record<string, string>)[id] }), ...(perch && { perch }) } : { s, name };
+  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(decor ? { modelled: true, ...(decor.set && { set: true }) } : { region: (regions as Record<string, string>)[id] }), ...(perch && { perch }) } : { s, name };
 }
 /** The same for the game: a kind that is not ready hangs under the tube, without a village. */
 export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });
