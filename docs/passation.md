@@ -1387,7 +1387,9 @@ Demande d'OshOEz : « Les bâtiments automatiques sont tous les mêmes et un peu
 - **Les façades sont dans le shader** (`moteur/src/scene/facades.ts`), sans triangle : brique, pierre de taille, moellon, colombage, bardage, barres modernes, soubassement, bandeaux, chaînes d'angle, portes, vitrines,
   volets ouverts ou fermés, châssis de toit. L'octet libre de la couleur d'un sommet dit les matières, et `uv` porte le nombre de fenêtres et d'étages. En Poly : ouvertures, volets et colombages, sans grain.
 - **Près et loin** : un seul tirage, d'après la vraie emprise. Seules les cheminées disparaissent à 400 m ; un carreau de 2 200 bâtiments ou plus n'en a pas.
-- **Le budget** : BUDGET_ICI
+- **Le budget** : aucun maillage ni matériau nouveau. Sur 1 110 carreaux bâtis, tirés un sur six, les bâtiments pèsent 3 % de triangles en moins de près, et autant qu'avant au loin. Le plus
+  lourd des lieux comptés, Montpellier → Avignon, km 66,28, passe de 467 218 à 459 016 triangles ; Lille → Amiens, km 152,55, vue tournée, de 466 015 à 455 456 : deux dépassements connus, plus petits, pas effacés. Aux trois lieux les plus
+  bâtis de chaque ligne, rien ne dépasse 359 906 triangles et 131 appels. Un carreau peut gagner ou perdre un à trois appels, quand ses cellules passent sous le seuil qui les réunit.
 - **Pas vérifié** : le coût du shader sur un téléphone (il fait bien plus de calculs par point qu'avant), WebGPU, et la ligne entière au pas de 20 m, que `node outils/budget.mjs` recompte.
 - **Ce qui reste faux** : un débord n'a pas de dessous ; une emprise en U garde un seul toit ; l'époque d'un quartier n'est pas connue, donc un immeuble moderne peut tomber dans un centre ancien.
 
