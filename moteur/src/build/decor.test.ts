@@ -239,3 +239,8 @@ test('the water of a plan grows with its village, and stops at its margin', () =
   const { land } = settle({ halt: 'x', style: 'doubs', x: 0, y: 0, heading: 0, z: 0, margin: [2, 2, 2, 2] } as unknown as Parameters<typeof settle>[0], { size: 2, core: [0, 10, 0, 10], pieces: [], dressing: [], land: { water: [{ up: 0.2, line: [[5, 5], [30, 5], [30, 8], [5, 8]] }] } } as unknown as Parameters<typeof settle>[1]), [{ up, line }] = land!.water!;
   assert.equal(up, 0.4); assert.deepEqual([Math.min(...line.map(([a]) => a)), Math.max(...line.map(([a]) => a))], [10, 22]);
 });
+test('a frayed lane fells all that the straight one does, and small bays along its edges, always the same', () => {
+  const lane = [[-14, 50], [14, 50], [14, 350], [-14, 350]], felled = (more: object) => settle({ halt: 'x', style: 'doubs', x: 0, y: 0, heading: 0, z: 0, margin: [0, 0, 0, 0], felled: [lane], ...more } as unknown as Parameters<typeof settle>[0]).land!.felled!, [whole, ...bays] = felled({ frayed: true });
+  assert.deepEqual([felled({}), whole, felled({ frayed: true })], [[lane], lane, [whole, ...bays]]);
+  assert.ok(bays.length > 15 && bays.flat().every(([right]) => Math.abs(right) < 31), String(bays.length));
+});

@@ -31,7 +31,7 @@ import vosges from '../../../referentiel/villages/vosges.json' with { type: 'jso
 import zinc from '../../../referentiel/villages/zinc.json' with { type: 'json' };
 import { spotAt, type Decor, type High, type Item, type Plan, type Spot, type Stay } from '../../../commun/decor.ts';
 import type { Grid } from '../../../commun/tile.ts';
-import { area, clip, type Ground, type MeshData, type P, type Triple } from './ground.ts';
+import { area, clip, hash, lerp, type Ground, type MeshData, type P, type Triple } from './ground.ts';
 
 /** The whole village of each style that has one, see `Plan`. */
 export const PLANS = { alpes, beffroi, bocage, calanque, comtat, confluence, coteaux, craie, doubs, durance, estuaire, granit, montelimar, occitanie, tuffeau, valensole, volcan, vosges, zinc } as unknown as Record<string, Plan>;
@@ -56,13 +56,22 @@ function lessen({ small, core, pieces, dressing, ...plan }: Plan): Plan {
 /** Metres from her to a village, see `awayFrom`: its models are asked for, then drawn, and freed once she is further than `free`. */
 export const REACH = { load: 2000, draw: 900, free: 3000 };
 const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
+const BAY = 30, WIDE = [7, 17]; // metres from one bay to the next along the edge of a lane, and of their half widths (choix de l'agent)
+/** Small clearings astride the edge of a lane cut through a wood, so that it does not run straight: always the same ones, and only trees more that go. */
+const baysOf = (ring: Spot[]): Spot[][] => ring.flatMap(([a, b], i) => {
+  const [c, d] = ring[(i + 1) % ring.length], far = Math.hypot(c - a, d - b);
+  return Array.from({ length: Math.round(far / BAY) }, (_, k): Spot[] => {
+    const luck = (n: number) => hash(Math.round(a * 7 + b * 31) + k, n), t = (k + 0.15 + 0.7 * luck(1)) / Math.round(far / BAY), r = lerp(WIDE[0], WIDE[1], luck(2) ** 2);
+    return Array.from({ length: 6 }, (_, j): Spot => { const turn = (j + 0.6 * luck(3)) * Math.PI / 3; return [a + (c - a) * t + r * Math.cos(turn), b + (d - b) * t + r * Math.sin(turn)]; });
+  });
+});
 /** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
-export function settle({ z, margin, small, slope, felled, crowd, ...stay }: Stay, plan = PLANS[stay.style]): Decor {
+export function settle({ z, margin, small, slope, felled: cleared, frayed, crowd, ...stay }: Stay, plan = PLANS[stay.style]): Decor {
   const { size, core, land, pieces, dressing } = small ? lessen(plan) : plan;
   if (!margin) return { ...stay, pieces, dressing, land: { ...land, z } };
   const [left, right, back, front] = core.map((v, i) => v + (i % 2 ? 1 : -1) * margin[i] / size), corners = [[left, back], [right, back], [right, front], [left, front]].map(([a, b]): Spot => [a * size, b * size]);
   const cut = (line: (Spot | High)[], off = 0) => [(p: P) => p[0] - left - off, (p: P) => right - off - p[0], (p: P) => p[1] - back - off, (p: P) => front - off - p[1]].reduce<P[]>(clip, line) as Spot[];
-  const grow = (line: Spot[]) => line.map(([a, b]): Spot => [a * size, b * size]);
+  const felled = frayed ? cleared?.flatMap(ring => [ring, ...baysOf(ring)]) : cleared, grow = (line: Spot[]) => line.map(([a, b]): Spot => [a * size, b * size]);
   return {
     ...stay, size, ...(stay.halt && { set: true as const }), pieces: pieces.map(({ at, scale = 1, up, ...piece }) => ({ ...piece, at: [at[0] * size, at[1] * size], scale: typeof scale === 'number' ? scale * size : scale.map(v => v * size) as Triple, ...(up !== undefined && { up: up * size }) })),
     dressing: dressing.flatMap(item => { if (!CUT.test(item.kind)) return [item]; const line = cut(item.line!, 1.1 * (item.size ?? FADES)); return line.length > 2 ? [{ ...item, line }] : []; }),
