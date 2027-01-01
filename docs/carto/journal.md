@@ -206,3 +206,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2027-01-01 06:48 — Relève : rien de neuf, `dev` et `main` identiques, aucune PR ouverte.
 - 2027-01-01 12:48 — Relève : rien de neuf, `dev` et `main` identiques, aucune PR ouverte.
 - 2027-01-01 18:48 — Relève : rien de neuf, `dev` et `main` identiques, aucune PR ouverte.
+- 2027-01-02 00:48 — Relève : rien n'attend, `dev` et `main` identiques, aucune PR ouverte. Un autre agent a mis en ligne dans la soirée le nouveau décor (bâtiments par région, arbres, cultures, lavande) ; déploiements réussis.
