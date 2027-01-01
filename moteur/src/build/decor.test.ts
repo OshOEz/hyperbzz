@@ -41,7 +41,10 @@ for (const decor of TRIED) {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
     const near = dress({ ...decor, dressing: decor.dressing.filter(({ kind }) => kind !== 'firs' && !kind.endsWith('Buoy')) }, ground, pieces).meshes; // the firs of a far slope stand in the real woods, the buoys float far out: beyond its land
-    for (const [name, { position: p, uv }] of Object.entries(near)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
+    for (const [name, { position: p, uv }] of Object.entries(near)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) {
+      const key = `${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, lawn = Number(name === 'earth' && uv![i / 3 * 2 + 1] < 0 && squares.get(key)?.[2] !== 0); // the great lawn melts into the ground under the trees around: all else keeps off them
+      squares.set(key, [p[i], p[i + 2], lawn]);
+    }
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
       for (const { rings } of [...local.buildings, ...rows]) if (spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b)) wrong.push(`in a building or a field, at ${seen([x, z])}`);
@@ -51,7 +54,7 @@ for (const decor of TRIED) {
     for (const { foot } of pieces) for (const [x, z] of foot) assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
     for (const { shape, matrices } of instances) if (shape !== 'shade' && shape !== 'row') for (let i = 0; i < matrices.length; i += 16) {
       const plant = [matrices[i + 12], matrices[i + 14]];
-      for (const p of squares.values()) if (away(plant, p) < 1) wrong.push(`on a ${shape}, at ${seen(p)}`);
+      for (const [x, z, lawn] of squares.values()) if (!lawn && away(plant, [x, z]) < 1) wrong.push(`on a ${shape}, at ${seen([x, z])}`);
     }
     assert.deepEqual(wrong, []);
   });
