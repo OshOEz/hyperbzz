@@ -201,10 +201,10 @@ export const STYLES: Record<string, Style> = {
   },
   // Five regions whose own village is still to be set: their buildings alone, for their halts (build/kits.ts). shortcut: the light of Valensole and no tint but where the card of the village asks for one; the comparison with the picture comes with the village.
   craie: {
-    palette: { earth: '#b29465', track: '#8d7a54', stone: ['#857867', '#f5e4d3'], tile: '#98714b', shutter: '#675344', door: '#675344', planks: '#5a4c43' },
+    palette: { earth: '#b29465', track: '#8d7a54', stone: ['#857867', '#f5e4d3'], tile: '#98714b', shutter: '#675344', door: '#675344', planks: '#5a4c43', rock: ['#8d8a7c', '#f4efe2'], leaf: ['#37481c', '#94a04a'], grass: '#7b7436' },
     pieces: {
       auberge: { file: 'village-craie-auberge.glb', most: 8000, rubble: 0, lamps: [[0.4, 1.3, 3, 1.8], [-3, 1.6, 3, 1.5]] },
-      tour: { file: 'village-craie-tour.glb', ledge: { at: [0, 12.3, 0], way: 0 }, most: 5000, rubble: 0, lamps: [[0, 13, 0, 2.4], [0, 1, 2.2, 1.4]] },
+      tour: { file: 'village-craie-tour.glb', ledge: { at: [0, 12.28, 0], way: 90 }, most: 5000, rubble: 0, lamps: [[0, 12.9, 0, 2.4], [0, 1, 2.2, 1.4]] },
       chaumiere: { file: 'village-craie-chaumiere.glb', most: 4000, rubble: 0, lamps: [[1, 1.2, 2.8, 1.7], [-2.5, 1.4, 2.6, 1.4]] },
       maison: { file: 'village-craie-maison.glb', most: 4000, rubble: 0, lamps: [[-0.2, 1.2, 3, 1.7], [2.4, 1.5, 2.9, 1.4]] },
       pressoir: { file: 'village-craie-pressoir.glb', most: 5000, rubble: 0, lamps: [[0, 1.8, 1, 2.6], [-5, 1.2, 2.6, 1.5]] },

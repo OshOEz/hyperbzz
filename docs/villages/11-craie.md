@@ -1,11 +1,19 @@
 # Les Pommiers de Craie (11-craie) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; plan du village entier composé le 2026-12-31, aucune halte posée encore. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose le **plateau de Varengeville-sur-Mer**, à 8 km à l'ouest de Dieppe (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge d'après la pièce ; tour, pressoir, chaumière et maison refaits d'après la photo ; `village-craie-{auberge,tour,chaumiere,maison,pressoir}.glb`, vus sur leurs quatre côtés. **162 crédits dépensés**
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
-- **Dernière comparaison** : aucune
+- **Reste à faire** : le regard d'OshOEz sur le plan, puis ses haltes
+- **Dernière comparaison** : le 2026-12-31, par l'agent qui a composé le plan, à la halte d'essai `ande` (`rouen-paris`), non gardée
+
+## Le village entier
+
+Plan : `referentiel/villages/craie.json`, facteur 1 (portes de 1,7 à 1,9 m). Choix de l'agent, à valider par OshOEz.
+
+- **Terrain plat** : La falaise et la mer ne sont pas reprises : à leur place, une prairie, des buissons et quelques rochers de craie. Partie seule (`small`) : l'auberge, la tour, le pressoir et les deux maisons de devant ; les deux chaumières du fond tombent.
+- **Tour** : garde-corps abaissé à 1 m (`replat.mjs garde-corps`) ; la zone jaune y tient
+- **Budget** à la halte d'essai : au plus 351 871 triangles et 131 appels, pour 450 000 et 150
 
 ## Les pièces
 

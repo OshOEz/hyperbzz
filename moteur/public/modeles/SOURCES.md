@@ -352,6 +352,8 @@ node batiment.mjs maison-chaume.glb    village-craie-maison.glb    --triangles 4
 node batiment.mjs pressoir-chaume.glb  village-craie-pressoir.glb  --triangles 5000 --height 5
 ```
 
+Le garde-corps de la tour des Pommiers de Craie est ensuite abaissé à 1 m, pour qu'il ne cache plus l'abeille ni la zone jaune : `node replat.mjs garde-corps village-craie-tour.glb village-craie-tour.glb`.
+
 Ceux du Pont des Haies, avec les mêmes réglages. `tuiles.mjs --slate-walls` prend aussi les murs d'ardoise de la tour ; `replat.mjs` étire le balcon
 où l'abeille se pose :
 
