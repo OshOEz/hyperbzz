@@ -35,7 +35,7 @@ const STEP = 10, TURN = 10, CELL = 5; // metres between two trials, degrees betw
 const CLEAR = 4, BANK = 8, WAY = 14, RIDGE = 5, EDGE = 700; // metres: from the tube to the core; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave; from the tower to the edge of the zone of the free flight, see free/around.test.ts
 const EYE = [-9, 5, 0], SEEN = 0.5; // in the axes of the station, the view behind her on the platform; the least share of the buildings that show from there (choix de l'agent, on pictures)
 /** What must show of its walls from there, in square degrees: behind trees, houses and hills, and from far away, it is less. Dark stone is lost among trees sooner; two halts have a better place than the first that passes (choix de l'agent, on the pictures of 76 halts). */
-const SHOWN = { granit: 21, volcan: 13, abime: 15, castellane: 17 }, LEAST_SHOWN = 5;
+const SHOWN = { granit: 21, volcan: 13, abime: 15, castellane: 17, etroits: 12, olliergues: 20 }, LEAST_SHOWN = 5;
 /** The halts whose way is cut through a wood, as a straight lane from the platform: its edges are made uneven. */
 const FRAYED = ['abime', 'etroits', 'ponsonnas', 'saint-nicolas'];
 const STEEP = 0.5, DEEP = 12; // of the slope around its land, and metres that this land is cut or raised at its edge, at most (choix de l'agent)
