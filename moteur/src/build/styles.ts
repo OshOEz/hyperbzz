@@ -105,7 +105,7 @@ export const STYLES: Record<string, Style> = {
     light: { earth: 0.8, glow: [0.3, 0.22, 0.16], moon: { pieces: [3.2, 4, 5.5], plants: [2, 1.9, 2.2], soil: [1.8, 1.9, 2.5] }, walls: 0.3, grey: 0.5, lamp: '#ffa040', woods: [1, 0.72, 0.74], wheat: [0.95, 0.74, 0.5] },
     pieces: {
       auberge: { file: 'village-tuffeau-auberge.glb', most: 8000, rubble: 0, tint: [1.12, 1.06, 1.0, 0], lamps: [[-0.62, 1.95, 1.7, 1.3], [0.62, 1.95, 1.7, 1.3], [-4.6, 0.4, 2.7, 1.8], [4.6, 0.4, 2.7, 1.8]] },
-      tour: { file: 'village-tuffeau-tour.glb', ledge: { at: [1.87, 4.41, -0.58], way: 90 }, most: 6000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[-1.6, 0.8, 2.5, 1.8], [3.4, 5.8, 0.9, 1.6]] },
+      tour: { file: 'village-tuffeau-tour.glb', ledge: { at: [1.4, 4.41, -0.1], way: 90 }, most: 6000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[-1.6, 0.8, 2.5, 1.8], [3.4, 5.8, 0.9, 1.6]] },
       maison: { file: 'village-tuffeau-maison.glb', most: 4000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[0.55, 1.75, 3.9, 1.3], [3.7, 1.75, -0.95, 1.2]] },
       dependance: { file: 'village-tuffeau-dependance.glb', most: 5000, rubble: 0, tint: [1.22, 1.13, 1.04, 0], lamps: [[-2.95, 1.5, 1.8, 1.2], [-1.2, 1.5, 1.8, 1.2], [1.6, 1.5, 1.8, 1.2], [3.4, 1.5, 1.8, 1.2]] },
       belvedere: { file: 'village-tuffeau-belvedere.glb', most: 5000, rubble: 0, tint: [1.28, 1.16, 1.0, 0], lamps: [[2.3, 5.8, 5.2, 1.4], [6, 5.8, 5.2, 1.4], [3.4, 0.4, 5.2, 2.2]] },
