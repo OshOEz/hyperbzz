@@ -3,7 +3,7 @@
 //   node outils/places.mjs --halte moret [--garde 5]           writes nothing: the best places of one halt, each with its entry
 //   node outils/places.mjs --verifie [--coeurs 3]              walks her way again at every halt of haltes.json, and writes nothing
 // After the first: node outils/villages.mjs <line> for every line that has one of them, then node outils/auberges.mjs.
-// Refused: water under the buildings or the gardens, a tube over the village or within CLEAR metres of it, land on two tiles or on none, a tall church or castle that would go, land too steep, a zone too small to fly in, a station whose kind has no room any more, and anything that she or the view would meet between the station and the tower (scene/way.fake.ts).
+// Refused: water under the buildings or the gardens, a tube over the village or within CLEAR metres of it, land on two tiles or on none, a tall church or castle that would go, land too steep, a zone too small to fly in, a village that the station does not see, a station whose kind has no room any more, and anything that she or the view would meet between the station and the tower (scene/way.fake.ts).
 // Then points: near enough, its front to the station, level, room around it. Under 0, or from another trial than the first, a place is said to be with a reserve. A halt without a place is tried again with less room, then further away, then with the smaller core of its plan: never with a smaller village.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -27,6 +27,7 @@ import { openLine, siteAt } from './villages.mjs';
 const KEPT = ['paris'];
 const STEP = 10, TURN = 10, CELL = 5; // metres between two trials, degrees between two of them, metres of a cell of the maps
 const CLEAR = 4, BANK = 8, WAY = 14, RIDGE = 5, EDGE = 700; // metres: from the tube to the core; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave; from the tower to the edge of the zone of the free flight, see free/around.test.ts
+const EYE = [-9, 5, 0], SEEN = 0.5; // in the axes of the station, the view behind her on the platform; the least share of the buildings that show from there (choix de l'agent, on pictures)
 const STEEP = 0.5, DEEP = 12; // of the slope around its land, and metres that this land is cut or raised at its edge, at most (choix de l'agent)
 /** What is tried in turn, choix de l'agent. `room`: metres of land around the core, at most and at least. `reach`: metres from the station to the middle of the village. `small`: the smaller core. */
 const TRIALS = [
@@ -36,8 +37,8 @@ const TRIALS = [
   { name: 'noyau réduit', room: [40, 5], reach: 320, small: true },
   { name: 'noyau réduit, plus loin', room: [40, 5], reach: 480, small: true },
 ];
-const BARRED = ['des toits sur le trajet', 'une colline sur le trajet'];
-const WALKED = 40, ASIDE = 6; // places whose way is walked in each trial, the best ones first: one behind real roofs or a real hill is refused before that; degrees around the station: she leaves it alike for two places nearer than that
+const SMALL = 'zone de vol trop petite', UNSEEN = 'village caché, du quai', BARRED = ['des toits sur le trajet', 'une colline sur le trajet', 'une colline devant le village'];
+const WALKED = 3, SECTOR = 15, ASIDE = 6; // places tried in each trial, the best ones first, for each SECTOR degrees around the village that she comes from, and around the station for those that do not show from there: one behind real roofs or a real hill is refused before that; degrees around the station: she leaves it alike for two places nearer than that
 /** Points lost: for each metre from the station to its nearest wall over GOOD, for each degree its front looks away from the station, for each metre between its highest and its lowest ground, for each metre of margin that lacks. */
 const LOST = { far: 0.25, aside: 0.8, uneven: 4, narrow: 0.25 }, GOOD = 60;
 
@@ -100,9 +101,9 @@ function search({ halt, station, dry, high, cell, proud, tube }, { room: [most, 
     const heights = []; for (let u = left; u <= right; u += 10) for (let v = back; v <= front; v += 10) heights.push(high[cell(...at(u, v))]);
     const z = Math.round(heights.sort((a, b) => a - b)[heights.length >> 1] * 10) / 10, slope = Math.round(Math.min(60, Math.max(BANK, wet))), top = over(high, land, Math.max), low = over(high, land, Math.min), deep = Math.max(top - z, z - low);
     if (!(deep <= DEEP && deep <= STEEP * slope)) { no('relief'); continue; }
-    const from = axes(station.x, station.y), far = Math.min(...walls.map(([a, b]) => Math.hypot(a - from[0], b - from[1]))), aside = Math.abs(Math.atan2(from[0], from[1]) * 180 / Math.PI);
+    const from = axes(station.x, station.y), far = Math.min(...walls.map(([a, b]) => Math.hypot(a - from[0], b - from[1]))), side = Math.atan2(from[0], from[1]) * 180 / Math.PI, aside = Math.abs(side);
     const points = 100 - LOST.far * Math.max(0, far - GOOD) - LOST.aside * aside - LOST.uneven * Math.max(0, top - low - 2) - LOST.narrow * margin.reduce((sum, m) => sum + 40 - m, 0);
-    found.push({ points, far, aside, uneven: top - low, entry: { ...stay, z, margin, slope } });
+    found.push({ points, far, side, aside, uneven: top - low, entry: { ...stay, z, margin, slope } });
   }
   return { found: found.sort((a, b) => b.points - a.points), lost };
 }
@@ -112,19 +113,39 @@ function openedWay({ line, village, high, roofs, cell }, entry) {
   const ledge = perchOn(line, village.s, perchOf(decor)).place, way = Array.from({ length: 41 }, (_, k) => placeAt(line, village.s, ledge.map((v) => v * k / 40))); // as the acts go, in the axes of the station: the line turns, and so does she
   if (way.some(({ x: p, y: q, z: up }, k) => { const [u, v] = axes(p, q); return k > 3 && !(u > left && u < right && v > back && v < front) && [[0, 0], [-CELL, 0], [CELL, 0], [0, -CELL], [0, CELL]].some(([e, f]) => roofs[cell(p + e, q + f)] > up - 3); })) return BARRED[0];
   if (way.some(({ x: p, y: q, z: up }) => { const [u, v] = axes(p, q), { slope } = entry; return !(u > left - slope && u < right + slope && v > back - slope && v < front + slope) && high[cell(p, q)] > up; })) return BARRED[1];
+  const eye = placeAt(line, village.s, EYE), hidden = decor.pieces.filter(({ at, up: on = 0 }) => { // over the bare hills alone, and 8 m high: seenShare looks closer
+    const [p, q] = spotAt(decor, at), steps = Math.ceil(Math.hypot(p - eye.x, q - eye.y) / CELL);
+    for (let k = 3; k < steps; k++) { const to = k / steps, e = eye.x + (p - eye.x) * to, f = eye.y + (q - eye.y) * to, [u, v] = axes(e, f), { slope } = entry; if (u > left - slope && u < right + slope && v > back - slope && v < front + slope) return false; if (high[cell(e, f)] > eye.z + (entry.z + on + 8 - eye.z) * to) return true; }
+    return false;
+  });
+  if (hidden.length > (1 - SEEN) * decor.pieces.length) return BARRED[2];
   const beside = way.filter((_, k) => k % 5 === 0).flatMap(({ x: p, y: q }) => [[-WAY, 0], [WAY, 0], [0, -WAY], [0, WAY]].map(([e, f]) => axes(p + e, q + f))), [west, east, , ahead] = PLANS[entry.style][entry.small ? 'small' : 'core'].map((v) => v * size);
   return { ...entry, felled: [hull([...beside, [west, ahead], [east, ahead]]).map((spot) => spot.map(Math.round))] };
+}
+/** The share of its buildings that show from the platform, over the hills, the real roofs and the trees between them: one shows when 60 % of its height does. */
+function seenShare({ line, village }, { land: { line: outline } }, { decor, ground: { grid }, all }, top) {
+  const eye = placeAt(line, village.s, EYE), a = decor.heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [left, back] = outline[0], [right, front] = outline[2], walls = all.filter((one) => 'name' in one);
+  return walls.filter(({ x, y, z, top: roof }) => {
+    const to = { x: grid.x + x, y: grid.y - z, z: y + 0.6 * (roof - y) }, steps = Math.ceil(Math.hypot(to.x - eye.x, to.y - eye.y) / 3);
+    for (let k = 4; k < steps; k++) { // from 12 m on: the station itself is no wall
+      const p = eye.x + (to.x - eye.x) * k / steps, q = eye.y + (to.y - eye.y) * k / steps, u = (q - decor.y) * s - (p - decor.x) * c, v = (p - decor.x) * s + (q - decor.y) * c;
+      if (u > left && u < right && v > back && v < front) return true;
+      if (top.height(p, q) > eye.z + (to.z - eye.z) * k / steps) return false;
+    }
+    return true;
+  }).length / walls.length;
 }
 /** Whether she can fly from there, and what she meets first between the station and that place. */
 function wrongAt({ id, line, village, available, tiles, topOf }, entry) {
   const decor = settle(entry), perch = perchOf(decor), key = tileKey(Math.floor(entry.x / 1000), Math.floor(entry.y / 1000));
-  if (edgeAround(available, perch.pose.x, perch.pose.y) < EDGE) return 'zone de vol trop petite';
+  if (edgeAround(available, perch.pose.x, perch.pose.y) < EDGE) return SMALL;
   const known = DECORS.findIndex(({ halt }) => halt === entry.halt), old = known < 0 ? [] : DECORS.splice(known, 1);
   DECORS.push(decor); // what reads the land asks there
   try {
     let site; try { site = siteAt(openLine(id), village.s, village.kind); } catch { return 'plus de place sous la station'; } // its floors go by the land and the houses that are left
     const hamlet = hamletOf(decor, groundOf(tiles.get(key))), spots = [...decor.land.line, ...(decor.land.felled ?? []).flat()].map((spot) => spotAt(decor, spot)), [west, south] = [0, 1].map((k) => Math.min(...spots.map((p) => p[k])) - 60), [east, north] = [0, 1].map((k) => Math.max(...spots.map((p) => p[k])) + 60); // 60: the slope around its land
     const top = topAround(hamlet, (key) => { const [i, j] = key.split('_').map((km) => km * 1000); return i > east || i + 1000 < west || j > north || j + 1000 < south ? topOf(key) : buildTop(tiles.get(key)); }, new Set(tiles.keys()));
+    if (seenShare({ line, village }, decor, hamlet, top) < SEEN) return UNSEEN;
     return wrongOnWay({ ...haltOf(village, { [entry.halt]: site }), perch, line }, decor, top).next().value;
   } finally { DECORS.pop(); if (known >= 0) DECORS.splice(known, 0, ...old); }
 }
@@ -133,13 +154,14 @@ function settleHalt(halt) {
   const all = around(halt), whys = [], towards = ({ x, y }) => Math.atan2(x - all.station.x, y - all.station.y) * 180 / Math.PI, turned = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
   for (const trial of TRIALS) {
     if (trial.small && !PLANS[regions[halt]].small) continue;
-    const { found, lost } = search(all, trial), walked = [];
+    const { found, lost } = search(all, trial), walked = [], failed = {};
     for (const one of found) {
-      if (walked.filter(({ wrong }) => !BARRED.includes(wrong)).length === WALKED) break;
-      if (walked.some(({ entry, wrong }) => (Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) < 35 && turned(entry.heading, one.entry.heading) < 40) || (/station|tube/.test(wrong) && turned(towards(entry), towards(one.entry)) < ASIDE))) continue; // the same place, or nearly: it would fail alike
+      const sectors = [`de ${Math.round(one.side / SECTOR)}`, `vers ${Math.round(towards(one.entry) / SECTOR)}`];
+      if (sectors.some((sector) => failed[sector] >= WALKED) || walked.some(({ entry, wrong }) => (Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) < 35 && turned(entry.heading, one.entry.heading) < 40) || (/station|tube/.test(wrong) && turned(towards(entry), towards(one.entry)) < ASIDE))) continue; // the same place, or nearly: it would fail alike
       const entry = openedWay(all, one.entry), wrong = typeof entry === 'string' ? entry : wrongAt(all, entry);
       if (!wrong) return { halt, trial: trial.name, ...one, entry, whys };
       walked.push({ ...one, wrong });
+      if (!BARRED.includes(wrong) && wrong !== SMALL) { const sector = sectors[wrong === UNSEEN ? 1 : 0]; failed[sector] = (failed[sector] ?? 0) + 1; }
     }
     const total = Object.values(lost).reduce((a, b) => a + b, 0) + found.length;
     whys.push(`${trial.name} : ${found.length ? `${found.length} places tiennent, mais ${walked.length} trajets essayés et aucun libre : ${causesOf(walked)}` : Object.entries(lost).sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${Math.round(100 * n / total)} %`).join(', ')}`);
@@ -148,7 +170,7 @@ function settleHalt(halt) {
 }
 
 /** What stops her, in a word, from what wrongOnWay says. */
-const CAUSES = [[/^plus/, 'plus de place sous la station'], [/station/, 'la station'], [/tube/, 'le tube'], [/tree|land/, 'un arbre ou le sol'], [/hidden/, 'cachée par un bâtiment'], [/roof|wall/, 'un bâtiment du village']];
+const CAUSES = [[/^village/, UNSEEN], [/^plus/, 'plus de place sous la station'], [/station/, 'la station'], [/tube/, 'le tube'], [/tree|land/, 'un arbre ou le sol'], [/hidden/, 'cachée par un bâtiment'], [/roof|wall/, 'un bâtiment du village']];
 const causesOf = (walked) => { const count = {}; for (const { wrong } of walked) { const cause = CAUSES.find(([test]) => test.test(wrong))?.[1] ?? wrong; count[cause] = (count[cause] ?? 0) + 1; } return Object.entries(count).sort((a, b) => b[1] - a[1]).map(([cause, n]) => `${cause} ${n}`).join(', '); };
 const said = ({ points, far, aside, uneven }) => `${points.toFixed(0)} points, à ${far.toFixed(0)} m de la station, façade à ${aside.toFixed(0)}° d'elle, ${uneven.toFixed(1)} m de relief`;
 /** What a worker finds for each of the halts, `hands` at a time. */

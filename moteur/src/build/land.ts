@@ -12,12 +12,44 @@ const CRAG = { wide: 1.8, grows: 0.45, crack: 0.45, deep: 0.8 }; // metres: how 
 type Sides = ((p: P) => number)[];
 
 const sizeOf = (rings: P[][]) => rings.reduce((sum, ring, i) => sum + (i ? -1 : 1) * area(ring), 0);
+/**
+ * What of a shape lies on the near side of a line, `side` positive: one shape for each piece. `clip` would leave the pieces of a hollow outline joined by an edge without width, and a hole that is cut against the edge
+ * of its outline: neither can be drawn in triangles. Here the line is crossed an even number of times, and its crossings, two by two along it, close the pieces.
+ */
+function cut(rings: P[][], side: Sides[number]): P[][][] {
+  const whole: P[][] = [], parts: P[][] = [];
+  for (const ring of rings) {
+    const far = ring.map(side), n = ring.length, first = far.findIndex((v, i) => v >= 0 && far[(i + n - 1) % n] < 0);
+    if (first < 0) { if (far[0] >= 0) whole.push(ring); continue; }
+    const on = (i: number, k: number): P => { const t = far[i] / (far[i] - far[k]); return [lerp(ring[i][0], ring[k][0], t), lerp(ring[i][1], ring[k][1], t)]; };
+    for (let m = 0; m < n; m++) {
+      const i = (first + m) % n, before = (i + n - 1) % n, after = (i + 1) % n;
+      if (far[i] < 0) continue;
+      if (far[before] < 0) parts.push([on(before, i)]);
+      parts.at(-1)!.push(ring[i]);
+      if (far[after] < 0) parts.at(-1)!.push(on(i, after));
+    }
+  }
+  const ends = parts.flatMap((part, i) => [{ i, last: false, at: part[0] }, { i, last: true, at: part.at(-1)! }]), spread = (k: 0 | 1) => Math.max(...ends.map(({ at }) => at[k])) - Math.min(...ends.map(({ at }) => at[k])), along = spread(0) > spread(1) ? 0 : 1;
+  ends.sort((a, b) => a.at[along] - b.at[along]);
+  const used = new Set<number>(), loops: P[][] = [];
+  for (const { i: from } of ends) if (!used.has(from)) {
+    const loop: P[] = [];
+    for (let i = from, back = false; !used.has(i);) {
+      used.add(i); loop.push(...(back ? parts[i].toReversed() : parts[i]));
+      const k = ends.findIndex(end => end.i === i && end.last !== back), next = ends[k ^ 1]; i = next.i; back = next.last;
+    }
+    loops.push(loop);
+  }
+  const big = (ring: P[]) => ring.length > 2 && area(ring) > 1, outlines = [...(whole[0] === rings[0] ? [whole[0]] : []), ...loops].filter(big), holes = whole.filter(ring => ring !== rings[0] && big(ring));
+  return outlines.map(outline => [outline, ...(outlines.length > 1 ? holes.filter(([[x, y]]) => spans([outline], [1, 0], y).some(([a, b]) => x > a && x < b)) : holes)]);
+}
 /** What is left of a shape outside: what is beyond the first side, then beyond the second one, and so on. The shape itself when it does not come in. */
 function leftOf(rings: P[][], sides: Sides): P[][][] {
-  const out: P[][][] = [], cut = (rings: P[][], side: Sides[number]) => rings.map(ring => clip(ring, side)).filter(ring => ring.length > 2 && area(ring) > 1);
-  let within = rings;
-  for (const side of sides) { out.push(cut(within, p => -side(p))); within = cut(within, side); }
-  return within.length ? out.filter(piece => piece.length) : [rings];
+  const out: P[][][] = [];
+  let within = [rings];
+  for (const side of sides) { out.push(...within.flatMap(one => cut(one, p => -side(p)))); within = within.flatMap(one => cut(one, side)); }
+  return within.length ? out : [rings];
 }
 /** The stretches of a line outside an outline without a hollow, given how far a point is within each of its sides. */
 function stretches(line: P[], sides: Sides): P[][] {
