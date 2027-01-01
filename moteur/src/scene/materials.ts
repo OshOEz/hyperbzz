@@ -5,7 +5,7 @@ import {
 } from 'three/webgpu';
 import {
   Fn, attribute, bool, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
-  positionLocal, positionView, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
+  positionLocal, positionView, positionWorld, pow, referenceAttribute, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
@@ -13,6 +13,7 @@ import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease, type Triple } from '../build/ground.ts';
 import { BRICK, ROWS, RUBBLE, SPRIGS } from '../build/shapes.ts';
 import { LIGHT, PLAIN, type Lamp, type Light, type Rock, type Tint } from '../build/styles.ts';
+import { createFacades } from './facades.ts';
 import { SIZE, sprigTexture } from './foliage.ts';
 import { createSurfaces } from './surfaces.ts';
 
@@ -218,20 +219,11 @@ export function createMaterials(textured = false): Materials {
   if (real) sheet.normalNode = real.wildNormal(wild);
   sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, sown)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
 
-  // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
-  const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(),
-    high = step(0.3, hole.y).mul(step(hole.y, 0.76)).mul(step(0, uv().y)),
-    blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y)));
-  const pane = step(wide, 0.13).mul(high);
-  const shuttered = mix(real ? real.wall(paint) : paint, real ? real.shutter : color('#7f9fbf'), step(wide, 0.26).mul(high).mul(blur));
-  if (real) {
-    const bars = max(step(wide, 0.008), step(hole.y.sub(0.53).abs(), 0.01)), framed = mix(shuttered, color('#d9d2c2'), step(wide, 0.155).mul(high).mul(blur));
-    building.colorNode = cloudShadow(snowed(mix(framed, mix(color('#2f3843'), color('#c9c2b2'), bars), pane.mul(blur))));
-    building.normalNode = real.wallNormal;
-  } else building.colorNode = cloudShadow(snowed(mix(shuttered, color('#3d4258'), pane.mul(blur))));
-  // Emissive windows, without bloom: at night a lamp behind two panes out of five, drawn from the wall and the place of the window. Far away they melt into their mean.
-  const lamp = floor(uv().x).add(floor(uv().y).mul(37)).add(round(paint.r.mul(255)).mul(91)).add(round(paint.b.mul(255)).mul(53)).add(100);
-  building.emissiveNode = color('#ffb347').mul(U.night).mul(mix(step(0, uv().y).mul(0.05), pane.mul(step(0.6, scatter(lamp))), blur)).mul(1.5);
+  // Walls and roofs: what each is made of, its openings and its tiles, in facades.ts. Emissive windows, without bloom: at night a lamp behind two panes out of five.
+  const building = lambert(), facade = createFacades(real);
+  building.colorNode = cloudShadow(snowed(facade.colour));
+  if (real) building.normalNode = facade.normal;
+  building.emissiveNode = color('#ffb347').mul(U.night).mul(facade.lamps).mul(1.5);
 
   // Rows: data = (colour, height). They sink into the floor before their culling distance and lean with the gusts.
   const row = lambert(),
