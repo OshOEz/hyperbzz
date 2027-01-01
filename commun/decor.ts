@@ -19,6 +19,8 @@ export type Decor = {
   style: string; x: number; y: number; heading: number;
   /** Set by a village of a style that is set down larger than its plan, see `Stay`: its pieces and its land are already as large as they stand, its dressing is in the metres of the plan, and grows whole. Its land is level. */
   size?: number;
+  /** Said by `settle`: the village of a region, set down from the plan of its style among what is really there. */
+  set?: true;
   /** Its buildings. `turn`: degrees, positive when its own front turns to the right. `scale`: how many times as large as its model, 1 when left out, or one number for each side. `up`: metres over the `z` of its land, or over the ground where it has none. Left out: it stands on the ground. */
   pieces: { name: string; at: Spot; turn: number; scale?: number | [wide: number, high: number, deep: number]; up?: number }[];
   dressing: Item[];
