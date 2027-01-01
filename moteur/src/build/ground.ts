@@ -371,8 +371,8 @@ function cut(a: P, b: P, d: P, ab: P | false, da: P | false): P[][] {
   return ab ? [[a, ab, d], [ab, b, d]] : da ? [[a, b, da], [b, d, da]] : [[a, b, d]];
 }
 
-/** The relief, one colour per facet, with a wall going down along the four edges (skirts). `floors[cover]` paints what covers the ground. */
-export function relief(ground: Ground, streams: Local['streams'], cover: Cover, floors: (Color | undefined)[], sheet: Sheet, moor?: { line: P[]; paint: Moor }): void {
+/** The relief, one colour per facet, with a wall going down along the four edges (skirts). `floors[cover]` paints what covers the ground. The first ones, up to `melting`, are those of woods that a village has cleared: no tree hides their edge any more, so each corner takes its own colour there, and the facet blends them (vertex colours). */
+export function relief(ground: Ground, streams: Local['streams'], cover: Cover, floors: (Color | undefined)[], sheet: Sheet, moor?: { line: P[]; paint: Moor }, melting = 0): void {
   const { step: s, cells: n, grid: { x, y, z: h, cols } } = ground, c = new Color(), wet = streams.filter(w => w.permanent).flatMap(w => along(w.line, 8));
   /** The slope at a corner, the same for all that meets there: read over a step on each side. */
   const steep = (u: number, v: number) => { const at = (a: number, b: number) => ground.height(clamp(u + a, 0, SIDE), clamp(v + b, -SIDE, 0)); return Math.hypot(at(s, 0) - at(-s, 0), at(0, s) - at(0, -s)) / (2 * s); };
@@ -387,17 +387,19 @@ export function relief(ground: Ground, streams: Local['streams'], cover: Cover, 
     const wall = (p: number[], q: number[]) => { for (const [v, down] of [[p, 0], [p, 1], [q, 0], [q, 0], [p, 1], [q, 1]] as const) put(heap, v[0], v[1] - down * SKIRT, v[2], c); };
     [[nw, se, ne], [nw, sw, se]].forEach((tri, half) => {
       const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, mz = (tri[0][2] + tri[1][2] + tri[2][2]) / 3, floor = floors[cover.at(mx, mz)], wild = !floor && moor && spans([moor.line], [1, 0], mz).some(([a, b]) => mx > a && mx < b), bright = shade(2 * (j * n + i) + half);
-      if (floor) c.copy(floor);
+      const covers = melting ? [[mx, 0, mz], ...tri].map(([u, , v]) => cover.at(u, v)) : [], melts = covers.some(k => k > 0 && k <= melting) && covers.some(k => k !== covers[0]);
+      if (floor && !melts) c.copy(floor);
       else {
         bare(c, slope, nw[1]);
         let d = Infinity;
         for (const [a, b] of wet) d = Math.min(d, (a - mx) ** 2 + (b - mz) ** 2);
         c.lerp(LUSH, smoothstep(26, 8, Math.sqrt(d)) * 0.8);
       }
+      const open = melts && c.clone();
       c.multiplyScalar(bright);
       const across = finer(half ? -1 : 2, 0) && corner(half ? 0 : 2, 1), along = finer(0, half ? 2 : -1) && corner(1, half ? 2 : 0), [a, b, d] = tri; // the middles of the two edges that are not the diagonal
       const facets = half ? cut(b, d, a, along, across) : cut(d, a, b, along, across);
-      for (const facet of facets) for (const v of facet) { if (wild) { moor.paint(c, x + v[0], y - v[2], steep(v[0], v[2])); c.multiplyScalar(bright); } put(heap, v[0], v[1], v[2], c); }
+      for (const facet of facets) for (const v of facet) { if (wild) { moor.paint(c, x + v[0], y - v[2], steep(v[0], v[2])); c.multiplyScalar(bright); } else if (open) c.copy(floors[cover.at(v[0], v[2])] ?? open).multiplyScalar(bright); put(heap, v[0], v[1], v[2], c); }
       if (half ? i === 0 : i + size === n) half ? wall(nw, sw) : wall(se, ne);
       if (half ? j + size === n : j === 0) half ? wall(sw, se) : wall(ne, nw);
     });

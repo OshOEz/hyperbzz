@@ -49,14 +49,14 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
     const all = new Sheet('ground', FINE, SIDE);
     for (const { code, rings } of [...local.cleared.crops, ...local.crops]) lay(rings, floorOf(code));
     const coarse = ground.coarser(FAR_STEP, cover);
-    relief(coarse, local.streams, cover, floors, all, moor);
+    relief(coarse, local.streams, cover, floors, all, moor, local.cleared.woods.length);
     waters(coarse, { ...local, streams: [] }, all, water); // on the relief that is drawn, or it would sink in it. The streams are 4 m wide: nobody sees them from there
     canopy(ground, local, trees, all, true);
     buildings(ground, local.buildings, all, PLAIN.beyond);
     return { key, level, meshes: [...all.nested(SIDE, 0), ...water.nested(SIDE, 0)], instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
-  relief(ground, local.streams, cover, floors, near, moor);
+  relief(ground, local.streams, cover, floors, near, moor, local.cleared.woods.length);
   const land = new Sheet('sheet', CELL, FAR_CELL); // what lies on the ground beside the roads: the same near and far
   fields(ground, [...local.cleared.crops, ...local.crops], land);
   waters(ground, local, land, water);
