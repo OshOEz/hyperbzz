@@ -108,7 +108,7 @@ test('--controle: one sentence for each fault', () => {
   refused(spoiled({ tain: { end: true } }), /^tain: "end": true, but it is not the last entry/); refused(spoiled({ tain: { s: undefined } }), /has no « s »/); refused(spoiled({ tain: { id: undefined } }), /an id is made of/);
 });
 test('--controle: void, turn and edge; the last two are only noted at the first station', () => {
-  const low = { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + 2 }; } }; // Orange has 6.5 m of void
+  const { clear } = checksAt(lyon, lyon.villages.find(({ id }) => id === 'orange').s), low = { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + clear - 4.5 }; } };
   refused({ ...lyon, terrain: low }, /^orange: 4.5 m of void/);
   refused({ ...lyon, tiles: new Set() }, /^vienne: 0 m to the edge/); assert.deepEqual(faultsOf({ ...lyon, tiles: new Set() }).notes, ['lyon: 0 m to the edge of the tiles, 900 at least']);
   const bent = { ...lyon.line, points: lyon.line.points.map((p) => (p.s <= 25_000 && p.s > 24_900 ? { ...p, heading: p.heading + 60 } : p)) };
