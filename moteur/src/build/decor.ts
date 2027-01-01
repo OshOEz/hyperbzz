@@ -61,7 +61,7 @@ const BAY = 30, WIDE = [7, 17]; // metres from one bay to the next along the edg
 const baysOf = (ring: Spot[]): Spot[][] => ring.flatMap(([a, b], i) => {
   const [c, d] = ring[(i + 1) % ring.length], far = Math.hypot(c - a, d - b);
   return Array.from({ length: Math.round(far / BAY) }, (_, k): Spot[] => {
-    const luck = (n: number) => hash(Math.round(a * 7 + b * 31) + k, n), t = (k + 0.15 + 0.7 * luck(1)) / Math.round(far / BAY), r = lerp(WIDE[0], WIDE[1], luck(2) ** 2);
+    const luck = (n: number) => hash(Math.round(a * 7 + b * 31) + k, n), t = (k + 0.15 + 0.7 * luck(1)) / Math.round(far / BAY), r = lerp(WIDE[0], WIDE[1], luck(2));
     return Array.from({ length: 6 }, (_, j): Spot => { const turn = (j + 0.6 * luck(3)) * Math.PI / 3; return [a + (c - a) * t + r * Math.cos(turn), b + (d - b) * t + r * Math.sin(turn)]; });
   });
 });
