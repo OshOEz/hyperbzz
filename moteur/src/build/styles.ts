@@ -211,14 +211,14 @@ export const STYLES: Record<string, Style> = {
     },
   },
   granit: {
-    palette: { earth: '#83726a', track: '#645249', stone: ['#463e3c', '#ac927a'], tile: '#494c59', shutter: '#434c61', door: '#434c61', planks: '#5a4c43' },
+    palette: { earth: '#83726a', track: '#645249', stone: ['#57504b', '#b5a695'], tile: '#494c59', shutter: '#434c61', door: '#434c61', planks: '#5a4c43', rock: ['#3f3a36', '#a39a8e'], leaf: ['#36431f', '#8b9348'], grass: '#6f6a3a', verge: '#8f8446', bloom: ['#5c3452', '#a0688f'] },
     pieces: {
-      auberge: { file: 'village-granit-auberge.glb', most: 8000, rubble: 0, lamps: [[0, 1.2, 3.1, 1.8], [-3, 1.5, 3, 1.5]] },
-      tour: { file: 'village-granit-tour.glb', ledge: { at: [-2.6, 9.4, 2], way: 0 }, most: 6000, rubble: 0, lamps: [[-2.6, 10.5, 0, 2.6], [-3, 1.2, 1.8, 1.8]] },
-      longere: { file: 'village-granit-longere.glb', most: 4000, rubble: 0, lamps: [[-7, 1.2, 2.8, 1.6], [-3, 1.2, 2.8, 1.6], [2, 1.2, 2.8, 1.6]] },
-      maison: { file: 'village-granit-maison.glb', most: 3000, rubble: 0, lamps: [[0, 1.2, 2.2, 1.7], [1.8, 1.5, 2.2, 1.3]] },
-      'maison-pignon': { file: 'village-granit-maison-pignon.glb', most: 3000, rubble: 0, lamps: [[0, 1.2, 3, 1.7], [2.2, 1.5, 2.9, 1.4]] },
-      digue: { file: 'village-granit-digue.glb', most: 1500, rubble: 0, lamps: [] },
+      auberge: { file: 'village-granit-auberge.glb', most: 8000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[0, 1.2, 3.1, 1.8], [-3, 1.5, 3, 1.5]] },
+      tour: { file: 'village-granit-tour.glb', ledge: { at: [-2.65, 9.37, 1.68], way: 0 }, most: 6000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[-2.65, 10.6, -0.7, 2.6], [-3, 1.2, 2.4, 1.8]] },
+      longere: { file: 'village-granit-longere.glb', most: 4000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[-7, 1.2, 2.8, 1.6], [-3, 1.2, 2.8, 1.6], [2, 1.2, 2.8, 1.6]] },
+      maison: { file: 'village-granit-maison.glb', most: 3000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[0, 1.2, 2.2, 1.7], [1.8, 1.5, 2.2, 1.3]] },
+      'maison-pignon': { file: 'village-granit-maison-pignon.glb', most: 3000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[0, 1.2, 3, 1.7], [2.2, 1.5, 2.9, 1.4]] },
+      digue: { file: 'village-granit-digue.glb', most: 1500, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [] },
     },
   },
   bocage: {

@@ -386,6 +386,8 @@ node batiment.mjs maison-pignon.glb   village-granit-maison-pignon.glb --triangl
 node batiment.mjs digue-pierre.glb    village-granit-digue.glb         --triangles 1500 --height 3.2 --turn 180
 ```
 
+Le dôme de la tour de l'Anse des Brisants est ensuite reculé de 0,7 m, pour que la galerie tienne la zone jaune : `node replat.mjs granit village-granit-tour.glb village-granit-tour.glb`.
+
 `tour-serree.glb` est `tour.glb` dont la galerie, bien plus large que sur la photo, est ramenée de 3,4 à 2,9 m de rayon ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
 
 ```js
