@@ -42,6 +42,10 @@ for (const decor of TRIED) if (decor.land) {
       }
       for (const { rings } of mine[kind]) if (!tile[kind].some(one => one.rings === rings)) assert.ok(Math.abs(drawn(rings) - sizeOf(rings)) < 0.02 * sizeOf(rings) + 2, `${kind}: ${drawn(rings)} m² drawn for ${sizeOf(rings)}`);
     }
+    if (!levels && !crops.length) for (const kind of ['crops', 'woods'] as const) for (const p of spots.filter(p => inside(p))) { // the colour of their ground stays on that land
+      const under = (list: { rings: Point[][] }[], edge: number) => list.some(({ rings }) => inside(p, rings, edge));
+      assert.ok(under(mine.cleared![kind], -0.05) || !under(tile[kind], 0.05), `cleared ${kind} at ${p}`);
+    }
     assert.ok(mine.ground.z.some((v, i) => v === tile.ground.z[i]));
   });
 }
