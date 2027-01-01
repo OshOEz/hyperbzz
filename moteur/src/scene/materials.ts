@@ -4,7 +4,7 @@ import {
   RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node, type Texture,
 } from 'three/webgpu';
 import {
-  Fn, attribute, bool, cameraPosition, cameraWorldMatrix, color, cos, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
+  Fn, attribute, cameraPosition, cameraWorldMatrix, color, cos, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
   positionLocal, positionView, positionWorld, pow, referenceAttribute, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
@@ -223,7 +223,7 @@ export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'polle
 /** `textured`: the look, Texture or Poly: the same materials and meshes with other surfaces, see surfaces.ts. Poly holds nothing of them. */
 export function createMaterials(textured = false): Materials {
   const noise = noiseTexture(), gust = gustOf(noise), paint = vertexColor().rgb, habit = vertexColor().a, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
-  const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = textured ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null, cards = textured ? cardTexture() : null;
+  const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = textured ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null, cards = textured ? cardTexture() : null, sprigs = textured ? sprigTexture() : null;
   const cloudShadow = cloudsOver(noise);
 
   const ground = lambert(), crop = grown(paint, habit);
@@ -281,10 +281,21 @@ export function createMaterials(textured = false): Materials {
   const push = gust(worldXZ).mul(U.gustForce).mul(0.24).add(U.windForce.mul(0.05)).add(quiver(planted.y.add(positionGeometry.x.mul(7))).mul(0.018).mul(U.windForce.add(0.15))),
     lean = th.mul(th).mul(planted.x);
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
-  tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
-  const crown = grown(paint, varying(planted.w));
-  tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1)), real?.treeUp));
-  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; tree.maskNode = real.treeMask; tree.maskShadowNode = bool(true); } // its shadow is that of its proxy, whole
+  // No two trees alike, for no draw call (per-instance vertex deformation): each one is wider on one side, swollen here and hollow there, and its trunk bows its own way. All of it from its own number, so that it is the same near and far, and its shade too.
+  const phase = planted.y, draw = (k: number) => sin(phase.mul(k)), wave = (v: Node<'float'>, k: number) => sin(v.add(phase.mul(k))), q = positionGeometry, oval = draw(37).mul(0.15);
+  const swell = wave(q.y.mul(6), 3).mul(0.13).add(wave(q.x.mul(6), 7).mul(0.12)).add(wave(q.z.mul(6), 11).mul(0.12)).add(draw(23).mul(0.14)).sub(0.06), a = q.x.mul(swell.add(oval)), b = q.z.mul(swell.sub(oval)); // a little narrower on average: none comes nearer to her way than it did
+  const bow = th.mul(th).mul(0.07), bulge = vec2(a.mul(cos(phase)).add(b.mul(sin(phase))), b.mul(cos(phase)).sub(a.mul(sin(phase)))).mul(0.8).add(vec2(draw(13), draw(17)).mul(bow)).mul(planted.x);
+  tree.positionNode = positionLocal.add(vec3(shift.x.add(bulge.x), push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y.add(bulge.y)));
+  // Its hue, from cold and dark to warm and light, by the same number as the facets that stand for it far away (`crownColour` in build/trees.ts); an evergreen, which carries none, by its own.
+  const luck = mix(fract(phase.mul(5.7)), planted.w.sub(0.2).div(0.6), step(0.1, planted.w)), hue = mix(vec3(1), mix(vec3(0.84, 0.86, 0.8), vec3(1.24, 1.14, 0.72), luck), leafy(paint)), dyed = paint.mul(varying(hue));
+  const crown = grown(dyed, varying(planted.w)), treeUv = uv(), card = step(0.01, treeUv.x), sprig = sprigs && texture(sprigs, treeUv), leaved = (c: Vec3): Vec3 => (real ? real.tree(c, card, sprig!.g) : c);
+  tree.colorNode = cloudShadow(snowed(joined(leaved(crown), paint, leaved(dyed)).mul(varying(shake).abs().mul(2).add(1)), real?.treeUp));
+  if (real) {
+    row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal(card);
+    Object.assign(tree, { side: DoubleSide, shadowSide: BackSide, alphaTest: 0.4, alphaToCoverage: true }); // the far side of its proxy casts, or it would darken the crown it stands in
+    const facing = normalize(cross(dFdx(positionView), dFdy(positionView))).dot(normalize(positionView)).abs(), away = max(fwidth(treeUv.x), fwidth(treeUv.y).mul(ROWS / 2)).mul(SIZE);
+    tree.opacityNode = mix(float(1), sprig!.a.mul(smoothstep(0.2, 0.5, facing)).mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)), card); // edge-on fade; the mipmaps thin the leaves out: from afar they would vanish
+  }
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');

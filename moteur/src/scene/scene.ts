@@ -18,6 +18,7 @@ import { rowShapes } from '../build/crops.ts';
 import { DECORS } from '../build/decor.ts';
 import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
+import { leafyShapes } from '../build/leafy.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { LIFT, ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, carry, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
@@ -186,7 +187,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   const told = (step: Step) => <T>(found: T) => { arrived(step); return found; };
   const [opening, bee] = await Promise.all([indexOf(first).then(told('index')), loadBee(root => compile(root)).then(told('bee'))]);
   let line = first, index = opening;
-  const materials = createMaterials(textured), shapes: Shapes = { ...treeShapes(), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
+  const materials = createMaterials(textured), shapes: Shapes = { ...(textured ? leafyShapes() : treeShapes()), row: rowShapes() }, scene = new Scene(), camera = new PerspectiveCamera(60, 1, 1, 90_000), sky = createSky(materials, textured);
   let come = 0;
   const squares = new Map<string, Grid>(); // of every line seen so far: two journeys share most of theirs, and the way back asks for nothing
   const farOf = (index: TileIndex, came = (_all: number) => {}) => Promise.all(Object.entries(index.far).map(async ([key, version], _, all) => {

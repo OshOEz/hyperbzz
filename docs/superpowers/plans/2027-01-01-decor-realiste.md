@@ -18,7 +18,7 @@ sauf ces citations.
 |---|---|---|
 | 1. Lavande et vent | `feat/decor-lavande` | Fait, réuni ici : `scene/tufts.ts`, `gust` dans `scene/materials.ts` |
 | 2. Bâtiments par région | `feat/decor-batiments` | Fait, réuni ici : `build/houses.ts`, `build/buildings.ts`, `scene/facades.ts` |
-| 3. Arbres | à faire sur l'ordinateur | À faire |
+| 3. Arbres | `feat/decor-realiste` | Fait, validé par OshOEz le 2027-01-01 : `build/leafy.ts`, `tree` dans `scene/materials.ts` |
 | 4. Roche | à faire sur l'ordinateur | À faire |
 | 5. Blé | à faire sur l'ordinateur | À faire |
 
@@ -34,7 +34,7 @@ npm run dev
 
 Puis ouvrir `?page=mesure` ou `?depart=4850` (lavande) à l'adresse affichée ; `&rendu=poly` montre le mode léger.
 Première consigne à donner à l'agent : « Lis AGENTS.md puis
-docs/superpowers/plans/2027-01-01-decor-realiste.md, et fais le lot 3. »
+docs/superpowers/plans/2027-01-01-decor-realiste.md, et fais le lot 4. »
 
 ## Budget
 
@@ -42,38 +42,16 @@ docs/superpowers/plans/2027-01-01-decor-realiste.md, et fais le lot 3. »
 Poly garde cette limite. En Texture, les touffes de lavande et d'aromatiques ont leur part à elles (`TUFTS` : 66 000
 triangles et 2 appels au plus). Les arbres et la roche doivent tenir dans la limite commune.
 
-## Lot 3 : les arbres
+## Lot 3 : les arbres (fait)
 
-**Aujourd'hui** (`moteur/src/build/trees.ts`) : une seule forme par espèce, et la plupart des feuillus sont
-`broadleaf`. Triangles, de près puis de loin : `broadleaf` 166 / 23, `broadleafWide` 198 / 23, `fruit` 136 / 23,
-`conifer` 200 / 23, `fir` 87 / 23, `shrub` 20 / 20.
-
-**Piste : [EZ-Tree](https://github.com/dgreenheck/ez-tree)**, licence MIT, comme générateur et non comme
-dépendance du jeu. Mesuré le 2027-01-01 avec three.js 0.188 :
-
-| Préréglage | Triangles d'origine | Son niveau le plus lointain |
-|---|---|---|
-| Ash Medium | 20 000 | 4 156 |
-| Aspen Medium | 7 200 | 1 200 |
-| Oak Medium | 13 806 | 3 782 |
-| Oak Large | 22 566 | 5 364 |
-| Pine Medium | 19 872 | 3 456 |
-| Bush 1 | 13 872 | 2 742 |
-
-Il ne peut donc pas être posé tel quel, et son vent passe par `onBeforeCompile`, fait pour `WebGLRenderer` :
-garder le vent du jeu (`materials.ts`).
-
-1. Générer des squelettes par espèce avec plusieurs graines, peu de branches et peu de côtés ; remplacer les
-   feuilles une à une par quelques cartes de feuillage découpées (**alpha masking**, **normal transfer**).
-   `scene/foliage.ts` dessine déjà de telles cartes par le code ; l'essai
-   `explorations/beta-semi-realiste/site/js/trees.js` en a aussi.
-2. Une forme de plus coûte un appel de dessin par cellule. Chercher d'abord la variété sans appel : échelle
-   non uniforme dans la matrice, déformation de la couronne dans le vertex shader selon la place de l'arbre,
-   teinte. Même tirage de près et de loin.
-3. Garder : saisons (`habitOf`), neige, arbre secoué au toucher, ombres (`withShades`), attribut `crown`,
-   arbres des villages.
-4. Si du code ou des réglages d'EZ-Tree entrent dans le dépôt, garder sa mention MIT. Ses écorces viennent
-   d'ambientCG (CC0) ; ses feuilles sont sous la licence du projet.
+- **Texture** : `moteur/src/build/leafy.ts` donne à chaque espèce un tronc ramifié et des lobes de cartes de feuillage,
+  tirées de l'image de `scene/foliage.ts`. Un test tient chaque forme au poids de celle de Poly, que le budget compte.
+- **Dans les deux modes** : le vertex shader de `tree` (`scene/materials.ts`) change la largeur, les bosses, le penchant
+  et la teinte de chaque arbre, à partir de `instanceData`. Aucun appel de dessin de plus.
+- **EZ-Tree n'a pas servi** (choix de l'agent) : ses arbres pèsent de 7 200 à 22 566 triangles, contre 200 ici, et les
+  rameaux du jeu suffisaient. Aucun code ni réglage de lui n'est dans le dépôt.
+- **Reste** : au-delà de 250 m, les arbres sont toujours des pyramides à facettes (`canopy`) ; le passage de l'une à
+  l'autre forme se voit. Les silhouettes d'une même espèce partent d'un seul squelette, déformé arbre par arbre.
 
 ## Lot 4 : la roche
 

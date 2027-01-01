@@ -2,7 +2,7 @@
 // Nearly all of it multiplies by a grey, whose mean is 1: from afar a surface melts into its own colour, and what is violet, green or russet stays so.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, type Node } from 'three/webgpu';
 import {
-  attribute, cameraPosition, cos, dot, float, floor, fract, max, min, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, positionWorld, sin, smoothstep, step, texture, transformNormalToView,
+  attribute, cos, dot, float, floor, fract, max, min, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, sin, smoothstep, step, texture, transformNormalToView,
   varying, vec2, vec3,
 } from 'three/tsl';
 import { SEGMENT } from '../build/crops.ts';
@@ -87,9 +87,7 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   // Spherical normals: each blob of leaves is lit as the ball it stands for, and a little as the whole tree. `leaf`: 0 for wood, that has no ball.
   const crown = attribute<'vec4'>('crown', 'vec4'), ball = varying(spun(crown.xyz)), even = varying(crown.w), leaf = step(0.01, dot(ball, ball));
   const whole = normalize(stood.sub(vec3(0, varying(size).mul(0.55), 0)));
-  const lobed = normalize(mix(facet, normalize(normalize(ball.add(1e-4)).add(whole.mul(0.7))).sub(bulge.mul(1.1)), leaf)); // 1e-4: nothing has no direction
-  // How far from the middle of the ball the ray of the eye goes by, squared, over the edge of its leaves.
-  const along = dot(ball, normalize(cameraPosition.sub(positionWorld))), rim = tuft.x.mul(0.45).add(leaves.mul(0.16)).add(0.5);
+  const lobedBy = (relief: number | Float): Vec3 => normalize(mix(facet, normalize(normalize(ball.add(1e-4)).add(whole.mul(0.7))).sub(bulge.mul(relief)), leaf)), lobed = lobedBy(1.1); // 1e-4: nothing has no direction
 
   return {
     /** The earth between two rows. */
@@ -116,14 +114,13 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     under: (c: Vec3): Vec3 => mix(c.mul(vec3(0.95, 0.9, 0.78)), flat('#565c40'), violet(c)).mul(lit(grain(vec2(p.x.mul(SEGMENT / 0.45).add(own), p.y.mul(1.9).add(step(0, p.z).mul(0.37)))).a)).mul(smoothstep(0, 0.9, p.y).mul(0.7).add(0.25)),
     /** The heads of a tuft, in the hue of the row they belong to. */
     bloom: (c: Vec3): Vec3 => calm(c, mix(float(0.78), 0.55, violet(c))),
-    tree: (c: Vec3): Vec3 => calm(c).mul(even).mul(mix(float(1), leaves, 0.85)).mul(mix(float(1), smoothstep(0.25, 0.72, tuft.x).mul(0.95).add(0.52), leaf)),
+    /** `card`: 1 for a foliage card, whose picture gives the light of its leaves, `sprig`; 0 for wood, and for the dark core behind the cards. */
+    tree: (c: Vec3, card: Float, sprig: Float): Vec3 => calm(c).mul(mix(even.mul(mix(float(1), leaves, 0.85)).mul(mix(float(1), smoothstep(0.25, 0.72, tuft.x).mul(0.95).add(0.52), leaf)), sprig.mul(1.8).add(0.16), card)),
     /** How much it faces up, for the snow. */
     treeUp: lobed.y,
-    /** Silhouette clipping: the ball is cut out of its facets, with leaves at its edge. */
-    treeMask: dot(ball, ball).sub(along.mul(along)).lessThan(rim.mul(rim)),
     /** Normal transfer: a ridge and a crown are lit as round things, not facet by facet. */
     rowNormal: transformNormalToView(normalize(mix(up, facet, smoothstep(0, 0.42, p.z.abs())))),
-    treeNormal: transformNormalToView(lobed),
+    treeNormal: (card: Float): Vec3 => transformNormalToView(lobedBy(card.mul(-0.7).add(1.1))),
     /** For the walls and the roofs, over metres of their own: see facades.ts. */
     grain, stain: (q: Vec2): Float => texture(noise, q).r,
     /** The bed of a river, seen through it. `deep`: 0 to 1. */

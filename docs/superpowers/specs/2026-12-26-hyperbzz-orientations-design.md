@@ -596,7 +596,9 @@ Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première ve
 | Anisotropic sheen (2027-01-01, dans les deux modes), approché par une teinte | Les têtes pâlissent là où la rafale les couche |
 | Spherical normals (2026-12-29, essai) | Chaque boule de feuilles d'un vrai arbre est éclairée, et enneigée, comme une sphère : ses facettes ne se voient plus. Aucun triangle de plus |
 | Procedural normal mapping sur les couronnes (2026-12-29, essai) | Des touffes d'environ 1 m et leur ombre, tirées du bruit qui sert déjà aux nuages et à l'eau |
-| Silhouette clipping (2026-12-29, essai) | Le bord des couronnes est découpé en feuilles dans le shader (`discard`), sans carte de feuillage |
+| Silhouette clipping (2026-12-29, essai) | Retiré le 2027-01-01 : les cartes de feuillage découpent elles-mêmes le bord des couronnes |
+| Foliage cards, alpha masking, normal transfer (2027-01-01, choix de l'agent, validé par OshOEz) | Les vrais arbres en Texture : un tronc ramifié et des lobes de rameaux découpés, à la place des boules ; pas un triangle ni un appel de dessin de plus |
+| Per-instance vertex deformation, teinte par arbre (2027-01-01, dans les deux modes, choix de l'agent) | Aucun arbre pareil à son voisin : largeur, bosses, penchant du tronc et teinte viennent du numéro de l'arbre, les mêmes de près et de loin |
 | Normal mapping procédural | Le galbe des tuiles canal |
 | Ambient occlusion peinte (baked) | Le pied des rangs et la terre entre eux s'assombrissent |
 | Percentage-closer filtering (PCF) plus large | Le bord des ombres est plus doux |

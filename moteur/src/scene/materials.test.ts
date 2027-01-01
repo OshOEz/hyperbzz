@@ -149,13 +149,13 @@ test('Texture: the snow lies on top of a crown, whichever way its facets are tur
   assert.ok(light(1) > 0.5 && light(-1) < 0.2, `${light(1)} above, ${light(-1)} under`);
 });
 
-test('Poly reads no picture of Texture, which adds two, its grain and its tufts, and the material of these', () => {
+test('Poly reads no picture of Texture, which adds three, its grain, its tufts and its sprigs, and the material of the tufts', () => {
   const pictures = (materials: object) => new Set(Object.values(materials).flatMap(material => {
     const found: unknown[] = [];
     for (const node of Object.values(material)) (node as Node | null)?.isNode && (node as Node).traverse(inner => { if ((inner as TextureNode).isTextureNode) found.push((inner as TextureNode).value); });
     return found;
   })).size, plain = createMaterials(), textured = createMaterials(true);
-  assert.deepEqual([pictures(plain), pictures(textured)], [1, 3]);
+  assert.deepEqual([pictures(plain), pictures(textured)], [1, 4]);
   assert.deepEqual([Object.keys(plain).length, Object.keys(textured)], [10, [...Object.keys(plain), 'tuft']]);
 });
 
