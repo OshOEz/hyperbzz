@@ -1,11 +1,19 @@
 # Le Pont des Haies (13-bocage) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; plan du village entier composé le 2026-12-31, aucune halte posée encore. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose la **vallée de l'Argos, à Chazé-sur-Argos**, à 5 km au sud de Segré (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge, tour et maison d'après les pièces ; maison longue, maison d'angle et pont refaits d'après la photo ; `village-bocage-{auberge,tour,maison,maison-longue,maison-angle,pont}.glb`, vus sur leurs quatre côtés. **188 crédits dépensés**
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
-- **Dernière comparaison** : aucune
+- **Reste à faire** : le regard d'OshOEz sur le plan, puis ses haltes
+- **Dernière comparaison** : le 2026-12-31, par l'agent qui a composé le plan, à la halte d'essai `saint-vincent-du-lorouer` (`le-mans-tours`), non gardée
+
+## Le village entier
+
+Plan : `referentiel/villages/bocage.json`, facteur 1 (portes de 1,7 à 1,9 m). Choix de l'agent, à valider par OshOEz.
+
+- **Terrain plat** : La rivière et le pont ne sont pas repris : à leur place, un chemin creux entre deux haies et deux murets ; le modèle `pont` ne sert pas. Pas de partie seule (`small`) : le village n'a que trois maisons, posées aux deux bouts.
+- **Tour** : balcon allongé, garde-corps abaissé (`replat.mjs balcon`) ; la zone jaune y tient
+- **Budget** à la halte d'essai : au plus 368 406 triangles et 148 appels, pour 450 000 et 150
 
 ## Les pièces
 

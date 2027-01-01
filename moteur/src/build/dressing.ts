@@ -804,6 +804,11 @@ const KINDS: Record<string, Draw> = {
   carob: orchard(LEAVES.carob, 'leaf', '#5d4c3a', 12, true),
   /** A leafy tree that stands alone. */
   tree: each((at, h, { solid, crowns }, rnd) => { oak(solid, at, h, LEAVES.tree, rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h }); }),
+  /** An apple tree in its autumn: a low round crown, and its red fruit all over it. */
+  apple: each((at, h, { solid, crowns }, rnd, palette) => {
+    oak(solid, at, h, greenOf(rnd, palette), rnd); if (h > 3.5) crowns.push({ foot: [[at.x, at.z]], top: at.y + h });
+    for (let k = 0; k < 34; k++) { const a = rnd() * 7, up = lerp(-0.7, 0.8, rnd()), out = h * 0.45 * Math.sqrt(1 - up * up); fruit(solid, at.clone().add(new Vector3(Math.cos(a) * out, h * (0.6 + up * 0.38), Math.sin(a) * out)), lerp(0.07, 0.1, rnd()), new Color('#c8321e').lerp(new Color('#e8923a'), rnd() * 0.6)); }
+  }),
   /** Rows of vines along a line, one every metre or so, `size` metres high: a bare trunk under a clump of drooping shoots. */
   vineyard(item, { low }, place) {
     const { height, rnd } = place, { size = 1.4 } = item;

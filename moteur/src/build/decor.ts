@@ -12,12 +12,16 @@ import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/de
 import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
 import alpes from '../../../referentiel/villages/alpes.json' with { type: 'json' };
 import beffroi from '../../../referentiel/villages/beffroi.json' with { type: 'json' };
+import bocage from '../../../referentiel/villages/bocage.json' with { type: 'json' };
 import calanque from '../../../referentiel/villages/calanque.json' with { type: 'json' };
 import comtat from '../../../referentiel/villages/comtat.json' with { type: 'json' };
 import confluence from '../../../referentiel/villages/confluence.json' with { type: 'json' };
 import coteaux from '../../../referentiel/villages/coteaux.json' with { type: 'json' };
+import craie from '../../../referentiel/villages/craie.json' with { type: 'json' };
 import doubs from '../../../referentiel/villages/doubs.json' with { type: 'json' };
 import durance from '../../../referentiel/villages/durance.json' with { type: 'json' };
+import estuaire from '../../../referentiel/villages/estuaire.json' with { type: 'json' };
+import granit from '../../../referentiel/villages/granit.json' with { type: 'json' };
 import montelimar from '../../../referentiel/villages/montelimar.json' with { type: 'json' };
 import occitanie from '../../../referentiel/villages/occitanie.json' with { type: 'json' };
 import tuffeau from '../../../referentiel/villages/tuffeau.json' with { type: 'json' };
@@ -30,7 +34,7 @@ import type { Grid } from '../../../commun/tile.ts';
 import { area, clip, type Ground, type MeshData, type P, type Triple } from './ground.ts';
 
 /** The whole village of each style that has one, see `Plan`. */
-export const PLANS = { alpes, beffroi, calanque, comtat, confluence, coteaux, doubs, durance, montelimar, occitanie, tuffeau, valensole, volcan, vosges, zinc } as unknown as Record<string, Plan>;
+export const PLANS = { alpes, beffroi, bocage, calanque, comtat, confluence, coteaux, craie, doubs, durance, estuaire, granit, montelimar, occitanie, tuffeau, valensole, volcan, vosges, zinc } as unknown as Record<string, Plan>;
 const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
 /** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
 export function settle({ z, size = 1, margin, slope, felled, ...stay }: Stay, { core, land, pieces, dressing } = PLANS[stay.style]): Decor {
