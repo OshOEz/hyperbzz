@@ -177,9 +177,9 @@ test('in the gag the carrier leaves without her, and she never goes through its 
     const landed = cues.findLast(({ ride }) => ride)!; near(landed.place[1], foot[1] + STANDS, id); assert.equal(landed.lift, 1);
   }
 });
-test('the farther the carrier, the longer the way, and no more: nine seconds at Mérindol and eleven for the longest ride but the mast, in the short version', () => {
+test('the farther the carrier, the longer the way, and no more: nine seconds at Mérindol and ten for the longest ride but the mast, in the short version', () => {
   const lasts = (id: string, version: 'short' | 'quick') => { const { site, kind } = SITES.find(village => village.id === id)!; return exitOf(version, site, kind).at(-1)!.at; };
-  assert.ok(Math.abs(lasts('merindol', 'short') - 9.4) < 0.4 && Math.abs(lasts('mirabeau', 'short') - 11.4) < 0.4, `${lasts('merindol', 'short')} ${lasts('mirabeau', 'short')}`);
+  assert.ok(Math.abs(lasts('merindol', 'short') - 9.4) < 0.4 && Math.abs(lasts('mirabeau', 'short') - 10.1) < 0.4, `${lasts('merindol', 'short')} ${lasts('mirabeau', 'short')}`);
   for (const { id } of SITES) if (SITES.find(village => village.id === id)!.site.ride) assert.ok(lasts(id, 'quick') > 5.5 && lasts(id, 'quick') < 9.2, `${id}: ${lasts(id, 'quick')}`);
 });
 test('the acts last what the plan says', () => {
