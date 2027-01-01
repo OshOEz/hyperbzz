@@ -36,7 +36,8 @@ const TRIALS = [
   { name: 'noyau réduit', room: [40, 5], reach: 320, small: true },
   { name: 'noyau réduit, plus loin', room: [40, 5], reach: 480, small: true },
 ];
-const WALKED = 40, ASIDE = 6; // places whose way is walked in each trial, the best ones first; degrees around the station: she leaves it alike for two places nearer than that
+const BARRED = ['des toits sur le trajet', 'une colline sur le trajet'];
+const WALKED = 40, ASIDE = 6; // places whose way is walked in each trial, the best ones first: one behind real roofs or a real hill is refused before that; degrees around the station: she leaves it alike for two places nearer than that
 /** Points lost: for each metre from the station to its nearest wall over GOOD, for each degree its front looks away from the station, for each metre between its highest and its lowest ground, for each metre of margin that lacks. */
 const LOST = { far: 0.25, aside: 0.8, uneven: 4, narrow: 0.25 }, GOOD = 60;
 
@@ -105,11 +106,12 @@ function search({ halt, station, dry, high, cell, proud, tube }, { room: [most, 
   }
   return { found: found.sort((a, b) => b.points - a.points), lost };
 }
-/** The entry with the lone trees that go for her way to its tower, or null when a roof stands on that way. */
-function openedWay({ line, village, roofs, cell }, entry) {
+/** The entry with the lone trees that go for her way to its tower, or what real thing stands on that way, of BARRED. */
+function openedWay({ line, village, high, roofs, cell }, entry) {
   const decor = settle(entry), { x, y, heading, land: { line: land } } = decor, a = heading * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), axes = (p, q) => [(q - y) * s - (p - x) * c, (p - x) * s + (q - y) * c], [left, back] = land[0], [right, front] = land[2], { size } = decor;
   const ledge = perchOn(line, village.s, perchOf(decor)).place, way = Array.from({ length: 41 }, (_, k) => placeAt(line, village.s, ledge.map((v) => v * k / 40))); // as the acts go, in the axes of the station: the line turns, and so does she
-  if (way.some(({ x: p, y: q, z: up }, k) => { const [u, v] = axes(p, q); return k > 3 && !(u > left && u < right && v > back && v < front) && [[0, 0], [-CELL, 0], [CELL, 0], [0, -CELL], [0, CELL]].some(([e, f]) => roofs[cell(p + e, q + f)] > up - 3); })) return null;
+  if (way.some(({ x: p, y: q, z: up }, k) => { const [u, v] = axes(p, q); return k > 3 && !(u > left && u < right && v > back && v < front) && [[0, 0], [-CELL, 0], [CELL, 0], [0, -CELL], [0, CELL]].some(([e, f]) => roofs[cell(p + e, q + f)] > up - 3); })) return BARRED[0];
+  if (way.some(({ x: p, y: q, z: up }) => { const [u, v] = axes(p, q), { slope } = entry; return !(u > left - slope && u < right + slope && v > back - slope && v < front + slope) && high[cell(p, q)] > up; })) return BARRED[1];
   const beside = way.filter((_, k) => k % 5 === 0).flatMap(({ x: p, y: q }) => [[-WAY, 0], [WAY, 0], [0, -WAY], [0, WAY]].map(([e, f]) => axes(p + e, q + f))), [west, east, , ahead] = PLANS[entry.style][entry.small ? 'small' : 'core'].map((v) => v * size);
   return { ...entry, felled: [hull([...beside, [west, ahead], [east, ahead]]).map((spot) => spot.map(Math.round))] };
 }
@@ -133,9 +135,9 @@ function settleHalt(halt) {
     if (trial.small && !PLANS[regions[halt]].small) continue;
     const { found, lost } = search(all, trial), walked = [];
     for (const one of found) {
-      if (walked.length === WALKED) break;
+      if (walked.filter(({ wrong }) => !BARRED.includes(wrong)).length === WALKED) break;
       if (walked.some(({ entry, wrong }) => (Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) < 35 && turned(entry.heading, one.entry.heading) < 40) || (/station|tube/.test(wrong) && turned(towards(entry), towards(one.entry)) < ASIDE))) continue; // the same place, or nearly: it would fail alike
-      const entry = openedWay(all, one.entry), wrong = entry ? wrongAt(all, entry) : 'des toits sur le trajet';
+      const entry = openedWay(all, one.entry), wrong = typeof entry === 'string' ? entry : wrongAt(all, entry);
       if (!wrong) return { halt, trial: trial.name, ...one, entry, whys };
       walked.push({ ...one, wrong });
     }
@@ -166,7 +168,7 @@ else {
   } else if (halte) {
     if (!PLANS[regions[halte]]) throw new Error(`${halte}: ${regions[halte] ? `no plan for ${regions[halte]} yet` : 'no such halt in regions.json'}`);
     const all = around(halte), kept = [], { found } = search(all, TRIALS[0]);
-    for (const one of found) if (kept.length < Number(garde) && kept.every(({ entry }) => Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) > 60)) { const entry = openedWay(all, one.entry); if (entry) kept.push({ ...one, entry }); }
+    for (const one of found) if (kept.length < Number(garde) && kept.every(({ entry }) => Math.hypot(entry.x - one.entry.x, entry.y - one.entry.y) > 60)) { const entry = openedWay(all, one.entry); if (!BARRED.includes(entry)) kept.push({ ...one, entry }); }
     console.log(`${halte}: ${found.length} places`);
     for (const one of kept) console.log(`${said(one)}; ${wrongAt(all, one.entry) ?? 'le trajet est libre'}\n  ${JSON.stringify(one.entry)}`);
   } else {
