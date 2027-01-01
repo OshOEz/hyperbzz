@@ -1,12 +1,20 @@
 # L'Anse des Brisants (12-granit) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; plan du village entier composé le 2026-12-31, aucune halte posée encore. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose **Les Rospects**, au nord de la pointe Saint-Mathieu, à 20 km à l'ouest de Brest (section « Le lieu ») ; à valider par OshOEz
 - **Bâtiments** : `village-granit-{auberge,tour,longere,maison,maison-pignon,digue}.glb`, vus sur leurs quatre côtés. **204 crédits dépensés**
-- **Replat de la tour** : galerie ronde à **9,4 m** du sol, plate et dégagée sur **1,15 m** de large (section « Le replat »)
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
-- **Dernière comparaison** : aucune
+- **Replat de la tour** : galerie ronde à **9,4 m** du sol, 1,15 m de large d'origine, près de **1,9 m** devant depuis que la lanterne est reculée
+- **Reste à faire** : le regard d'OshOEz sur le plan, puis ses haltes
+- **Dernière comparaison** : le 2026-12-31, par l'agent qui a composé le plan, à la halte d'essai `paule` (`brest-rennes`), non gardée
+
+## Le village entier
+
+Plan : `referentiel/villages/granit.json`, facteur 1 (portes de 1,7 à 1,9 m). Choix de l'agent, à valider par OshOEz.
+
+- **Terrain plat** : La mer n'est pas reprise : la digue courbe devient un mur de pierre taillée autour de la cour, et l'anse une lande de bruyère et de rochers ; le modèle `digue` ne sert pas. Partie seule (`small`) : sans les maisons les plus à gauche.
+- **Tour** : lanterne reculée de 0,7 m, galerie large devant (`replat.mjs granit`) ; la zone jaune y tient
+- **Budget** à la halte d'essai : au plus 377 944 triangles et 132 appels, pour 450 000 et 150
 
 ## Les pièces
 

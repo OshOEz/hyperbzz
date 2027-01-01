@@ -1,11 +1,19 @@
 # Les Marches de l'Estuaire (15-estuaire) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; plan du village entier composé le 2026-12-31, aucune halte posée encore. Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose la **baie de Txingudi, à Hendaye**, à 25 km au sud-ouest de Bayonne (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge, tour et maison basse d'après les pièces ; maison haute et maison longue refaites d'après la photo ; `village-estuaire-{auberge,tour,maison,maison-haute,maison-longue}.glb`, vus sur leurs quatre côtés. **154 crédits dépensés**
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
-- **Dernière comparaison** : aucune
+- **Reste à faire** : le regard d'OshOEz sur le plan, puis ses haltes
+- **Dernière comparaison** : le 2026-12-31, par l'agent qui a composé le plan, à la halte d'essai `langoiran` (`bordeaux-agen`), non gardée
+
+## Le village entier
+
+Plan : `referentiel/villages/estuaire.json`, facteur 1 (portes de 1,7 à 1,9 m). Choix de l'agent, à valider par OshOEz.
+
+- **Terrain plat** : Le bassin n'est pas repris : à sa place, un rang de vignes devant le quai de pierre, et un muret. Partie seule (`small`) : sans la maison haute la plus à gauche.
+- **Tour** : lanterne reculée de 0,9 m, galerie large devant (`replat.mjs lanterne`) ; la zone jaune y tient
+- **Budget** à la halte d'essai : au plus 320 697 triangles et 122 appels, pour 450 000 et 150
 
 ## Les pièces
 

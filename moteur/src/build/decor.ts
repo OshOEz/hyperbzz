@@ -12,12 +12,16 @@ import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/de
 import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
 import alpes from '../../../referentiel/villages/alpes.json' with { type: 'json' };
 import beffroi from '../../../referentiel/villages/beffroi.json' with { type: 'json' };
+import bocage from '../../../referentiel/villages/bocage.json' with { type: 'json' };
 import calanque from '../../../referentiel/villages/calanque.json' with { type: 'json' };
 import comtat from '../../../referentiel/villages/comtat.json' with { type: 'json' };
 import confluence from '../../../referentiel/villages/confluence.json' with { type: 'json' };
 import coteaux from '../../../referentiel/villages/coteaux.json' with { type: 'json' };
+import craie from '../../../referentiel/villages/craie.json' with { type: 'json' };
 import doubs from '../../../referentiel/villages/doubs.json' with { type: 'json' };
 import durance from '../../../referentiel/villages/durance.json' with { type: 'json' };
+import estuaire from '../../../referentiel/villages/estuaire.json' with { type: 'json' };
+import granit from '../../../referentiel/villages/granit.json' with { type: 'json' };
 import montelimar from '../../../referentiel/villages/montelimar.json' with { type: 'json' };
 import occitanie from '../../../referentiel/villages/occitanie.json' with { type: 'json' };
 import tuffeau from '../../../referentiel/villages/tuffeau.json' with { type: 'json' };
@@ -30,7 +34,7 @@ import type { Grid } from '../../../commun/tile.ts';
 import { area, clip, type Ground, type MeshData, type P, type Triple } from './ground.ts';
 
 /** The whole village of each style that has one, see `Plan`. */
-export const PLANS = { alpes, beffroi, calanque, comtat, confluence, coteaux, doubs, durance, montelimar, occitanie, tuffeau, valensole, volcan, vosges, zinc } as unknown as Record<string, Plan>;
+export const PLANS = { alpes, beffroi, bocage, calanque, comtat, confluence, coteaux, craie, doubs, durance, estuaire, granit, montelimar, occitanie, tuffeau, valensole, volcan, vosges, zinc } as unknown as Record<string, Plan>;
 const LAID = /^(yard|court|setts|slabs|flagstones|shade|tilled|heath|dug|terrace|parterre|vines|vineslope|brush)$/; // what fills its outline; any other line is a way
 /** What of a plan stands within its smaller core. */
 function lessen({ small, core, pieces, dressing, ...plan }: Plan): Plan {
@@ -51,15 +55,16 @@ function lessen({ small, core, pieces, dressing, ...plan }: Plan): Plan {
 }
 const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
 /** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
-export function settle({ z, margin, small, slope, felled, ...stay }: Stay): Decor {
-  const plan = PLANS[stay.style], { size, core, land, pieces, dressing } = small ? lessen(plan) : plan;
+export function settle({ z, margin, small, slope, felled, ...stay }: Stay, plan = PLANS[stay.style]): Decor {
+  const { size, core, land, pieces, dressing } = small ? lessen(plan) : plan;
   if (!margin) return { ...stay, pieces, dressing, land: { ...land, z } };
   const [left, right, back, front] = core.map((v, i) => v + (i % 2 ? 1 : -1) * margin[i] / size), corners = [[left, back], [right, back], [right, front], [left, front]].map(([a, b]): Spot => [a * size, b * size]);
   const cut = (line: (Spot | High)[], off = 0) => [(p: P) => p[0] - left - off, (p: P) => right - off - p[0], (p: P) => p[1] - back - off, (p: P) => front - off - p[1]].reduce<P[]>(clip, line) as Spot[];
+  const grow = (line: Spot[]) => line.map(([a, b]): Spot => [a * size, b * size]);
   return {
     ...stay, size, ...(stay.halt && { set: true as const }), pieces: pieces.map(({ at, scale = 1, up, ...piece }) => ({ ...piece, at: [at[0] * size, at[1] * size], scale: typeof scale === 'number' ? scale * size : scale.map(v => v * size) as Triple, ...(up !== undefined && { up: up * size }) })),
     dressing: dressing.flatMap(item => { if (!CUT.test(item.kind)) return [item]; const line = cut(item.line!, 1.1 * (item.size ?? FADES)); return line.length > 2 ? [{ ...item, line }] : []; }),
-    land: { z, line: corners, crops: [], ...(slope && { slope }), ...(felled && { felled, cleared: felled }), ...(land.conifers && { conifers: true as const }), ...(land.crowd && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: kept.map(([a, b]): Spot => [a * size, b * size]) }] : []; }) },
+    land: { z, line: corners, crops: [], ...(land.water && { water: land.water.flatMap(({ up, line, shore }) => { const kept = cut(line); return kept.length > 2 ? [{ up: up * size, line: grow(kept), ...(shore && { shore: grow(shore) }) }] : []; }) }), ...(slope && { slope }), ...(felled && { felled, cleared: felled }), ...(land.conifers && { conifers: true as const }), ...(land.crowd && { crowd: land.crowd, crowdWithin: land.crowdWithin }), woods: (land.woods ?? []).flatMap(({ line, height, trees }) => { const kept = cut(line); return kept.length > 2 && area(kept) > 1 ? [{ height: height * size, trees: Math.round(trees * area(kept) / area(line)), line: grow(kept) }] : []; }) },
   };
 }
 const whole = (one: Decor | Stay): Decor => ('pieces' in one ? one : settle(one));

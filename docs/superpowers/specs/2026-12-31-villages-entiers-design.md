@@ -15,6 +15,7 @@ Mesuré : l'abeille fait 1,5 m, les portes des miniatures 0,8 à 1 m, celles des
 2. **Une seule échelle** : portes de 1,7 à 1,9 m. Un village trop petit est agrandi en entier, d'un seul facteur, pour garder l'image du rendu.
 3. **De la place autour** : les immeubles et les arbres réels partent sous le village et juste autour ; le reste de la ville se voit derrière.
 4. **La zone jaune** : un repère jaune en haut de chaque tour. Elle s'y pose, le joueur choisit la destination, puis elle s'élève vers le tube. Le choix ne se fait plus qu'à cet endroit ; « Rentrer » y ramène.
+5. **Lyon** (OshOEz, 2027-01-01) : le village reste au bord du Rhône et s'agrandit sur place à l'échelle commune, quitte à effacer du décor réel autour.
 
 ## Limites acceptées
 

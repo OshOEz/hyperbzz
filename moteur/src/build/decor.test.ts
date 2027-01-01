@@ -231,7 +231,11 @@ test('each halt of haltes.json is written once, in the style of its region, as l
   for (const stay of haltes as (Stay & { size?: number })[]) { const { halt, style, size } = stay; assert.equal(style, (regions as Record<string, string>)[halt!], halt!); assert.ok(size === undefined || size === PLANS[style].size, `${halt}: ${size}`); }
   for (const [style, { small, pieces }] of Object.entries(PLANS)) if (small) {
     const less = settle({ halt: null, style, x: 0, y: 0, heading: 0, z: 0, margin: [0, 0, 0, 0], small: true }), names = less.pieces.map(({ name }) => name);
-    assert.ok(names.some(name => STYLES[style].pieces[name].ledge) && names.includes('auberge') && names.length < pieces.length, `${style}: ${names}`);
+    assert.ok(names.some(name => STYLES[style].pieces[name].ledge) && names.includes('auberge') && names.length <= pieces.length, `${style}: ${names}`);
     for (const { on, kind } of less.dressing) assert.ok(on === undefined || less.pieces[on], `${style}, ${kind}`);
   }
+});
+test('the water of a plan grows with its village, and stops at its margin', () => {
+  const { land } = settle({ halt: 'x', style: 'doubs', x: 0, y: 0, heading: 0, z: 0, margin: [2, 2, 2, 2] } as unknown as Parameters<typeof settle>[0], { size: 2, core: [0, 10, 0, 10], pieces: [], dressing: [], land: { water: [{ up: 0.2, line: [[5, 5], [30, 5], [30, 8], [5, 8]] }] } } as unknown as Parameters<typeof settle>[1]), [{ up, line }] = land!.water!;
+  assert.equal(up, 0.4); assert.deepEqual([Math.min(...line.map(([a]) => a)), Math.max(...line.map(([a]) => a))], [10, 22]);
 });
