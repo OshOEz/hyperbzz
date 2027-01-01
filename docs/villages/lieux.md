@@ -13,7 +13,7 @@ La ligne passe maintenant par les vrais lieux des six premiers villages. **Tout 
 
 | Halte (`id`) | Km avant | Km après | Sorte avant → après | Lieu retenu |
 |---|---|---|---|---|
-| `lyon` | 0 | 0 | clairière | **01**, rive gauche du Rhône (842 820 ; 6 518 713), regard 201° |
+| `lyon` | 0 | 0 | clairière | **01**, rive gauche du Rhône (842 829 ; 6 518 697), regard 201° |
 | `vienne` | 25,0 | 25,0 | lampion | Vienne |
 | `roussillon` | 44,1 | 44,1 | cime | Roussillon |
 | `sarras` | 63,3 | 59,3 | péniche → lampion | Andancette |

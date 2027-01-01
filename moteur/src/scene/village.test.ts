@@ -29,6 +29,7 @@ import { BESIDE, createVillage, piecesOf } from './village.ts';
 
 /** Without the buildings of its region: scene/kits.test.ts looks at those. */
 const unhoused = <T extends Halt>({ region, ...halt }: T) => halt;
+const unset = ({ region, set, ...halt }: Halt) => halt;
 const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'entraigues');
 
 holdsTo('clearing');
@@ -42,8 +43,8 @@ test('every kind is drawn, and there is a village under each of the sixteen stat
 test('a halt with a village of its own in decor.json is modelled, and no other; the end of the line has no halt to model', () => {
   const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
   assert.ok(DECORS.some(({ halt }) => !halt));
-  DECORS.push(own);
-  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...unhoused(halt), modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+  DECORS.unshift(own); // before the one that haltes.json sets there
+  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...unset(halt), modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.shift(); }
 });
 const LINES = new URL('../../../referentiel/lignes/', import.meta.url);
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
