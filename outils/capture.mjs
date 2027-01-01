@@ -24,6 +24,7 @@
 //   node outils/capture.mjs --url https://jeu.example [the same options, but --parcours]
 // Needs a Chromium: CHROMIUM=<path>, or the one Playwright finds. Pictures go to fabrique/bruts/captures/, which git ignores.
 // --perte-gpu takes the graphics card away twice, and checks that the page draws again with one animation loop alive.
+// --carte draws on the graphics card of a Mac, with Metal: ten times faster than in software, but not the pictures of another machine. For looking, not for comparing.
 // --veille puts the measurement page to sleep for 20 seconds, and checks that the bee did not fly meanwhile.
 // --page mesure --tous-les 5km flies the measurement page a moment every 5 km, from Lyon to Valensole, and holds each place to the budget, on a phone
 // then on a desktop, or on the one that --ecran names. It also says what the page still holds in memory at each place.
@@ -78,7 +79,7 @@ import { CALM } from '../commun/weather.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets', 'villes'];
-const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, ciel: { type: 'string', multiple: true }, style: { type: 'string' }, place: { type: 'string', multiple: true }, vers: { type: 'string', default: '' }, objet: { type: 'boolean' }, allure: { type: 'string', multiple: true } } });
+const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, carte: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, ciel: { type: 'string', multiple: true }, style: { type: 'string' }, place: { type: 'string', multiple: true }, vers: { type: 'string', default: '' }, objet: { type: 'boolean' }, allure: { type: 'string', multiple: true } } });
 const every = options['tous-les'] && Number(/^(\d+(?:\.\d+)?)km$/.exec(options['tous-les'])?.[1]);
 if (every !== undefined && !(every > 0 && options.page === 'mesure')) throw new Error('--tous-les wants a distance such as 5km, and --page mesure');
 const asked = options.km?.split(',').map(Number);
@@ -107,7 +108,7 @@ const game = options.parcours && await startGame();
 const bench = options.page === 'tenues', configFile = path('../moteur/vite.config.ts');
 const server = !options.url && !game && await (bench ? createServer({ configFile, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null } }).then((s) => s.listen()) : preview({ configFile, preview: { port: 0, host: '127.0.0.1' } }));
 const site = options.url ?? (game ? `http://127.0.0.1:${game.port}/` : server.resolvedUrls.local[0]);
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: [...(options.webgpu ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--disable-dev-shm-usage'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: [...(options.webgpu ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : [...(options.carte ? ['--use-angle=metal', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--ignore-gpu-blocklist']), '--disable-dev-shm-usage'] });
 const problems = new Set();
 let expected = false; // true while the browser's own errors are the point of the test
 /** Said at once: a long visit that is stopped must not lose what it found. */
