@@ -18,6 +18,12 @@ test('an arrival is to play until its act starts, and never after, even in a pag
   assert.deepEqual([seen.lands(rested(), NOW), createSeen().lands(rested(), NOW)], [false, false]);
   assert.equal(seen.lands(rested({ wokenAt: NOW - 3 * HOUR }), NOW), true); // a sister, at stage 1 too
 });
+test('two sisters at rest: going from one to the other plays neither arrival again, even in a page loaded again', () => {
+  fakePage();
+  const seen = createSeen(), sister = rested({ wokenAt: NOW - 3 * HOUR });
+  seen.exit(rested(), false); seen.exit(sister, false);
+  for (const one of [seen, createSeen()]) assert.deepEqual([one.lands(rested(), NOW), one.lands(sister, NOW)], [false, false]);
+});
 test('a bee just born, in flight or at the end of the line has no arrival to play', () => {
   fakePage();
   for (const over of [{ stage: 0, wokenAt: null }, { phase: 'flying' }, { phase: 'arrived' }] as Partial<Flight>[]) assert.equal(createSeen().lands(rested(over), NOW), false, JSON.stringify(over));
@@ -50,7 +56,7 @@ test('a storage that refuses, or that holds something else, has seen nothing, an
 test('a kind of village is met once, whatever the stage, and an older entry is kept', () => {
   const { storage } = fakePage(); storage.setItem(KEY, '{"exits":9,"joins":1,"landed":5}');
   assert.deepEqual([createSeen().exit(rested({ stage: 6 }), false, 'clearing'), createSeen().exit(rested({ stage: 7 }), false, 'clearing'), createSeen().exit(rested({ stage: 15 }), false, 'roofs')], ['first', 'quick', 'first']);
-  assert.deepEqual(JSON.parse(storage.getItem(KEY)!), { exits: 12, joins: 1, landed: rested().wokenAt, kinds: ['clearing', 'roofs'] });
+  assert.deepEqual(JSON.parse(storage.getItem(KEY)!), { exits: 12, joins: 1, landed: [5, rested().wokenAt, rested().wokenAt, rested().wokenAt], kinds: ['clearing', 'roofs'] });
 });
 test('the first arrival of all, and one asked for less motion, leave the kind to be met; without a village nothing is noted but the arrival', () => {
   const { storage } = fakePage(), kinds = () => JSON.parse(storage.getItem(KEY)!).kinds;
