@@ -10,7 +10,7 @@ import { AXIS, INN, STANDS, innOf, stagedAt } from '../acts/act.ts';
 import { EXIT, exitOf } from '../acts/exit.ts';
 import { JOIN, joinOf, withCup } from '../acts/join.ts';
 import { CALM } from '../../../commun/weather.ts';
-import { BUDGET } from '../budget.ts';
+import { BUDGET, TUFTS } from '../budget.ts';
 import { FARTHEST, origin, poseAt, yawOf, type Pose } from '../camera.ts';
 import { U } from './materials.ts';
 import type { GameScene, Moment } from './scene.ts';
@@ -373,29 +373,34 @@ test('a tile of one mesh that is behind the view is not drawn', async t => {
   for (const { shown, inside } of single) assert.equal(shown, inside);
 });
 
-test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials', async t => {
+test('Texture draws the same meshes as Poly, triangle for triangle, with no more materials, but for its tufts, that keep to TUFTS', async t => {
   published = true; t.after(() => { published = false; });
   const { createScene } = await import('./scene.ts');
   /** All that the picture and its shadow map may draw, over the lavender of the plateau, beside its village and with its real tiles. */
   const look = async (textured: boolean) => {
     const other = await createScene(renderer, line, textured, SIGNS), moment = { s: line.length, t: T, weather: CALM }, materials = new Set<string>(), meshes: string[] = [], village: string[] = [];
     let triangles = 0;
+    const tufts = { triangles: 0, drawCalls: 0 };
     for (other.show(moment, 'vision', 0); other.pending; other.show(moment, 'vision', 0)) await new Promise(done => setTimeout(done, 5));
     drawn.traverseVisible(object => {
       const { geometry, material, count = 1, castShadow } = object as InstancedMesh;
       if (!geometry) return;
       if (['earth', 'solid'].includes(object.name)) village.push(object.name);
       const each = (geometry.index ?? geometry.attributes.position).count / 3 * count;
+      if (object.parent!.name === 'tufts') { tufts.triangles += each; tufts.drawCalls++; return; }
       triangles += each; materials.add([material].flat()[0].uuid);
       meshes.push(`${[material].flat()[0].type} ${object.parent!.children.indexOf(object)} ${each} ${castShadow}`);
     });
     other.dispose();
-    return { triangles, materials: materials.size, meshes: meshes.sort(), village: village.sort() };
+    return { triangles, materials: materials.size, meshes: meshes.sort(), village: village.sort(), tufts };
   };
-  const poly = await look(false);
+  const { tufts: none, ...poly } = await look(false);
   assert.ok(poly.triangles > 200_000 && poly.meshes.length > 40, `${poly.triangles} triangles, ${poly.meshes.length} meshes`);
   assert.deepEqual(poly.village, ['earth', 'solid']); // the village of the plateau is there, its ground too
-  assert.deepEqual(await look(true), poly);
+  const { tufts, ...rest } = await look(true);
+  assert.deepEqual(rest, poly);
+  assert.deepEqual(none, { triangles: 0, drawCalls: 0 });
+  assert.ok(tufts.triangles > 0 && tufts.triangles <= TUFTS.triangles && tufts.drawCalls <= TUFTS.drawCalls, JSON.stringify(tufts));
 });
 test('the picture of the warm-up casts with every material that a tile casts with: no shader is left to compile in flight', async t => {
   published = true; t.after(() => { published = false; });

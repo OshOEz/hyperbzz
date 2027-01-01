@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { BUDGET } from '../moteur/src/budget.ts';
+import { mostOf } from '../moteur/src/budget.ts';
 
 const { values: options } = parseArgs({ options: { ligne: { type: 'string', default: 'lyon-valensole' }, acte: { type: 'string', default: 'sortie' }, version: { type: 'string', default: 'longue' }, village: { type: 'string', multiple: true, default: ['lyon'] }, heure: { type: 'string', default: 'jour' }, ecran: { type: 'string', default: 'telephone' }, rendu: { type: 'string', default: 'texture' }, langue: { type: 'string', default: 'fr' }, vitesse: { type: 'string', default: '25' }, instants: { type: 'string' }, tour: { type: 'string' } } });
 const INSTANTS = { sortie: '2.4,4.9,7.2,8,9.2,10.4,11.2,12.8', retour: '1.75,3.6,4.7,5.9,7,8.4,9.3,10.5' }; // the beats of the long versions, above a village
@@ -94,8 +94,8 @@ for (const village of villages) {
     }
     const [data, colours] = await page.evaluate(sheet, [pictures, [...instants.map((at) => `${at} s`), ...turns.map((degrees) => `${degrees}°`)], width, height]), { late, cost } = await page.evaluate(() => ({ late: globalThis.late, cost: document.body.dataset.cost }));
     if (colours < 8) report(`${name}: a picture is empty`);
-    const [triangles, calls] = (cost ?? '').split(' ').map(Number);
-    if (!(triangles <= BUDGET.triangles && calls <= BUDGET.drawCalls)) report(`${name}: ${triangles} triangles and ${calls} draw calls, over the budget`);
+    const [triangles, calls] = (cost ?? '').split(' ').map(Number), most = mostOf(options.rendu === 'texture');
+    if (!(triangles <= most.triangles && calls <= most.drawCalls)) report(`${name}: ${triangles} triangles and ${calls} draw calls, over the budget`);
     if (late) report(`${name}: ${late} shader(s) compiled after the first picture`);
     writeFileSync(`${folder}${name}.png`, Buffer.from(data, 'base64'));
     console.log(`${folder}${name}.png, at most ${cost?.replace(' ', ' triangles and ')} draw calls`);

@@ -1,6 +1,6 @@
 // A tile on the graphics card, from its triangles to its objects, and back.
 import { BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, Sphere, Vector3 } from 'three/webgpu';
-import { meshCasts, plantCasts, type BuiltTile, type InstanceData, type Look, type MeshData, type Shape } from '../build/index.ts';
+import { meshCasts, plantCasts, type BuiltTile, type InstanceData, type Look, type MeshData, type Shape, type Sown } from '../build/index.ts';
 import type { Wanted } from '../stream.ts';
 import { CLEARED } from './cleared.ts';
 import type { Materials } from './materials.ts';
@@ -8,7 +8,7 @@ import { SHADOW } from './sky.ts';
 
 export type Shapes = Record<Shape, BufferGeometry[]>; // see treeShapes
 export type Planted = InstancedMesh & { instanceData: InstancedBufferAttribute }; // read by the materials through referenceAttribute()
-export type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, Planted[]][] };
+export type Shown = { wanted: Wanted; group: Group; meshes: [MeshData, Mesh][]; plants: [InstanceData, Planted[]][]; sown?: Sown };
 
 /** Makes the trees that stand on her way in a village, and what casts their shadows, too small to be seen: their number, that the draw calls are cut by, stays the same. */
 export function fell({ key, instances }: Pick<BuiltTile, 'key' | 'instances'>): void {
@@ -18,7 +18,7 @@ export function fell({ key, instances }: Pick<BuiltTile, 'key' | 'instances'>): 
 }
 
 export function raise(built: BuiltTile, materials: Materials, shapes: Shapes): Shown {
-  const { key, level, meshes, instances } = built; fell(built);
+  const { key, level, meshes, instances, sown } = built; fell(built);
   const group = new Group(), buffers = new Map<ArrayLike<number>, BufferAttribute>(); // the meshes of one square share theirs
   const bufferOf = (list: Float32Array | Uint8Array, size: number, normalized: boolean) => { const buffer = buffers.get(list) ?? new BufferAttribute(list, size, normalized); buffers.set(list, buffer); return buffer; };
   const still = <T extends Mesh>(mesh: T, casts: boolean): T => {
@@ -27,7 +27,7 @@ export function raise(built: BuiltTile, materials: Materials, shapes: Shapes): S
     return mesh;
   };
   return {
-    wanted: { key, level }, group,
+    wanted: { key, level }, group, sown,
     meshes: meshes.map(data => {
       const geometry = new BufferGeometry(), [x, y, z, r] = data.sphere;
       for (const [name, list, size] of [['position', data.position, 3], ['color', data.color, 4], ['uv', data.uv, 2], ['flow', data.flow, 4]] as const) if (list) geometry.setAttribute(name, bufferOf(list, size, name === 'color'));
