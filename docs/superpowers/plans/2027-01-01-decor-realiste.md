@@ -16,8 +16,8 @@ sauf ces citations.
 
 | Lot | Branche d'origine | État |
 |---|---|---|
-| 1. Lavande et vent | `feat/decor-lavande` | En cours |
-| 2. Bâtiments par région | `feat/decor-batiments` | En cours |
+| 1. Lavande et vent | `feat/decor-lavande` | Fait, réuni ici : `scene/tufts.ts`, `gust` dans `scene/materials.ts` |
+| 2. Bâtiments par région | `feat/decor-batiments` | Fait, réuni ici : `build/houses.ts`, `build/buildings.ts`, `scene/facades.ts` |
 | 3. Arbres | à faire sur l'ordinateur | À faire |
 | 4. Roche | à faire sur l'ordinateur | À faire |
 | 5. Blé | à faire sur l'ordinateur | À faire |
@@ -39,8 +39,8 @@ docs/superpowers/plans/2027-01-01-decor-realiste.md, et fais le lot 3. »
 ## Budget
 
 `moteur/src/budget.ts` : 450 000 triangles et 150 appels de dessin par image, presque atteints en plusieurs lieux.
-Poly garde cette limite. Le mode Texture a droit à 70 000 triangles et 4 appels de plus, pour les touffes de
-lavande seulement. Les arbres et la roche doivent tenir dans la limite commune.
+Poly garde cette limite. En Texture, les touffes de lavande et d'aromatiques ont leur part à elles (`TUFTS` : 66 000
+triangles et 2 appels au plus). Les arbres et la roche doivent tenir dans la limite commune.
 
 ## Lot 3 : les arbres
 
@@ -95,7 +95,16 @@ leurs rangs à facettes, qui jurent de près avec la nouvelle lavande. Un vrai c
 écartés : viser une nappe continue d'épis près de l'œil (`scene/tufts.ts` sert déjà à la lavande), qui remplace
 les blocs au lieu de s'y ajouter, dans le même budget.
 
+## Ce qui reste raté dans les lots 1 et 2
+
+- Un immeuble moderne peut tomber dans un centre ancien ; un bâtiment en U garde un seul toit ; les débords n'ont pas de dessous.
+- Des bâtiments très étroits ressemblent à des colonnes, visibles en Alsace. Ils étaient déjà là.
+- Trois vues dépassent encore 450 000 triangles, moins qu'avant : Montpellier → Avignon aux km 66,28 et 66,30, Lille → Amiens au km 152,55.
+- Au pied des rangs de lavande, quelques épis sombres sont presque couchés.
+
 ## À vérifier avant `dev`
+
+- **Mémoire** : `outils/villages.test.mjs` occupe environ 3,9 Go. Ne pas lancer deux suites de tests à la fois sur une petite machine.
 
 - `node outils/check.mjs`, vert ; `node outils/budget.mjs` sur toute la ligne ;
 - la fluidité en mode Texture sur un vrai téléphone : jamais mesurée, le serveur n'a pas de carte graphique ;

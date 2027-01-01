@@ -11,7 +11,7 @@ const each = (f: (...v: number[]) => number) => (...lists: number[][]) => Array.
 const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 const OPERATORS: Record<string, (...v: number[][]) => number[]> = { '+': each((a, b) => a + b), '-': each((a, b) => a - b), '*': each((a, b) => a * b), '/': each((a, b) => a / b), '<': each((a, b) => Number(a < b)) };
 const MATHS: Record<string, (...v: number[][]) => number[]> = {
-  mix: each((a, b, k) => a + (b - a) * k), step: each((edge, v) => (v < edge ? 0 : 1)), max: each(Math.max), min: each(Math.min), abs: each(Math.abs), sin: each(Math.sin), cos: each(Math.cos), exp: each(Math.exp),
+  mix: each((a, b, k) => a + (b - a) * k), step: each((edge, v) => (v < edge ? 0 : 1)), max: each(Math.max), min: each(Math.min), abs: each(Math.abs), sin: each(Math.sin), cos: each(Math.cos), exp: each(Math.exp), pow: each(Math.pow),
   smoothstep: each((a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); }),
   oneMinus: each(v => 1 - v), fract: each(v => v - Math.floor(v)), floor: each(Math.floor), fwidth: each(() => 0), dot: (a, b) => [dot(a, b)], distance: (a, b) => [Math.hypot(...a.map((v, i) => v - b[i]))], negate: each(v => -v), normalize: a => { const l = Math.hypot(...a); return a.map(v => v / l); }, // fwidth: seen from close by
 };

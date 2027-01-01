@@ -37,6 +37,7 @@ import { SHADOW, createSky } from './sky.ts';
 import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } from './station.ts';
 import { createTerrace } from './terrace.ts';
 import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
+import { createTufts, type Bed } from './tufts.ts';
 import { createTunnel, type Held } from './tunnel.ts';
 import { createKits, kitSwatch } from './kits.ts';
 import { createVillage } from './village.ts';
@@ -67,7 +68,7 @@ export type News = { tiles: (Wanted & { from?: Wanted['level'] })[]; gone: Wante
 const noNews = (): News => ({ tiles: [], gone: [], preparing: [], kinds: [], update: 0, render: 0 });
 type Kind = 'ground' | 'crops' | 'trees' | 'buildings' | 'water' | 'far' | 'bee' | 'sky';
 const KINDS: Record<keyof Materials, Kind> = {
-  ground: 'ground', sheet: 'crops', row: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
+  ground: 'ground', sheet: 'crops', row: 'crops', tuft: 'crops', tree: 'trees', building: 'buildings', water: 'water', far: 'far', sky: 'sky', cloud: 'sky', pollen: 'sky',
 };
 export interface GameScene {
   /** `dt`: seconds since the last picture, for what is eased. 0 for a cut. */
@@ -205,7 +206,9 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
   const rucher = createRucher(station.paper, root => compile(root)); // the same
   const find = createFind(root => compile(root)); // the same
   const precipitation = createPrecipitation(); // the same
+  const tufts = materials.tuft && createTufts(materials.tuft); // the same
   bee.carry(terrace.cup);
+  if (tufts) scene.add(tufts.group);
   scene.add(sky.group, precipitation.group, bee.group, tunnel.group, terrace.group, terrace.steam, find.group, station.group, ...far.map(f => f.group), village.group, neighbours.group, rucher.group);
   Object.assign(renderer, { toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 });
   renderer.shadowMap.enabled = true;
@@ -428,6 +431,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
         for (const [data, mesh] of meshes) { const look = meshLook(data, sight); show(mesh, look); mesh.geometry.setDrawRange(look.first, look.count); }
         for (const [data, all] of plants) plantLook(data, sight).forEach((look, i) => show(all[i], look));
       }
+      tufts?.show(function* (): Generator<Bed> { for (const { group: { position: { x: dx, z: dz } }, plants } of held.values()) for (const [data] of plants) if (data.shape === 'row') yield { data, dx, dz }; }, camera, frustum, outside, !!news.tiles.length || !!news.gone.length || !dt);
       const placed = performance.now();
       draw(began);
       Object.assign(news, { update: placed - began, render: performance.now() - placed });
@@ -470,7 +474,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       for (const f of far) for (const mesh of f.group.children as Mesh[]) mesh.geometry.dispose();
       for (const pair of Object.values(shapes)) for (const shape of pair) shape.dispose();
       for (const material of Object.values(materials)) material.dispose();
-      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); terrace.dispose(); station.dispose(); village.dispose(); neighbours.dispose(); rucher.dispose(); find.dispose();
+      sky.dispose(); precipitation.dispose(); bee.dispose(); tunnel.dispose(); tufts?.dispose(); terrace.dispose(); station.dispose(); village.dispose(); neighbours.dispose(); rucher.dispose(); find.dispose();
     },
   };
 }

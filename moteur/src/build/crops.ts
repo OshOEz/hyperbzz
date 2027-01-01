@@ -38,6 +38,9 @@ export function floorOf(code: string): Color {
   return c.lerp(SOIL, contrast * 0.2);
 }
 
+/** What tells one field from the next, of the same crop: how bright it is. Both parts of a field cut by the edge of a tile have the same axis, and so the same look. */
+const parcel = (axis: number): number => lerp(0.86, 1.1, hash(Math.round(axis * 1000), 17));
+
 // Rows follow the axis measured on the aerial photograph. Their phase comes from absolute Lambert-93 coordinates, so a field cut by the edge of a tile goes on beyond it.
 type Axis = { way: P; side: number; run: number }; // unit vector, and what to add to local distances to make them absolute
 function axisOf(ground: Ground, degrees: number): Axis {
@@ -48,11 +51,12 @@ function axisOf(ground: Ground, degrees: number): Axis {
 export function fields(ground: Ground, crops: Local['crops'], sheet: Sheet): void {
   for (const { code, axis, rings } of crops) {
     const { floor, contrast } = cropOf(code), { way: [ux, uz], side } = axisOf(ground, axis), base = Math.floor(side / ROW_STEP);
-    fill(ground, rings, 0.1, pen(sheet, floor, contrast), ([x, z]) => [(z * ux - x * uz + side) / ROW_STEP - base]); // a row sits on every whole value
+    fill(ground, rings, 0.1, pen(sheet, `#${new Color(floor).multiplyScalar(parcel(axis)).getHexString()}`, contrast), ([x, z]) => [(z * ux - x * uz + side) / ROW_STEP - base]); // a row sits on every whole value
   }
 }
 
 const EDGE = 0.8; // metres left free at both ends of a row
+const WEAK = 0.035; // share of the stretches of a planted row that grow badly (choix de l'agent)
 export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
   const heaps = new Map<string, { cell: Cell; matrices: number[]; data: number[] }>(), ex = new Vector3(), ey = new Vector3(), ez = new Vector3(), up = new Vector3(0, 1, 0), c = new Color();
   /** The field goes on in the next tile, or in the one that a village of ours has cut from it, half a metre further: no free end there. */
@@ -60,7 +64,7 @@ export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
   for (const field of crops) {
     const { code, axis, rings } = field, look = cropOf(code).rows;
     if (!look) continue;
-    const { way: [ux, uz], side, run } = axisOf(ground, axis), sides = rings[0].map(([x, z]) => z * ux - x * uz);
+    const { way: [ux, uz], side, run } = axisOf(ground, axis), bright = parcel(axis), sides = rings[0].map(([x, z]) => z * ux - x * uz);
     for (let k = Math.ceil((Math.min(...sides) + side) / ROW_STEP); k * ROW_STEP - side < Math.max(...sides); k++) {
       const v = k * ROW_STEP - side, at = (u: number): P => [u * ux - v * uz, u * uz + v * ux];
       for (const [a, b] of spans(rings, [ux, uz], v)) {
@@ -70,15 +74,16 @@ export function rows(ground: Ground, crops: Local['crops']): InstanceData[] {
           if (long < 0.3) continue;
           const [x, z] = at((u0 + u1) / 2);
           if (x < 0 || x >= SIDE || z > 0 || z <= -SIDE) continue; // a field of a village of ours may go on over the next tile, that draws its own part
-          const [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), size = look.height * lerp(0.85, 1.15, luck);
+          const [x0, z0] = at(u0), [x1, z1] = at(u1), luck = hash(i, k), weak = look.width < 2 && hash(i + 7, k) < WEAK, size = look.height * (weak ? lerp(0.3, 0.6, luck) : lerp(0.96, 1.04, luck));
           ex.set(x1 - x0, ground.height(x1, z1) - ground.height(x0, z0), z1 - z0).normalize();
           ez.crossVectors(ex, up).normalize(); ey.crossVectors(ez, ex);
           const cell = cellAt(x, z, ROW_CELL), key = `${cell.x}|${cell.z}`;
           let heap = heaps.get(key);
           if (!heap) heaps.set(key, heap = { cell, matrices: [], data: [] });
           const l = long * 1.03, w = look.width * lerp(1.1, 0.9, luck), y = ground.height(x, z);
-          heap.matrices.push(ex.x * l, ex.y * l, ex.z * l, 0, ey.x * size, ey.y * size, ey.z * size, 0, ez.x * w, ez.y * w, ez.z * w, 0, x, y + 0.05, z, 1);
-          c.set(look.colour).multiplyScalar(lerp(0.92, 1.08, hash(k, i)));
+          const back = hash(k + 3, i) < 0.5 ? -1 : 1; // turned end for end, or every stretch would show the same outline
+          heap.matrices.push(ex.x * l * back, ex.y * l * back, ex.z * l * back, 0, ey.x * size, ey.y * size, ey.z * size, 0, ez.x * w * back, ez.y * w * back, ez.z * w * back, 0, x, y + 0.05, z, 1);
+          c.set(look.colour).multiplyScalar(bright * lerp(0.97, 1.03, hash(k, i)) * (weak ? 0.93 : 1));
           heap.data.push(c.r, c.g, c.b, size);
           cell.top = Math.max(cell.top, y + size);
         }

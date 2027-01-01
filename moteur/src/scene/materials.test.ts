@@ -41,11 +41,13 @@ test(`${look}: the lavender of Valensole is the same violet every day of the yea
     ...[materials.ground, materials.far].map((material): [string, object, Point] => ['from afar', material, { color: [...colour, 1] }]),
   ];
   assert.ok(lavender.length > 20);
+  U.eye.value.set(0, 200, 0); // beyond the tufts: between them there is earth
   for (const [what, material, point] of lavender) {
     on(JULY); const violet = colourAt(material, point);
     assert.ok(violet[2] > 1.3 * violet[1] && violet[2] > violet[0], `${what}: ${violet}`);
     for (const t of days(15)) for (const snow of [0, 30]) { on(t, snow); assert.ok(far(colourAt(material, point), violet) < 1e-9, `${what}, ${new Date(t).toISOString()}, ${snow} cm of snow`); }
   }
+  U.eye.value.set(0, 0, 0);
 });
 test(`${look}: the real trees take the colours of a village that asks for it, all year long, less and less with the distance, and have their own back once it is gone`, () => {
   const { light } = createBuilt(), point: Point = { color: [0.05, 0.3, 0.05, 1], position: [0, 0, 0], instanceData: [1, 0, 0, 0.5] }, seen = () => colourAt(materials.tree, point), from = (away: number) => { light(STYLES.zinc.light, away, 0, 1); return seen(); };
@@ -87,7 +89,7 @@ test(`${look}: the darkest and the lightest grain change neither the violet nor 
   const violet = [...floorOf('LAV'), 1], colours = [floorOf('BTH'), floorOf('PPH'), new Color('#67b052')].map(c => [...c, 1]);
   let dark = 1, light = 0;
   U.sunDir.value.set(0.8, 0.42, 0.42); // low: the relief of the grain is at its strongest
-  on(Date.UTC(2026, 0, 15), 30);
+  on(Date.UTC(2026, 0, 15), 30); U.eye.value.set(0, 800, 0); // beyond the tufts: under them a row is green, and whitens
   for (let i = 0; i < 3000; i++) {
     const position = [(i * 0.6180339887 * 997) % 1000, 300, -((i * 0.7548776662 * 991) % 1000)], onRow = [position[0] / 1000 - 0.5, (i % 97) / 97, (i % 2) - 0.5], instanceData = [1, 1, 1, i / 3000];
     for (const color of colours) for (const [what, material, point] of [
@@ -101,6 +103,7 @@ test(`${look}: the darkest and the lightest grain change neither the violet nor 
       if (what === 'ground') { dark = Math.min(dark, b); light = Math.max(light, b); }
     }
   }
+  U.eye.value.set(0, 0, 0);
   if (look === 'Texture') assert.ok(light > 8 * dark, `the grain was hardly met: ${dark} to ${light}`);
 });
 
@@ -146,14 +149,14 @@ test('Texture: the snow lies on top of a crown, whichever way its facets are tur
   assert.ok(light(1) > 0.5 && light(-1) < 0.2, `${light(1)} above, ${light(-1)} under`);
 });
 
-test('Poly reads no picture of Texture, which adds one, and no other material', () => {
+test('Poly reads no picture of Texture, which adds two, its grain and its tufts, and the material of these', () => {
   const pictures = (materials: object) => new Set(Object.values(materials).flatMap(material => {
     const found: unknown[] = [];
     for (const node of Object.values(material)) (node as Node | null)?.isNode && (node as Node).traverse(inner => { if ((inner as TextureNode).isTextureNode) found.push((inner as TextureNode).value); });
     return found;
   })).size, plain = createMaterials(), textured = createMaterials(true);
-  assert.deepEqual([pictures(plain), pictures(textured)], [1, 2]);
-  assert.deepEqual([Object.keys(plain).length, Object.keys(textured)], [10, Object.keys(plain)]);
+  assert.deepEqual([pictures(plain), pictures(textured)], [1, 3]);
+  assert.deepEqual([Object.keys(plain).length, Object.keys(textured)], [10, [...Object.keys(plain), 'tuft']]);
 });
 
 test('the tiles of a roof stand still: the picture gives its normal with a small error, and a roof may be 1 km from the corner of its tile', () => {
