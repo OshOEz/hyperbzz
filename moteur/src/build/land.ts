@@ -69,7 +69,7 @@ type Shape = ReturnType<typeof shaper>['shape'];
 function carved(decor: Decor, real: Grid, shape: Shape): Grid {
   const { x: west, y: south, step, cols } = real, north = south + SIDE, base = new Ground(real).grid, shaped = new Grid(west, south, step, cols, base.z.map((v, k) => shape(west + (k % cols) * step, north - Math.floor(k / cols) * step, v)));
   if (tileOf(decor) !== tileKey(west / 1000, south / 1000)) return shaped;
-  const drawn = new Ground(shaped), old = drawn.grid, { reach, soft, grain, most, same } = FINE, flat = decor.land?.flat ?? FINE.flat, n = BLOCK / grain, k = step / grain;
+  const drawn = new Ground(shaped), old = drawn.grid, { soft, grain, most, same } = FINE, { flat = FINE.flat, reach = FINE.reach } = decor.land ?? {}, n = BLOCK / grain, k = step / grain;
   const [first, back] = [decor.x - west, north - decor.y].map(v => clamp(Math.floor((v - reach) / BLOCK) - 1, 0, SIDE / BLOCK)), [last, front] = [decor.x - west, north - decor.y].map(v => clamp(Math.ceil((v + reach) / BLOCK) + 1, 0, SIDE / BLOCK));
   const wide = last - first, deep = front - back, across = wide * n + 1, down = deep * n + 1, z = new Float32Array(across * down), sizes = new Uint8Array((across - 1) * (down - 1)), x0 = west + first * BLOCK, y0 = north - back * BLOCK;
   const blocks = Array.from({ length: wide * deep }, (_, b) => ({ i: b % wide, j: Math.floor(b / wide), own: false, low: Infinity }));
