@@ -37,7 +37,7 @@ const TRIALS = [
   { name: 'noyau réduit', room: [40, 5], reach: 320, small: true },
   { name: 'noyau réduit, plus loin', room: [40, 5], reach: 480, small: true },
 ];
-const UNSEEN = 'village caché, du quai', BARRED = ['des toits sur le trajet', 'une colline sur le trajet', 'une colline devant le village'];
+const SMALL = 'zone de vol trop petite', UNSEEN = 'village caché, du quai', BARRED = ['des toits sur le trajet', 'une colline sur le trajet', 'une colline devant le village'];
 const WALKED = 3, SECTOR = 15, ASIDE = 6; // places tried in each trial, the best ones first, for each SECTOR degrees around the village that she comes from, and around the station for those that do not show from there: one behind real roofs or a real hill is refused before that; degrees around the station: she leaves it alike for two places nearer than that
 /** Points lost: for each metre from the station to its nearest wall over GOOD, for each degree its front looks away from the station, for each metre between its highest and its lowest ground, for each metre of margin that lacks. */
 const LOST = { far: 0.25, aside: 0.8, uneven: 4, narrow: 0.25 }, GOOD = 60;
@@ -138,7 +138,7 @@ function seenShare({ line, village }, { land: { line: outline } }, { decor, grou
 /** Whether she can fly from there, and what she meets first between the station and that place. */
 function wrongAt({ id, line, village, available, tiles, topOf }, entry) {
   const decor = settle(entry), perch = perchOf(decor), key = tileKey(Math.floor(entry.x / 1000), Math.floor(entry.y / 1000));
-  if (edgeAround(available, perch.pose.x, perch.pose.y) < EDGE) return 'zone de vol trop petite';
+  if (edgeAround(available, perch.pose.x, perch.pose.y) < EDGE) return SMALL;
   const known = DECORS.findIndex(({ halt }) => halt === entry.halt), old = known < 0 ? [] : DECORS.splice(known, 1);
   DECORS.push(decor); // what reads the land asks there
   try {
@@ -161,7 +161,7 @@ function settleHalt(halt) {
       const entry = openedWay(all, one.entry), wrong = typeof entry === 'string' ? entry : wrongAt(all, entry);
       if (!wrong) return { halt, trial: trial.name, ...one, entry, whys };
       walked.push({ ...one, wrong });
-      if (!BARRED.includes(wrong)) { const sector = sectors[wrong === UNSEEN ? 1 : 0]; failed[sector] = (failed[sector] ?? 0) + 1; }
+      if (!BARRED.includes(wrong) && wrong !== SMALL) { const sector = sectors[wrong === UNSEEN ? 1 : 0]; failed[sector] = (failed[sector] ?? 0) + 1; }
     }
     const total = Object.values(lost).reduce((a, b) => a + b, 0) + found.length;
     whys.push(`${trial.name} : ${found.length ? `${found.length} places tiennent, mais ${walked.length} trajets essayés et aucun libre : ${causesOf(walked)}` : Object.entries(lost).sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${Math.round(100 * n / total)} %`).join(', ')}`);
