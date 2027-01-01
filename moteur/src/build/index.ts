@@ -42,12 +42,12 @@ export function buildTop(tile: Tile): Grid {
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const { key, local, ground, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
-  for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
+  for (const { kind, rings } of [...local.cleared.woods, ...local.woods]) lay(rings, woodFloor(kind));
   const moor = local.moor && { line: local.moor.line, paint: moorOf(STYLES[local.moor.style].palette) };
 
   if (level === 1) {
     const all = new Sheet('ground', FINE, SIDE);
-    for (const { code, rings } of local.crops) lay(rings, floorOf(code));
+    for (const { code, rings } of [...local.cleared.crops, ...local.crops]) lay(rings, floorOf(code));
     const coarse = ground.coarser(FAR_STEP, cover);
     relief(coarse, local.streams, cover, floors, all, moor);
     waters(coarse, { ...local, streams: [] }, all, water); // on the relief that is drawn, or it would sink in it. The streams are 4 m wide: nobody sees them from there
@@ -58,7 +58,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
   relief(ground, local.streams, cover, floors, near, moor);
   const land = new Sheet('sheet', CELL, FAR_CELL); // what lies on the ground beside the roads: the same near and far
-  fields(ground, local.crops, land);
+  fields(ground, [...local.cleared.crops, ...local.crops], land);
   waters(ground, local, land, water);
   sheet.add(land);
   buildings(ground, local.buildings, solids);

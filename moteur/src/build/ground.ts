@@ -575,12 +575,12 @@ export function waters(ground: Ground, { streams, basins }: Local, sheet: Sheet,
 
 /* ---------- a tile in local axes ---------- */
 /** The tile, its outlines moved to local axes. */
-export type Local = Omit<Tile, 'ground' | 'sources' | 'trees'> & { trees: { x: number; z: number; height: number }[] };
+export type Local = Omit<Tile, 'ground' | 'sources' | 'trees' | 'cleared'> & { cleared: NonNullable<Tile['cleared']>; trees: { x: number; z: number; height: number }[] };
 export function localise({ ground, sources: _, ...tile }: Tile): Local {
   const point = ([x, y]: Point): Point => [x - ground.x, ground.y - y], ring = (r: Point[]) => r.map(point);
   const lines = <T extends { line: Point[] }>(list: T[]) => list.map(o => ({ ...o, line: ring(o.line) })), shapes = <T extends { rings: Point[][] }>(list: T[]) => list.map(o => ({ ...o, rings: o.rings.map(ring) }));
   return {
-    firs: tile.firs, moor: tile.moor && { ...tile.moor, line: ring(tile.moor.line) }, buildings: shapes(tile.buildings), streams: lines(tile.streams), basins: shapes(tile.basins).map(basin => (basin.shore ? { ...basin, shore: ring(basin.shore) } : basin)), crops: shapes(tile.crops), woods: shapes(tile.woods),
+    firs: tile.firs, cleared: { crops: shapes(tile.cleared?.crops ?? []), woods: shapes(tile.cleared?.woods ?? []) }, moor: tile.moor && { ...tile.moor, line: ring(tile.moor.line) }, buildings: shapes(tile.buildings), streams: lines(tile.streams), basins: shapes(tile.basins).map(basin => (basin.shore ? { ...basin, shore: ring(basin.shore) } : basin)), crops: shapes(tile.crops), woods: shapes(tile.woods),
     hedges: lines(tile.hedges), roads: lines(tile.roads), trees: tile.trees.map(({ x, y, height }) => ({ x: x - ground.x, z: ground.y - y, height })),
   };
 }

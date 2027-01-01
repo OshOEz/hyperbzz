@@ -34,6 +34,8 @@ export type Tile = {
   firs?: true;
   /** Where its bare ground is the moor of a village of ours, and the style of that village, see `moor` in decor.ts. */
   moor?: { line: Point[]; style: string };
+  /** What of its fields and woods a village of ours has cleared: only the colour of their ground is left. */
+  cleared?: Pick<Tile, 'crops' | 'woods'>;
 };
 
 /** Name of a tile from its south-west corner, in kilometres. */
