@@ -199,7 +199,7 @@ export const STYLES: Record<string, Style> = {
       cave: { file: 'village-vosges-cave.glb', most: 1700, joins: true, rubble: 0, lamps: [[0, 1.9, 1.4, 1.8], [0, 0.6, 3, 2]] },
     },
   },
-  // Five regions whose own village is still to be set: their buildings alone, for their halts (build/kits.ts). shortcut: the light of Valensole and no tint but where the card of the village asks for one; the comparison with the picture comes with the village.
+  // Four whole villages (referentiel/villages/), still without a halt of their own; until then, like Corse, which has no plan yet, their buildings alone serve their regions (build/kits.ts). shortcut: the light of Valensole, until OshOEz has seen them.
   craie: {
     palette: { earth: '#b29465', track: '#8d7a54', stone: ['#857867', '#f5e4d3'], tile: '#98714b', shutter: '#675344', door: '#675344', planks: '#5a4c43', rock: ['#8d8a7c', '#f4efe2'], leaf: ['#37481c', '#94a04a'], grass: '#7b7436' },
     pieces: {
@@ -233,10 +233,10 @@ export const STYLES: Record<string, Style> = {
     },
   },
   estuaire: {
-    palette: { earth: '#e5caae', track: '#c5a37c', stone: ['#b49371', '#f4d6af'], tile: '#c58352', shutter: '#5c1712', door: '#a03d27', planks: '#6a4426' },
+    palette: { earth: '#e5caae', track: '#d8bc98', stone: ['#b49371', '#f4d6af'], tile: '#c58352', shutter: '#5c1712', door: '#a03d27', planks: '#6a4426', leaf: ['#36481e', '#94a050'], grass: '#8b8a48' },
     pieces: {
       auberge: { file: 'village-estuaire-auberge.glb', most: 8000, rubble: 0, tint: [1.2, 1.18, 1.12, 0], lamps: [[-2.4, 1.6, 2.6, 2.6], [2.4, 1.6, 2.6, 2.6]] },
-      tour: { file: 'village-estuaire-tour.glb', ledge: { at: [0, 11, 1.8], way: 0 }, most: 5000, rubble: 0, tint: [1.2, 1.18, 1.12, 0], lamps: [[0, 12.3, 0, 2.6], [0, 1.2, 2.6, 1.6]] },
+      tour: { file: 'village-estuaire-tour.glb', ledge: { at: [0, 11.02, 1.35], way: 0 }, most: 5000, rubble: 0, tint: [1.2, 1.18, 1.12, 0], lamps: [[0, 12.3, -0.9, 2.6], [0, 1.2, 2.6, 1.6]] },
       maison: { file: 'village-estuaire-maison.glb', most: 4000, rubble: 0, lamps: [[0.8, 1.2, 2.6, 1.7], [-1.6, 1.5, 2.5, 1.4]] },
       'maison-haute': { file: 'village-estuaire-maison-haute.glb', most: 4000, rubble: 0, lamps: [[0, 1.2, 3, 1.7], [2, 4, 2.9, 1.4]] },
       'maison-longue': { file: 'village-estuaire-maison-longue.glb', most: 4000, rubble: 0, lamps: [[-0.65, 1.2, 4, 1.6], [1.9, 1.2, 4, 1.6]] },

@@ -4,7 +4,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose **Les Rospects**, au nord de la pointe Saint-Mathieu, à 20 km à l'ouest de Brest (section « Le lieu ») ; à valider par OshOEz
 - **Bâtiments** : `village-granit-{auberge,tour,longere,maison,maison-pignon,digue}.glb`, vus sur leurs quatre côtés. **204 crédits dépensés**
-- **Replat de la tour** : galerie ronde à **9,4 m** du sol, plate et dégagée sur **1,15 m** de large (section « Le replat »)
+- **Replat de la tour** : galerie ronde à **9,4 m** du sol, 1,15 m de large d'origine, près de **1,9 m** devant depuis que la lanterne est reculée
 - **Reste à faire** : le regard d'OshOEz sur le plan, puis ses haltes
 - **Dernière comparaison** : le 2026-12-31, par l'agent qui a composé le plan, à la halte d'essai `paule` (`brest-rennes`), non gardée
 

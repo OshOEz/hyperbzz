@@ -12,6 +12,7 @@ import perpignanNarbonne from '../../../referentiel/lignes/perpignan-narbonne/de
 import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
 import bocage from '../../../referentiel/villages/bocage.json' with { type: 'json' };
 import craie from '../../../referentiel/villages/craie.json' with { type: 'json' };
+import estuaire from '../../../referentiel/villages/estuaire.json' with { type: 'json' };
 import granit from '../../../referentiel/villages/granit.json' with { type: 'json' };
 import zinc from '../../../referentiel/villages/zinc.json' with { type: 'json' };
 import { spotAt, type Decor, type High, type Plan, type Spot, type Stay } from '../../../commun/decor.ts';
@@ -19,7 +20,7 @@ import type { Grid } from '../../../commun/tile.ts';
 import { area, clip, type Ground, type MeshData, type P, type Triple } from './ground.ts';
 
 /** The whole village of each style that has one, see `Plan`. */
-export const PLANS = { bocage, craie, granit, zinc } as unknown as Record<string, Plan>;
+export const PLANS = { bocage, craie, estuaire, granit, zinc } as unknown as Record<string, Plan>;
 const CUT = /^(grove|undergrowth)$/, FADES = 9; // what goes on beyond the core, and may be cut anywhere; metres that a lawn fades over (build/dressing.ts); a tree leans past its outline by about its height
 /** The village of a plan as it stands there: its pieces and its land grown, and what lies beyond its margin cut. */
 export function settle({ z, size = 1, margin, slope, felled, ...stay }: Stay, { core, land, pieces, dressing } = PLANS[stay.style]): Decor {

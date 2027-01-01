@@ -338,6 +338,8 @@ node batiment.mjs maison-haute-teinte.glb  village-estuaire-maison-haute.glb  --
 node batiment.mjs maison-longue-teinte.glb village-estuaire-maison-longue.glb --triangles 4000 --height 6.8
 ```
 
+La lanterne de la tour des Marches de l'Estuaire est ensuite reculée de 0,9 m, pour que la galerie tienne la zone jaune : `node replat.mjs lanterne village-estuaire-tour.glb village-estuaire-tour.glb`.
+
 Ceux des Pommiers de Craie, avec les mêmes réglages ; `tuiles.mjs --thatch` prend aussi le chaume presque gris de la chaumière :
 
 ```
