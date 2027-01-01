@@ -172,7 +172,7 @@ else {
   } else {
     const styles = style?.split(',') ?? [], missing = styles.filter((one) => !PLANS[one]?.size);
     if (!styles.length || missing.length) throw new Error(`--style wants some of ${Object.keys(PLANS)}, whose plans say their « size »${missing.length ? `, not ${missing}` : ''}`);
-    const before = JSON.parse(readFileSync(HALTES, 'utf8')), own = new Set(DECORS.filter(({ halt, size }) => halt && !size).map(({ halt }) => halt)), asked = Object.keys(regions).filter((halt) => styles.includes(regions[halt])).sort(), left = asked.filter((halt) => !own.has(halt) && !KEPT.includes(halt)), done = [];
+    const before = JSON.parse(readFileSync(HALTES, 'utf8')), own = new Set(DECORS.filter(({ halt, set }) => halt && !set).map(({ halt }) => halt)), asked = Object.keys(regions).filter((halt) => styles.includes(regions[halt])).sort(), left = asked.filter((halt) => !own.has(halt) && !KEPT.includes(halt)), done = [];
     await onHands(left, Number(coeurs), {}, (one) => { done.push(one); console.log(`${one.halt}: ${one.trial ? `${one.trial}, ${said(one)}` : 'SANS PLACE'}`); });
     const stays = [...before.filter(({ halt, style }) => KEPT.includes(halt) || !styles.includes(style)), ...done.filter(({ entry }) => entry).map(({ entry }) => entry)], order = ({ halt, style }) => `${KEPT.includes(halt) ? 0 : 1} ${style} ${halt}`;
     writeFileSync(HALTES, `[\n${stays.sort((a, b) => (order(a) < order(b) ? -1 : 1)).map((one) => JSON.stringify(one)).join(',\n')}\n]\n`);

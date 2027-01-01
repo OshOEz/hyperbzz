@@ -34,7 +34,7 @@ for (const open of [...opened, chartres]) {
   });
   test(`${open.id}: no home, no inn, no emblem and no carrier stands in another, nor in the ground, a roof or a crown`, () => {
     for (const { id, s, kind } of halts(open.villages)) {
-      const { inn, ride, homes, emblem } = sites[id], bare = DECORS.some(({ halt, size }) => halt === id && size); // where a whole village was set down, neither its homes nor its emblem are drawn
+      const { inn, ride, homes, emblem } = sites[id], bare = DECORS.some(({ halt, set }) => halt === id && set); // where a whole village was set down, neither its homes nor its emblem are drawn
       const floors = [[inn, INN], ...(bare ? [] : [...homes.map((home) => [home, HOME]), [emblem, EMBLEM]]), ...(ride ? [[{ at: ride.foot }, LANDING]] : [])].map(([{ at: [right, up, ahead] }, [west, east, back, front]]) => ({ up, ahead, west: right + west, east: right + east, back: ahead + back, front: ahead + front }));
       floors.forEach((a, i) => floors.slice(i + 1).forEach((b) => assert.ok(a.east <= b.west || b.east <= a.west || a.front <= b.back || b.front <= a.back, `${id}: floor ${i}`)));
       for (const [i, { up, ahead, west, east, back, front }] of floors.entries()) for (let r = west; r <= east; r += 0.25) for (let a = back; a <= front; a += 0.25) {
@@ -66,7 +66,7 @@ test('on her chair, without a touch, a village of ours is before her, on a phone
   const LIFT = 0.2, camera = new PerspectiveCamera(); // of scene/scene.ts: the picture goes up by it on a phone held upright
   for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) {
     const decor = DECORS.find(({ halt }) => halt === id);
-    assert.equal(!!site.faces, !!decor && !decor.size, id);
+    assert.equal(!!site.faces, !!decor && !decor.set, id);
     if (!site.faces) continue;
     const { s } = open.villages.find((one) => one.id === id), chair = placeAt(open.line, s, innOf(site)), [turn, tilt] = site.faces, [left, right] = site.turn ?? [-180, 180];
     assert.ok(turn >= left && turn <= right && tilt * Math.PI / 180 >= -ALONG.tilt, `${id}: ${site.faces}`);

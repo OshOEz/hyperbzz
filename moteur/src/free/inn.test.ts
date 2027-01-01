@@ -20,7 +20,7 @@ import { landed, lasting } from './glide.ts';
 import { comesIn, wayHome } from './home.ts';
 import { createPilot, poseOf } from './pilot.ts';
 
-const halt = haltOf(villages.find(({ id }) => id === 'cavaillon') as never, sites as never), inn = aroundHalt(line as unknown as Line, new Set(Object.keys(carreaux.tiles)), halt)!;
+const halt = { ...haltOf(villages.find(({ id }) => id === 'cavaillon') as never, sites as never), perch: undefined }, inn = aroundHalt(line as unknown as Line, new Set(Object.keys(carreaux.tiles)), halt)!;
 const chair = placeAt(line as unknown as Line, halt.s, innOf(halt.site));
 const onAxes = ({ x, y, z }: { x: number; y: number; z: number }) => ({ x: x - inn.x, y: z, z: inn.y - y });
 const home = onAxes(inn.start), off = onAxes(inn.off!);
