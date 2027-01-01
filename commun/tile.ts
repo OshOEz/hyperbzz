@@ -26,7 +26,7 @@ export type Tile = {
   streams: { kind: string; permanent: boolean; width: string; flow: string; line: Point[] }[]; // points run downstream
   basins: { kind: string; permanent: boolean; rings: Point[][]; up?: number; shore?: Point[] }[]; // `up`: the altitude of the water of a village of ours, `shore`: along what it is shallow. That of IGN lies on its relief
   crops: { code: string; axis: number; rings: Point[][] }[]; // axis of the rows: degrees from east towards north, under 180
-  woods: { kind: string; height: number; trees: number; rings: Point[][] }[];
+  woods: { kind: string; height: number; trees: number; rings: Point[][]; bare?: true }[]; // `bare`: planted by a village of ours on the ground that was there, whose colour stays
   hedges: { height: number; trees: number; line: Point[] }[];
   roads: { kind: string; width: number; level: number; line: Point[] }[]; // level 1 and more: a bridge
   trees: { x: number; y: number; height: number }[];
