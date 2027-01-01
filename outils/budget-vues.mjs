@@ -7,7 +7,6 @@ import { tileKey } from '../commun/tile.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
 import { TURNED, VIEWS, ZOOMS, openViews, overBudget } from '../moteur/src/build/views.ts';
 import { poseAt } from '../moteur/src/camera.ts';
-import { wantedTiles } from '../moteur/src/stream.ts';
 
 /** Every line of referentiel/lignes/, which also holds noeuds.json. */
 export const LINES = readdirSync(new URL('../referentiel/lignes/', import.meta.url), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
@@ -18,10 +17,11 @@ const SCREENS = Object.entries(VIEWS).flatMap(([format, screens]) => screens.map
 
 /** The heaviest views from `from` to `to`, in metres: one for each place, screen and moment. `turned`: the worst of those turned around her. Each from as near and as far as a zoom goes, or from `zooms`. `beside`: a line that joins this one, whose tiles show with its own, once settled. */
 function countStretch({ id, from, to, step, turned, zooms, beside }) {
-  const { line, available, drawnZoomed, swapping } = openViews(id), both = beside && new Set([...available, ...openViews(beside).available]), views = [], aims = turned ? TURNED : undefined, screens = turned ? SCREENS.filter(({ size }) => ['390,844', '844,390', '1280,800'].includes(String(size))) : SCREENS;
+  const { line, available, drawnZoomed, swapping, wantedAt } = openViews(id), both = beside && new Set([...available, ...openViews(beside).available]), views = [], aims = turned ? TURNED : undefined, screens = turned ? SCREENS.filter(({ size }) => ['390,844', '844,390', '1280,800'].includes(String(size))) : SCREENS;
   const at = (s) => {
     const pose = poseAt(line, s), tile = tileKey(Math.floor(pose.x / 1000), Math.floor(pose.y / 1000)), left = both ? null : swapping(s, LINGERS);
-    return [[SETTLED, both && wantedTiles(pose.x, pose.y, both)], ...(left ? [[SWAPS, left]] : [])].flatMap(([when, held]) => screens.map(({ screen, size }) => {
+    return [[SETTLED], ...(left ? [[SWAPS, left]] : [])].flatMap(([when, swapped]) => screens.map(({ screen, size }) => {
+      const held = both ? wantedAt(pose, size[0] < size[1], both) : swapped;
       return { km: s / 1000, tile, screen, when, ...drawnZoomed(pose, size, { held, aims, zooms }) };
     }));
   };
