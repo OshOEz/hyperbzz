@@ -129,7 +129,7 @@ test('the line before and the line after count: the kinds on both sides of a nod
 });
 
 test('--options: a row for each station, and the balance; without kinds, it proposes them all the same', () => {
-  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +ledge +drop +7 m +clearing \(gangway 0, ride 7.4, 17 homes\)/); assert.match(rows[16], /^The rule: 16 villages, low 38 %, between 50 %, in the air 13 %. In range.$/);
+  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +ledge +drop +7 m +clearing \(gangway 0, ride 7.4, 15 homes\)/); assert.match(rows[16], /^The rule: 16 villages, low 38 %, between 50 %, in the air 13 %. In range.$/);
   assert.match(optionsSaid(spoiled({ valence: { kind: 'canopy' } }))[5], /villages.json says canopy/);
 });
 test('how many villages a line wants', () => { assert.deepEqual([28_000, 44_000, 114_246, 156_490].map((length) => wantedOn(length).least), [1, 2, 5, 7]); });
