@@ -74,7 +74,8 @@ export function terrain(line: Line, tileOf: (key: string) => Tile | null, treesO
   };
   /** From metres right of the axis of the station of the halt at `s`, and ahead of it, to the map: as `placeAt` in moteur/src/scene/station.ts. `z`: of the line there. */
   const map = (s: number, right: number, ahead: number): { x: number; y: number; z: number } => {
-    const { x, y, z, heading } = pointAt(line, s + 9 + ahead), yaw = (gridConvergence(x, y) - heading) * Math.PI / 180;
+    const at = s + 9 + ahead, past = at - Math.min(line.length, Math.max(0, at)), { z, heading, ...end } = pointAt(line, at), yawAt = (x: number, y: number) => (gridConvergence(x, y) - heading) * Math.PI / 180;
+    const x = end.x - past * Math.sin(yawAt(end.x, end.y)), y = end.y + past * Math.cos(yawAt(end.x, end.y)), yaw = yawAt(x, y);
     return { x: x + right * Math.cos(yaw), y: y + right * Math.sin(yaw), z };
   };
   const under = (s: number, right: number, ahead: number) => {
@@ -105,6 +106,7 @@ export const LANDING: Size = [-1.4, 1.4, -1.4, 1.4], INN: Size = [-2.4, 2.1, -1.
 
 /** The lowest and the highest of what holds a floor; null where it may not be. */
 function holds(t: Terrain, s: number, g: Ground, right: number, ahead: number, size: Size): { low: number; high: number } | null {
+  if (s + 9 + ahead < 0) return null; // nothing of the first station stands behind the start of its line
   const [west, east, back, front] = size, ground = [Infinity, -Infinity], top = [Infinity, -Infinity];
   let all = 0, good = 0;
   for (let i = 0; i <= 5; i++) for (let j = 0; j <= 6; j++) {

@@ -35,20 +35,23 @@ export function clearAt(line: Line, s: number): number {
 /** Metres from the halt to the axis of its station: what she takes to brake. */
 export const BEFORE = 9;
 
-/** The pose of a place of the station of the halt at `s`: along the line, then sideways on the level. Every object of the station stands there by this alone. */
+/** The pose of a place of the station of the halt at `s`: along the line, straight on past its two ends, then sideways on the level. Every object of the station stands there by this alone. */
 export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose {
-  const pose = poseAt(line, s + BEFORE + ahead), yaw = yawOf(pose), leans = Math.min(1, Math.max(0, 1.5 - Math.abs(right) / 20)); // up to 10 m from the line she leans with it, from 30 m on she flies level: over a village it may be in a tight turn
+  const at = s + BEFORE + ahead, past = at - Math.min(line.length, Math.max(0, at)), pose = poseAt(line, at), end = yawOf(pose);
+  pose.x -= past * Math.sin(end); pose.y += past * Math.cos(end);
+  const yaw = yawOf(pose), leans = Math.min(1, Math.max(0, 1.5 - Math.abs(right) / 20)); // up to 10 m from the line she leans with it, from 30 m on she flies level: over a village it may be in a tight turn
   return { ...pose, pitch: pose.pitch * leans, bank: pose.bank * leans, x: pose.x + right * Math.cos(yaw), y: pose.y + right * Math.sin(yaw), z: pose.z + up };
 }
 
 /** The same in the axes of the station at `s`, for the acts, which count a yaw from the line, to her left, and a view from the line too. */
 export function perchOn(line: Line, s: number, { pose, view, rise }: Perch): Ledge {
-  let place: Place = [0, 0, 0], at = placeAt(line, s, place);
-  for (let i = 0; i < 60; i++) { // the line turns, so `placeAt` has no inverse of its own: each round leaves a hundredth of the miss, two thirds far away in the tightest turns
-    const yaw = yawOf(at), dx = pose.x - at.x, dy = pose.y - at.y;
-    place = [place[0] + dx * Math.cos(yaw) + dy * Math.sin(yaw), place[1] + pose.z - at.z, place[2] + dy * Math.cos(yaw) - dx * Math.sin(yaw)];
-    at = placeAt(line, s, place);
-  }
+  /** Metres that the pose lies ahead of the axis `ahead` metres on, and to its right. */
+  const from = (ahead: number) => { const at = placeAt(line, s, [0, 0, ahead]), yaw = yawOf(at), dx = pose.x - at.x, dy = pose.y - at.y; return { ahead: dy * Math.cos(yaw) - dx * Math.sin(yaw), right: dx * Math.cos(yaw) + dy * Math.sin(yaw), up: pose.z - at.z }; };
+  // Several points of a line that turns may have the pose right beside them: the nearest one to the station, out from it metre by metre, then halved.
+  let low = 0, high = 0;
+  for (let far = 1; low === high; far++) { if (from(far - 1).ahead >= 0 && from(far).ahead <= 0) [low, high] = [far - 1, far]; else if (from(-far).ahead >= 0 && from(1 - far).ahead <= 0) [low, high] = [-far, 1 - far]; }
+  for (let i = 0; i < 40; i++) { const middle = (low + high) / 2; if (from(middle).ahead >= 0) low = middle; else high = middle; }
+  const { right, up } = from(low), place: Place = [right, up, low], at = placeAt(line, s, place);
   const left = ((at.heading - pose.heading) % 360 + 360) % 360 * Math.PI / 180, turn = view.turn + left;
   return { place, yaw: left, view: { ...view, turn: Math.atan2(Math.sin(turn), Math.cos(turn)) }, ...(rise && { rise }) };
 }
