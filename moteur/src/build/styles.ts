@@ -34,7 +34,7 @@ export const STYLES: Record<string, Style> = {
     },
   },
   coteaux: {
-    palette: { earth: '#c9ac84', track: '#a08258', stone: ['#8d7350', '#dcc096'], tile: '#8f5a38', shutter: '#96683d', door: '#8a5a32', planks: '#523620', rock: ['#574a35', '#9a8460'] },
+    palette: { earth: '#c9ac84', track: '#a08258', stone: ['#8d7350', '#dcc096'], tile: '#8f5a38', shutter: '#96683d', door: '#8a5a32', planks: '#523620', rock: ['#574a35', '#9a8460'], grass: '#94814f' },
     pieces: {
       auberge: { file: 'village-coteaux-auberge.glb', most: 8000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[-7, 1.5, -1.6, 3.4], [-6.2, 1.5, 1.6, 3.4], [-2.9, 0.6, 4.6, 1.8], [0.9, 0.6, 4.7, 1.3], [-0.15, 3.5, 4.1, 1.6], [-4.2, 3.4, 4.2, 1.1], [3.42, 1.7, 4.4, 1.9], [6.6, 1.7, -1.6, 2.8]] },
       tour: { file: 'village-coteaux-tour.glb', ledge: { at: [0, 13.7, 2.6], way: 0 }, most: 4000, rubble: 0, tint: [1.2, 1.06, 0.84, 0.1], lamps: [[0, 14.7, 0.5, 1.8], [0, 14.2, 2, 1.7], [0, 12.7, 2, 1.7], [-3, 0.8, -0.4, 3.2], [-2.4, 0.8, 2, 3.2], [1, 0.8, 3, 2.6]] },
@@ -61,7 +61,7 @@ export const STYLES: Record<string, Style> = {
     palette: { earth: '#d8b98f', track: '#a88461', stone: ['#8c7f69', '#ebdfca'], tile: '#b17c50', shutter: '#36402b', door: '#6f471e', planks: '#6a4426', rock: ['#4d4438', '#ddd3c1'] },
     pieces: {
       auberge: { file: 'village-durance-auberge.glb', most: 3200, rubble: 0.7, tint: [1.02, 0.99, 0.92, 0.45], lamps: [[-5.9, 1, 2, 1.9], [-2.85, 1, 2, 2.1], [0.39, 1, 2, 2.1], [3.28, 1, 2, 1.9], [6.08, 1, 2, 1.9]] },
-      tour: { file: 'village-durance-tour.glb', ledge: { at: [0, 13.23, 2.6], way: 0 }, most: 1400, rubble: 0, tint: [1.04, 1.01, 0.96, 0.4], lamps: [[0.3, 0.6, 3.2, 4], [-3.6, 0.6, -0.6, 4], [0, 14, 0.5, 1.6], [-1.6, 14, -0.8, 1.6]] },
+      tour: { file: 'village-durance-tour.glb', ledge: { at: [0, 13.28, 2.6], way: 0 }, most: 1400, rubble: 0, tint: [1.04, 1.01, 0.96, 0.4], lamps: [[0.3, 0.6, 3.2, 4], [-3.6, 0.6, -0.6, 4], [0, 14, 0.5, 1.6], [-1.6, 14, -0.8, 1.6]] },
       maison: { file: 'village-durance-maison.glb', most: 1000, rubble: 0.7, tint: [1.02, 0.99, 0.91, 0.4], lamps: [[-0.5, 0.9, 2, 1.6], [1.57, 1.1, 1.6, 1.4], [3.3, 1.2, 0.23, 1.2]] },
       troglodyte: { file: 'village-durance-troglodyte.glb', most: 800, rubble: 0.6, tint: [1.02, 0.99, 0.91, 0.35], lamps: [[-0.5, 0.9, 2.6, 1.6]] },
     },
@@ -71,7 +71,7 @@ export const STYLES: Record<string, Style> = {
     light: { earth: 0.7, glow: [0.16, 0.12, 0.09], moon: { pieces: [2, 2.3, 3.2], plants: [3.6, 3.9, 5], soil: [2.6, 2.6, 3.4] }, walls: 0.5, grey: 0.4, lamp: '#ff9636', woods: [0.8, 0.5, 0.32], reach: [420, 900] },
     pieces: {
       auberge: { file: 'village-montelimar-auberge.glb', most: 8000, rubble: 0.5, tint: [0.78, 0.68, 0.55, 0.3], lamps: [[-3.6, 1.6, 0.7, 3.4], [-0.5, 1.6, 0.7, 3.4], [3, 1.6, 0.7, 3.6], [5.4, 1.9, 3.3, 2], [7.2, 2, 3.3, 2], [-10.3, 1.9, 3.6, 2.1], [-11.4, 1.8, -0.6, 2.1]] },
-      tour: { file: 'village-montelimar-tour.glb', ledge: { at: [0, 8.96, 1.63], way: 0 }, most: 4000, rubble: 0.4, tint: [0.78, 0.68, 0.55, 0.25], lamps: [[0, 9.8, 0.9, 2.2], [0.4, 9.4, 1.6, 1.8], [-0.9, 6, 1.1, 1.5], [-1.5, 3, -0.4, 1.5]] },
+      tour: { file: 'village-montelimar-tour.glb', ledge: { at: [0, 9.02, 1.66], way: 0 }, most: 4000, rubble: 0.4, tint: [0.78, 0.68, 0.55, 0.25], lamps: [[0, 9.8, 0.9, 2.2], [0.4, 9.4, 1.6, 1.8], [-0.9, 6, 1.1, 1.5], [-1.5, 3, -0.4, 1.5]] },
       maison: { file: 'village-montelimar-maison.glb', most: 2000, rubble: 0.5, tint: [0.86, 0.75, 0.6, 0.15], lamps: [[-2.3, 1.9, 2.7, 1.9], [1, 1.1, 2.7, 1.9], [3.1, 1.8, 0.4, 2]] },
       four: { file: 'village-montelimar-four.glb', most: 3000, rubble: 0.4, tint: [0.82, 0.73, 0.58, 0.15], lamps: [[0.9, 0.8, 2.1, 2.5], [-1.9, 1.2, 0.6, 2.6], [1.9, 3.5, -0.8, 1.5]] },
     },
@@ -116,7 +116,7 @@ export const STYLES: Record<string, Style> = {
     light: { earth: 1, glow: [0.25, 0.23, 0.27], moon: { pieces: [2.4, 3.3, 5.5], plants: [2.3, 2.4, 3], soil: [1.9, 1.9, 2.4] }, walls: 0.5, grey: 0.4, lamp: '#ffa040', woods: [0.72, 0.5, 0.6], wheat: [0.85, 0.8, 0.9] },
     pieces: {
       auberge: { file: 'village-comtat-auberge.glb', most: 3000, rubble: 0, tint: [1.12, 1.02, 0.86, 0.05], lamps: [[-4.1, 1.2, 4, 2.2], [0, 1.2, 4.2, 2.2], [4.1, 1.2, 4, 2.2], [-2, 1.7, 5.5, 1.3], [2, 1.7, 5.5, 1.3], [-6, 0.4, 5.9, 1.8], [6.4, 0.5, 2, 2], [6.4, 0.5, -2.6, 2]] },
-      tour: { file: 'village-comtat-tour.glb', ledge: { at: [0.05, 9.69, 0.42], way: 0 }, most: 1500, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
+      tour: { file: 'village-comtat-tour.glb', ledge: { at: [0, 9.69, 0.05], way: 0 }, most: 1500, rubble: 0, tint: [0.92, 0.89, 0.86, 0.2], lamps: [[-0.95, 1.6, 1.6, 1.5], [0.95, 1.6, 1.6, 1.5], [0, 7.5, 1.5, 1.5], [1.5, 7.5, 0, 1.5], [-1.5, 7.5, 0, 1.5], [0, 7.5, -1.5, 1.5], [0, 9.7, 0, 1.6]] },
       'maison-basse': { file: 'village-comtat-maison-basse.glb', most: 900, rubble: 0, tint: [1.15, 1.02, 0.86, 0.05], lamps: [[1, 2, 2.2, 1.4], [-1.9, 1.4, 2.2, 1.2]] },
       'maison-pignon': { file: 'village-comtat-maison-pignon.glb', most: 700, rubble: 0, tint: [1.12, 1.04, 0.84, 0.2], lamps: [[0.2, 1.9, 2, 1.4], [-3, 1.8, 0.2, 1.2]] },
       'maison-haute': { file: 'village-comtat-maison-haute.glb', most: 800, rubble: 0, tint: [1.36, 1.27, 1.05, 0.25], lamps: [[-3.7, 1.9, 2.7, 1.5], [2.6, 1.9, 2.7, 1.5], [-1, 3.4, 2.7, 1.3], [-4.7, 1.9, 0.6, 1.4]] },
@@ -144,7 +144,7 @@ export const STYLES: Record<string, Style> = {
       auberge: { file: 'village-doubs-auberge.glb', most: 8000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-6.7, 2.3, 4.5, 1.6], [-2.6, 2.3, 4.5, 1.8], [1.8, 2.3, 4.5, 1.8], [5.4, 2.3, 4.5, 1.6]] },
       tour: { file: 'village-doubs-tour.glb', most: 6000, rubble: 0, tint: [0.78, 0.74, 0.7, 0], lamps: [[0, 12.2, 2.4, 2.2], [-2.4, 12.2, 0, 2.2], [2.4, 12.2, 0, 2.2], [0, 12.2, -2.4, 2.2], [-1.1, 2, 1.7, 2], [1.1, 2, 1.7, 2]] },
       pont: { file: 'village-doubs-pont.glb', most: 3000, rubble: 0, lamps: [[-2.6, 1.6, 0, 2.4], [2.6, 1.6, 0, 2.4], [0, 3, 0, 2.4]] },
-      terrasse: { file: 'village-doubs-terrasse.glb', ledge: { at: [3.4, 4.2, 1.2], way: 90 }, most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
+      terrasse: { file: 'village-doubs-terrasse.glb', ledge: { at: [2.8, 4.2, 1.2], way: 90 }, most: 3000, rubble: 0, tint: [1.08, 1.05, 0.96, 0.15], lamps: [[0, 2.4, 0, 2.6], [-2, 2, 0, 3], [2, 2, 0, 3]] },
       maison: { file: 'village-doubs-maison.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-0.9, 1.7, 3.1, 1.4], [0.9, 1.7, 3.1, 1.4]] },
       maisonHaute: { file: 'village-doubs-maison-haute.glb', most: 3000, rubble: 0, tint: [0.76, 0.7, 0.6, 0], lamps: [[-2.8, 1.2, 3.9, 1.6], [0.8, 1.6, 3.9, 1.4]] },
     },
@@ -175,7 +175,7 @@ export const STYLES: Record<string, Style> = {
   },
   volcan: {
     few: true,
-    palette: { earth: '#7a6b56', track: '#4b4238', stone: ['#4a4643', '#8c857b'], tile: '#4a4a4c', shutter: '#8f4a23', door: '#8f4a23', planks: '#8f4a23', rock: ['#1b1a19', '#56534e', 1.8], leaf: ['#2c3a18', '#717a34'], grass: '#a0745c', verge: '#7b8a38', sheer: 3, bloom: ['#b98478', '#ecc4b6'], blocks: 0.46 },
+    palette: { earth: '#7a6b56', track: '#4b4238', stone: ['#4a4643', '#8c857b'], tile: '#4a4a4c', shutter: '#8f4a23', door: '#8f4a23', planks: '#8f4a23', rock: ['#1b1a19', '#56534e', 1.8], leaf: ['#2c3a18', '#717a34'], grass: '#747d3a', verge: '#7b8a38', sheer: 3, bloom: ['#b98478', '#ecc4b6'], blocks: 0.46 },
     light: { ...LIGHT, moon: { pieces: [3.1, 3.8, 5], plants: [2.6, 2.9, 5], soil: [2.7, 3, 3.8] }, walls: 0.85, grey: 0.75, lamp: '#ff9f3a', reach: [400, 1000], woods: [0.78, 0.7, 0.48], meadows: true, water: [0.09, 0.2, 0.22, 0.15] },
     pieces: {
       auberge: { file: 'village-volcan-auberge.glb', most: 8000, rubble: 0, tint: [0.86, 0.9, 0.98, 0.6], lamps: [[-4, 2, 2.5, 2.2], [0, 2, 2.5, 2.2], [4, 2, 2.5, 2.2], [-4, 5.2, 4.2, 1.2], [0, 5.2, 4.2, 1.2], [4, 5.2, 4.2, 1.2]] },
