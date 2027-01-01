@@ -204,3 +204,4 @@ rapports et les fichiers de relecture qu'elles citent sont sur la branche `repri
 - 2026-12-31 18:55 — Relève : `dev` et `main` identiques, aucune PR ouverte. Un autre agent a mis en ligne sept villages 3D, le vol libre et les maisons de région (PR #165 à #168), avec quelques haltes déplacées : contrôle des villages vert sur les 47 lignes. Les neuf villes qui attendaient leur route dans `docs/a-faire.md` l'ont désormais en ligne.
 - 2027-01-01 00:48 — Relève : rien de neuf, `dev` et `main` identiques, aucune PR ouverte.
 - 2027-01-01 06:48 — Relève : rien de neuf, `dev` et `main` identiques, aucune PR ouverte.
+- 2027-01-01 12:48 — Relève : rien de neuf, `dev` et `main` identiques, aucune PR ouverte.
