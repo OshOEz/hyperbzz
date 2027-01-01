@@ -37,7 +37,7 @@ const TRIALS = [
   { name: 'noyau réduit', room: [40, 5], reach: 320, small: true },
   { name: 'noyau réduit, plus loin', room: [40, 5], reach: 480, small: true },
 ];
-const UNSEEN = 'village caché, du quai', BARRED = ['des toits sur le trajet', 'une colline sur le trajet'];
+const UNSEEN = 'village caché, du quai', BARRED = ['des toits sur le trajet', 'une colline sur le trajet', 'une colline devant le village'];
 const WALKED = 3, SECTOR = 15, ASIDE = 6; // places tried in each trial, the best ones first, for each SECTOR degrees around the village that she comes from, and around the station for those that do not show from there: one behind real roofs or a real hill is refused before that; degrees around the station: she leaves it alike for two places nearer than that
 /** Points lost: for each metre from the station to its nearest wall over GOOD, for each degree its front looks away from the station, for each metre between its highest and its lowest ground, for each metre of margin that lacks. */
 const LOST = { far: 0.25, aside: 0.8, uneven: 4, narrow: 0.25 }, GOOD = 60;
@@ -113,6 +113,12 @@ function openedWay({ line, village, high, roofs, cell }, entry) {
   const ledge = perchOn(line, village.s, perchOf(decor)).place, way = Array.from({ length: 41 }, (_, k) => placeAt(line, village.s, ledge.map((v) => v * k / 40))); // as the acts go, in the axes of the station: the line turns, and so does she
   if (way.some(({ x: p, y: q, z: up }, k) => { const [u, v] = axes(p, q); return k > 3 && !(u > left && u < right && v > back && v < front) && [[0, 0], [-CELL, 0], [CELL, 0], [0, -CELL], [0, CELL]].some(([e, f]) => roofs[cell(p + e, q + f)] > up - 3); })) return BARRED[0];
   if (way.some(({ x: p, y: q, z: up }) => { const [u, v] = axes(p, q), { slope } = entry; return !(u > left - slope && u < right + slope && v > back - slope && v < front + slope) && high[cell(p, q)] > up; })) return BARRED[1];
+  const eye = placeAt(line, village.s, EYE), hidden = decor.pieces.filter(({ at, up: on = 0 }) => { // over the bare hills alone, and 8 m high: seenShare looks closer
+    const [p, q] = spotAt(decor, at), steps = Math.ceil(Math.hypot(p - eye.x, q - eye.y) / CELL);
+    for (let k = 3; k < steps; k++) { const to = k / steps, e = eye.x + (p - eye.x) * to, f = eye.y + (q - eye.y) * to, [u, v] = axes(e, f), { slope } = entry; if (u > left - slope && u < right + slope && v > back - slope && v < front + slope) return false; if (high[cell(e, f)] > eye.z + (entry.z + on + 8 - eye.z) * to) return true; }
+    return false;
+  });
+  if (hidden.length > (1 - SEEN) * decor.pieces.length) return BARRED[2];
   const beside = way.filter((_, k) => k % 5 === 0).flatMap(({ x: p, y: q }) => [[-WAY, 0], [WAY, 0], [0, -WAY], [0, WAY]].map(([e, f]) => axes(p + e, q + f))), [west, east, , ahead] = PLANS[entry.style][entry.small ? 'small' : 'core'].map((v) => v * size);
   return { ...entry, felled: [hull([...beside, [west, ahead], [east, ahead]]).map((spot) => spot.map(Math.round))] };
 }

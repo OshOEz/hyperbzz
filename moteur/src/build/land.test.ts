@@ -45,6 +45,15 @@ for (const decor of TRIED) if (decor.land) {
     assert.ok(mine.ground.z.some((v, i) => v === tile.ground.z[i]));
   });
 }
+test('a wood that a village cuts in several pieces, or through its clearing, is drawn as large as it is', () => {
+  const ring = (...spots: Spot[]): Point[] => spots.map(([a, b]) => [500_503.3 + a, 6_500_497.1 + b]), comb = ring([-150, 90], [150, 90], [150, 130], [60, 130], [60, 110], [20, 110], [20, 140], [-20, 140], [-20, 95], [-60, 95], [-60, 130], [-150, 130]);
+  const wood = (...rings: Point[][]) => ({ kind: 'Bois', height: 9, trees: 100, rings }), frame = [ring([-200, 50], [200, 50], [200, -250], [-200, -250]), ring([-30, 30], [30, 30], [30, -130], [-30, -130])];
+  for (const [rings, left] of [[[comb], 8400], [frame, 88_200]] as const) {
+    const { woods } = landed({ ...plain(), woods: [wood(...rings)] }, [village({})]);
+    assert.ok(Math.abs(woods.reduce((sum, { rings }) => sum + sizeOf(rings), 0) - left) < 1);
+    for (const { rings } of woods) assert.ok(Math.abs(drawn(rings) - sizeOf(rings)) < 1, `${drawn(rings)} m² drawn for ${sizeOf(rings)}`);
+  }
+});
 test('a tile away from every village stays as it is', () => {
   const tile = decodeTile(JSON.parse(readFileSync(new URL('../../../referentiel/carreaux/935_6305.json', import.meta.url), 'utf8')));
   assert.equal(landed(tile), tile);
