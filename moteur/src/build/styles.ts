@@ -212,28 +212,32 @@ export const STYLES: Record<string, Style> = {
   },
   granit: {
     palette: { earth: '#83726a', track: '#645249', stone: ['#57504b', '#b5a695'], tile: '#494c59', shutter: '#434c61', door: '#434c61', planks: '#5a4c43', rock: ['#3f3a36', '#a39a8e'], leaf: ['#36431f', '#8b9348'], grass: '#6f6a3a', verge: '#8f8446', bloom: ['#5c3452', '#a0688f'] },
+    light: { earth: 0.9, glow: [0.5, 0.33, 0.17], moon: { pieces: [2.9, 3, 3.9], plants: [2.2, 2.2, 3], soil: [2.2, 2.1, 2.7] }, walls: 0.55, grey: 0.35, lamp: '#ff9f3a', woods: [0.86, 0.72, 0.62], water: [0.25, 0.75, 0.66, 0.6] },
     pieces: {
       auberge: { file: 'village-granit-auberge.glb', most: 8000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[0, 1.2, 3.1, 1.8], [-3, 1.5, 3, 1.5]] },
       tour: { file: 'village-granit-tour.glb', ledge: { at: [-2.65, 9.37, 1.68], way: 0 }, most: 6000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[-2.65, 10.6, -0.7, 2.6], [-3, 1.2, 2.4, 1.8]] },
       longere: { file: 'village-granit-longere.glb', most: 4000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[-7, 1.2, 2.8, 1.6], [-3, 1.2, 2.8, 1.6], [2, 1.2, 2.8, 1.6]] },
       maison: { file: 'village-granit-maison.glb', most: 3000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[0, 1.2, 2.2, 1.7], [1.8, 1.5, 2.2, 1.3]] },
-      'maison-pignon': { file: 'village-granit-maison-pignon.glb', most: 3000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [[0, 1.2, 3, 1.7], [2.2, 1.5, 2.9, 1.4]] },
+      'maison-pignon': { file: 'village-granit-maison-pignon.glb', most: 3000, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [2.1, 1.95, 1.65, 1], lamps: [[0, 1.2, 3, 1.7], [2.2, 1.5, 2.9, 1.4]] },
       digue: { file: 'village-granit-digue.glb', most: 1500, rubble: 0, tint: [1.08, 1.05, 1.02, 0.15], metal: [1.25, 1.2, 1.08, 0.45], lamps: [] },
     },
   },
   bocage: {
+    few: true,
     palette: { earth: '#c5ae94', track: '#b09a7c', stone: ['#a8936c', '#f0dcb4'], tile: '#484e58', shutter: '#707376', door: '#707376', planks: '#6a5a48', leaf: ['#33501c', '#93b04a'], grass: '#6c7f30' },
+    light: { earth: 1, glow: [0.52, 0.35, 0.18], moon: { pieces: [2.8, 3, 4.2], plants: [2.2, 2.6, 3.2], soil: [2.4, 2.3, 2.8] }, walls: 0.5, grey: 0.35, lamp: '#ff9f3a', woods: [0.9, 0.82, 0.6], water: [0.4, 0.5, 0.42, 0.05] },
     pieces: {
       auberge: { file: 'village-bocage-auberge.glb', most: 8000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[-1.6, 1.6, 4.5, 2.6], [1.6, 1.6, 4.5, 2.6]] },
       tour: { file: 'village-bocage-tour.glb', ledge: { at: [1, 8.86, 3], way: 0 }, most: 5000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[1, 10, 2.2, 2.2], [0, 1.2, 2.4, 1.5]] },
       maison: { file: 'village-bocage-maison.glb', most: 4000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[0, 1.2, 2.9, 1.7], [2.2, 1.5, 2.8, 1.4]] },
       'maison-longue': { file: 'village-bocage-maison-longue.glb', most: 4000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[-0.3, 1.2, 2.9, 1.7], [2.4, 1.5, 2.8, 1.4]] },
       'maison-angle': { file: 'village-bocage-maison-angle.glb', most: 4000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[3.2, 1.2, 1.6, 1.8], [-2, 1.5, 4, 1.6]] },
-      pont: { file: 'village-bocage-pont.glb', most: 3000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [] },
+      pont: { file: 'village-bocage-pont.glb', most: 3000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[0, 0.9, 0, 2.6], [-4.5, 0.9, 0, 2], [4.5, 0.9, 0, 2]] },
     },
   },
   estuaire: {
     palette: { earth: '#e5caae', track: '#d8bc98', stone: ['#b49371', '#f4d6af'], tile: '#c58352', shutter: '#5c1712', door: '#a03d27', planks: '#6a4426', leaf: ['#36481e', '#94a050'], grass: '#8b8a48' },
+    light: { earth: 1, glow: [0.52, 0.34, 0.17], moon: { pieces: [2.9, 3, 3.8], plants: [2.2, 2.4, 3], soil: [2.6, 2.4, 2.8] }, walls: 0.5, grey: 0.35, lamp: '#ff9f3a', woods: [0.86, 0.76, 0.56], water: [0.7, 1.35, 1.05, 0.04] },
     pieces: {
       auberge: { file: 'village-estuaire-auberge.glb', most: 8000, rubble: 0, tint: [1.2, 1.18, 1.12, 0], lamps: [[-2.4, 1.6, 2.6, 2.6], [2.4, 1.6, 2.6, 2.6]] },
       tour: { file: 'village-estuaire-tour.glb', ledge: { at: [0, 11.02, 1.35], way: 0 }, most: 5000, rubble: 0, tint: [1.2, 1.18, 1.12, 0], lamps: [[0, 12.3, -0.9, 2.6], [0, 1.2, 2.6, 1.6]] },
