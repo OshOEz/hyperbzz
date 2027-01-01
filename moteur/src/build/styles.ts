@@ -167,8 +167,8 @@ export const STYLES: Record<string, Style> = {
     light: { earth: 1, glow: [0.17, 0.17, 0.26], moon: { pieces: [1.8, 3.2, 6.6], plants: [1.6, 2.6, 4.4], soil: [2.3, 2.1, 2.9] }, rock: [0.6, 0.62, 0.72], walls: 0.6, grey: 0.6, lamp: '#ff9f3a', woods: [0.95, 0.75, 0.5], water: [0.3, 0.62, 1, 0.5], tide: [1.4, 1.7, 3.6], shoal: [0.16, 0.19, 0.17], reach: [500, 1200] },
     pieces: {
       auberge: { file: 'village-occitanie-auberge.glb', most: 8000, rubble: 0, tint: [1.1, 1.3, 1.35, 0.05], lamps: [[-8, 2.5, 3.1, 2.4], [-4.8, 2.5, 3.1, 2.4], [-1.6, 2.5, 3.1, 2.4], [1.6, 2.5, 3.1, 2.4], [4.8, 2.5, 3.1, 2.4], [8, 2.5, 3.1, 2.4], [9.2, 2.5, 3.1, 1.8]] },
-      tour: { file: 'village-occitanie-tour.glb', most: 6000, rubble: 0, tint: [1.12, 1.18, 1.05, 0], lamps: [[0, 12.4, 4.4, 2.2], [3.3, 12.4, 2.4, 2.2], [-3.3, 12.4, 2.4, 2.2], [4.2, 12.4, -0.6, 2.2], [-4.2, 12.4, -0.6, 2.2], [0, 12.4, -4.6, 2.2], [0, 21, -0.4, 3.4], [0, 2, 5.2, 6]] },
-      porte: { file: 'village-occitanie-porte.glb', ledge: { at: [0, 6.58, -1], way: 180 }, most: 4000, rubble: 0, tint: [1.08, 1.02, 0.94, 0], lamps: [[0, 3.6, 0, 3.8], [0, 1.6, 1, 4.2], [-2.7, 7.3, -0.2, 1.6], [2.7, 7.3, -0.2, 1.6]] },
+      tour: { file: 'village-occitanie-tour.glb', ledge: { at: [1.6, 19.95, -1.9], way: 135 }, most: 6000, rubble: 0, tint: [1.12, 1.18, 1.05, 0], lamps: [[0, 12.4, 4.4, 2.2], [3.3, 12.4, 2.4, 2.2], [-3.3, 12.4, 2.4, 2.2], [4.2, 12.4, -0.6, 2.2], [-4.2, 12.4, -0.6, 2.2], [0, 12.4, -4.6, 2.2], [0, 21, -0.4, 3.4], [0, 2, 5.2, 6]] },
+      porte: { file: 'village-occitanie-porte.glb', most: 4000, rubble: 0, tint: [1.08, 1.02, 0.94, 0], lamps: [[0, 3.6, 0, 3.8], [0, 1.6, 1, 4.2], [-2.7, 7.3, -0.2, 1.6], [2.7, 7.3, -0.2, 1.6]] },
       'maison-longue': { file: 'village-occitanie-maison-longue.glb', most: 3000, rubble: 0, tint: [1.05, 1.15, 1.2, 0.05], lamps: [[1, 2, 3.5, 2], [-2.2, 1.4, 3.2, 1], [2.2, 1.4, 3.2, 1]] },
       maison: { file: 'village-occitanie-maison.glb', most: 3000, rubble: 0, tint: [1.08, 1.25, 1.3, 0.05], lamps: [] },
     },
