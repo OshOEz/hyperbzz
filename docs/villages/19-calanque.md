@@ -6,7 +6,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Bâtiments** (pièce, modèle, crédits) : auberge, deux maisons et distillerie refaites d'après la photo, tour et atelier d'après les pièces ; `village-calanque-{auberge,tour,maison-carree,maison-longue,distillerie,atelier}.glb`, vus sur leurs quatre côtés. **200 crédits dépensés**
 - **Posé** : `referentiel/lignes/nice-valensole/decor.json` fait foi pour le relief et les places ; style `calanque` dans `moteur/src/build/styles.ts`
 - **Dernière comparaison** : 2026-12-30, tour 8, `--place=2.1,47,17.4,2.6,17.9,41.8`, ciels `soleil@16` et `nuit`, par l'agent qui a posé le village
-- **Plan plat** : `referentiel/villages/calanque.json`, pour les autres haltes de la région, facteur 1 (portes de maison de 1,75 et 1,77 m, choix de l'agent). Ni lac ni étages : la falaise et les rives y sont des rochers blancs, les terrasses des murets. La tour y est à pleine largeur, 2,5 m plus près
+- **Plan plat** : `referentiel/villages/calanque.json`, pour les autres haltes de la région, facteur 1 (portes de maison de 1,75 et 1,77 m, choix de l'agent). Une crique d'eau plate turquoise devant l'auberge, bordée de rochers blancs ; au plus 435 277 triangles et 137 appels à `belgentier`, le 2027-01-01. Pas d'étages : la falaise et les rives y sont des rochers blancs, les terrasses des murets. La tour y est à pleine largeur, 2,5 m plus près
 - **Reste à faire** : la comparaison par un œil neuf, le `ledge` de la tour à poser dans `styles.ts` à la réunion avec le vol libre, l'essai sur téléphone
 
 ## Les pièces
