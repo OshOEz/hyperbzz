@@ -38,7 +38,7 @@ import { SHADOW, createSky } from './sky.ts';
 import { BEFORE, DOOR, clearAt, createStation, placeAt, type Halt, type Signs } from './station.ts';
 import { createTerrace } from './terrace.ts';
 import { free, raise, shake, show, type Planted, type Shapes, type Shown } from './tile.ts';
-import { createTufts, type Bed } from './tufts.ts';
+import { createTufts, type Bed, type Plot } from './tufts.ts';
 import { createTunnel, type Held } from './tunnel.ts';
 import { createKits, kitSwatch } from './kits.ts';
 import { createVillage } from './village.ts';
@@ -432,7 +432,7 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
         for (const [data, mesh] of meshes) { const look = meshLook(data, sight); show(mesh, look); mesh.geometry.setDrawRange(look.first, look.count); }
         for (const [data, all] of plants) plantLook(data, sight).forEach((look, i) => show(all[i], look));
       }
-      tufts?.show(function* (): Generator<Bed> { for (const { group: { position: { x: dx, z: dz } }, plants } of held.values()) for (const [data] of plants) if (data.shape === 'row') yield { data, dx, dz }; }, camera, frustum, outside, !!news.tiles.length || !!news.gone.length || !dt);
+      tufts?.show(function* (): Generator<Bed> { for (const { group: { position: { x: dx, z: dz } }, plants } of held.values()) for (const [data] of plants) if (data.shape === 'row') yield { data, dx, dz }; }, function* (): Generator<Plot> { for (const { group: { position: { x: dx, z: dz } }, sown } of held.values()) if (sown) yield { sown, dx, dz }; }, camera, frustum, outside, !!news.tiles.length || !!news.gone.length || !dt);
       const placed = performance.now();
       draw(began);
       Object.assign(news, { update: placed - began, render: performance.now() - placed });

@@ -20,7 +20,7 @@ sauf ces citations.
 | 2. Bâtiments par région | `feat/decor-batiments` | Fait, réuni ici : `build/houses.ts`, `build/buildings.ts`, `scene/facades.ts` |
 | 3. Arbres | `feat/decor-realiste` | Fait, validé par OshOEz le 2027-01-01 : `build/leafy.ts`, `tree` dans `scene/materials.ts` |
 | 4. Roche | à faire sur l'ordinateur | À faire |
-| 5. Blé | à faire sur l'ordinateur | À faire |
+| 5. Blé et autres cultures | `feat/decor-realiste` | Fait, validé par OshOEz le 2027-01-01 : `scene/sown.ts` |
 
 ## Reprendre sur un ordinateur
 
@@ -39,8 +39,8 @@ docs/superpowers/plans/2027-01-01-decor-realiste.md, et fais le lot 4. »
 ## Budget
 
 `moteur/src/budget.ts` : 450 000 triangles et 150 appels de dessin par image, presque atteints en plusieurs lieux.
-Poly garde cette limite. En Texture, les touffes de lavande et d'aromatiques ont leur part à elles (`TUFTS` : 66 000
-triangles et 2 appels au plus). Les arbres et la roche doivent tenir dans la limite commune.
+Poly garde cette limite. En Texture, les plantes proches de l'œil ont leur part à elles (`TUFTS` : 66 000
+triangles et 3 appels au plus), la lavande d'abord, les autres cultures ensuite. Les arbres et la roche doivent tenir dans la limite commune.
 
 ## Lot 3 : les arbres (fait)
 
@@ -66,12 +66,22 @@ triangles et 2 appels au plus). Les arbres et la roche doivent tenir dans la lim
 4. **Pas de Megascans dans ce dépôt** : le résumé de la licence Fab interdit de redistribuer un asset seul, et
    ce dépôt est public. Le texte complet n'a pas été lu.
 
-## Lot 5 : le blé
+## Lot 5 : le blé et les autres cultures (fait)
 
-Un premier essai de touffes de blé laissait voir les anciens blocs au travers ; il a été retiré. Les céréales gardent donc
-leurs rangs à facettes, qui jurent de près avec la nouvelle lavande. Un vrai champ de blé n'a pas de rangs aussi
-écartés : viser une nappe continue d'épis près de l'œil (`scene/tufts.ts` sert déjà à la lavande), qui remplace
-les blocs au lieu de s'y ajouter, dans le même budget.
+Demande d'OshOEz, le 2027-01-01 : « on voit l'affichage des lavandes c'est moche », « tu as pas fait la même chose sur le
+blé et les autres ». Le reste est « choix de l'agent ».
+
+- **Lavande** : les touffes poussent une à une entre 50 et 14 m de l'œil, par-dessus les touffes simples, qui ne partent
+  qu'une fois cachées. Plus de ligne qui avance avec l'abeille.
+- **Semis** (`moteur/src/scene/sown.ts`) : blé, prés, tournesol, maïs, vigne et herbe sèche des terres nues, en trois cartes
+  croisées par plante. Chacune disparaît à sa propre distance, de 18 à 100 m : le champ s'éclaircit peu à peu. Si les
+  triangles manquent, toutes partent un peu plus tôt.
+- **Blé** : en Texture, le vertex shader de `row` remonte les flancs des talus en une nappe continue, d'où sortent les épis.
+- **Bords des cartes** : leur alpha laissait voir le fond de la page et salissait chaque bord, arbres compris (`CUT` dans
+  `scene/materials.ts`).
+- **Dans les deux modes** : la vigne a des rangs peints, et le tournesol lointain est plus jaune.
+- **Reste** : au-delà de 100 m, ces cultures sont encore des aplats ; le bord d'un champ suit une grille de 2 m ; autour de
+  nos villages, les terres nues n'ont pas d'herbe semée, leur décor a la sienne.
 
 ## Ce qui reste raté dans les lots 1 et 2
 

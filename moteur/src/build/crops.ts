@@ -18,13 +18,14 @@ type Crop = { codes: string[]; floor: string; contrast: number; rows?: { colour:
 // RPG codes, by the look they get. `contrast`: how much bare soil shows between the stripes of the floor. `rows` are drawn as geometry.
 const CROPS: Crop[] = [
   { codes: ['LAV', 'PRF'], floor: '#6d4bc0', contrast: 1, rows: { colour: '#a274fb', width: 1.75, height: 1.15 } },
-  { codes: ['BTH', 'BDH', 'AVH', 'ORH', 'TTH', 'SGH', 'EPE'], floor: '#f6d067', contrast: 0.12, rows: { colour: '#fddc70', width: 2.35, height: 0.95 } },
+  { codes: ['BTH', 'BDH', 'AVH', 'ORH', 'TTH', 'SGH', 'EPE'], floor: '#f6d067', contrast: 0.12, rows: { colour: '#fddc70', width: 2.6, height: 0.95 } },
   { codes: ['PME', 'ARP', 'AAR'], floor: '#8fa67a', contrast: 0.7, rows: { colour: '#a3bd86', width: 1.6, height: 0.7 } },
   { codes: ['VIG'], floor: '#a1965a', contrast: 0.5 }, // under the vines of a village of ours, that its dressing draws: those of the IGN say VRC, and stay green
   { codes: ['VIT'], floor: '#a88a68', contrast: 0.2 }, // the same on bare earth
-  { codes: ['TRN'], floor: '#e3b62f', contrast: 0.3 },
+  { codes: ['TRN'], floor: '#d6ba36', contrast: 0.15 },
   { codes: ['SAI', 'LUZ', 'MLG', 'VES', 'PHI', 'PCH', 'FVL', 'MDI'], floor: '#86ad48', contrast: 0.04 },
   { codes: ['OLI', 'VRG', 'PVT', 'PFR', 'TRU', 'PEV'], floor: '#c2b06c', contrast: 0.25 },
+  { codes: ['VRC', 'VRN'], floor: '#a9bd5a', contrast: 0.45 }, // vines: the grass between their rows
   { codes: ['JAC', 'SNE'], floor: '#d6c27c', contrast: 0 },
   { codes: ['GAR'], floor: '#b48a54', contrast: WILD }, // garrigue: no code of the RPG, only villages of ours lay it, over their whole land
 ];
@@ -39,11 +40,11 @@ export function floorOf(code: string): Color {
 }
 
 /** What tells one field from the next, of the same crop: how bright it is. Both parts of a field cut by the edge of a tile have the same axis, and so the same look. */
-const parcel = (axis: number): number => lerp(0.86, 1.1, hash(Math.round(axis * 1000), 17));
+export const parcel = (axis: number): number => lerp(0.86, 1.1, hash(Math.round(axis * 1000), 17));
 
 // Rows follow the axis measured on the aerial photograph. Their phase comes from absolute Lambert-93 coordinates, so a field cut by the edge of a tile goes on beyond it.
 type Axis = { way: P; side: number; run: number }; // unit vector, and what to add to local distances to make them absolute
-function axisOf(ground: Ground, degrees: number): Axis {
+export function axisOf(ground: Ground, degrees: number): Axis {
   const a = (degrees * Math.PI) / 180, [ux, uz] = [Math.cos(a), -Math.sin(a)], { x, y } = ground.grid;
   return { way: [ux, uz], side: -y * ux - x * uz, run: x * ux - y * uz };
 }

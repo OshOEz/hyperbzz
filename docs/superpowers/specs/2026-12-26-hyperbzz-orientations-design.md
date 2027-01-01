@@ -592,6 +592,8 @@ Techniques du mode « Texture » (d'abord « Réaliste (bêta) »), première ve
 | Emboss bump mapping | Le relief du grain : la même texture relue un peu plus loin, du côté du soleil |
 | Normal transfer | Les rangs sont éclairés comme des volumes ronds, sans changer de forme |
 | Camera-following instanced ring, alpha-tested cards (2027-01-01) | Touffes de lavande près de l'œil, à la place des rangs ; chacune part à sa propre distance |
+| Stochastic LOD, crossed cards, low-discrepancy sequence (2027-01-01, choix de l'agent) | Blé, prés, tournesol, maïs, vigne et herbe sèche près de l'œil : chaque plante disparaît à sa propre distance, le champ s'éclaircit sans bord visible |
+| Alpha to coverage, alpha du framebuffer préservé (2027-01-01, choix de l'agent) | Bords lissés des cartes de feuillage et des plantes, sans que le fond de la page les assombrisse |
 | Scrolling wind noise, domain warping (2027-01-01, dans les deux modes) | Les rafales : deux échelles de bruit qui défilent, la petite déformée par la grande |
 | Anisotropic sheen (2027-01-01, dans les deux modes), approché par une teinte | Les têtes pâlissent là où la rafale les couche |
 | Spherical normals (2026-12-29, essai) | Chaque boule de feuilles d'un vrai arbre est éclairée, et enneigée, comme une sphère : ses facettes ne se voient plus. Aucun triangle de plus |

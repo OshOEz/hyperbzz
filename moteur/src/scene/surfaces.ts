@@ -58,14 +58,14 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   const here = positionLocal.xz, turned = vec2(here.x.mul(0.8).sub(here.y.mul(0.6)), here.x.mul(0.6).add(here.y.mul(0.8)));
   const vast = texture(noise, here.div(500)).r, clump = texture(noise, here.div(50)).r;
   /** Macro variation: no field, no slope is of one tone. */
-  const broad = vast.mul(0.5).add(clump.mul(0.3)).add(0.6);
+  const broadAt = (p: Vec2): Float => texture(noise, p.div(500)).r.mul(0.5).add(texture(noise, p.div(50)).r.mul(0.3)).add(0.6), broad = vast.mul(0.5).add(clump.mul(0.3)).add(0.6);
   /** 1 for what grows, 0 for earth, stone and roads, from the painted colour: these have more blue in them. */
   const grows = (c: Vec3): Float => smoothstep(0.46, 0.34, c.b.div(max(c.g, 1e-4)));
   /** Two scales of one grain, the second one turned, or the eye would see it repeat; and its relief, lit from the side of the sun. */
-  const strewn = (() => {
+  const strewnOver = (here: Vec2, turned: Vec2): Vec4 => {
     const fine = grain(here.div(2.5)), coarse = grain(turned.div(10)), behind = grain(here.div(2.5).add(sunDir.xz.mul(0.008)));
     return lit(fine.mul(0.6).add(coarse.mul(0.4)).add(fine.sub(behind).mul(0.5)));
-  })();
+  }, strewn = strewnOver(here, turned);
   const floorOf = (c: Vec3, bare: number): Vec3 => {
     const plant = grows(c), flower = violet(c), thin = smoothstep(0.45, 0.8, clump).mul(plant).mul(flower.oneMinus()).mul(bare);
     return mix(calm(c), flat('#a58d68'), thin).mul(mix(mix(strewn.g, strewn.r, plant), strewn.a, flower)).mul(broad);
@@ -112,6 +112,10 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     row: (c: Vec3): Vec3 => calm(c, mix(float(0.78), 0.55, violet(c))).mul(rowGrain).mul(bushes).mul(smoothstep(0, 0.75, p.y).mul(0.55).add(0.42)),
     /** What is left of the row under its tufts: their foliage, in their shade. */
     under: (c: Vec3): Vec3 => mix(c.mul(vec3(0.95, 0.9, 0.78)), flat('#565c40'), violet(c)).mul(lit(grain(vec2(p.x.mul(SEGMENT / 0.45).add(own), p.y.mul(1.9).add(step(0, p.z).mul(0.37)))).a)).mul(smoothstep(0, 0.9, p.y).mul(0.7).add(0.25)),
+    /** A cereal seen from above, one canopy from row to row, with the grain of its floor: it goes on into it far away. Darker between two rows, and under the ears that stand near the eye: `shaded`, 0 to 1. `at`: metres on the ground. */
+    canopy: (c: Vec3, at: Vec2, shaded: Float): Vec3 => calm(c, 0.74).mul(smoothstep(0.5, 0.1, p.z.abs()).mul(0.3).add(0.8)).mul(shaded.mul(-0.3).add(1)).mul(strewnOver(at, vec2(at.x.mul(0.8).sub(at.y.mul(0.6)), at.x.mul(0.6).add(at.y.mul(0.8)))).r).mul(broadAt(at)),
+    /** A plant of sown.ts, in the tones of the floor it stands on. */
+    sown: (c: Vec3, p: Vec2): Vec3 => calm(c, 0.74).mul(broadAt(p)),
     /** The heads of a tuft, in the hue of the row they belong to. */
     bloom: (c: Vec3): Vec3 => calm(c, mix(float(0.78), 0.55, violet(c))),
     /** `card`: 1 for a foliage card, whose picture gives the light of its leaves, `sprig`; 0 for wood, and for the dark core behind the cards. */
@@ -119,7 +123,7 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     /** How much it faces up, for the snow. */
     treeUp: lobed.y,
     /** Normal transfer: a ridge and a crown are lit as round things, not facet by facet. */
-    rowNormal: transformNormalToView(normalize(mix(up, facet, smoothstep(0, 0.42, p.z.abs())))),
+    rowNormal: (flat: Float): Vec3 => transformNormalToView(normalize(mix(up, facet, smoothstep(0, 0.42, p.z.abs()).mul(flat.mul(0.85).oneMinus())))),
     treeNormal: (card: Float): Vec3 => transformNormalToView(lobedBy(card.mul(-0.7).add(1.1))),
     /** For the walls and the roofs, over metres of their own: see facades.ts. */
     grain, stain: (q: Vec2): Float => texture(noise, q).r,

@@ -730,7 +730,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
 - **Le budget tient au nouveau lieu, avec 12 778 triangles et 1 appel de dessin de marge** (« La ligne passe par les vrais lieux des photos », plus bas). Tout ajout remplace quelque chose. Mesure : `outils/budget-villages.mjs`.
-- **L'écart avec le paysage** : fait le 2027-01-01 sur `feat/decor-realiste`, validé par OshOEz pour les arbres. La lavande est en touffes et les vrais arbres en cartes de feuillage (`build/leafy.ts`) ; restent la roche et le blé ([plan](superpowers/plans/2027-01-01-decor-realiste.md)).
+- **L'écart avec le paysage** : fait le 2027-01-01 sur `feat/decor-realiste`, validé par OshOEz pour les arbres. La lavande est en touffes et les vrais arbres en cartes de feuillage (`build/leafy.ts`) ; les cultures sont semées en plantes (`scene/sown.ts`, validé par OshOEz) ; reste la roche ([plan](superpowers/plans/2027-01-01-decor-realiste.md)).
 - **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
   téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
 - **Le Départ des Cimes est posé au bord du lac du Sautet** ([fiche](villages/17-alpes.md)), le 2026-12-30, à la halte qui existait déjà : 351 736 triangles et 118 appels au pire le long de la voie, 360 047 et 118 en vue tournée ; autour du village, jamais plus de 435 000 et 135. Relu et corrigé par un agent neuf le même jour. Prochaine action : le montrer à OshOEz à côté de la photo, avec sa question : de la neige sur les sommets du fond (essai décrit dans la fiche, hors du code), ou le vrai relief tel quel. Pas vérifié : un téléphone.
@@ -1339,7 +1339,7 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
 |---|---|---|
 | Relief lisse | Plus de facettes au sol | Aucun triangle ; des normales par sommet dans la construction des carreaux, donc plus de mémoire. Le moins cher |
-| Touffes d'herbe près de l'œil | Le ras des prés en volume ; celles de lavande sont faites, plus bas | Le reste du budget des touffes, et des pixels dessinés plusieurs fois |
+| Touffes d'herbe près de l'œil | Fait le 2027-01-01, `scene/sown.ts`, plus bas | Le reste du budget des touffes, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
 
 **Les vrais arbres ne sont plus des cailloux à facettes, essai du 2026-12-29 (choix de l'agent, à montrer à OshOEz)** : en Texture seulement, leurs couronnes sont
@@ -1356,13 +1356,13 @@ gros blocs + animation boucle mal et jump ».
   directions fixes, et le vent mélange les deux plus proches : tourner ne change que leur part. Tout reste une fonction du seul instant. Les tests de `scene/tufts.test.ts` tiennent l'absence de saut, et qu'aucune rafale ne revienne en un quart d'heure.
 - **Les rangs, dans les deux modes, sans un triangle de plus** : hauteur et teinte suivent le bruit du lieu, sans marche d'un morceau à l'autre ; chaque parcelle a sa clarté ; un morceau sur deux est retourné, 3,5 %
   sont chétifs. Là où une rafale couche les têtes, la couleur pâlit, jusqu'au sol des champs lointains.
-- **Les touffes, en Texture seulement** (`scene/tufts.ts`) : jusqu'à 34 m de l'œil, des plants faits de cartes découpées ; de 34 à 95 m, des touffes plus simples. Chacune part à sa propre distance, en rentrant dans le sol : ni
-  bord, ni trame. Le rang s'enfonce dessous et devient leur feuillage. Les aromatiques en ont aussi. **Les blés gardent leur talus, sans touffes** (choix de l'agent) : trop peu nombreuses pour couvrir un champ, elles le laissaient paraître entre elles. La lavande est moins saturée qu'avant.
-- **Leur budget est à part** : `TUFTS`, dans `moteur/src/budget.ts`, 66 000 triangles et 2 appels au plus, pour 70 000 et 4 permis. Le code s'arrête à cette limite, en gardant les plus proches ; un champ sans fin en demande
-  55 264 au pire. Poly garde 450 000 et 150, et ne charge rien de tout cela.
+- **Les touffes, en Texture seulement** (`scene/tufts.ts`) : jusqu'à 50 m de l'œil, des plants faits de cartes découpées ; de 14 à 95 m, des touffes plus simples, que les premiers recouvrent peu à peu. Chacune part à sa propre distance, en rentrant dans le sol : ni
+  bord, ni trame. Le rang s'enfonce dessous et devient leur feuillage. Les aromatiques en ont aussi. **Blé, prés, tournesol, maïs, vigne et terres nues ont leurs plantes à eux** (`scene/sown.ts`, choix de l'agent) : trois cartes croisées, chacune disparaissant à sa propre distance, de 18 à 100 m ; en Texture, les talus du blé deviennent une nappe continue. La lavande est moins saturée qu'avant.
+- **Leur budget est à part** : `TUFTS`, dans `moteur/src/budget.ts`, 66 000 triangles et 3 appels au plus, pour 70 000 et 4 permis. Le code s'arrête à cette limite, en gardant les plus proches ; un champ sans fin en demande
+  65 844 au pire (prés). Poly garde 450 000 et 150, et ne charge rien de tout cela.
 - **Près de l'œil** : un plant à moins de 1,3 m rentre dans le sol (il revient entier à 2 m), sinon ses seuls épis dépassaient du bas de l'image et semblaient flotter ; une carte vue par la tranche s'efface, sinon elle
   faisait un brin couché.
-- **Raté ou pas vérifié** : les blés restent des blocs ; aucune mesure sur un téléphone, ni en WebGPU.
+- **Pas vérifié** : aucune mesure sur un téléphone.
 
 **À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
 (`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.
