@@ -1328,7 +1328,7 @@ compile et ne calcule rien de Texture.
 | `moteur/src/scene/materials.ts`, `sky.ts` | Les mêmes dix matériaux dans les deux rendus ; en Texture, soleil × 1,208, brume × 1,3, bord des ombres plus doux |
 
 **Ce que fait cette version** : herbe et terre sur le sol, fleurs sur les rangs, feuillage sur les couronnes, tuiles, enduit, volets et croisées
-sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangle, ni appel de dessin de plus**, un test compare les deux.
+sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangle, ni appel de dessin de plus**, un test compare les deux, touffes à part (plus bas).
 
 **Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
@@ -1339,7 +1339,7 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
 |---|---|---|
 | Relief lisse | Plus de facettes au sol | Aucun triangle ; des normales par sommet dans la construction des carreaux, donc plus de mémoire. Le moins cher |
-| Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
+| Touffes d'herbe près de l'œil | Le ras des prés en volume ; celles de lavande et de blé sont faites, plus bas | Le reste du budget des touffes, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
 
 **Les vrais arbres ne sont plus des cailloux à facettes, essai du 2026-12-29 (choix de l'agent, à montrer à OshOEz)** : en Texture seulement, leurs couronnes sont
@@ -1348,10 +1348,24 @@ village ; ni triangle, ni appel de dessin, ni texture de plus ; Poly ne change p
 1 % de plus sans la découpe, 6 à 10 % avec elle là où les arbres remplissent la vue, à 1 % près (`moteur=webgl`). **Jamais mesuré sur un téléphone.** La découpe tient dans `maskNode` et `maskShadowNode` de l'arbre
 (`moteur/src/scene/materials.ts`) : les ôter la retire seule. Restent à facettes : au-delà de 250 m, les pyramides et les bois fermés.
 
+**Les champs de lavande, 2027-01-01 (choix de l'agent, à montrer à OshOEz)**, sur la branche `feat/decor-lavande`. Sa demande : « des champs qui s'irisent avec le vent et des tiges et non des
+gros blocs + animation boucle mal et jump ».
+
+- **Le vent, dans les deux modes** : `gustOf` (`scene/materials.ts`) lit un bruit qui défile à deux échelles, la petite déformée par la grande. Il sert aux rangs, aux touffes, aux arbres et aux
+  plantes des villages. Les sauts venaient de la longueur d'onde, arrondie à la trame de 30 km : à 15 km de l'origine, un vent qui tourne d'un rien déplaçait toute la vague. Le bruit roule maintenant dans huit
+  directions fixes, et le vent mélange les deux plus proches : tourner ne change que leur part. Tout reste une fonction du seul instant. Les tests de `scene/tufts.test.ts` tiennent l'absence de saut, et qu'aucune rafale ne revienne en un quart d'heure.
+- **Les rangs, dans les deux modes, sans un triangle de plus** : hauteur et teinte suivent le bruit du lieu, sans marche d'un morceau à l'autre ; chaque parcelle a sa clarté ; un morceau sur deux est retourné, 3,5 %
+  sont chétifs. Là où une rafale couche les têtes, la couleur pâlit, jusqu'au sol des champs lointains.
+- **Les touffes, en Texture seulement** (`scene/tufts.ts`) : jusqu'à 34 m de l'œil, des plants faits de cartes découpées ; de 34 à 95 m, des touffes plus simples. Chacune part à sa propre distance, en rentrant dans le sol : ni
+  bord, ni trame. Le rang s'enfonce dessous et devient leur feuillage. Les blés et les aromatiques en ont aussi. La lavande est moins saturée qu'avant.
+- **Leur budget est à part** : `TUFTS`, dans `moteur/src/budget.ts`, 66 000 triangles et 3 appels au plus, pour 70 000 et 4 permis. Le code s'arrête à cette limite, en gardant les plus proches ; un champ sans fin en demande
+  57 996 au pire. Poly garde 450 000 et 150, et ne charge rien de tout cela.
+- **Raté ou pas vérifié** : entre 25 et 35 m, le talus des blés paraît encore entre les touffes ; aucune mesure sur un téléphone, ni en WebGPU.
+
 **À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
 (`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.
 
-**Question pour OshOEz** : est-ce le rendu voulu, ou faut-il les touffes et les arbres à feuilles ? Ils demandent un budget de triangles et
+**Question pour OshOEz** : est-ce le rendu voulu, ou faut-il aussi les arbres à feuilles ? Ils demandent un budget de triangles et
 d'appels plus haut pour ce mode.
 
 **Vu sur ordinateur**, dans un Chromium en rendu logiciel, WebGL 2, donc pas la cadence d'un téléphone :

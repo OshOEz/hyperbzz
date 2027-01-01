@@ -49,7 +49,7 @@ const flat = (hex: string): Vec3 => { const { r, g, b } = new Color(hex); return
 export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   const grains = grainTexture(), up = vec3(0, 1, 0), facet = normalWorldGeometry;
   /** Calmer than the paint of Poly. */
-  const calm = (c: Vec3, keep = 0.7): Vec3 => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, keep);
+  const calm = (c: Vec3, keep: number | Float = mix(float(0.7), 0.52, violet(c))): Vec3 => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, keep); // lavender the most: its paint is that of a toy
   const grain = (q: Vec2): Vec4 => texture(grains, q).mul(2);
   /** A grain is never black: the snow and the violet are read from the hue under it (materials.ts), and black has none. */
   const lit = <T extends Float | Vec4>(g: T): T => max(g as Float, 0.05) as unknown as T;
@@ -76,6 +76,8 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   /* ----- plants: the grain is carried by the shape, so that the wind takes it along ----- */
   const p = positionGeometry, own = varying(fract(planted.w.mul(97.3)));
   const rowGrain = lit(grain(vec2(p.x.mul(SEGMENT / 1.2).add(own), p.y.mul(0.95).add(step(0, p.z).mul(0.37)).add(own.mul(3)))).a);
+  /** The bushes of a row, one lighter than the next, for where no tuft stands: their grain is that of leaves, 0.6 m long. */
+  const bushes = lit(grain(vec2(p.x.mul(SEGMENT / 9).add(own.mul(5)), p.z.mul(0.16).add(own))).b).mul(0.6).add(0.4);
   // Trees: the shape at its size and turned as its instance is, in metres from the foot; each facet takes the plane it faces.
   const turn = planted.y, size = planted.x, spun = (v: Vec3): Vec3 => vec3(v.x.mul(cos(turn)).add(v.z.mul(sin(turn))), v.y, v.z.mul(cos(turn)).sub(v.x.mul(sin(turn)))), stood = varying(spun(p).mul(size)), faces = facet.abs();
   const sideways = step(faces.z, faces.x), upward = step(max(faces.x, faces.z), faces.y), plane = mix(mix(stood.xy, stood.zy, sideways), stood.xz, upward);
@@ -117,7 +119,11 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     /** Darker towards the foot of the row, 0 to 1 from the middle of the bare strip: the plants hide the sky there. */
     foot: (from: Float): Float => smoothstep(0.02, 0.24, from).mul(-0.55).add(1),
     /** Baked ambient occlusion at the foot, flower heads above. */
-    row: (c: Vec3): Vec3 => calm(c, 0.78).mul(rowGrain).mul(smoothstep(0, 0.75, p.y).mul(0.55).add(0.42)),
+    row: (c: Vec3): Vec3 => calm(c, mix(float(0.78), 0.55, violet(c))).mul(rowGrain).mul(bushes).mul(smoothstep(0, 0.75, p.y).mul(0.55).add(0.42)),
+    /** What is left of the row under its tufts: their foliage, in their shade. */
+    under: (c: Vec3): Vec3 => mix(c.mul(vec3(0.95, 0.9, 0.78)), flat('#565c40'), violet(c)).mul(lit(grain(vec2(p.x.mul(SEGMENT / 0.45).add(own), p.y.mul(1.9).add(step(0, p.z).mul(0.37)))).a)).mul(smoothstep(0, 0.9, p.y).mul(0.7).add(0.25)),
+    /** The heads of a tuft, in the hue of the row they belong to. */
+    bloom: (c: Vec3): Vec3 => calm(c, mix(float(0.78), 0.55, violet(c))),
     tree: (c: Vec3): Vec3 => calm(c).mul(even).mul(mix(float(1), leaves, 0.85)).mul(mix(float(1), smoothstep(0.25, 0.72, tuft.x).mul(0.95).add(0.52), leaf)),
     /** How much it faces up, for the snow. */
     treeUp: lobed.y,

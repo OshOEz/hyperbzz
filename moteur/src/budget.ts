@@ -10,3 +10,10 @@ export const BUDGET = { triangles: 450_000, drawCalls: 150, fullTiles: 3, pixels
  * `all`: the same, with all that the meshes of the whole tiles weigh: at the edge of Amiens one tile alone weighs 400,500, the most of all, and two others go.
  */
 export const LEAN = { fullTiles: 1, reach: 950, heavy: 285_000, near: 60, most: 180_000, all: 530_000 };
+/**
+ * What the tufts of the look « Texture » may add to it (scene/tufts.ts), and nothing else may: Poly has none, and keeps to BUDGET. `plain`: of these triangles, those of the plain tufts seen from afar.
+ * 70,000 triangles and 4 draw calls were allowed by the maintainer's agent in chief (choix de l'agent): they take what stands here.
+ */
+export const TUFTS = { triangles: 66_000, drawCalls: 3, plain: 18_000 };
+/** The most that a picture of the landscape may draw in a look. */
+export const mostOf = (textured: boolean) => ({ triangles: BUDGET.triangles + (textured ? TUFTS.triangles : 0), drawCalls: BUDGET.drawCalls + (textured ? TUFTS.drawCalls : 0) });
