@@ -222,14 +222,14 @@ export const STYLES: Record<string, Style> = {
     },
   },
   bocage: {
-    palette: { earth: '#c5ae94', track: '#b09a7c', stone: ['#b7a586', '#fcf0da'], tile: '#484e58', shutter: '#707376', door: '#707376', planks: '#6a5a48' },
+    palette: { earth: '#c5ae94', track: '#b09a7c', stone: ['#a8936c', '#f0dcb4'], tile: '#484e58', shutter: '#707376', door: '#707376', planks: '#6a5a48', leaf: ['#33501c', '#93b04a'], grass: '#6c7f30' },
     pieces: {
-      auberge: { file: 'village-bocage-auberge.glb', most: 8000, rubble: 0, lamps: [[-1.6, 1.6, 4.5, 2.6], [1.6, 1.6, 4.5, 2.6]] },
-      tour: { file: 'village-bocage-tour.glb', ledge: { at: [1, 8.9, 2.8], way: 0 }, most: 5000, rubble: 0, lamps: [[1, 10, 2.2, 2.2], [0, 1.2, 2.4, 1.5]] },
-      maison: { file: 'village-bocage-maison.glb', most: 4000, rubble: 0, lamps: [[0, 1.2, 2.9, 1.7], [2.2, 1.5, 2.8, 1.4]] },
-      'maison-longue': { file: 'village-bocage-maison-longue.glb', most: 4000, rubble: 0, lamps: [[-0.3, 1.2, 2.9, 1.7], [2.4, 1.5, 2.8, 1.4]] },
-      'maison-angle': { file: 'village-bocage-maison-angle.glb', most: 4000, rubble: 0, lamps: [[3.2, 1.2, 1.6, 1.8], [-2, 1.5, 4, 1.6]] },
-      pont: { file: 'village-bocage-pont.glb', most: 3000, rubble: 0, lamps: [] },
+      auberge: { file: 'village-bocage-auberge.glb', most: 8000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[-1.6, 1.6, 4.5, 2.6], [1.6, 1.6, 4.5, 2.6]] },
+      tour: { file: 'village-bocage-tour.glb', ledge: { at: [1, 8.86, 3], way: 0 }, most: 5000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[1, 10, 2.2, 2.2], [0, 1.2, 2.4, 1.5]] },
+      maison: { file: 'village-bocage-maison.glb', most: 4000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[0, 1.2, 2.9, 1.7], [2.2, 1.5, 2.8, 1.4]] },
+      'maison-longue': { file: 'village-bocage-maison-longue.glb', most: 4000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[-0.3, 1.2, 2.9, 1.7], [2.4, 1.5, 2.8, 1.4]] },
+      'maison-angle': { file: 'village-bocage-maison-angle.glb', most: 4000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [[3.2, 1.2, 1.6, 1.8], [-2, 1.5, 4, 1.6]] },
+      pont: { file: 'village-bocage-pont.glb', most: 3000, rubble: 0, tint: [1.02, 0.97, 0.84, 0], metal: [1, 1, 1, 0], lamps: [] },
     },
   },
   estuaire: {

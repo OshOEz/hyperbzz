@@ -372,6 +372,8 @@ node batiment.mjs maison-angle-ardoise.glb  village-bocage-maison-angle.glb  --t
 node batiment.mjs pont.glb                  village-bocage-pont.glb          --triangles 3000 --height 4
 ```
 
+Le balcon de la tour du Pont des Haies est ensuite encore allongé, et son garde-corps abaissé, pour qu'il tienne et montre la zone jaune : `node replat.mjs balcon village-bocage-tour.glb village-bocage-tour.glb`.
+
 Ceux de l'Anse des Brisants, avec les mêmes réglages ; `teinte.mjs` accorde d'abord la pierre de la maison et de la digue à celle de l'auberge :
 
 ```
