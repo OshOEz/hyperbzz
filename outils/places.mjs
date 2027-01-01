@@ -28,7 +28,7 @@ import { VOID, checksAt, openLine, siteAt } from './villages.mjs';
 /** The halts whose place OshOEz has validated: they are never moved. */
 const KEPT = ['paris'];
 /** The halts where the whole village passes the budget of the free flight, measured by outils/budget-villages.mjs: its smaller core at once. */
-const HEAVY = ['aigremont', 'castellane', 'lagrasse'];
+const HEAVY = ['aigremont', 'auvillar', 'castellane', 'grimbosq', 'la-boulaye', 'lafrancaise', 'lagrasse'];
 const STEP = 10, TURN = 10, CELL = 5; // metres between two trials, degrees between two of them, metres of a cell of the maps
 const CLEAR = 4, BANK = 8, WAY = 14, RIDGE = 5, EDGE = 700; // metres: from the tube to the core; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave; from the tower to the edge of the zone of the free flight, see free/around.test.ts
 const EYE = [-9, 5, 0], SEEN = 0.5; // in the axes of the station, the view behind her on the platform; the least share of the buildings that show from there (choix de l'agent, on pictures)
@@ -39,6 +39,7 @@ const TRIALS = [
   { name: 'marge réduite', room: [15, 5], reach: 320 },
   { name: 'plus loin', room: [40, 5], reach: 480 },
   { name: 'noyau réduit', room: [40, 5], reach: 320, small: true },
+  { name: 'noyau réduit, marge réduite', room: [15, 5], reach: 320, small: true },
   { name: 'noyau réduit, plus loin', room: [40, 5], reach: 480, small: true },
 ];
 const SMALL = 'zone de vol trop petite', UNSEEN = 'village caché, du quai', BARRED = ['des toits sur le trajet', 'une colline sur le trajet', 'une colline devant le village'];
