@@ -262,23 +262,24 @@ export function createMaterials(textured = false): Materials {
   const swept = (c: Vec3, p: Vec2, breeze: Node<'float'>, flower: Node<'float'>): Vec3 => c.mul(mix(vec3(1), mix(vec3(0.82, 0.93, 1.06), vec3(1.13, 1.03, 0.95), smoothstep(float(-0.16), 0.16, patch(p).y)), flower)).mul(glinting(breeze));
   const row = lambert(),
     h = positionGeometry.y.mul(planted.w), tall = planted.w, sink = smoothstep(LOD.rowEnd * 0.6, LOD.rowEnd, afar),
-    breeze = gust(worldXZ), tufted = real ? smoothstep(float(RING.near - 1), RING.near - RING.fade, distance(U.eye, positionLocal.add(modelPosition))) : float(0), lower = tallness(worldXZ).oneMinus().mul(sink.oneMinus()).add(sink.mul(1.15));
+    breeze = gust(worldXZ), tufted = real ? smoothstep(float(RING.near - 1), RING.near - RING.fade, distance(U.eye, positionLocal.add(modelPosition))).mul(step(planted.x, planted.z.mul(2))) : float(0), lower = tallness(worldXZ).oneMinus().mul(sink.oneMinus()).add(sink.mul(1.15));
   row.positionNode = positionLocal.sub(vec3(0, h.mul(lower).add(tufted.mul(tall).mul(mix(float(0.28), 0.5, flowers))), 0)).add(vec3(U.windDir.x, -0.25, U.windDir.y).mul(h.mul(h).mul(breeze.mul(U.gustForce).mul(0.6).add(U.windForce.mul(0.1)).add(quiver(worldXZ.x.add(worldXZ.y)).mul(U.windForce).mul(0.03)))));
   const leaning = paint.mul(varying(swept(planted.xyz, worldXZ, breeze, flowers)));
   row.colorNode = cloudShadow(snowed(ripened(real ? mix(real.row(leaning), real.under(leaning), varying(tufted)) : leaning, varying(planted.xyz))));
 
   // Tufts (scene/tufts.ts). They lean as the rows do, each one a little sooner or later, and more or less. Near ones fold into the ground one by one as the plain ones rise, then these do as the row stands alone.
   const tuft = textured ? (() => {
-    const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), root = attribute<'vec4'>('root', 'vec4'), dye = attribute<'vec4'>('dye', 'vec4'), cereal = step(1, dye.w), own = fract(dye.w), plain = attribute<'float'>('plain', 'float'), p = positionGeometry;
-    const away = distance(U.eye, root.xyz), leaves = (at: number, fade: number) => { const edge = float(at).sub(own.mul(fade)); return smoothstep(edge, edge.sub(4), away); }, near = leaves(RING.near, RING.fade), whole = mix(near, near.oneMinus().mul(leaves(RING.far, 40)), plain);
+    const material = new MeshLambertNodeMaterial({ side: DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), root = attribute<'vec4'>('root', 'vec4'), dye = attribute<'vec4'>('dye', 'vec4'), own = dye.w, plain = attribute<'float'>('plain', 'float'), p = positionGeometry;
+    const away = distance(U.eye, root.xyz), leaves = (at: number, fade: number) => { const edge = float(at).sub(own.mul(fade)); return smoothstep(edge, edge.sub(4), away); }, near = leaves(RING.near, RING.fade), whole = mix(near.mul(smoothstep(1.3, 2, away)), near.oneMinus().mul(leaves(RING.far, 40)), plain);
     const turn = own.mul(TURN * 9), spun = (v: Vec3): Vec3 => vec3(v.x.mul(cos(turn)).add(v.z.mul(sin(turn))), v.y, v.z.mul(cos(turn)).sub(v.x.mul(sin(turn))));
     const size = root.w.mul(whole), stood = spun(p).mul(vec3(size.mul(0.95), size.mul(tallness(root.xz)), size.mul(0.95))), breeze = gust(root.xz.add(vec2(own, fract(own.mul(7.3))).sub(0.5).mul(3)));
     const soft = fract(own.mul(13.7)).mul(0.7).add(0.65), push = breeze.mul(U.gustForce).mul(0.6).add(U.windForce.mul(0.1)).mul(soft).add(quiver(own.mul(50).add(p.x.add(p.z).mul(4))).mul(U.windForce.mul(breeze.add(0.3)).mul(0.08).add(0.008))), lean = stood.y.mul(stood.y).mul(push);
     material.positionNode = root.xyz.add(stood).add(vec3(U.windDir.x.mul(lean), lean.mul(push).mul(-0.5), U.windDir.y.mul(lean)));
-    const picture = texture(cards!, vec2(uv().x.add(varying(cereal.mul(plain)).mul(2 / CARDS)), uv().y)), tone = varying(swept(dye.xyz, root.xz, breeze, cereal.oneMinus())), kind = varying(cereal), high = uv().y;
-    const stem = mix(color('#77805a'), tone.mul(vec3(0.72, 0.6, 0.42)), kind), albedo = mix(stem, real!.bloom(tone).mul(mix(vec3(0.5, 0.48, 0.66), vec3(1.42, 1.5, 1.3), picture.b)), picture.g).mul(picture.r.mul(2)).mul(smoothstep(-0.05, 0.75, high).mul(0.75).add(0.25));
-    material.colorNode = cloudShadow(mix(snowed(ripened(albedo, varying(dye.xyz)), float(0.8)), albedo, picture.g));
-    material.opacityNode = picture.a.mul(max(log2(max(fwidth(uv().x).mul(CARDS * 256), 1)), 0).mul(0.35).add(1)); // the mipmaps thin the stems out: from afar they would vanish
+    const picture = texture(cards!, uv()), tone = varying(swept(dye.xyz, root.xz, breeze, float(1))), high = uv().y;
+    const albedo = mix(color('#77805a'), real!.bloom(tone).mul(mix(vec3(0.5, 0.48, 0.66), vec3(1.42, 1.5, 1.3), picture.b)), picture.g).mul(picture.r.mul(2)).mul(smoothstep(-0.05, 0.75, high).mul(0.75).add(0.25));
+    material.colorNode = cloudShadow(mix(snowed(albedo, float(0.8)), albedo, picture.g));
+    const facing = normalize(cross(dFdx(positionView), dFdy(positionView))).dot(normalize(positionView)).abs();
+    material.opacityNode = picture.a.mul(smoothstep(0.1, 0.3, facing)).mul(max(log2(max(fwidth(uv().x).mul(CARDS * 256), 1)), 0).mul(0.35).add(1)); // the mipmaps thin the stems out: from afar they would vanish
     material.normalNode = transformNormalToView(normalize(spun(normalGeometry)));
     return material;
   })() : undefined;

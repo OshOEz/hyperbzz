@@ -1339,7 +1339,7 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
 |---|---|---|
 | Relief lisse | Plus de facettes au sol | Aucun triangle ; des normales par sommet dans la construction des carreaux, donc plus de mémoire. Le moins cher |
-| Touffes d'herbe près de l'œil | Le ras des prés en volume ; celles de lavande et de blé sont faites, plus bas | Le reste du budget des touffes, et des pixels dessinés plusieurs fois |
+| Touffes d'herbe près de l'œil | Le ras des prés en volume ; celles de lavande sont faites, plus bas | Le reste du budget des touffes, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
 
 **Les vrais arbres ne sont plus des cailloux à facettes, essai du 2026-12-29 (choix de l'agent, à montrer à OshOEz)** : en Texture seulement, leurs couronnes sont
@@ -1357,10 +1357,12 @@ gros blocs + animation boucle mal et jump ».
 - **Les rangs, dans les deux modes, sans un triangle de plus** : hauteur et teinte suivent le bruit du lieu, sans marche d'un morceau à l'autre ; chaque parcelle a sa clarté ; un morceau sur deux est retourné, 3,5 %
   sont chétifs. Là où une rafale couche les têtes, la couleur pâlit, jusqu'au sol des champs lointains.
 - **Les touffes, en Texture seulement** (`scene/tufts.ts`) : jusqu'à 34 m de l'œil, des plants faits de cartes découpées ; de 34 à 95 m, des touffes plus simples. Chacune part à sa propre distance, en rentrant dans le sol : ni
-  bord, ni trame. Le rang s'enfonce dessous et devient leur feuillage. Les blés et les aromatiques en ont aussi. La lavande est moins saturée qu'avant.
-- **Leur budget est à part** : `TUFTS`, dans `moteur/src/budget.ts`, 66 000 triangles et 3 appels au plus, pour 70 000 et 4 permis. Le code s'arrête à cette limite, en gardant les plus proches ; un champ sans fin en demande
-  57 996 au pire. Poly garde 450 000 et 150, et ne charge rien de tout cela.
-- **Raté ou pas vérifié** : entre 25 et 35 m, le talus des blés paraît encore entre les touffes ; aucune mesure sur un téléphone, ni en WebGPU.
+  bord, ni trame. Le rang s'enfonce dessous et devient leur feuillage. Les aromatiques en ont aussi. **Les blés gardent leur talus, sans touffes** (choix de l'agent) : trop peu nombreuses pour couvrir un champ, elles le laissaient paraître entre elles. La lavande est moins saturée qu'avant.
+- **Leur budget est à part** : `TUFTS`, dans `moteur/src/budget.ts`, 66 000 triangles et 2 appels au plus, pour 70 000 et 4 permis. Le code s'arrête à cette limite, en gardant les plus proches ; un champ sans fin en demande
+  55 264 au pire. Poly garde 450 000 et 150, et ne charge rien de tout cela.
+- **Près de l'œil** : un plant à moins de 1,3 m rentre dans le sol (il revient entier à 2 m), sinon ses seuls épis dépassaient du bas de l'image et semblaient flotter ; une carte vue par la tranche s'efface, sinon elle
+  faisait un brin couché.
+- **Raté ou pas vérifié** : les blés restent des blocs ; aucune mesure sur un téléphone, ni en WebGPU.
 
 **À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
 (`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.

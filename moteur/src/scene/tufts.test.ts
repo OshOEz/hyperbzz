@@ -16,22 +16,22 @@ const T = Date.UTC(2026, 6, 1), flat = new Ground(new Grid(939_000, 6_309_000, 2
 const field = (code: string) => rows(flat, [{ code, axis: 20, rings: [[[300, -700], [600, -700], [600, -400], [300, -400]]] }]);
 
 test('the tufts of the same rows are always the same, stand on them, and no two stretches of a row show the same ones', () => {
-  for (const [code, cereal] of [['LAV', false], ['BTH', true]] as const) for (const cell of field(code)) {
+  for (const code of ['LAV', 'PME']) for (const cell of field(code)) {
     const [near, far] = plantsOf(cell);
     assert.deepEqual(plantsOf(cell), [near, far]);
     assert.ok(near.length > 1.5 * far.length && far.length > 0);
     for (let i = 0; i < near.length; i += 8) {
       const { x, z, half } = cell.cell;
       assert.ok(Math.abs(near[i] - x) < half + 3 && Math.abs(near[i + 2] - z) < half + 3 && Math.abs(near[i + 1] - 300) < 0.2, `${near.slice(i, i + 3)}`);
-      assert.equal(near[i + 7] >= 1, cereal);
     }
     assert.ok(new Set(Array.from({ length: near.length / 8 }, (_, i) => near[i * 8 + 3].toFixed(6))).size > near.length / 8 * 0.95, 'the same heights come back');
   }
+  for (const cell of field('BTH')) assert.deepEqual(plantsOf(cell).map(plants => plants.length), [0, 0], 'the wheat keeps its ridges, without tufts');
 });
 
 test('the tufts keep to what TUFTS allows, wherever the view is over a crop without an end, and reach as far as RING says', () => {
   const shown: string[] = [];
-  for (const code of ['LAV', 'BTH']) {
+  for (const code of ['LAV', 'PME']) {
     const beds = field(code).map(data => ({ data, dx: 0, dz: 0 })), { group, show, dispose } = createTufts(new MeshBasicMaterial());
     for (const [width, height] of [...VIEWS.phone, ...VIEWS.desktop]) for (const up of [1.5, 4, 9, 20]) for (const down of [0, 0.35, 0.9]) for (const turn of [0, 0.8]) {
       const camera = new PerspectiveCamera(60, 1, 1, 90_000); frame(camera, width, height);

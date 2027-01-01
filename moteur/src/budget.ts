@@ -14,6 +14,6 @@ export const LEAN = { fullTiles: 1, reach: 950, heavy: 285_000, near: 60, most: 
  * What the tufts of the look « Texture » may add to it (scene/tufts.ts), and nothing else may: Poly has none, and keeps to BUDGET. `plain`: of these triangles, those of the plain tufts seen from afar.
  * 70,000 triangles and 4 draw calls were allowed by the maintainer's agent in chief (choix de l'agent): they take what stands here.
  */
-export const TUFTS = { triangles: 66_000, drawCalls: 3, plain: 18_000 };
+export const TUFTS = { triangles: 66_000, drawCalls: 2, plain: 18_000 };
 /** The most that a picture of the landscape may draw in a look. */
 export const mostOf = (textured: boolean) => ({ triangles: BUDGET.triangles + (textured ? TUFTS.triangles : 0), drawCalls: BUDGET.drawCalls + (textured ? TUFTS.drawCalls : 0) });

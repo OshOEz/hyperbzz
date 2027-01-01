@@ -25,7 +25,7 @@ jump) »
 d'épis près d'elle en Texture, des rafales qui n'ont ni boucle visible ni saut, des rangs qui ne se ressemblent plus dans les deux modes. Restent :
 
 - **Mesurer sur un vrai téléphone** : les touffes sont découpées dans des cartes qui se recouvrent, et le vent se lit dans une texture à chaque sommet. Rien n'a été mesuré hors d'un rendu logiciel.
-- **Les blés entre 25 et 35 m** : le talus d'avant y paraît encore entre les touffes.
+- **Les blés sont encore des blocs** : des touffes ont été essayées puis retirées, le talus paraissait entre elles. Il en faudrait assez pour couvrir un champ entier.
 
 ---
 
