@@ -1,5 +1,7 @@
 // Sets the whole village of its region down beside each halt, among the real tiles. The same tiles and the same plans always give the same places.
 //   node outils/places.mjs --style zinc,tuffeau [--coeurs 3]   writes the entries of all the halts of these styles in referentiel/haltes.json, and says which ones have no place, and why
+//   node outils/places.mjs --refaire metz,roanne [--coeurs 3]  the same for these halts alone: one without a place any more loses its entry
+//   node outils/places.mjs --bois dijon,nice [--coeurs 3]      keeps the place of these halts, and only finds again the trees that go for her way
 //   node outils/places.mjs --halte moret [--garde 5]           writes nothing: the best places of one halt, each with its entry
 //   node outils/places.mjs --verifie [--coeurs 3]              walks her way again at every halt of haltes.json, and writes nothing
 // After the first: node outils/villages.mjs <line> for every line that has one of them, then node outils/auberges.mjs.
@@ -21,10 +23,12 @@ import { hamletOf, modelOf } from '../moteur/src/build/views.ts';
 import { perchOf } from '../moteur/src/scene/perch.ts';
 import { haltOf, perchOn, placeAt } from '../moteur/src/scene/station.ts';
 import { topAround, wrongOnWay } from '../moteur/src/scene/way.fake.ts';
-import { openLine, siteAt } from './villages.mjs';
+import { VOID, checksAt, openLine, siteAt } from './villages.mjs';
 
 /** The halts whose place OshOEz has validated: they are never moved. */
 const KEPT = ['paris'];
+/** The halts where the whole village passes the budget of the free flight, measured by outils/budget-villages.mjs: its smaller core at once. */
+const HEAVY = ['aigremont', 'castellane', 'lagrasse'];
 const STEP = 10, TURN = 10, CELL = 5; // metres between two trials, degrees between two of them, metres of a cell of the maps
 const CLEAR = 4, BANK = 8, WAY = 14, RIDGE = 5, EDGE = 700; // metres: from the tube to the core; that the land keeps to the water, for its slope; to each side of her way to the tower, where no tree stands, nor between the station and the front of the village; of the highest ridge over its eave; from the tower to the edge of the zone of the free flight, see free/around.test.ts
 const EYE = [-9, 5, 0], SEEN = 0.5; // in the axes of the station, the view behind her on the platform; the least share of the buildings that show from there (choix de l'agent, on pictures)
@@ -142,7 +146,9 @@ function wrongAt({ id, line, village, available, tiles, topOf }, entry) {
   const known = DECORS.findIndex(({ halt }) => halt === entry.halt), old = known < 0 ? [] : DECORS.splice(known, 1);
   DECORS.push(decor); // what reads the land asks there
   try {
-    let site; try { site = siteAt(openLine(id), village.s, village.kind); } catch { return 'plus de place sous la station'; } // its floors go by the land and the houses that are left
+    const open = openLine(id); // on the land and the houses that are left
+    let site; try { site = siteAt(open, village.s, village.kind); } catch { return 'plus de place sous la station'; }
+    if (!(checksAt(open, village.s).clear >= VOID)) return 'plus de vide sous la station';
     const hamlet = hamletOf(decor, groundOf(tiles.get(key))), spots = [...decor.land.line, ...(decor.land.felled ?? []).flat()].map((spot) => spotAt(decor, spot)), [west, south] = [0, 1].map((k) => Math.min(...spots.map((p) => p[k])) - 60), [east, north] = [0, 1].map((k) => Math.max(...spots.map((p) => p[k])) + 60); // 60: the slope around its land
     const top = topAround(hamlet, (key) => { const [i, j] = key.split('_').map((km) => km * 1000); return i > east || i + 1000 < west || j > north || j + 1000 < south ? topOf(key) : buildTop(tiles.get(key)); }, new Set(tiles.keys()));
     if (seenShare({ line, village }, decor, hamlet, top) < SEEN) return UNSEEN;
@@ -153,7 +159,7 @@ function wrongAt({ id, line, village, available, tiles, topOf }, entry) {
 function settleHalt(halt) {
   const all = around(halt), whys = [], towards = ({ x, y }) => Math.atan2(x - all.station.x, y - all.station.y) * 180 / Math.PI, turned = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
   for (const trial of TRIALS) {
-    if (trial.small && !PLANS[regions[halt]].small) continue;
+    if (trial.small ? !PLANS[regions[halt]].small : HEAVY.includes(halt)) continue;
     const { found, lost } = search(all, trial), walked = [], failed = {};
     for (const one of found) {
       const sectors = [`de ${Math.round(one.side / SECTOR)}`, `vers ${Math.round(towards(one.entry) / SECTOR)}`];
@@ -169,6 +175,9 @@ function settleHalt(halt) {
   return { halt, whys };
 }
 
+/** The same place, with the trees that go for her way as it is now. */
+function thinned(entry) { const all = around(entry.halt), again = openedWay(all, entry); return typeof again === 'string' ? { halt: entry.halt, wrong: again } : { halt: entry.halt, entry: again, wrong: wrongAt(all, again) }; }
+
 /** What stops her, in a word, from what wrongOnWay says. */
 const CAUSES = [[/^village/, UNSEEN], [/^plus/, 'plus de place sous la station'], [/station/, 'la station'], [/tube/, 'le tube'], [/tree|land/, 'un arbre ou le sol'], [/hidden/, 'cachée par un bâtiment'], [/roof|wall/, 'un bâtiment du village']];
 const causesOf = (walked) => { const count = {}; for (const { wrong } of walked) { const cause = CAUSES.find(([test]) => test.test(wrong))?.[1] ?? wrong; count[cause] = (count[cause] ?? 0) + 1; } return Object.entries(count).sort((a, b) => b[1] - a[1]).map(([cause, n]) => `${cause} ${n}`).join(', '); };
@@ -178,11 +187,16 @@ const onHands = (halts, hands, more, use) => Promise.all(Array.from({ length: Ma
   const worker = new Worker(new URL(import.meta.url), { workerData: more }), next = () => { const halt = halts.shift(); if (halt) worker.postMessage(halt); else { worker.terminate(); end(); } };
   worker.on('message', (one) => { use(one); next(); }); worker.on('error', fail); next();
 })));
-if (!isMainThread) parentPort.on('message', (one) => parentPort.postMessage(workerData.verifie ? { halt: one.halt, wrong: wrongAt(around(one.halt), one) } : settleHalt(one)));
+if (!isMainThread) parentPort.on('message', (one) => parentPort.postMessage(workerData.verifie ? { halt: one.halt, wrong: wrongAt(around(one.halt), one) } : workerData.bois ? thinned(one) : settleHalt(one)));
 else {
-  const { values: { style, halte, garde, coeurs, verifie } } = parseArgs({ options: { verifie: { type: 'boolean' }, style: { type: 'string' }, halte: { type: 'string' }, garde: { type: 'string', default: '5' }, coeurs: { type: 'string', default: '3' } } });
+  const { values: { style, halte, garde, coeurs, verifie, refaire, bois } } = parseArgs({ options: { verifie: { type: 'boolean' }, refaire: { type: 'string' }, bois: { type: 'string' }, style: { type: 'string' }, halte: { type: 'string' }, garde: { type: 'string', default: '5' }, coeurs: { type: 'string', default: '3' } } });
   if (!(Number(coeurs) >= 1)) throw new Error('--coeurs wants a whole number');
-  if (verifie) {
+  const order = ({ halt, style }) => `${KEPT.includes(halt) ? 0 : 1} ${style} ${halt}`, write = (stays) => writeFileSync(HALTES, `[\n${stays.sort((a, b) => (order(a) < order(b) ? -1 : 1)).map((one) => JSON.stringify(one)).join(',\n')}\n]\n`);
+  if (bois) {
+    const stays = JSON.parse(readFileSync(HALTES, 'utf8')), asked = bois.split(','), again = new Map();
+    await onHands(stays.filter(({ halt }) => asked.includes(halt)), Number(coeurs), { bois }, (one) => { again.set(one.halt, one.entry); console.log(`${one.halt} : ${one.wrong ?? 'le trajet est libre'}`); });
+    write(stays.map((one) => again.get(one.halt) ?? one));
+  } else if (verifie) {
     const stays = JSON.parse(readFileSync(HALTES, 'utf8')), wrong = [];
     await onHands([...stays], Number(coeurs), { verifie }, (one) => { if (one.wrong) wrong.push(`  ${one.halt} : ${one.wrong}`); });
     console.log([`${stays.length} haltes, ${wrong.length} trajets qui touchent quelque chose`, ...wrong.sort()].join('\n'));
@@ -194,12 +208,13 @@ else {
     console.log(`${halte}: ${found.length} places`);
     for (const one of kept) console.log(`${said(one)}; ${wrongAt(all, one.entry) ?? 'le trajet est libre'}\n  ${JSON.stringify(one.entry)}`);
   } else {
-    const styles = style?.split(',') ?? [], missing = styles.filter((one) => !PLANS[one]?.size);
+    const only = refaire?.split(','), strange = only?.filter((halt) => !regions[halt]) ?? [], styles = only ? Object.keys(PLANS) : style?.split(',') ?? [], missing = styles.filter((one) => !PLANS[one]?.size);
+    if (strange.length) throw new Error(`${strange}: no such halt in regions.json`);
     if (!styles.length || missing.length) throw new Error(`--style wants some of ${Object.keys(PLANS)}, whose plans say their « size »${missing.length ? `, not ${missing}` : ''}`);
-    const before = JSON.parse(readFileSync(HALTES, 'utf8')), own = new Set(DECORS.filter(({ halt, set }) => halt && !set).map(({ halt }) => halt)), asked = Object.keys(regions).filter((halt) => styles.includes(regions[halt])).sort(), left = asked.filter((halt) => !own.has(halt) && !KEPT.includes(halt)), done = [];
+    const before = JSON.parse(readFileSync(HALTES, 'utf8')), own = new Set(DECORS.filter(({ halt, set }) => halt && !set).map(({ halt }) => halt)), asked = (only ?? Object.keys(regions).filter((halt) => styles.includes(regions[halt]))).sort(), left = asked.filter((halt) => !own.has(halt) && !KEPT.includes(halt)), done = [];
     await onHands(left, Number(coeurs), {}, (one) => { done.push(one); console.log(`${one.halt}: ${one.trial ? `${one.trial}, ${said(one)}` : 'SANS PLACE'}`); });
-    const stays = [...before.filter(({ halt, style }) => KEPT.includes(halt) || !styles.includes(style)), ...done.filter(({ entry }) => entry).map(({ entry }) => entry)], order = ({ halt, style }) => `${KEPT.includes(halt) ? 0 : 1} ${style} ${halt}`;
-    writeFileSync(HALTES, `[\n${stays.sort((a, b) => (order(a) < order(b) ? -1 : 1)).map((one) => JSON.stringify(one)).join(',\n')}\n]\n`);
+    const stays = [...before.filter(({ halt, style }) => KEPT.includes(halt) || (only ? !only.includes(halt) : !styles.includes(style))), ...done.filter(({ entry }) => entry).map(({ entry }) => entry)];
+    write(stays);
     const reserved = done.filter(({ trial, points }) => trial && (trial !== TRIALS[0].name || points < 0)), none = done.filter(({ trial }) => !trial), sort = (list) => list.sort((a, b) => (a.halt < b.halt ? -1 : 1));
     console.log(`\n${asked.length} haltes : ${done.length - reserved.length - none.length} placées, ${reserved.length} avec réserve, ${none.length} sans place ; ${asked.filter((halt) => KEPT.includes(halt)).length} déjà validée(s), ${asked.filter((halt) => own.has(halt)).length} avec un village à elle(s).`);
     for (const one of sort(reserved)) console.log(`  réserve, ${one.halt} : ${one.trial}, ${said(one)}`);

@@ -115,7 +115,8 @@ export const sheet = (sites) => `{\n${Object.entries(sites).map(([id, site]) => 
 
 /* ---------- the checks ---------- */
 /** Thresholds of the conception, section 6: metres, and degrees for `turn`. `alone`: the one gap of a line that has a single village. */
-const LEAST_GAP = 15_000, MOST_GAP = 25_000, ALONE = 30_000, NEAR = 3000, VOID = 5.5, TURN = 5, EDGE = 900;
+export const VOID = 5.5;
+const LEAST_GAP = 15_000, MOST_GAP = 25_000, ALONE = 30_000, NEAR = 3000, TURN = 5, EDGE = 900;
 /** Under a station and around it: metres of void from 2 m right to 10.5 m left, degrees of turn over 40 m, metres from its axis to the edge of the zone of the free flight. */
 export function checksAt({ line, tiles, terrain: ground }, s) {
   let clear = Infinity;
