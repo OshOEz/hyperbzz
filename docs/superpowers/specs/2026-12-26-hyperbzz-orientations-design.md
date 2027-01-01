@@ -487,8 +487,10 @@ téléphone :
 
 | Technique | Usage dans le jeu |
 |---|---|
-| Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde son toit à deux pentes et ses fenêtres ; les cabanons disparaissent |
+| Massing LOD | Dans un carreau complet à partir de 400 m, et dans tout un carreau de niveau 1, un bâtiment est un volume simple, sans ses petits décrochements ; s'il remplit presque le rectangle qui l'entoure, il devient ce rectangle. Il garde la forme de son toit et ses fenêtres ; les cabanons disparaissent |
 | Gable roof à faîte plafonné | Le faîte d'un toit à deux pentes monte à 5 m au plus au-dessus du mur : sur un bâtiment large, la pente se couche. Décidé par OshOEz le 2026-12-28, car l'abeille traversait les plus grands toits : l'IGN ne donne que la hauteur des murs, et le tracé ne connaît pas le toit |
+| Hipped roof, mansard roof, lower envelope of planes | Un toit est le plus bas de plusieurs plans : deux pentes, croupes, appentis, mansarde ou terrasse, tirés selon la région et l'emprise, sous le volume du toit à deux pentes d'avant. Adopté le 2027-01-01, choix de l'agent |
+| Procedural facades, packed vertex attribute | Matière des murs, ouvertures, portes, vitrines, bandeaux et couvertures calculés dans le shader depuis `uv` et un octet de la couleur du sommet, filtrés avec `fwidth()`. Adopté le 2027-01-01, choix de l'agent ; non vérifié sur téléphone |
 | Raster mask et érosion morphologique | Aucun arbre ne se plante dans une surface d'eau ni sur un pont, et aucun arbre isolé au-dessus de 42 m : le LiDAR y lit des bateaux, des câbles, des tabliers et des pylônes, et un bois de la BD TOPO couvre sa rivière. L'eau et les ponts du carreau sont peints une fois sur une grille de 2 m, puis chaque arbre lit neuf cases. Accordé par OshOEz ; la règle et ses nombres sont sous ce tableau |
 | Mesh decimation | Deux carrés de relief presque plats se joignent en un ; au loin, une route est un ruban, et les arbres d'un carré de 12 m une pyramide à trois faces |
 | Shadow proxy | L'ombre d'un arbre est faite par une forme de 15 triangles qui n'est jamais dans l'image, la même pour toutes les espèces, regroupées dans des cellules plus grandes |

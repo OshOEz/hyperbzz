@@ -1,9 +1,9 @@
-// The surfaces of the look « Texture »: grain, flowers, leaves, tiles and render, all worked out by code and laid over the painted colours of the same meshes.
+// The surfaces of the look « Texture »: grain, flowers, leaves, all worked out by code and laid over the painted colours of the same meshes.
 // Nearly all of it multiplies by a grey, whose mean is 1: from afar a surface melts into its own colour, and what is violet, green or russet stays so.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, type Node } from 'three/webgpu';
 import {
-  attribute, cameraPosition, cos, dot, float, floor, fract, fwidth, max, min, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, positionWorld, sin, smoothstep, step, texture, transformNormalToView,
-  uv, varying, vec2, vec3,
+  attribute, cameraPosition, cos, dot, float, floor, fract, max, min, mix, normalWorldGeometry, normalize, positionGeometry, positionLocal, positionWorld, sin, smoothstep, step, texture, transformNormalToView,
+  varying, vec2, vec3,
 } from 'three/tsl';
 import { SEGMENT } from '../build/crops.ts';
 import { lerp, mulberry32 } from '../build/ground.ts';
@@ -89,14 +89,6 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
   // How far from the middle of the ball the ray of the eye goes by, squared, over the edge of its leaves.
   const along = dot(ball, normalize(cameraPosition.sub(positionWorld))), rim = tuft.x.mul(0.45).add(leaves.mul(0.16)).add(0.5);
 
-  /* ----- buildings: their patterns follow uv, in metres of the building itself (see build/buildings.ts). The picture gives the normal of a facet with a small error, which a distance to the corner of the tile would turn into noise. ----- */
-  const wide = uv().x, high = uv().y, tiled = step(high, -75), uphill = normalize(facet.xz.add(vec2(1e-4, 0)));
-  const tile = vec2(wide.div(0.24), high.div(0.42)), near = smoothstep(0.7, 0.2, max(fwidth(tile.x), fwidth(tile.y))), round = tile.x.mul(2 * Math.PI);
-  const lap = fract(tile.y), tone = fract(sin(dot(floor(tile), vec2(12.99, 78.23))).mul(43758.5));
-  const canal = mix(float(1), tone.mul(0.3).add(0.9).mul(cos(round).mul(0.2).add(0.92)).mul(smoothstep(1, 0.8, lap).mul(0.35).add(0.7)), near);
-  const metres = wide.mul(mix(float(1), float(3.4), step(-40, high))); // an opening every 3.4 m, or so
-  const plaster = grain(vec2(metres, positionLocal.y).div(2.5)).g.mul(0.3).add(0.7).mul(texture(noise, vec2(metres.div(10), positionLocal.y.div(25))).r.mul(0.35).add(0.82));
-
   return {
     /** The earth between two rows. */
     soil: flat('#a98a63'),
@@ -126,10 +118,8 @@ export function createSurfaces({ noise, sunDir, planted, violet }: Given) {
     /** Normal transfer: a ridge and a crown are lit as round things, not facet by facet. */
     rowNormal: transformNormalToView(normalize(mix(up, facet, smoothstep(0, 0.42, p.z.abs())))),
     treeNormal: transformNormalToView(lobed),
-    /** Canal tiles on the roofs that have some, render on the rest. */
-    wall: (c: Vec3): Vec3 => calm(c, 0.8).mul(mix(plaster, canal.mul(clump.mul(0.5).add(0.75)), tiled)),
-    wallNormal: transformNormalToView(normalize(facet.add(vec3(uphill.y.negate(), 0, uphill.x).mul(sin(round).mul(-0.5).mul(tiled).mul(near))))),
-    shutter: flat('#7f8f96').mul(sin(uv().y.mul(190)).mul(0.1).add(0.95)),
+    /** For the walls and the roofs, over metres of their own: see facades.ts. */
+    grain, stain: (q: Vec2): Float => texture(noise, q).r,
     /** The bed of a river, seen through it. `deep`: 0 to 1. */
     bed: (deep: Float): Vec3 => mix(flat('#8d7d5a').mul(grain(here.div(4)).g), flat('#2f4a3c'), deep.mul(0.8)),
   };

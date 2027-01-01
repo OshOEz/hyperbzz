@@ -1372,6 +1372,27 @@ Choix de l'agent, à corriger au besoin :
 - les couleurs sont un peu moins vives qu'en Poly, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
 - le panneau dit « Texture : herbe, tuiles et feuillages dessinés » et « Poly : facettes, plus léger » : la ligne entière se touche.
 
+### Les bâtiments automatiques, par région
+
+Demande d'OshOEz : « Les bâtiments automatiques sont tous les mêmes et un peu carrés. J'aimerais faire plus réaliste. » Fait sur `feat/decor-batiments`, le 2027-01-01,
+**à juger par OshOEz sur images**. Tout le reste de cette partie est un choix de l'agent. Les villages d'abeilles faits main n'ont pas changé.
+
+- **Dix-neuf régions**, chacune avec ses murs, ses couvertures, ses pentes, ses volets, son débord et l'écart de ses fenêtres : `REGIONS`, dans `moteur/src/build/houses.ts`. C'est là que se règle une couleur ou une
+  proportion. La région est celle de la ville repère la plus proche ; chaque bâtiment regarde depuis un point tiré jusqu'à 45 km autour de lui, le plus souvent bien moins, donc deux régions se mêlent.
+  Rien n'entre dans les carreaux : la position suffit.
+- **Les toits** : deux pentes, quatre pentes, appentis, mansarde à lucarnes, terrasse. Les immeubles à l'emprise compliquée ont un toit plat et, dans les villes à mansardes, un dernier étage peint en mansarde.
+  Église, château, tour, hangar, bureau et commerce ont chacun leur allure, d'après la nature et l'usage de la BD TOPO.
+- **Un faîte ne monte jamais plus haut qu'avant** : pour une pente raide, c'est le mur qui descend. `shapeOf` garde l'ancien volume, que lisent les hauteurs survolées, les auberges et le
+  vol libre ; `houseOf` dessine dessous, cheminée comprise, et un test le tient. Le prix : en Alsace, dans le Nord ou en Bretagne, les murs sont plus bas que la hauteur de l'IGN.
+- **Les façades sont dans le shader** (`moteur/src/scene/facades.ts`), sans triangle : brique, pierre de taille, moellon, colombage, bardage, barres modernes, soubassement, bandeaux, chaînes d'angle, portes, vitrines,
+  volets ouverts ou fermés, châssis de toit. L'octet libre de la couleur d'un sommet dit les matières, et `uv` porte le nombre de fenêtres et d'étages. En Poly : ouvertures, volets et colombages, sans grain.
+- **Près et loin** : un seul tirage, d'après la vraie emprise. Seules les cheminées disparaissent à 400 m ; un carreau de 2 200 bâtiments ou plus n'en a pas.
+- **Le budget** : aucun maillage ni matériau nouveau. Sur 1 110 carreaux bâtis, tirés un sur six, les bâtiments pèsent 3 % de triangles en moins de près, et autant qu'avant au loin. Le plus
+  lourd des lieux comptés, Montpellier → Avignon, km 66,28, passe de 467 218 à 459 016 triangles ; Lille → Amiens, km 152,55, vue tournée, de 466 015 à 455 456 : deux dépassements connus, plus petits, pas effacés. Aux trois lieux les plus
+  bâtis de chaque ligne, rien ne dépasse 359 906 triangles et 131 appels. Un carreau peut gagner ou perdre un à trois appels, quand ses cellules passent sous le seuil qui les réunit.
+- **Pas vérifié** : le coût du shader sur un téléphone (il fait bien plus de calculs par point qu'avant), WebGPU, et la ligne entière au pas de 20 m, que `node outils/budget.mjs` recompte.
+- **Ce qui reste faux** : un débord n'a pas de dessous ; une emprise en U garde un seul toit ; l'époque d'un quartier n'est pas connue, donc un immeuble moderne peut tomber dans un centre ancien.
+
 ### L'écran de chargement
 
 Demandé par OshOEz, qui a choisi « Le rayon précis » (« Ok c bis 1 ») : dix-neuf alvéoles se remplissent en spirale, « Hyperbzz » au-dessus, un
