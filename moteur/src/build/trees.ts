@@ -6,7 +6,7 @@ import { crowdAt, nearArrival } from './decor.ts';
 import { INSTANCE_CELL, type InstanceData, type Shape } from './crops.ts';
 
 type Tree = Exclude<Shape, 'row' | 'shade'>;
-const COLOURS: Record<Tree, [low: string, high: string]> = {
+export const COLOURS: Record<Tree, [low: string, high: string]> = {
   broadleaf: ['#2f6a35', '#8fc04c'], broadleafWide: ['#28603a', '#7fb552'], fruit: ['#5f8450', '#b3c67a'], conifer: ['#1f4f3a', '#5a9150'], fir: ['#1c3f2e', '#64904a'], shrub: ['#35682f', '#7fae4c'],
 };
 /**

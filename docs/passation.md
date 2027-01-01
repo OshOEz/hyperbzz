@@ -730,7 +730,7 @@ par région. Il est au bout de la ligne : on le voit en touchant « Sortir du tu
   troués. Valensole a coûté 140 crédits.
 - **Les images** : `npm run build`, puis `node outils/capture.mjs --page village --style valensole`, au cadrage de la photo.
 - **Le budget tient au nouveau lieu, avec 12 778 triangles et 1 appel de dessin de marge** (« La ligne passe par les vrais lieux des photos », plus bas). Tout ajout remplace quelque chose. Mesure : `outils/budget-villages.mjs`.
-- **L'écart avec le paysage** : ses arbres et sa lavande gardent leurs grosses facettes. Reprendre pour eux les feuillages de `scene/foliage.ts` est proposé à OshOEz comme chantier suivant ; il n'a pas répondu.
+- **L'écart avec le paysage** : fait le 2027-01-01 sur `feat/decor-realiste`, validé par OshOEz pour les arbres. La lavande est en touffes et les vrais arbres en cartes de feuillage (`build/leafy.ts`) ; les cultures sont semées en plantes (`scene/sown.ts`, validé par OshOEz) ; reste la roche ([plan](superpowers/plans/2027-01-01-decor-realiste.md)).
 - **L'Enclos du Mistral est posé à la halte de Bédarrides** (id `entraigues`, km 201,4), le 2026-12-29 ([fiche](villages/04-comtat.md)) : **Pas encore vu par OshOEz, ni essayé sur un
   téléphone.** En vol libre, il ne reste que 1 661 triangles de marge (20 761 et 10 appels en vue tournée) : tout ajout remplace quelque chose. **On ne peut pas encore se poser dans sa cour en vol libre** : le pilote y passe au-dessus des obstacles. Prochaine action : le lui montrer, de jour et de nuit, au cadrage de sa photo.
 - **Le Départ des Cimes est posé au bord du lac du Sautet** ([fiche](villages/17-alpes.md)), le 2026-12-30, à la halte qui existait déjà : 351 736 triangles et 118 appels au pire le long de la voie, 360 047 et 118 en vue tournée ; autour du village, jamais plus de 435 000 et 135. Relu et corrigé par un agent neuf le même jour. Prochaine action : le montrer à OshOEz à côté de la photo, avec sa question : de la neige sur les sommets du fond (essai décrit dans la fiche, hors du code), ou le vrai relief tel quel. Pas vérifié : un téléphone.
@@ -1328,7 +1328,7 @@ compile et ne calcule rien de Texture.
 | `moteur/src/scene/materials.ts`, `sky.ts` | Les mêmes dix matériaux dans les deux rendus ; en Texture, soleil × 1,208, brume × 1,3, bord des ombres plus doux |
 
 **Ce que fait cette version** : herbe et terre sur le sol, fleurs sur les rangs, feuillage sur les couronnes, tuiles, enduit, volets et croisées
-sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangle, ni appel de dessin de plus**, un test compare les deux.
+sur les maisons, lit de rivière. Les maillages sont ceux de Poly : **ni triangle, ni appel de dessin de plus**, un test compare les deux, touffes à part (plus bas).
 
 **Ce qu'elle ne fait pas** : les formes restent celles de Poly. De près, un arbre a une silhouette anguleuse et un rang se découpe en
 triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
@@ -1339,7 +1339,7 @@ triangles. Les nuages restent en volume, l'abeille n'est pas réhabillée.
 | Étape | Ce qu'elle change | Ce qu'elle coûte |
 |---|---|---|
 | Relief lisse | Plus de facettes au sol | Aucun triangle ; des normales par sommet dans la construction des carreaux, donc plus de mémoire. Le moins cher |
-| Touffes d'herbe et de lavande près de l'œil | Le ras du sol en volume | 4 appels et jusqu'à 70 000 triangles : **un budget plus haut pour ce mode**, et des pixels dessinés plusieurs fois |
+| Touffes d'herbe près de l'œil | Fait le 2027-01-01, `scene/sown.ts`, plus bas | Le reste du budget des touffes, et des pixels dessinés plusieurs fois |
 | Arbres à feuilles découpées | De vraies silhouettes d'arbres | Plus d'appels (45 de plus en vue rasante, dans l'essai) et des feuilles transparentes : **le même budget à relever** |
 
 **Les vrais arbres ne sont plus des cailloux à facettes, essai du 2026-12-29 (choix de l'agent, à montrer à OshOEz)** : en Texture seulement, leurs couronnes sont
@@ -1348,10 +1348,26 @@ village ; ni triangle, ni appel de dessin, ni texture de plus ; Poly ne change p
 1 % de plus sans la découpe, 6 à 10 % avec elle là où les arbres remplissent la vue, à 1 % près (`moteur=webgl`). **Jamais mesuré sur un téléphone.** La découpe tient dans `maskNode` et `maskShadowNode` de l'arbre
 (`moteur/src/scene/materials.ts`) : les ôter la retire seule. Restent à facettes : au-delà de 250 m, les pyramides et les bois fermés.
 
+**Les champs de lavande, 2027-01-01 (choix de l'agent, à montrer à OshOEz)**, sur la branche `feat/decor-lavande`. Sa demande : « des champs qui s'irisent avec le vent et des tiges et non des
+gros blocs + animation boucle mal et jump ».
+
+- **Le vent, dans les deux modes** : `gustOf` (`scene/materials.ts`) lit un bruit qui défile à deux échelles, la petite déformée par la grande. Il sert aux rangs, aux touffes, aux arbres et aux
+  plantes des villages. Les sauts venaient de la longueur d'onde, arrondie à la trame de 30 km : à 15 km de l'origine, un vent qui tourne d'un rien déplaçait toute la vague. Le bruit roule maintenant dans huit
+  directions fixes, et le vent mélange les deux plus proches : tourner ne change que leur part. Tout reste une fonction du seul instant. Les tests de `scene/tufts.test.ts` tiennent l'absence de saut, et qu'aucune rafale ne revienne en un quart d'heure.
+- **Les rangs, dans les deux modes, sans un triangle de plus** : hauteur et teinte suivent le bruit du lieu, sans marche d'un morceau à l'autre ; chaque parcelle a sa clarté ; un morceau sur deux est retourné, 3,5 %
+  sont chétifs. Là où une rafale couche les têtes, la couleur pâlit, jusqu'au sol des champs lointains.
+- **Les touffes, en Texture seulement** (`scene/tufts.ts`) : jusqu'à 50 m de l'œil, des plants faits de cartes découpées ; de 14 à 95 m, des touffes plus simples, que les premiers recouvrent peu à peu. Chacune part à sa propre distance, en rentrant dans le sol : ni
+  bord, ni trame. Le rang s'enfonce dessous et devient leur feuillage. Les aromatiques en ont aussi. **Blé, prés, tournesol, maïs, vigne et terres nues ont leurs plantes à eux** (`scene/sown.ts`, choix de l'agent) : trois cartes croisées, chacune disparaissant à sa propre distance, de 18 à 100 m ; en Texture, les talus du blé deviennent une nappe continue. La lavande est moins saturée qu'avant.
+- **Leur budget est à part** : `TUFTS`, dans `moteur/src/budget.ts`, 66 000 triangles et 3 appels au plus, pour 70 000 et 4 permis. Le code s'arrête à cette limite, en gardant les plus proches ; un champ sans fin en demande
+  65 844 au pire (prés). Poly garde 450 000 et 150, et ne charge rien de tout cela.
+- **Près de l'œil** : un plant à moins de 1,3 m rentre dans le sol (il revient entier à 2 m), sinon ses seuls épis dépassaient du bas de l'image et semblaient flotter ; une carte vue par la tranche s'efface, sinon elle
+  faisait un brin couché.
+- **Pas vérifié** : aucune mesure sur un téléphone.
+
 **À mesurer sur un vrai téléphone, rien ne l'a été** : le temps d'image en Texture, puis en Poly, au même endroit
 (`?page=mesure&depart=4500&rendu=texture`, puis `&rendu=poly`), et la durée d'une bascule.
 
-**Question pour OshOEz** : est-ce le rendu voulu, ou faut-il les touffes et les arbres à feuilles ? Ils demandent un budget de triangles et
+**Question pour OshOEz** : est-ce le rendu voulu, ou faut-il aussi les arbres à feuilles ? Ils demandent un budget de triangles et
 d'appels plus haut pour ce mode.
 
 **Vu sur ordinateur**, dans un Chromium en rendu logiciel, WebGL 2, donc pas la cadence d'un téléphone :
@@ -1371,6 +1387,27 @@ Choix de l'agent, à corriger au besoin :
 
 - les couleurs sont un peu moins vives qu'en Poly, et l'ombre moins bleue : un grain sur des aplats très saturés fait jouet ;
 - le panneau dit « Texture : herbe, tuiles et feuillages dessinés » et « Poly : facettes, plus léger » : la ligne entière se touche.
+
+### Les bâtiments automatiques, par région
+
+Demande d'OshOEz : « Les bâtiments automatiques sont tous les mêmes et un peu carrés. J'aimerais faire plus réaliste. » Fait sur `feat/decor-batiments`, le 2027-01-01,
+**à juger par OshOEz sur images**. Tout le reste de cette partie est un choix de l'agent. Les villages d'abeilles faits main n'ont pas changé.
+
+- **Dix-neuf régions**, chacune avec ses murs, ses couvertures, ses pentes, ses volets, son débord et l'écart de ses fenêtres : `REGIONS`, dans `moteur/src/build/houses.ts`. C'est là que se règle une couleur ou une
+  proportion. La région est celle de la ville repère la plus proche ; chaque bâtiment regarde depuis un point tiré jusqu'à 45 km autour de lui, le plus souvent bien moins, donc deux régions se mêlent.
+  Rien n'entre dans les carreaux : la position suffit.
+- **Les toits** : deux pentes, quatre pentes, appentis, mansarde à lucarnes, terrasse. Les immeubles à l'emprise compliquée ont un toit plat et, dans les villes à mansardes, un dernier étage peint en mansarde.
+  Église, château, tour, hangar, bureau et commerce ont chacun leur allure, d'après la nature et l'usage de la BD TOPO.
+- **Un faîte ne monte jamais plus haut qu'avant** : pour une pente raide, c'est le mur qui descend. `shapeOf` garde l'ancien volume, que lisent les hauteurs survolées, les auberges et le
+  vol libre ; `houseOf` dessine dessous, cheminée comprise, et un test le tient. Le prix : en Alsace, dans le Nord ou en Bretagne, les murs sont plus bas que la hauteur de l'IGN.
+- **Les façades sont dans le shader** (`moteur/src/scene/facades.ts`), sans triangle : brique, pierre de taille, moellon, colombage, bardage, barres modernes, soubassement, bandeaux, chaînes d'angle, portes, vitrines,
+  volets ouverts ou fermés, châssis de toit. L'octet libre de la couleur d'un sommet dit les matières, et `uv` porte le nombre de fenêtres et d'étages. En Poly : ouvertures, volets et colombages, sans grain.
+- **Près et loin** : un seul tirage, d'après la vraie emprise. Seules les cheminées disparaissent à 400 m ; un carreau de 2 200 bâtiments ou plus n'en a pas.
+- **Le budget** : aucun maillage ni matériau nouveau. Sur 1 110 carreaux bâtis, tirés un sur six, les bâtiments pèsent 3 % de triangles en moins de près, et autant qu'avant au loin. Le plus
+  lourd des lieux comptés, Montpellier → Avignon, km 66,28, passe de 467 218 à 459 016 triangles ; Lille → Amiens, km 152,55, vue tournée, de 466 015 à 455 456 : deux dépassements connus, plus petits, pas effacés. Aux trois lieux les plus
+  bâtis de chaque ligne, rien ne dépasse 359 906 triangles et 131 appels. Un carreau peut gagner ou perdre un à trois appels, quand ses cellules passent sous le seuil qui les réunit.
+- **Pas vérifié** : le coût du shader sur un téléphone (il fait bien plus de calculs par point qu'avant), WebGPU, et la ligne entière au pas de 20 m, que `node outils/budget.mjs` recompte.
+- **Ce qui reste faux** : un débord n'a pas de dessous ; une emprise en U garde un seul toit ; l'époque d'un quartier n'est pas connue, donc un immeuble moderne peut tomber dans un centre ancien.
 
 ### L'écran de chargement
 
