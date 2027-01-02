@@ -80,6 +80,7 @@ export function createCountry(texts: Texts, label: string, { country, france }: 
 
   function paint(now: Scene): void {
     scene = now;
+    if (!marks.length) return; // not all is made yet
     marks.forEach(put);
     const { size, at, covered, zoom, marks: over } = now, outside = ([x, y]: Point) => x < -20 || y < -20 || x > size.width + 20 || y > size.height + 20;
     const names = lettering(size, [...covered, ...draw?.(now) ?? []]), large = size.width > 700 || zoom > 1.5;

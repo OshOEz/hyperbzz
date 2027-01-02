@@ -103,7 +103,7 @@ export function createFlock(texts: Texts, lang: Language, read: () => Promise<Fl
   }
 
   function tell(found: FlockMap | string): void {
-    if (typeof found === 'string') { news.textContent = wrong(texts, found); return; } // those of before stay
+    if (typeof found === 'string') { news.textContent = found === 'offline' ? t(texts, 'news.offline') : wrong(texts, found); return; } // those of before stay
     flock = found; drawn = 0;
     values.forEach((value, i) => { value.textContent = [say('kmValue', { km: figure(found.km) }), say('hoursValue', { hours: figure(found.hours) }), figure(found.flying), figure(found.arrived)][i]; });
     news.textContent = found.bees.length ? '' : say('nobody');

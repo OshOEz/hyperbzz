@@ -11,7 +11,7 @@ class FakeNode extends EventTarget {
   constructor(tag: string) { super(); this.tag = tag; }
   get textContent(): string { return this.children.map(c => (typeof c === 'string' ? c : c.textContent)).join(''); }
   set textContent(text: string) { this.children = text ? [text] : []; }
-  append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') node.parent = this; this.children.push(node); } }
+  append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') { if (node.parent?.children.includes(node)) node.remove(); node.parent = this; } this.children.push(node); } }
   appendChild(node: FakeNode) { this.append(node); return node; }
   replaceChildren(...nodes: (FakeNode | string)[]) { this.children = []; this.append(...nodes); }
   remove() { this.parent?.children.splice(this.parent.children.indexOf(this), 1); }
