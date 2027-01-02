@@ -20,11 +20,18 @@ function serve(request: IncomingMessage, response: ServerResponse, next: () => v
   createReadStream(join(DATA, path)).pipe(response);
 }
 
+/** As serveur/static.ts does it. */
+function mapPage(request: IncomingMessage, _: ServerResponse, next: () => void): void {
+  const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost');
+  if (pathname === '/' && searchParams.get('page') === 'carte') request.url = '/carte.html';
+  next();
+}
+
 /** The published landscape stays out of dist/, but for a private page, which carries the files its line cites. */
 const landscape = (page: boolean): Plugin => ({
   name: 'hyperbzz-landscape',
-  configureServer(server) { server.middlewares.use('/referentiel', serve); },
-  configurePreviewServer(server) { server.middlewares.use('/referentiel', serve); },
+  configureServer(server) { server.middlewares.use(mapPage); server.middlewares.use('/referentiel', serve); },
+  configurePreviewServer(server) { server.middlewares.use(mapPage); server.middlewares.use('/referentiel', serve); },
   writeBundle({ dir }) {
     if (!page) return;
     const { tiles, far }: TileIndex = JSON.parse(readFileSync(join(DATA, LINE, 'carreaux.json'), 'utf8'));
@@ -62,7 +69,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: mode === 'essai' ? 'dist-essai' : 'dist', // apart: a page with every town open must never go online
     chunkSizeWarningLimit: 1200, // kB: three.js alone is over the default 500 (choix de l'agent)
-    rolldownOptions: { input: ['index.html', 'admin.html'].map(page => join(import.meta.dirname, page)) }, // the game, and the maintainer's panel
+    rolldownOptions: { input: ['index.html', 'admin.html', 'carte.html'].map(page => join(import.meta.dirname, page)) }, // the game, the maintainer's panel, and the map of the villages
   },
   plugins: [landscape(mode === 'page'), words, preload, mode === 'essai' && trial],
 }));

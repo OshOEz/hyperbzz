@@ -22,6 +22,7 @@ import { leafyShapes } from '../build/leafy.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { LIFT, ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, carry, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { dataUrl, readData } from '../files.ts';
 import { TileStream, castersAt, leanLimits, lighten, wantedTiles, weightOf, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
 import { createDecor, decorSwatch } from './decor.ts';
@@ -43,6 +44,7 @@ import { createTunnel, type Held } from './tunnel.ts';
 import { createKits, kitSwatch } from './kits.ts';
 import { createVillage } from './village.ts';
 import type { Arrived, Step } from '../ui/loading.ts';
+export { Offline, readData } from '../files.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
@@ -107,17 +109,6 @@ export interface GameScene {
   /** True when no Web Worker could start: tiles are then built between two pictures. */
   readonly onMainThread: boolean;
   dispose(): void;
-}
-
-/** Address of a published file, next to the page. A private page is a new address at each publication: it does without the version (choix de l'agent). */
-const dataUrl = (path: string, version?: string): string => new URL(`referentiel/${path}${version && import.meta.env.MODE !== 'page' ? `?v=${version}` : ''}`, document.baseURI).href;
-/** The file did not come, or not whole: the network's fault. Missing or broken, it is the server's, and another error. */
-export class Offline extends Error {}
-export async function readData<T>(path: string, version?: string): Promise<T> {
-  const cut = (cause: unknown): never => { throw new Offline(path, { cause }); };
-  const answer = await fetch(dataUrl(path, version)).catch(cut);
-  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
-  return JSON.parse(await answer.text().catch(cut));
 }
 
 /** The tiles and the far squares of a line, or of all those a journey is made of: a square is the same file for each of them. */

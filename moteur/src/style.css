@@ -133,7 +133,8 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
   nav #trunk { width: 2.75rem; padding: 0; }
   #trunk span { display: none; }
 }
-@media (max-width: 27.5rem), (min-width: 44rem) and (max-height: 30rem) { nav #vision { width: min-content; white-space: normal; line-height: 1.1; } } /* a phone: its name takes two lines */
+@media (max-width: 27.5rem), (min-width: 44rem) and (max-height: 30rem) { nav { gap: 0.15rem; } nav #vision { width: min-content; white-space: normal; line-height: 1.1; } } /* a phone: its name takes two lines, and the six buttons hold beside the way back */
+@media (max-width: 22rem) { nav { gap: 0; } nav button { flex: none; padding: 0; } } /* the narrowest: six, side by side */
 :is(nav, #free) button.gear { width: 2.75rem; padding: 0.35rem; }
 .gear svg { display: block; width: 100%; fill: var(--lavender); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .gear circle { fill: var(--paper); }
@@ -143,7 +144,8 @@ nav #trunk { display: flex; align-items: center; justify-content: center; gap: 0
 #recentre svg { display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 #recentre::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(var(--honey) calc(var(--gauge, 0) * 1turn), var(--ink) 0); mask: radial-gradient(closest-side, #0000 calc(100% - 4.5px), #000 calc(100% - 4px)); pointer-events: none; } /* the seconds without a gesture */
 body:has(#recentre:not([hidden])) #replay button { width: calc(100% - 3.5rem); margin-left: 3.5rem; }
-@media (max-width: 22rem) { body:has(#recentre:not([hidden])) nav #profile { visibility: hidden; } } /* the narrowest rows have no room for both: the profile gives its place until the view is back (choix de l'agent) */
+@media (max-width: 24.3rem) { body:has(#recentre:not([hidden])) nav #profile { visibility: hidden; } } /* the narrow rows have no room for both: the profile gives its place until the view is back, and the map of France on the narrowest (choix de l'agent) */
+@media (max-width: 22rem) { body:has(#recentre:not([hidden])) nav #country { visibility: hidden; } }
 
 /* The car radio (ui/radio.ts): a quiet line of text at the top, in the middle (OshOEz, 2026-12-28). Its player is wanted for the sound only, so it is kept full-size but invisible (see #player below). */
 .radio { position: fixed; z-index: 2; top: calc(2.85rem + env(safe-area-inset-top)); right: calc(var(--right) + 3.25rem); height: 0; }
@@ -340,9 +342,10 @@ body[data-free] > :not(canvas, #loading, #engine, #free, #notice, #recentre, .ra
 #free { position: fixed; z-index: 1; inset: 0; pointer-events: none; color: var(--ink); }
 #free > :is(div, details) { pointer-events: auto; box-sizing: border-box; max-width: 32rem; padding: 0.4rem var(--right) 0.4rem var(--left); border-bottom: var(--line); background: var(--paper); }
 #free > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding-top: calc(0.5rem + env(safe-area-inset-top)); }
-#free button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
-@media (max-width: 43.99rem) { #free button { padding: 0 0.4rem; } } /* a phone: the way home, the gear and the three ways on one line */
+#free :is(button, a) { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.7rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+@media (max-width: 43.99rem) { #free :is(button, a) { padding: 0 0.4rem; } } /* a phone: the way home, the gear and the three ways on one line */
 #free .home { background: var(--honey); }
+#free a { box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 #free [role=group] { display: flex; margin-left: auto; }
 #free [role=group] button { border-radius: 0; }
 #free [role=group] button + button { border-left: 0; }
@@ -660,7 +663,8 @@ dialog.profile div > button.go { width: 100%; min-height: 3.25rem; font-size: 1.
 /* A phone on its side: too low for one column, so the sheet goes to the other side of the bee. */
 @media (min-width: 44rem) and (max-height: 30rem) {
   .sheet { position: absolute; right: 0; bottom: 0; width: 44vw; padding-left: 1.4rem; border-left: var(--line); }
-  [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment, [data-view=tunnel] nav { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
+  [data-view=tunnel]:is([data-game=waiting], [data-game=arrived]) #moment { left: auto; right: var(--right); width: calc(44vw - 1.4rem - var(--right)); }
+  [data-view=tunnel] nav { left: auto; }
   [data-view=tunnel]:not([data-free]) .radio { right: calc(44vw + 3.75rem); }
   [data-view=tunnel] #moment { margin-bottom: calc(0.7rem + env(safe-area-inset-bottom)); margin-left: calc(var(--left) + 3.5rem); } /* no sheet under it, and the way back on its left */
   .panel { max-height: 100dvh; padding-top: 0.3rem; }

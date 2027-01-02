@@ -129,6 +129,8 @@ function statements(db: Queries) {
         FROM bee JOIN hive ON hive.id = bee.hive WHERE $1::integer IS NULL OR bee.id = $1 ORDER BY hive DESC, sister DESC`, [only]);
       return rows.map(({ id, hive, town, pseudo, sister, seenAt, lastSeen, ...flight }) => ({ id, hive, town, pseudo, sister, seenAt, lastSeen, flight }));
     },
+    /** Hours of flight in the stages that are over, all hives together. */
+    hoursFlown: async (): Promise<number> => (await db.query<{ hours: number }>('SELECT coalesce(sum(hours), 0) AS hours FROM tally'))[0].hours,
     /** When bees reached the end of the line, all hives together. */
     arrivals: async (since: number): Promise<number[]> => (await db.query<{ t: number }>("SELECT t FROM event WHERE kind = 'arrived' AND t >= $1", [since])).map(row => row.t),
     /** Bytes. */

@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { BlockList, isIP } from 'node:net';
 import { DAY, HOUR } from '../commun/sun.ts';
 import { SESSION, type Admin } from './admin.ts';
+import type { Flock } from './flock.ts';
 import { createLog, type Log } from './log.ts';
 import { newSecret, readCookie, secretHash, writeCookie } from './secret.ts';
 import type { Site } from './static.ts';
@@ -112,21 +113,22 @@ function fromHere({ headers: { origin = '', host } }: IncomingMessage): void {
 
 const PANEL = /^\/(admin\.html|assets\/admin-[^/]*)$/; // its page, and its files as vite names them
 
-type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null; commit?: string };
+type Parts = { store: Store; world: World; pepper: string; now: () => number; front?: string; site?: Site; admin?: Admin | null; flock?: Flock; commit?: string };
 /**
  * `front`: the address of the HTTPS server in front of this one, or its ranges (`frontOf`), the only one whose word is taken for the players' addresses. None by default.
  * `site`: the files of the game. Without it, only the routes of the API answer.
  * `admin`: the maintainer's panel. Without it, neither its page nor its routes exist.
+ * `flock`: the bees of every player, for the map of France. Without it, only a test, its route does not exist.
  * `commit`: the one this server was built from, empty when nobody said it.
  */
-export function createHttp({ store, world, pepper, now, front = '', site, admin, commit = '' }: Parts): Server {
+export function createHttp({ store, world, pepper, now, front = '', site, admin, flock, commit = '' }: Parts): Server {
   const log = createLog(), isFront = frontOf(front), countHive = networkLimiter(now, isFront, log), countGuess = networkLimiter(now, isFront, log), countKey = networkLimiter(now, isFront, log), departures = limiter<number>(now, 'too-many-sent');
   const hiveCookie = (secret: string) => cookieLine('hive', writeCookie(secret, pepper), '/api', 365 * DAY);
 
   /** The player behind the cookie, null without one. */
   async function known(request: IncomingMessage): Promise<{ secret: string; hive: number } | null> {
     const secret = readCookie(cookiesOf(request, 'hive')[0] ?? '', pepper), hive = secret === null ? undefined : await store.hiveOf(secretHash(secret, pepper));
-    if (hive !== undefined) admin?.saw(hive);
+    if (hive !== undefined) { admin?.saw(hive); flock?.saw(hive); }
     return secret === null || hive === undefined ? null : { secret, hive };
   }
   async function player(request: IncomingMessage): Promise<{ secret: string; hive: number }> {
@@ -177,6 +179,7 @@ export function createHttp({ store, world, pepper, now, front = '', site, admin,
     }],
     ['GET /api/finds', async request => ({ status: 200, body: await world.finds((await player(request)).hive) })],
   ]);
+  if (flock) routes.set('GET /api/map', async request => ({ status: 200, body: await flock.map((await player(request)).hive) }));
   /** The addresses with one or two numbers in them, written without a sign or a zero before. */
   const numbered: [RegExp, (request: IncomingMessage, ...numbers: number[]) => Promise<Answer>][] = [
     [/^POST \/api\/scenes\/([1-9]\d*)\/seen$/, async (request, id) => {

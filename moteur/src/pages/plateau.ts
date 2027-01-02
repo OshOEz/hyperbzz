@@ -5,10 +5,12 @@ import type { Weather } from '../../../commun/weather.ts';
 import type { Around } from '../free/around.ts';
 import { createFree } from '../free/free.ts';
 import { SCHEMES } from '../free/settings.ts';
+import { MAP } from './carte.ts';
 
-/** `ahead`: metres to skip at the start, for the captures. */
-export function createTrial(texts: Texts, around: Around, ahead: number, sky: { t: number; weather: Weather; night?: boolean } = { t: julyNoon(), weather: JULY }): Director {
+/** `ahead`: metres to skip at the start, for the captures. `map`: she comes from the map of the villages, and goes back to it. */
+export function createTrial(texts: Texts, around: Around, ahead: number, sky: { t: number; weather: Weather; night?: boolean } = { t: julyNoon(), weather: JULY }, map = false): Director {
   const free = createFree(texts, around, { ahead, home: false }), say = (key: string, values?: Record<string, string | number>) => t(texts, key, values);
+  if (map) free.panel.querySelector('div')!.prepend(Object.assign(document.createElement('a'), { className: 'home', href: MAP, textContent: say('free.toMap') }));
   const counts = free.panel.appendChild(document.createElement('div')), measures = free.panel.appendChild(document.createElement('details')), line = (parent: HTMLElement) => parent.appendChild(document.createElement('p'));
   const rows = SCHEMES.map(() => line(counts)), frames = line(measures), heaviest = line(measures); // folded: they would hide where she goes
   counts.className = 'flown';

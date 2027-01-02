@@ -90,6 +90,11 @@ export type LogLine = {
   t: number; stage: number; name: string | null; sample: Sample | null; days?: number;
 };
 
+/** A bee on her way, as any player sees her on the map of France: nothing here says which hive is hers, nor her rank in it (rules, section 6.6). `pseudo`: typed by a player, shown through `textContent` only. `town`: an id of referentiel/villes.json. `at`: longitude and latitude, rounded. `here`: her player is on the game now. `mine`: of the hive that asks. */
+export type MapBee = { pseudo: string; town: string; phase: 'flying' | 'resting'; at: [lon: number, lat: number]; here: boolean; mine: boolean };
+/** The bees of every player. The counts are of all of them; `bees` has those who have left and not arrived, the player's own first, `BEES` at most. */
+export type FlockMap = { now: number; km: number; hours: number; flying: number; arrived: number; bees: MapBee[] };
+
 /** A bee as the maintainer's panel shows her. */
 export type PanelBee = {
   id: number;                                           // her rank among all the bees of the database
