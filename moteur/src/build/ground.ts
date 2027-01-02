@@ -504,17 +504,18 @@ export function plainRoads(ground: Ground, list: Local['roads'], sheet: Sheet): 
 
 const endOf = ([x, z]: P) => `${x}|${z}`;
 const HANGS = 5; // metres: the median of the 265 bridges that a tile cuts over the water (choix de l'agent)
+const BANK = [5, 10, 15, 20, 25, 30, 35, 40]; // metres along the edge of the tile, each way, where the banks of a narrow river are looked for (choix de l'agent)
 /**
  * How high the deck of a bridge is at each of its ends. The BD TOPO cuts a long one in several stretches, and a tile at its edge: where two of them meet and no road comes down, the deck goes on, straight from bank to bank
  * (harmonic interpolation along the stretches), and never under the ground.
- * shortcut: over the water at the edge of a tile, whose other bank is unknown, it is HANGS metres up, so that both tiles agree; for its true height, the tiles should hold it (fabrique).
+ * shortcut: over the water at the edge of a tile, whose other bank is unknown, it is as high as the lower of the banks seen along that edge, HANGS metres up at most and where none is seen, so that both tiles agree; for its true height, the tiles should hold it (fabrique).
  */
 export function decks(ground: Ground, { roads, basins }: Pick<Local, 'roads' | 'basins'>): Map<string, number> {
   const ends = new Map<string, { least: number; up: number; free: boolean; next: { to: string; near: number }[] }>(), edge = (v: number) => Math.min(Math.abs(v), SIDE - Math.abs(v)) < 0.3, last = (line: P[]) => line[line.length - 1];
   for (const { level, line } of roads) if (level > 0) for (const [p, q] of [[line[0], last(line)], [last(line), line[0]]]) {
     const at = endOf(p), up = ground.height(p[0], p[1]), end = ends.get(at) ?? { least: up, up, free: false, next: [] };
     end.next.push({ to: endOf(q), near: 1 / Math.max(0.1, lengthOf(line)) }); ends.set(at, end);
-    if (edge(p[0]) || edge(p[1])) { if ([-5, 0, 5].every(off => basins.some(({ rings }) => { const [x, z] = [clamp(p[0] + (edge(p[0]) ? 0 : off), 0.1, SIDE - 0.1), clamp(p[1] + (edge(p[0]) ? off : 0), 0.1 - SIDE, -0.1)]; return spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b); }))) end.up = up + HANGS; } // well over the water, so that both tiles see it
+    if (edge(p[0]) || edge(p[1])) { if ([-5.25, -0.25, 0.25, 5.25].every(off => basins.some(({ rings }) => { const [x, z] = [clamp(p[0] + (edge(p[0]) ? 0 : off), 0.01, SIDE - 0.01), clamp(p[1] + (edge(p[0]) ? off : 0), 0.01 - SIDE, -0.01)]; return spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b); }))) end.up = up + Math.min(HANGS, ...[-1, 1].map(side => Math.max(...BANK.map(off => edge(p[0]) ? ground.height(p[0], clamp(p[1] + side * off, -SIDE, 0)) : ground.height(clamp(p[0] + side * off, 0, SIDE), p[1]))) - up).filter(rise => rise > 1)); } // well over the water, and at quarters of a metre, since the corners of a basin are at halves: both tiles answer the same
     else end.free = end.next.length > 1;
   }
   for (const { level, line } of roads) if (level < 1) for (const p of [line[0], last(line)]) { const end = ends.get(endOf(p)); if (end) end.free = false; }
