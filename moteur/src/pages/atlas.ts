@@ -1,4 +1,4 @@
-// A map that is moved and enlarged, for the maintainer's panel: France on the lavender paper, and what a page draws over it. The ground is scaled as a
+// A map that is moved and enlarged, for the maintainer's panel and the maps of the game: France on the lavender paper, and what a page draws over it. The ground is scaled as a
 // whole; marks and names are placed again in pixels at each move, so they keep their size (semantic zoom).
 import { t, type Texts } from '../../../commun/i18n.ts';
 import { lambert93 } from '../../../commun/line.ts';
@@ -96,8 +96,8 @@ const PAD = 34, WIDE = 700; // pixels: around what is shown; from there on the c
 const NEAR = 6; // times France
 const FRANCE: Box = [99, 88, 1243, 1154]; // when its outline could not be read
 
-/** `france`: closed rings of longitudes and latitudes. `label`: what the drawing is, for whoever does not see it. `moved`: the maintainer took the map. */
-export function createAtlas(texts: Texts, label: string, france: Point[][], { draw, tap, moved }: Hooks) {
+/** `france`: closed rings of longitudes and latitudes. `label`: what the drawing is, for whoever does not see it. `moved`: somebody took the map. `closest`: pixels for a kilometre, at most. */
+export function createAtlas(texts: Texts, label: string, france: Point[][], { draw, tap, moved }: Hooks, closest = CLOSEST) {
   const say = (key: string) => t(texts, `admin.${key}`), stage = document.createElement('div'), map = stage.appendChild(document.createElementNS(SVG, 'svg'));
   stage.className = 'stage';
   map.setAttribute('role', 'img'); map.setAttribute('aria-label', label);
@@ -113,9 +113,9 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
     if (laid) { const { width, height } = card.getBoundingClientRect(); if (size.width > WIDE) around.right += width + 60; else around.bottom += height; }
     return around;
   };
-  const whole = () => fit(country, size, { top: 14, right: 14, bottom: 14, left: 14 }, CLOSEST), furthest = () => whole().k;
+  const whole = () => fit(country, size, { top: 14, right: 14, bottom: 14, left: 14 }, closest), furthest = () => whole().k;
   /** No nearer than as it opened: there, one finger is for the page. */
-  const opened = () => view.k <= 1.001 * Math.max(furthest(), opening ? fit(opening, size, free(false), CLOSEST).k : 0);
+  const opened = () => view.k <= 1.001 * Math.max(furthest(), opening ? fit(opening, size, free(false), closest).k : 0);
 
   function paint(next: View): void {
     const far = whole();
@@ -147,12 +147,12 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
   const cancel = () => { if (slide) cancelAnimationFrame(slide); slide = 0; };
   /** By hand: what was shown is no longer kept in view. */
   const take = (next: View) => { cancel(); goal = null; paint(next); };
-  const show = (box: Box, closest = CLOSEST) => glide(() => fit(box, size, free(), closest));
+  const show = (box: Box, nearest = closest) => glide(() => fit(box, size, free(), nearest));
 
   function measure(): void {
     const { width, height } = stage.getBoundingClientRect(), old = size, middle: Point = view.k ? [(old.width / 2 - view.x) / view.k, (old.height / 2 - view.y) / view.k] : [0, 0];
     if (width < 50 || height < 50) return; // on a tab that is not open
-    const first = !view.k, home = view.k && old.width ? view.k <= fit(country, old, { top: 14, right: 14, bottom: 14, left: 14 }, CLOSEST).k : true;
+    const first = !view.k, home = view.k && old.width ? view.k <= fit(country, old, { top: 14, right: 14, bottom: 14, left: 14 }, closest).k : true;
     size = { width, height };
     if (goal) { cancel(); paint(goal()); } else if (first || home) paint(whole()); else paint({ k: view.k, x: width / 2 - middle[0] * view.k, y: height / 2 - middle[1] * view.k });
   }
@@ -162,29 +162,31 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
   let grip = { view, x: 0, y: 0, apart: 0 }, still = true;
   const place = ({ clientX, clientY }: MouseEvent): Point => { const { left = 0, top = 0 } = map.getBoundingClientRect(); return [clientX - left, clientY - top]; };
   const hold = () => { const [a, b] = fingers.values(); return b ? { view, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, apart: Math.hypot(a[0] - b[0], a[1] - b[1]) } : { view, x: a[0], y: a[1], apart: 0 }; };
-  map.addEventListener('pointerdown', event => { cancel(); if (!fingers.size) still = true; else still = false; fingers.set(event.pointerId, place(event)); grip = hold(); map.setPointerCapture(event.pointerId); });
+  map.addEventListener('pointerdown', event => { if (event.button) return; cancel(); if (!fingers.size) still = true; else still = false; fingers.set(event.pointerId, place(event)); grip = hold(); });
   map.addEventListener('pointermove', event => {
     if (!fingers.has(event.pointerId)) return;
+    if (event.buttons === 0) { fingers.delete(event.pointerId); return; } // a mouse let go outside the map
     fingers.set(event.pointerId, place(event));
     const now = hold(), { view: from, x, y, apart } = grip;
     if (still && fingers.size < 2 && Math.hypot(now.x - x, now.y - y) < STILL) return;
     const first = still;
     still = false;
+    for (const id of fingers.keys()) map.setPointerCapture(id); // not before: a touch that stays still is for the link under it
     if (event.pointerType === 'touch' && fingers.size < 2 && opened()) return; // the browser scrolls the page with it
     if (first) moved?.();
-    take(zoomed({ k: from.k, x: from.x + now.x - x, y: from.y + now.y - y }, apart && now.apart ? now.apart / apart : 1, [now.x, now.y], furthest(), CLOSEST));
+    take(zoomed({ k: from.k, x: from.x + now.x - x, y: from.y + now.y - y }, apart && now.apart ? now.apart / apart : 1, [now.x, now.y], furthest(), closest));
   });
   map.addEventListener('pointerup', event => { if (fingers.delete(event.pointerId) && !fingers.size && still) tap(place(event)); if (fingers.size) grip = hold(); });
   map.addEventListener('pointercancel', event => { fingers.delete(event.pointerId); if (fingers.size) grip = hold(); });
   for (const name of ['touchstart', 'touchmove'] as const) map.addEventListener(name, event => { if (event.touches.length > 1 && event.cancelable) event.preventDefault(); }, { passive: false }); // two fingers are for the map, never for the page
   map.addEventListener('wheel', event => {
-    const next = zoomed(view, Math.exp(-event.deltaY * (event.deltaMode ? 16 : 1) / (event.ctrlKey ? 120 : 400)), place(event), furthest(), CLOSEST);
+    const next = zoomed(view, Math.exp(-event.deltaY * (event.deltaMode ? 16 : 1) / (event.ctrlKey ? 120 : 400)), place(event), furthest(), closest);
     if (next.k === view.k) return; // no further: the page scrolls again
     event.preventDefault(); moved?.(); take(next);
   }, { passive: false });
 
   const button = (parent: HTMLElement, text: string, act: () => void) => { const one = make(parent, 'button', text); one.type = 'button'; one.onclick = act; return one; };
-  const nearer = (factor: number) => { const from = view, middle: Point = [size.width / 2, size.height / 2]; glide(() => zoomed(from, factor, middle, furthest(), CLOSEST)); };
+  const nearer = (factor: number) => { const from = view, middle: Point = [size.width / 2, size.height / 2]; glide(() => zoomed(from, factor, middle, furthest(), closest)); };
   button(zoom, '+', () => nearer(STEP)).ariaLabel = say('zoomIn');
   button(zoom, '−', () => nearer(1 / STEP)).ariaLabel = say('zoomOut');
   button(views, say('france'), () => { moved?.(); glide(whole); });
@@ -210,6 +212,6 @@ export function createAtlas(texts: Texts, label: string, france: Point[][], { dr
     },
     redraw: () => { if (view.k) paint(view); },
     view: () => view,
-    closest: CLOSEST,
+    closest,
   };
 }
