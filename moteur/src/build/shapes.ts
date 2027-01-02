@@ -129,7 +129,7 @@ export function disc(heap: Heap, middle: Vector3, r: number, colour: Color | str
   for (let k = 0; k < 8; k++) for (const p of [middle, rim(k), rim(k + 1)]) corner(heap, p, up, FULL, FULL, paint, 1);
 }
 /** What fills a plant behind its leaves. */
-function core(heap: Heap, middle: Vector3, size: Vector3, colour: Color, sway: number): void {
+export function core(heap: Heap, middle: Vector3, size: Vector3, colour: Color, sway: number): void {
   const p = CORE.getAttribute('position');
   for (let i = 0; i < p.count; i++) { const n = new Vector3().fromBufferAttribute(p, i); corner(heap, n.clone().multiply(size).add(middle), n, FULL, FULL, colour, 0.55 + 0.25 * n.y, sway); }
 }
@@ -138,7 +138,7 @@ const CORE = new IcosahedronGeometry(1, 0), ROUND = new IcosahedronGeometry(1, 1
 /* ---------- what grows ---------- */
 type Leafy = { sprig: Sprig; large?: boolean; tip?: number; low?: number; high?: number; sway?: [number, number]; round: (p: Vector3) => Vector3 };
 /** A card that stands on the middle of its foot. `large`: it shows the middle of its sprig alone, whose leaves are then larger. `tip`: how much of its width is left at its top. `low` and `high`: how light it is there. `round`: the normal of the plant at a point. */
-function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, large = false, tip = 1, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
+export function card(heap: Heap, foot: Vector3, across: Vector3, up: Vector3, colour: Color, rnd: Rnd, { sprig, large = false, tip = 1, low = 1, high = 1, sway = [0, 0], round }: Leafy): void {
   const cell = SPRIGS[sprig], flip = rnd() < 0.5, [edge, wide] = large ? [0.14, 0.72] : [0.03, 0.94];
   const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([s, t]) => { const p = foot.clone().addScaledVector(across, (s - 0.5) * (t ? tip : 1)).addScaledVector(up, t); return { p, n: round(p), t, u: ((cell % 2) + edge + wide * (flip ? 1 - s : s)) / 2, v: ((cell >> 1) + edge + wide * t) / ROWS }; });
   for (const k of [0, 1, 2, 0, 2, 3]) { const { p, n, u, v, t } = corners[k]; corner(heap, p, n, u, v, colour, t ? high : low, sway[t]); }
@@ -155,7 +155,7 @@ function leafage(heap: Heap, middle: Vector3, reach: Vector3, count: number, siz
   }
 }
 /** The boughs of a crown: `count` clumps of leaves about `size` metres wide, all upright, on an ellipsoid. */
-function boughs(heap: Heap, middle: Vector3, reach: Vector3, count: number, size: number, [dark, light]: Palette, rnd: Rnd, sway: number, round: (p: Vector3) => Vector3): void {
+export function boughs(heap: Heap, middle: Vector3, reach: Vector3, count: number, size: number, [dark, light]: Palette, rnd: Rnd, sway: number, round: (p: Vector3) => Vector3): void {
   const turn = rnd() * 7;
   for (let i = 0; i < count; i++) {
     const y = lerp(-0.7, 0.95, (i + rnd()) / count), a = turn + i * 2.4 + rnd() * 0.6, flat = Math.sqrt(1 - y * y), long = size * lerp(0.8, 1.25, rnd()), b = a + (rnd() - 0.5) * 1.2, seen = (y + 0.7) / 1.65;
