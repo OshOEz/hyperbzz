@@ -7,7 +7,7 @@ import { Grid, decodeTile, type Point, type Tile } from '../../../commun/tile.ts
 import { DECORS, NEAR, localAt, placed } from './decor.ts';
 import { dress } from './dressing.ts';
 import { DURANCE } from './durance.fake.ts';
-import { Cover, EVEN, Ground, SIDE, Sheet, area, pen, soil, spans, strip, type P } from './ground.ts';
+import { Cover, EVEN, Ground, SIDE, Sheet, area, decks, localise, pen, soil, spans, strip, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
 import { FIR_WOOD } from './trees.ts';
@@ -41,6 +41,10 @@ for (const decor of TRIED) if (decor.land) {
         assert.ok((!covers(tile[kind], p) || covers(left, p, -0.05)) && (!covers(left, p) || covers(tile[kind], p, -0.05)), `${kind} at ${p}`); // within 5 cm of a cut it is on both sides
       }
       for (const { rings } of mine[kind]) if (!tile[kind].some(one => one.rings === rings)) assert.ok(Math.abs(drawn(rings) - sizeOf(rings)) < 0.02 * sizeOf(rings) + 2, `${kind}: ${drawn(rings)} m² drawn for ${sizeOf(rings)}`);
+    }
+    if (!levels && !crops.length) for (const kind of ['crops', 'woods'] as const) for (const p of spots.filter(p => inside(p))) { // the colour of their ground stays on that land
+      const under = (list: { rings: Point[][] }[], edge: number) => list.some(({ rings }) => inside(p, rings, edge));
+      assert.ok(under(mine.cleared![kind], -0.05) || !under(tile[kind], 0.05), `cleared ${kind} at ${p}`);
     }
     assert.ok(mine.ground.z.some((v, i) => v === tile.ground.z[i]));
   });
@@ -266,4 +270,13 @@ test('`moor`: inside its outline the bare relief has the colours of its village,
   const [bare, wild] = [colours(), colours(box(0, 0, 400, 400))], within = ({ x, z }: { x: number; z: number }, half: number) => Math.abs(x - 503.3) < half && Math.abs(z + 502.9) < half;
   assert.equal(wild.length, bare.length);
   assert.ok(wild.filter((p, i) => within(p, 150) && p.c === bare[i].c).length === 0); assert.ok(wild.every((p, i) => within(p, 250) || p.c === bare[i].c));
+});
+
+test('a bridge cut in two over its river goes on from bank to bank, out of the water, and the two tiles that share one agree', () => {
+  const read = (key: string) => { const tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${key}.json`, import.meta.url), 'utf8'))), ground = new Ground(tile.ground), high = decks(ground, localise(tile)); return (x: number, y: number) => { const at: P = [x - tile.ground.x, tile.ground.y - y]; return { deck: high.get(at.join('|'))!, ground: ground.height(at[0], at[1]) }; }; };
+  const andelys = read('583_6905'), [left, middle, right] = [andelys(583296.5, 6905264), andelys(583387.5, 6905283.5), andelys(583472, 6905302)];
+  assert.deepEqual([left.deck, right.deck], [left.ground, right.ground]);
+  assert.ok(middle.ground < 9 && middle.deck > 12.5, `${middle.deck} m over a river at ${middle.ground} m`);
+  const [north, south] = ['449_6390', '449_6389'].map(key => read(key)(449236, 6390000)); // Castets: the edge of the tile runs along the Garonne
+  assert.equal(north.deck, south.deck); assert.ok(north.deck > north.ground + 4);
 });
