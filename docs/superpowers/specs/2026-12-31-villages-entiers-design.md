@@ -94,3 +94,11 @@ Au petit noyau (8) : castellane, etroits, lafrancaise, lagrasse, la-roche, narbo
 | goulaine | De l'eau partout, et le bocage n'a pas de petit noyau |
 
 **Les réserves les plus fortes :** haut-koenigsbourg (façade tournée de 164°), saint-cezaire (à 456 m), ponsonnas (à 501 m), mont-sainte-odile (façade de 120°), olliergues (façade de 158°), chastellux (à 441 m), saissac (façade de 78°). À 450 m et plus, le trajet du tube à la tour dure 35 à 40 s, contre environ 15 s d'ordinaire.
+
+**Trois haltes mal vues, reposées (choix de l'agent) :**
+
+- **etroits** : gardée à 353 m, au petit noyau, au bout de son couloir d'arbres ; l'ancienne place ne se voyait presque pas du quai.
+- **olliergues** : à 229 m, façade tournée de 158° : on voit le village en entier, mais de dos.
+- **ponsonnas** : à 501 m, au petit noyau, façade à 38° ; c'est la plus lointaine.
+
+**Budgets, comptés le 2027-01-02 sur le décor réaliste de `dev` :** aucune vue au-dessus de 450 000 triangles ou 150 appels, en vol libre à moins de 700 m des 351 villages, sur les 46 lignes (un passage tous les 20 m) ni autour de Valensole (grille de 10 m, 2 989 872 vues : 440 361 triangles, 137 appels). Les plus lourdes : Montech 449 957 triangles, une fois son village glissé de 16 m (450 313 avant), Mont-Sainte-Odile 448 011, Saint-Nicolas 446 829 ; Norrois 150 appels. Le mode Texture dessine ces mêmes triangles, plus les touffes, que `TUFTS` (`moteur/src/budget.ts`) plafonne à part : 66 000 triangles et 3 appels au plus. Avec elles, une vue de Texture peut donc aller jusqu'à 516 000 triangles et 153 appels ; cette marge vient de `dev`, pas des villages.
