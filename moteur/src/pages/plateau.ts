@@ -21,7 +21,7 @@ export function createTrial(texts: Texts, around: Around, ahead: number, sky: { 
   if (around.off) free.panel.hidden = false; else free.enter();
 
   return {
-    next: seconds => free.next(seconds, sky)!,
+    next: seconds => free.next(seconds, { ...sky, air: sky.t + performance.now() })!, // what moves her wings and the water: the sun stands still
     drawn(scene, seconds, info) {
       free.drawn(scene, seconds);
       if (free.flying && seconds && seconds < 1) { // the flight alone, not the wait before it
