@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -113,4 +113,11 @@ test('the workflow: never on a pull request, one job writes the image, the deplo
   assert.match(tags, /^\$\{\{ env\.IMAGE \}\}:sha-\$\{\{ github\.sha \}\}$/m); // the one that docker-compose.yml asks for
   assert.equal(args, 'HYPERBZZ_COMMIT=${{ github.sha }}'); // the one that the script waits for
   for (const { uses } of Object.values(jobs).flatMap(({ steps }) => steps)) if (uses) assert.match(uses, /@[0-9a-f]{40}$/);
+});
+
+test('the image is built with every folder of referentiel/ that the page imports', () => {
+  const sources = globSync('moteur/src/**/*.ts', { cwd: join(import.meta.dirname, '..') }).filter((file) => !file.endsWith('.test.ts')).map(read).join('\n');
+  const folders = new Set([...sources.matchAll(/^import .*referentiel\/([\w-]+)\//gm)].map(([, name]) => name)), [build] = read('Dockerfile').split('RUN npm run build');
+  assert.ok(folders.has('villages'));
+  for (const name of folders) assert.match(build, new RegExp(`^COPY referentiel/${name} referentiel/${name}$`, 'm'));
 });
