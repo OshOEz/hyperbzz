@@ -279,6 +279,8 @@ test('a bridge cut in two over its river goes on from bank to bank, out of the w
   assert.ok(middle.ground < 9 && middle.deck > 12.5, `${middle.deck} m over a river at ${middle.ground} m`);
   const [north, south] = ['449_6390', '449_6389'].map(key => read(key)(449236, 6390000)); // Castets: the edge of the tile runs along the Garonne
   assert.equal(north.deck, south.deck); assert.ok(north.deck > north.ground + 4);
+  const ditch = read('636_6242')(637000, 6242116); // Moussoulens: banks 2 m above a narrow river, not a hump of 5 m
+  assert.ok(ditch.deck > ditch.ground + 1 && ditch.deck < ditch.ground + 2.5, `${ditch.deck} m over ${ditch.ground} m`);
   for (const [one, other, x, y] of [['570_6281', '571_6281', 571000, 6281623.5], ['632_6926', '633_6926', 633000, 6926920], ['652_6740', '652_6741', 652792, 6741000], ['989_6732', '990_6732', 990000, 6732448], ['353_6687', '354_6687', 354000, 6687667]] as const) // the bank is right there, or two basins meet
     assert.ok(Math.abs(read(one)(x, y).deck - read(other)(x, y).deck) < 0.01, one);
 });
