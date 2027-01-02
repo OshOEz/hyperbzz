@@ -20,7 +20,7 @@ import { COVER } from './houses.ts';
 import { Ground, SIDE, Sheet, alongHilbert, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
-import { groundOf } from './land.ts';
+import { groundOf, landed } from './land.ts';
 import { joinTops } from './top.ts';
 import { cloudShape, treeShapes } from './trees.ts';
 import { EXTRAS, LEFT_BEHIND, OUTFIT, TERRACE, TURNED, VIEWS, ZOOMS, openViews, flown, overBudget, placed } from './views.ts';
@@ -49,7 +49,7 @@ test('the ground is the relief of the tile, with its two triangles per cell', ()
 
 test('in a 5 m tile, flat squares are joined two by two: the relief stays within a metre, without a crack, for half the triangles', () => {
   for (const key of TOWNS.filter(key => tileOf(key).ground.step === 5)) {
-    const { ground } = tileOf(key), edges = new Map<string, number>(), meshes = nearest(builtOf(key, 0).meshes).filter(m => m.layer === 'ground');
+    const { ground } = landed(tileOf(key)), edges = new Map<string, number>(), meshes = nearest(builtOf(key, 0).meshes).filter(m => m.layer === 'ground');
     assert.ok(weight(meshes) < 40_000, `${key}: ${weight(meshes)}`);
     let worst = 0;
     for (const p of meshes.map(cornersOf)) for (let i = 0; i < p.length; i += 9) {
@@ -127,7 +127,7 @@ test('a town at level 1 keeps its large buildings and its tall ones, for less th
   for (const key of TOWNS) {
     const far = seenFrom(builtOf(key, 1).meshes, -5000);
     assert.ok(weight(far) < 60_000, `${key}: ${weight(far)}`);
-    const { buildings, ground } = tileOf(key), tops = new Set<number>(), p = far.flatMap(m => [...cornersOf(m)]); // a 10 m square of the tile where something stands above the ground
+    const { buildings, ground } = landed(tileOf(key)), tops = new Set<number>(), p = far.flatMap(m => [...cornersOf(m)]); // a 10 m square of the tile where something stands above the ground
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] > ground.height(ground.x + p[i], ground.y - p[i + 2]) + 2.4) tops.add(Math.floor(p[i] / 10) * 1000 + Math.floor(-p[i + 2] / 10));
     const lost = buildings.filter(({ height, rings: [ring] }) => (area(ring) >= 100 || height >= 12) && !ring.some(([x, y]) => [-1, 0, 1].some(i => [-1, 0, 1].some(j => tops.has((Math.floor((x - ground.x) / 10) + i) * 1000 + Math.floor((y - ground.y) / 10) + j)))));
     assert.equal(lost.length, 0, `${key}: ${lost.length} large buildings are not drawn`);

@@ -2,7 +2,7 @@
 
 Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Posé dans le jeu le 2026-12-29, en onze tours, puis comparé et corrigé par un autre agent en six tours ; tous les sorts sont des choix de l'agent.
 
-- **Ligne et lieu** : `chartres-paris`, clairière ouverte dans la forêt de l'étang de la Tour, (619 575 ; 6 843 125), km 52,9, voie à 97 m, façade 195° ; **choix de l'agent**, voir « Le lieu ». Aucune gare sur cette ligne : le village n'est pas une halte (`"halt": null`), il se voit en vol
+- **Ligne et lieu** : `chartres-paris`, clairière ouverte dans la forêt de l'étang de la Tour, (619 505 ; 6 843 145), km 52,9, voie à 73 m du village, façade 185°, facteur 1,5 depuis le 2026-12-31 ; **choix de l'agent**, voir « Le lieu ». Aucune gare sur cette ligne : le village n'est pas une halte (`"halt": null`), il se voit en vol
 - **Bâtiments** (pièce, modèle, crédits) : Auberge à arcades, Tour de l'Allée, Maison à mansarde (six fois), Orangerie, Pavillon suspendu (quatre fois). `village-zinc-{auberge,tour,maison,orangerie,pavillon}.glb`, vus sur leurs quatre côtés (6,3 m, 15 m, 4,3 m, 6,8 m et 2,4 m de haut).
   242 crédits : 132 le 2026-12-28, puis 110 le 2026-12-29 pour refaire la maison et l'orangerie et faire le pavillon, depuis la photo
 - **Dernière comparaison** : 2026-12-29, `--page village --ligne chartres-paris --style zinc --place=-4.2,124.8,16.4,-1.9,11.1,20 --ciel soleil@8` et `nuit` (sans `--ligne`, aucun carreau ne vient et l'image est vide) ; le soleil de 8 h vient de l'avant droit comme sur la photo, celui de 10 h éclaire la façade de face. Places inchangées depuis le tour 11 : coins des bâtiments à 4,9 px en moyenne sur 1 536, médiane 4,3, au pire 14,9 (la plateforme de la tour), 60 points
@@ -29,7 +29,9 @@ La colonne « Bord droit » donne la part du côté de la silhouette qui suit un
 
 ## Le lieu
 
-**Posé en (619 575 ; 6 843 125), façade 195°, choix de l'agent**, à 730 m du premier point retenu : celui-ci, (620 015 ; 6 843 705), est à 15 m du bord de son carreau et dans une retenue d'eau que le moteur dessine. Le nouveau est entièrement boisé, à 66 m au moins de
+**Déplacé de 73 m le 2026-12-31 en (619 505 ; 6 843 145), façade 185°, choix de l'agent** : au facteur 1,5, le village mesure 258 m et ne tenait plus dans son carreau. Ce qui suit décrit le premier lieu.
+
+**Posé d'abord en (619 575 ; 6 843 125), façade 195°, choix de l'agent**, à 730 m du premier point retenu : celui-ci, (620 015 ; 6 843 705), est à 15 m du bord de son carreau et dans une retenue d'eau que le moteur dessine. Le nouveau est entièrement boisé, à 66 m au moins de
 chaque bord, sans eau ; `land` y rabote environ 3 m de relief, et s'arrête à 195 m derrière le milieu, où le vrai sol descend. L'abeille y arrive presque dans l'axe de la photo.
 
 ### Le premier choix

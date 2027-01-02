@@ -7,15 +7,16 @@ import { Grid, decodeTile, type Point, type Tile } from '../../../commun/tile.ts
 import { DECORS, NEAR, localAt, placed } from './decor.ts';
 import { dress } from './dressing.ts';
 import { DURANCE } from './durance.fake.ts';
-import { Cover, EVEN, Ground, SIDE, Sheet, area, pen, soil, spans, strip, type P } from './ground.ts';
+import { Cover, EVEN, Ground, SIDE, Sheet, area, decks, localise, pen, soil, spans, strip, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
 import { FIR_WOOD } from './trees.ts';
+import { TRIED } from './tried.fake.ts';
 
 const sizeOf = ([outer, ...holes]: Point[][]) => area(outer) - holes.reduce((sum, hole) => sum + area(hole), 0);
 const drawn = (rings: Point[][]) => { const [outer, ...holes] = rings.map(ring => ring.map(([x, y]) => new Vector2(x, y))), all = [outer, ...holes].flat(); return ShapeUtils.triangulateShape(outer, holes).reduce((sum, [a, b, c]) => sum + Math.abs((all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[c].x - all[a].x) * (all[b].y - all[a].y)) / 2, 0); };
 
-for (const decor of DECORS) if (decor.land) {
+for (const decor of TRIED) if (decor.land) {
   const { z: level, line, crops, levels, cleared = [] } = decor.land, tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), mine = landed(tile), own = line.map(spot => spotAt(decor, spot) as Point);
   const inside = ([x, y]: Point | P, rings: Point[][] = [own], edge = 0.05) => spans(rings as P[][], [1, 0], y).some(([a, b]) => x > a + edge && x < b - edge);
   const { x, y } = tile.ground, spots: Point[] = [];
@@ -41,9 +42,22 @@ for (const decor of DECORS) if (decor.land) {
       }
       for (const { rings } of mine[kind]) if (!tile[kind].some(one => one.rings === rings)) assert.ok(Math.abs(drawn(rings) - sizeOf(rings)) < 0.02 * sizeOf(rings) + 2, `${kind}: ${drawn(rings)} m² drawn for ${sizeOf(rings)}`);
     }
+    if (!levels && !crops.length) for (const kind of ['crops', 'woods'] as const) for (const p of spots.filter(p => inside(p))) { // the colour of their ground stays on that land
+      const under = (list: { rings: Point[][] }[], edge: number) => list.some(({ rings }) => inside(p, rings, edge));
+      assert.ok(under(mine.cleared![kind], -0.05) || !under(tile[kind], 0.05), `cleared ${kind} at ${p}`);
+    }
     assert.ok(mine.ground.z.some((v, i) => v === tile.ground.z[i]));
   });
 }
+test('a wood that a village cuts in several pieces, or through its clearing, is drawn as large as it is', () => {
+  const ring = (...spots: Spot[]): Point[] => spots.map(([a, b]) => [500_503.3 + a, 6_500_497.1 + b]), comb = ring([-150, 90], [150, 90], [150, 130], [60, 130], [60, 110], [20, 110], [20, 140], [-20, 140], [-20, 95], [-60, 95], [-60, 130], [-150, 130]);
+  const wood = (...rings: Point[][]) => ({ kind: 'Bois', height: 9, trees: 100, rings }), frame = [ring([-200, 50], [200, 50], [200, -250], [-200, -250]), ring([-30, 30], [30, 30], [30, -130], [-30, -130])];
+  for (const [rings, left] of [[[comb], 8400], [frame, 88_200]] as const) {
+    const { woods } = landed({ ...plain(), woods: [wood(...rings)] }, [village({})]);
+    assert.ok(Math.abs(woods.reduce((sum, { rings }) => sum + sizeOf(rings), 0) - left) < 1);
+    for (const { rings } of woods) assert.ok(Math.abs(drawn(rings) - sizeOf(rings)) < 1, `${drawn(rings)} m² drawn for ${sizeOf(rings)}`);
+  }
+});
 test('a tile away from every village stays as it is', () => {
   const tile = decodeTile(JSON.parse(readFileSync(new URL('../../../referentiel/carreaux/935_6305.json', import.meta.url), 'utf8')));
   assert.equal(landed(tile), tile);
@@ -256,4 +270,17 @@ test('`moor`: inside its outline the bare relief has the colours of its village,
   const [bare, wild] = [colours(), colours(box(0, 0, 400, 400))], within = ({ x, z }: { x: number; z: number }, half: number) => Math.abs(x - 503.3) < half && Math.abs(z + 502.9) < half;
   assert.equal(wild.length, bare.length);
   assert.ok(wild.filter((p, i) => within(p, 150) && p.c === bare[i].c).length === 0); assert.ok(wild.every((p, i) => within(p, 250) || p.c === bare[i].c));
+});
+
+test('a bridge cut in two over its river goes on from bank to bank, out of the water, and the two tiles that share one agree', () => {
+  const read = (key: string) => { const tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${key}.json`, import.meta.url), 'utf8'))), ground = new Ground(tile.ground), high = decks(ground, localise(tile)); return (x: number, y: number) => { const at: P = [x - tile.ground.x, tile.ground.y - y]; return { deck: high.get(at.join('|'))!, ground: ground.height(at[0], at[1]) }; }; };
+  const andelys = read('583_6905'), [left, middle, right] = [andelys(583296.5, 6905264), andelys(583387.5, 6905283.5), andelys(583472, 6905302)];
+  assert.deepEqual([left.deck, right.deck], [left.ground, right.ground]);
+  assert.ok(middle.ground < 9 && middle.deck > 12.5, `${middle.deck} m over a river at ${middle.ground} m`);
+  const [north, south] = ['449_6390', '449_6389'].map(key => read(key)(449236, 6390000)); // Castets: the edge of the tile runs along the Garonne
+  assert.equal(north.deck, south.deck); assert.ok(north.deck > north.ground + 4);
+  const ditch = read('636_6242')(637000, 6242116); // Moussoulens: banks 2 m above a narrow river, not a hump of 5 m
+  assert.ok(ditch.deck > ditch.ground + 1 && ditch.deck < ditch.ground + 2.5, `${ditch.deck} m over ${ditch.ground} m`);
+  for (const [one, other, x, y] of [['570_6281', '571_6281', 571000, 6281623.5], ['632_6926', '633_6926', 633000, 6926920], ['652_6740', '652_6741', 652792, 6741000], ['989_6732', '990_6732', 990000, 6732448], ['353_6687', '354_6687', 354000, 6687667]] as const) // the bank is right there, or two basins meet
+    assert.ok(Math.abs(read(one)(x, y).deck - read(other)(x, y).deck) < 0.01, one);
 });

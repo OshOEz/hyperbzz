@@ -5,6 +5,7 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Ligne et lieu** : halte de `lyon-valensole`, coteau de Malataverne (837 820 ; 6 376 780), km 148,1, voie courbée jusqu'au village, façade 285° ; **choix de l'agent**, d'après [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : les quatre pièces refaites d'après la photo ; `village-montelimar-{auberge,tour,maison,four}.glb`, vus sur leurs quatre côtés. 136 crédits dépensés
 - **Dernière comparaison** : 2026-12-29, à l'œil, `--place=3,47.8,10.1,3.5,9.3,25 --ciel soleil@16 --ciel nuit`, par qui l'a construit. Le sixième nombre, l'angle de l'objectif, redonne le cadre exact de la photo
+- **Plan plat** : `referentiel/villages/montelimar.json`, pour les autres haltes de la région, facteur 1 (porte de maison : 1,77 m). Les terrasses sont de plain-pied, leurs murs deviennent des bordures ; les champs lointains ne suivent pas. Un plancher de bois élargit la dalle de la tour, dans le plan comme à Montélimar : elle était plus étroite que le repère jaune (choix de l'agent)
 
 ## Les pièces
 

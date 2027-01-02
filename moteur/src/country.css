@@ -1,0 +1,73 @@
+/* The map of France of the game (ui/country.ts): the page of the villages, and the bees of everybody over the flight deck. Its ground is in atlas.css. */
+.stage.country { border: 0; }
+.country .tools button { min-width: 2.75rem; min-height: 2.75rem; border: var(--line); border-radius: 4px; background: var(--card); color: var(--ink); font: 700 1.125rem var(--labels); cursor: pointer; touch-action: manipulation; }
+.country .tools.zoom button { font-size: 1.6rem; }
+.country .tools.views button { padding: 0 0.8rem; }
+.country .tools button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.country .halt .hit, .country .mark .hit { fill: transparent; stroke: none; }
+.country .halt .dot { fill: var(--ink); }
+.country [data-near=true] .dot { fill: var(--card); stroke: var(--ink); stroke-width: 1.4; }
+.country .city .dot { fill: var(--honey); stroke: var(--ink); stroke-width: 1.8; }
+.country :is(a, .mark) { cursor: pointer; }
+body .stage.country :is(a, .mark):focus-visible { outline: none; box-shadow: none; } /* the mark itself says it */
+.country .halt:hover .dot { fill: var(--ink); stroke: var(--honey); stroke-width: 5; paint-order: stroke; }
+.country a:focus-visible .dot { fill: var(--ink); stroke: var(--honey); stroke-width: 5; paint-order: stroke; }
+.country a:focus-visible .hit { stroke: var(--ink); stroke-width: 2.5; }
+
+/* What a mark says, beside it. */
+.country .tip { position: absolute; top: 0; left: 0; display: grid; gap: 0.1rem; box-sizing: border-box; width: max-content; max-width: min(18rem, calc(100% - 1rem)); padding: 0.4rem 0.7rem; border: var(--line); border-radius: 4px; background: var(--card); color: var(--ink); font: 500 1.0625rem/1.2 var(--labels); pointer-events: none; }
+.country .tip > b { font: italic 700 1.25rem/1.15 var(--places); }
+.country .tip > span { color: var(--ink-soft); }
+
+/* `?page=carte`. */
+body[data-view=map] { background: var(--paper); }
+.villages { display: flex; flex-direction: column; flex: 1; min-height: 0; color: var(--ink); }
+.villages header { display: flex; align-items: baseline; gap: 1rem; padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); }
+.villages h1 { margin: 0; font: italic 700 1.625rem/1.1 var(--places); }
+.villages p { margin: 0; font-size: 1.125rem; }
+.villages .stage { flex: 1; min-height: 0; }
+.trouble { margin: auto; color: var(--ink); font-size: 1.25rem; }
+
+/* « Carte de France », over the flight deck. */
+dialog.flock { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--paper); }
+dialog.flock[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.flock header { padding: calc(0.5rem + env(safe-area-inset-top)) var(--right) 0.5rem var(--left); border-bottom: var(--line); background: var(--honey); }
+.flock h2 { margin: 0; font: italic 700 1.625rem/1.1 var(--places); }
+.flock header dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1.2rem; max-width: 44rem; margin: 0.35rem 0 0; font-variant-numeric: tabular-nums; }
+.flock dt { font-size: 1rem; line-height: 1.15; }
+.flock dd { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.flock .said { margin: 0.4rem 0 0; padding: 0.3rem 0.6rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+.flock .said:empty { margin: 0; padding: 0; border: 0; }
+.flock .ground { min-height: 0; background: var(--sea); }
+.flock .stage { height: 100%; }
+.flock footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem var(--right) var(--bottom) var(--left); border-top: var(--line); }
+.flock footer p { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 1.125rem; }
+.flock footer button { min-width: 7rem; min-height: 2.75rem; border: var(--line); border-radius: 4px; background: var(--paper); font-weight: 700; }
+.flock .sign { flex: none; width: 2.1rem; height: 2.1rem; }
+
+/* A bee, or several. */
+.flock .body { stroke: var(--ink); stroke-width: 1.3; }
+.flock svg .bands { fill: none; stroke-width: 1.9; }
+.flock .wing { fill: #fffc; stroke: var(--ink); stroke-width: 1.1; }
+.flock .here { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: none; }
+.flock .mark .hit { fill: #f4f1fab3; }
+.flock .mine .hit { fill: var(--honey); stroke: var(--ink); stroke-width: 1.5; }
+.flock .disc { fill: var(--ink); }
+.flock .stage svg .count { fill: #fff; stroke: none; font: 700 13px var(--labels); }
+.flock .stage svg .whose { font: 700 15px var(--labels); }
+.flock .mark:is(:hover, :focus-visible) .hit { stroke: var(--ink); stroke-width: 3; }
+.flock .bee { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: center; column-gap: 0.6rem; line-height: 1.2; }
+.flock .bee .sign { grid-row: 1 / 4; }
+.flock .stage .bee b { overflow-wrap: anywhere; font-size: 1.1875rem; line-height: 1.2; }
+.flock .bee :is(span, small) { grid-column: 2; }
+.flock .bee small { color: var(--ink-soft); font-size: 1rem; }
+.flock .tip .bee + :is(.bee, span) { margin-top: 0.3rem; }
+.flock .stage .card:not([hidden]) { position: absolute; top: 0.9rem; right: 4.4rem; display: block; box-sizing: border-box; width: 20rem; max-height: calc(100% - 1.8rem); margin: 0; padding: 0.7rem 0.9rem 0.9rem; overflow: auto; overscroll-behavior: contain; border: var(--line); border-radius: 4px; background: var(--card); text-align: left; transform: none; }
+.flock .stage .card:focus-visible { outline: 2px solid var(--ink); }
+.flock .card h2 { padding-right: 2.6rem; overflow-wrap: anywhere; font: 700 1.375rem/1.2 var(--labels); }
+.flock .card .shut { position: absolute; top: 0.3rem; right: 0.3rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; font-size: 1.9rem; line-height: 1; }
+.flock .card ul { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.flock .card li { padding: 0.4rem 0; border-top: 1px solid var(--contour); }
+@media (max-width: 44rem) {
+  .flock .stage .card:not([hidden]) { top: auto; right: 0.6rem; bottom: 0.6rem; left: 0.6rem; width: auto; max-height: 55%; }
+}

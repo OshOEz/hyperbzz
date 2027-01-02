@@ -16,14 +16,14 @@ import { perchOf, type Perch } from './perch.ts';
 import { DARK, WOOD, joinery, setBox, type Box } from './terrace.ts';
 import { HOLE, MIDDLE, RADIUS } from './tunnel.ts';
 
-/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. `site`: the village under it, absent where the inn hangs alone; it never goes without its `kind`. `modelled`: decor.json has a village of ours there, in 3D: neither homes, nor emblem, nor chalet. `region`: elsewhere, the style that lends the halt its buildings (build/kits.ts), see outils/regions.mjs. */
-export type Halt = { s: number; name: string | null; kind?: Kind; emblem?: Emblem; site?: Site; modelled?: true; region?: string; perch?: Perch };
+/** Where a flight halts, in metres along the line, and the name of the village: null at an inn of fortune. `site`: the village under it, absent where the inn hangs alone; it never goes without its `kind`. `modelled`: decor.json has a village of ours there, in 3D: neither homes, nor emblem, nor chalet. `set`: that one is the village of its region, set among what is really there. `region`: elsewhere, the style that lends the halt its buildings (build/kits.ts), see outils/regions.mjs. */
+export type Halt = { s: number; name: string | null; kind?: Kind; emblem?: Emblem; site?: Site; modelled?: true; set?: true; region?: string; perch?: Perch };
 /** The edge of the platform, where a kind that slides has the top of its way. */
 const EDGE: Place = [-7.4, -0.9, 1.4];
 /** The halt of a village with what stands under it, ready to be drawn or not. */
 export function villageAt({ id, s, name, kind, emblem }: Village, sites: Sites): Halt {
   const site = sites[id], decor = DECORS.find(({ halt }) => halt === id), perch = decor && perchOf(decor);
-  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(decor ? { modelled: true } : { region: (regions as Record<string, string>)[id] }), ...(perch && { perch }) } : { s, name };
+  return site && kind ? { s, name, kind, emblem, site: LOOKS[kind].slides && site.ride ? { ...site, ride: { ...site.ride, top: EDGE } } : site, ...(decor ? { modelled: true, ...(decor.set && { set: true }) } : { region: (regions as Record<string, string>)[id] }), ...(perch && { perch }) } : { s, name };
 }
 /** The same for the game: a kind that is not ready hangs under the tube, without a village. */
 export const haltOf = (village: Village, sites: Sites): Halt => (village.kind && LOOKS[village.kind].ready ? villageAt(village, sites) : { s: village.s, name: village.name });
@@ -35,20 +35,23 @@ export function clearAt(line: Line, s: number): number {
 /** Metres from the halt to the axis of its station: what she takes to brake. */
 export const BEFORE = 9;
 
-/** The pose of a place of the station of the halt at `s`: along the line, then sideways on the level. Every object of the station stands there by this alone. */
+/** The pose of a place of the station of the halt at `s`: along the line, straight on past its two ends, then sideways on the level. Every object of the station stands there by this alone. */
 export function placeAt(line: Line, s: number, [right, up, ahead]: Place): Pose {
-  const pose = poseAt(line, s + BEFORE + ahead), yaw = yawOf(pose), leans = Math.min(1, Math.max(0, 1.5 - Math.abs(right) / 20)); // up to 10 m from the line she leans with it, from 30 m on she flies level: over a village it may be in a tight turn
+  const at = s + BEFORE + ahead, past = at - Math.min(line.length, Math.max(0, at)), pose = poseAt(line, at), end = yawOf(pose);
+  pose.x -= past * Math.sin(end); pose.y += past * Math.cos(end);
+  const yaw = yawOf(pose), leans = Math.min(1, Math.max(0, 1.5 - Math.abs(right) / 20)); // up to 10 m from the line she leans with it, from 30 m on she flies level: over a village it may be in a tight turn
   return { ...pose, pitch: pose.pitch * leans, bank: pose.bank * leans, x: pose.x + right * Math.cos(yaw), y: pose.y + right * Math.sin(yaw), z: pose.z + up };
 }
 
 /** The same in the axes of the station at `s`, for the acts, which count a yaw from the line, to her left, and a view from the line too. */
 export function perchOn(line: Line, s: number, { pose, view, rise }: Perch): Ledge {
-  let place: Place = [0, 0, 0], at = placeAt(line, s, place);
-  for (let i = 0; i < 12; i++) { // the line turns, so `placeAt` has no inverse of its own: each round leaves a hundredth of the miss, a fifth in the tightest turns
-    const yaw = yawOf(at), dx = pose.x - at.x, dy = pose.y - at.y;
-    place = [place[0] + dx * Math.cos(yaw) + dy * Math.sin(yaw), place[1] + pose.z - at.z, place[2] + dy * Math.cos(yaw) - dx * Math.sin(yaw)];
-    at = placeAt(line, s, place);
-  }
+  /** Metres that the pose lies ahead of the axis `ahead` metres on, and to its right. */
+  const from = (ahead: number) => { const at = placeAt(line, s, [0, 0, ahead]), yaw = yawOf(at), dx = pose.x - at.x, dy = pose.y - at.y; return { ahead: dy * Math.cos(yaw) - dx * Math.sin(yaw), right: dx * Math.cos(yaw) + dy * Math.sin(yaw), up: pose.z - at.z }; };
+  // Several points of a line that turns may have the pose right beside them: the nearest one to the station, out from it metre by metre, then halved.
+  let low = 0, high = 0;
+  for (let far = 1; low === high; far++) { if (from(far - 1).ahead >= 0 && from(far).ahead <= 0) [low, high] = [far - 1, far]; else if (from(-far).ahead >= 0 && from(1 - far).ahead <= 0) [low, high] = [-far, 1 - far]; }
+  for (let i = 0; i < 40; i++) { const middle = (low + high) / 2; if (from(middle).ahead >= 0) low = middle; else high = middle; }
+  const { right, up } = from(low), place: Place = [right, up, low], at = placeAt(line, s, place);
   const left = ((at.heading - pose.heading) % 360 + 360) % 360 * Math.PI / 180, turn = view.turn + left;
   return { place, yaw: left, view: { ...view, turn: Math.atan2(Math.sin(turn), Math.cos(turn)) }, ...(rise && { rise }) };
 }

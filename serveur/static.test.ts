@@ -19,6 +19,7 @@ const folder = mkdtempSync(join(tmpdir(), 'hyperbzz-static-')), tile = JSON.stri
 const write = (path: string, content: string) => { mkdirSync(dirname(join(folder, path)), { recursive: true }); writeFileSync(join(folder, path), content); };
 write('secret.txt', 'outside');
 write('dist/index.html', '<!DOCTYPE html>');
+write('dist/carte.html', '<!DOCTYPE html><title>carte');
 write('dist/assets/index-CWbcUlUq.js', 'let a = 1;'.repeat(50));
 write('dist/polices/a.woff2', 'font');
 write('dist/villages/a.webp', 'picture');
@@ -109,6 +110,10 @@ test('the icons that the pages cite are there, and leave under their own type', 
   }
   const phone = readFileSync(join(kept, 'apple-touch-icon.png')); // iOS paints black under a transparent icon, and rounds the corners itself
   assert.deepEqual([phone.readUInt32BE(16), phone.readUInt32BE(20), phone[25]], [180, 180, 2]); // 2: RGB, no alpha
+});
+test('the map of the villages has its own page, without the engine, behind the address of the game', async () => {
+  const get = await serve(), titled = async (path: string) => (await get(path)).body.toString().includes('carte');
+  assert.deepEqual(await Promise.all(['/?page=carte', '/', '/?page=plateau&de=carte'].map(titled)), [true, false, false]);
 });
 test('a file is read and compressed once, and a failure is not kept', async () => {
   write('data/late.json', tile);

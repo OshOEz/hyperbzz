@@ -59,8 +59,8 @@ export type Free = ReturnType<typeof createFree>;
  * `home`: false for the trial page, whose panel has no way out. `ahead`: see `startOf`. `calm`: the player asked for less motion, so she is off, and back, at once.
  */
 export function createFree(texts: Texts, here: Around | null = null, { ahead = 0, home = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
-  let mode: 'rests' | 'rises' | 'flies' | 'lands' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
-  let left = false, shown = false, from = s!; // `left`: she has been away from home. `shown`: the arrow is there. `from`: where she turned in to land
+  let mode: 'rests' | 'rises' | 'flies' | 'lands' = 'rests', cut = false, s = here && startOf(here, ahead), since = 0, met = 0, came = false, awake: (() => void) | null = null; // `met`: times she met the edge in this flight
+  let left = false, shown = false, from = s!; // `came`: see `landed`. `left`: she has been away from home. `shown`: the arrow is there. `from`: where she turned in to land
   let scene: Ground | null = null, tops: 'none' | 'asked' | 'failed' | 'ready' = 'none', failedFor = 0;
   const flown = Object.fromEntries(SCHEMES.map(one => [one, { seconds: 0, touches: 0 }])) as Record<Scheme, { seconds: number; touches: number }>;
   const below: Below = { floor: (x, z) => scene!.heightAt(here!.x + x, here!.y - z), w: 0, d: 0, speed: FREE.speed };
@@ -80,7 +80,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
   /** She is home, or gone from here. `cuts`: she was elsewhere a picture ago. */
   const rests = (cuts: boolean) => {
     if (mode === 'rests') return;
-    mode = 'rests'; cut = cuts;
+    mode = 'rests'; cut = cuts; came = !!here?.perch;
     awake?.();
     settle(); controls = fresh(); keys.clear(); spend();
     panel.hidden = home;
@@ -183,6 +183,7 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
       const far = [here, there].some(place => place?.perch && !place.station); // no station holds it: the picture before is somewhere else on the map
       here = there; tops = 'none';
       if (mode !== 'rests') rests(true); else { settle(); spend(); cut ||= far; }
+      came = false; // she has not come back there
     },
     /** The picture to draw under the sky given; null when the page draws her itself. `seconds` since the last one. `night`: she sleeps on her ledge. */
     next(seconds: number, sky: Pick<FreeMoment, 't' | 'weather' | 'air'> & { night?: boolean }): FreeMoment | null {
@@ -194,17 +195,19 @@ export function createFree(texts: Texts, here: Around | null = null, { ahead = 0
       if (mode === 'rests') {
         if (!panel.hidden) show(tops === 'failed' ? 'free.failed' : 'free.perched', null);
         if (!perch || station) return null;
-        const moment: FreeMoment = { ...air, pose: perch.pose, hovers: false, perched: perch.view, rest: night ? 'sleep' : 'perched', ...(cut && { cut }) };
+        const moment: FreeMoment = { ...air, pose: perch.pose, hovers: false, perched: perch.view, rest: night ? 'sleep' : 'perched', zone: perch.pose, ...(cut && { cut }) };
         cut = false;
         return moment;
       }
       const way = mode === 'flies' && tops === 'ready' && here.home ? wayHome(s, spots().home, shown, here.home === 'inn') : null;
       shown = !!way;
       show(tops === 'failed' ? 'free.failed' : tops !== 'ready' ? (here.off ? 'free.around' : 'free.loading') : s.back && !here.margin ? 'free.edge' : here.margin && met === 1 && s.bump < TELLS ? 'free.map' : flown[scheme()].touches ? null : `free.hint.${scheme()}`, tops === 'ready' && mode === 'flies' ? controls.thumb() : null, way && { angle: way.angle, at: t(texts, `free.home.${here.home}`, { metres: way.metres }), over: over(way.higher)[0] ?? '' });
-      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: waits || tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(mode === 'lands' && here.home === 'inn' && { under: true }), ...(cut && { cut }) };
+      const moment: FreeMoment = { ...air, pose: poseOf(s, here), hovers: waits || tops !== 'ready' || (mode === 'flies' && s.pace < STILL), ...(station && { station }), ...(s.bump < 1 && { bump: s.bump }), ...(here.home && mode === 'flies' && { home: here.start }), ...(perch && { zone: perch.pose }), ...(mode === 'lands' && here.home === 'inn' && { under: true }), ...(cut && { cut }) };
       cut = false;
       return moment;
     },
+    /** True once, when she has come back from a flight to the yellow zone of a tower, by herself or by the way out of the panel: where the player chooses what is next. */
+    landed(): boolean { const was = came; came = false; return was; },
     /** True once, for the first picture after a free flight. */
     back(): boolean { const was = cut && mode === 'rests'; if (was) cut = false; return was; },
     /** After each picture, flying or not: which scene drew it. The heights come while she rests, so that she answers at once. */

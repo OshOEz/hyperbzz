@@ -34,8 +34,8 @@ for (const open of [...opened, chartres]) {
   });
   test(`${open.id}: no home, no inn, no emblem and no carrier stands in another, nor in the ground, a roof or a crown`, () => {
     for (const { id, s, kind } of halts(open.villages)) {
-      const { inn, ride, homes, emblem } = sites[id];
-      const floors = [[inn, INN], ...homes.map((home) => [home, HOME]), [emblem, EMBLEM], ...(ride ? [[{ at: ride.foot }, LANDING]] : [])].map(([{ at: [right, up, ahead] }, [west, east, back, front]]) => ({ up, ahead, west: right + west, east: right + east, back: ahead + back, front: ahead + front }));
+      const { inn, ride, homes, emblem } = sites[id], bare = DECORS.some(({ halt, set }) => halt === id && set); // where a whole village was set down, neither its homes nor its emblem are drawn
+      const floors = [[inn, INN], ...(bare ? [] : [...homes.map((home) => [home, HOME]), [emblem, EMBLEM]]), ...(ride ? [[{ at: ride.foot }, LANDING]] : [])].map(([{ at: [right, up, ahead] }, [west, east, back, front]]) => ({ up, ahead, west: right + west, east: right + east, back: ahead + back, front: ahead + front }));
       floors.forEach((a, i) => floors.slice(i + 1).forEach((b) => assert.ok(a.east <= b.west || b.east <= a.west || a.front <= b.back || b.front <= a.back, `${id}: floor ${i}`)));
       for (const [i, { up, ahead, west, east, back, front }] of floors.entries()) for (let r = west; r <= east; r += 0.25) for (let a = back; a <= front; a += 0.25) {
         const { ground, top } = open.terrain.under(s, r, a), clear = open.terrain.map(s, 0, ahead).z + up - (['clearing', 'mast', 'ledge'].includes(kind) ? ground : top);
@@ -50,7 +50,7 @@ for (const open of [...opened, chartres]) {
 /* ---------- the view at rest, as the scene places it ---------- */
 test('wherever the player turns the view of her on her chair, as far as the site lets it go, it is over all that stands there', () => {
   const camera = new PerspectiveCamera();
-  for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) {
+  for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) if (!DECORS.some(({ halt, set }) => halt === id && set)) { // there she lands on a tower, and never sits
     const { s } = open.villages.find((one) => one.id === id), chair = placeAt(open.line, s, innOf(site)), [left, right] = site.turn ?? [-180, 180];
     for (let turn = left; turn <= right; turn += 2) for (const above of [site.ride ? 0 : RESTING_LOW, ALONG.tilt]) for (const back of [4.4, 5.2, 6]) {
       follow(camera, chair, 0, ALONG, undefined, { turn: turn * Math.PI / 180, tilt: above - ALONG.tilt }, back);
@@ -66,8 +66,8 @@ test('on her chair, without a touch, a village of ours is before her, on a phone
   const LIFT = 0.2, camera = new PerspectiveCamera(); // of scene/scene.ts: the picture goes up by it on a phone held upright
   for (const open of opened) for (const [id, site] of Object.entries(sitesOf(open))) {
     const decor = DECORS.find(({ halt }) => halt === id);
-    assert.equal(!!site.faces, !!decor, id);
-    if (!decor) continue;
+    assert.equal(!!site.faces, !!decor && !decor.set, id);
+    if (!site.faces) continue;
     const { s } = open.villages.find((one) => one.id === id), chair = placeAt(open.line, s, innOf(site)), [turn, tilt] = site.faces, [left, right] = site.turn ?? [-180, 180];
     assert.ok(turn >= left && turn <= right && tilt * Math.PI / 180 >= -ALONG.tilt, `${id}: ${site.faces}`);
     for (const [width, height] of [[390, 844], [1280, 800]]) {
@@ -108,7 +108,7 @@ test('--controle: one sentence for each fault', () => {
   refused(spoiled({ tain: { end: true } }), /^tain: "end": true, but it is not the last entry/); refused(spoiled({ tain: { s: undefined } }), /has no « s »/); refused(spoiled({ tain: { id: undefined } }), /an id is made of/);
 });
 test('--controle: void, turn and edge; the last two are only noted at the first station', () => {
-  const low = { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + 2 }; } }; // Orange has 6.5 m of void
+  const { clear } = checksAt(lyon, lyon.villages.find(({ id }) => id === 'orange').s), low = { ...lyon.terrain, under: (...at) => { const u = lyon.terrain.under(...at); return u && { ...u, top: u.top + clear - 4.5 }; } };
   refused({ ...lyon, terrain: low }, /^orange: 4.5 m of void/);
   refused({ ...lyon, tiles: new Set() }, /^vienne: 0 m to the edge/); assert.deepEqual(faultsOf({ ...lyon, tiles: new Set() }).notes, ['lyon: 0 m to the edge of the tiles, 900 at least']);
   const bent = { ...lyon.line, points: lyon.line.points.map((p) => (p.s <= 25_000 && p.s > 24_900 ? { ...p, heading: p.heading + 60 } : p)) };
@@ -129,7 +129,7 @@ test('the line before and the line after count: the kinds on both sides of a nod
 });
 
 test('--options: a row for each station, and the balance; without kinds, it proposes them all the same', () => {
-  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +ledge +drop +7 m +clearing \(gangway 0, ride 7.4, 17 homes\)/); assert.match(rows[16], /^The rule: 16 villages, low 38 %, between 50 %, in the air 13 %. In range.$/);
+  const rows = optionsSaid({ ...without('kind'), others: [] }); assert.equal(rows.length, 19); assert.match(rows[0], /^lyon +ledge +drop +7 m +clearing \(gangway 0, ride 7.4, 15 homes\)/); assert.match(rows[16], /^The rule: 16 villages, low 38 %, between 50 %, in the air 13 %. In range.$/);
   assert.match(optionsSaid(spoiled({ valence: { kind: 'canopy' } }))[5], /villages.json says canopy/);
 });
 test('how many villages a line wants', () => { assert.deepEqual([28_000, 44_000, 114_246, 156_490].map((length) => wantedOn(length).least), [1, 2, 5, 7]); });

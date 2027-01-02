@@ -27,8 +27,10 @@ import { createArrival } from '../ui/arrival.ts';
 import { adder, createBirth, wrong } from '../ui/birth.ts';
 import { createBulletin } from '../ui/bulletin.ts';
 import { createButtons } from '../ui/buttons.ts';
+import { readCountry } from '../ui/country.ts';
 import { createCredits, createSheet, followMoment } from '../ui/credits.ts';
 import { createDeck } from '../ui/deck.ts';
+import { createFlock } from '../ui/flock.ts';
 import { clock, type Language } from '../ui/format.ts';
 import type { Arrived, Step } from '../ui/loading.ts';
 import { writeLogbook } from '../ui/logbook.ts';
@@ -85,7 +87,8 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
   });
   const deck = createDeck(texts, lang, road), trunk = createTrunk(texts, lang, net);
   const outline = () => readData<Outline>('france.json'), credits = createCredits(texts), profile = createProfile(texts, lang, net, towns as Town[], credits, outline);
-  const buttons = createButtons(texts, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) visits(); else goOut(); }, profile.open), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
+  const flock = createFlock(texts, lang, net.flock, () => readCountry(readData));
+  const buttons = createButtons(texts, openLogbook, trunk.open, () => { if (net.state?.plateau?.outAt) visits(); else goOut(); }, profile.open, flock.open), sheet = createSheet(texts), closeOld = followMoment(sheet, deck.sheet);
   const birth = createBirth(texts, lang, net, towns as Town[], outline, code => fail(code)), talk = createTalk(texts, lang, net, profile.openCard), scenes = createScenes(texts, lang, net);
   const bulletin = createBulletin(texts, lang, () => sheet.load(Promise.all([net.secret(), net.readPlayer()]), (body, [secret]) => {
     if (!secret || !net.player) { sorry(body, 'offline'); return; }
@@ -246,7 +249,7 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         const screen = action === 'talk' ? (state!.flight.phase === 'arrived' ? 'arrived' : 'waiting') : SCREENS[action!] ?? 'deck';
         document.body.dataset.game = born ? 'birth' : action ? screen : 'none';
         buttons.plateau(!!state?.plateau && state.flight.phase !== 'arrived'); // there she is on it, or has her own way out
-        if (!action) { replay.stop(); visiting = false; free.rest(null); stage.stop(); map.close(); } // the hive it was about is gone
+        if (!action) { replay.stop(); visiting = false; free.rest(null); stage.stop(); map.close(); flock.close(); } // the hive it was about is gone
         if (!state || !reading) { // nobody yet: she who will be born, where she will be
           moment.show('', false);
           if (kept && !born && net.hive === 'open') passing.hide(); // she comes without a touch on her portrait: from the album, or by another screen
@@ -260,11 +263,12 @@ export async function openGame(texts: Texts, arrived: Arrived, key: string | nul
         const around = born || replay.on || stage.on ? null : placeOf(state);
         free.rest(around);
         const flown = free.next(seconds, { t: state.now, weather: (around === over && state.plateau?.weather) || weather, air, night: restBy(state) === 'sleep' });
-        next.show(free.on && flown && !visiting && ['depart', 'sheet', 'talk'].includes(action!) ? words : '', busy); // emptied on the ground: a double touch that sends her off does not press it
+        next.show(free.on && flown && !visiting && (around?.perch ? ['talk'] : ['depart', 'sheet', 'talk']).includes(action!) ? words : '', busy); // over a village the next halt is chosen on the yellow zone of its tower alone. Emptied on the ground: a double touch that sends her off does not press it
         if (free.on && flown) {
           if (map.on) map.show(reading, { halt, landsS: forecast.landsS }, localNow, offer, others(state.now));
           return Object.assign(flown, { outfit, coat, guests: guests(flight.phase) });
         }
+        if (free.landed() && offer && !visiting) map.open(); // before the sheet of the stage, which the button still says (choix de l'agent)
         if (glimmer) { const label = say('moment.catch', { item: say(`item.${glimmer.item}`) }); if (lure.ariaLabel !== label) lure.ariaLabel = label; }
         deck.show(reading, { weather, halt, windUnknown: flight.phase === 'arrived' && !state.skyKnown }, localNow); // on her way, the calm that stands in is the air she flies in
         if (screen === 'waiting') bulletin.show(state, called());

@@ -2,7 +2,7 @@
 import type { PanelBee } from './api.ts';
 import { DAY, HOUR, MINUTE, dayOf } from './sun.ts';
 
-const HERE = 5 * MINUTE;
+export const HERE = 5 * MINUTE;
 export const FILTERS = {
   total: () => true,
   here: ({ visitAt }, now) => visitAt !== null && now - visitAt < HERE,

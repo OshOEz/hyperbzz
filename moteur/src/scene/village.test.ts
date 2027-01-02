@@ -11,6 +11,7 @@ import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with {
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
 import { innOf } from '../acts/act.ts';
 import { DECORS, placed } from '../build/decor.ts';
+import { TRIED } from '../build/tried.fake.ts';
 import { dress } from '../build/dressing.ts';
 import { Ground } from '../build/ground.ts';
 import { landed } from '../build/land.ts';
@@ -28,6 +29,7 @@ import { BESIDE, createVillage, piecesOf } from './village.ts';
 
 /** Without the buildings of its region: scene/kits.test.ts looks at those. */
 const unhoused = <T extends Halt>({ region, ...halt }: T) => halt;
+const unset = ({ region, set, ...halt }: Halt) => halt;
 const sites = known as unknown as Sites, REAL = SIXTEEN.filter(({ id }) => id === 'lyon' || id === 'entraigues');
 
 holdsTo('clearing');
@@ -41,13 +43,13 @@ test('every kind is drawn, and there is a village under each of the sixteen stat
 test('a halt with a village of its own in decor.json is modelled, and no other; the end of the line has no halt to model', () => {
   const [, vienne] = villages as Village[], before = (villages as Village[]).map(village => haltOf(village, sites)), own = { ...DECORS[0], halt: vienne.id };
   assert.ok(DECORS.some(({ halt }) => !halt));
-  DECORS.push(own);
-  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...unhoused(halt), modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.splice(DECORS.indexOf(own), 1); }
+  DECORS.unshift(own); // before the one that haltes.json sets there
+  try { assert.deepEqual((villages as Village[]).map(village => haltOf(village, sites)), before.map((halt, i) => (i === 1 ? { ...unset(halt), modelled: true, perch: perchOf(own)! } : halt))); } finally { DECORS.shift(); }
 });
 const LINES = new URL('../../../referentiel/lignes/', import.meta.url);
 test('nothing of a village of ours stands higher than her chair within 6.5 m of it: the view turns around her there', () => {
-  const homes = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/decor.json`, LINES))).map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`${id}/${file}.json`, LINES), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
-  for (const decor of DECORS.filter(({ halt }) => halt)) {
+  const homes = readdirSync(LINES).filter(id => existsSync(new URL(`${id}/sites.json`, LINES))).map(id => { const read = (file: string) => JSON.parse(readFileSync(new URL(`${id}/${file}.json`, LINES), 'utf8')); return { line: read('ligne') as Line, sites: read('sites') as Sites, villages: read('villages') as Village[] }; });
+  for (const decor of TRIED.filter(({ halt }) => halt)) {
     const home = homes.find(({ villages }) => villages.some(({ id }) => id === decor.halt))!, halt = haltOf(home.villages.find(({ id }) => id === decor.halt)!, home.sites), chair = placeAt(home.line, halt.s, innOf(halt.site)), ground = new Ground(landed(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))).ground);
     const pieces = placed(decor, ground, name => modelOf(STYLES[decor.style].pieces[name].file)), away = (x: number, z: number) => Math.hypot(x + ground.grid.x - chair.x, ground.grid.y - z - chair.y), near = new Set<string>();
     for (const [name, { position: p }] of Object.entries(dress(decor, ground, pieces).meshes)) for (let i = 0; i < p.length; i += 3) if (p[i + 1] > chair.z && away(p[i], p[i + 2]) < 6.5) near.add(`${name}, ${away(p[i], p[i + 2]).toFixed(1)} m, ${(p[i + 1] - chair.z).toFixed(1)} m over it`);

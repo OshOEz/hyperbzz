@@ -5,6 +5,8 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Ligne et lieu** : halte de `lyon-valensole`, champ de melons de Bédarrides (853 463 ; 6 327 912), km 201,4, façade 217°, regard 37° ; **choix de l'agent**, d'après [lieux.md](lieux.md). Voir « Le lieu »
 - **Bâtiments** (pièce, modèle, crédits) : Auberge de l'Enclos, d'après la pièce ; quatre maisons, la Tour de la Porte et le tronçon de rempart faits d'après la photo ; `village-comtat-{auberge,maison-basse,maison-haute,maison-pignon,maison-rose,tour,mur,tourelle}.glb` ; le tronçon de rempart est coupé en deux modèles, le mur et sa tour ronde. 238 crédits dépensés
 - **Dernière comparaison** : 2026-12-29, de jour (`soleil@15.5`) et de nuit, au cadrage `--place 0.9,63.8,16.1,0.8,14.1`, dans les axes de `decor.json`
+- **Plan plat** : `referentiel/villages/comtat.json`, pour les autres haltes de la région, facteur 1,15 (portes de maison : 1,73 à 1,75 m). L'arrière du rempart avance de 20 m et une maison haute disparaît, pour tenir dans plus de lieux ; sans le câble lumineux, qui vise la station d'Entraigues. Pas de partie seule : l'enceinte est fermée (choix de l'agent)
+- **Échelle du village posé** : ×1,15 à Bédarrides depuis le 2026-12-31 (`"size": 1.15`), comme le plan ; le cadrage devient `--place 1,73.4,18.5,.8,14.1`. Le câble lumineux garde son arrivée
 
 ## Les pièces
 

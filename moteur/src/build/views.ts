@@ -14,9 +14,9 @@ import { RUCHER_COST, seesRucher } from '../scene/rucher.ts';
 import { haltOf, type Halt } from '../scene/station.ts';
 import { piecesOf } from '../scene/village.ts';
 import { CLOUDS_SEEN, keyLight, noShadows, shadowBox } from '../scene/sky.ts';
-import { wantedTiles, type Wanted } from '../stream.ts';
+import { leanLimits, lighten, wantedTiles, weightOf, type Wanted } from '../stream.ts';
 import { rowShapes } from './crops.ts';
-import { DECORS, NEAR, REACH, around, awayFrom, ball, placed as standing, raiseTops, type Bounds } from './decor.ts';
+import { DECORS, NEAR, REACH, around, awayFrom, ball, inTown, placed as standing, raiseTops, type Bounds } from './decor.ts';
 import { dress } from './dressing.ts';
 import { PARTS, kitFile, type Part } from './kits.ts';
 import type { Ground, Sphere, Triple } from './ground.ts';
@@ -91,7 +91,7 @@ export function kitOf(region: string): Record<Part, ReturnType<typeof modelOf>> 
   kitsRead.set(region, known); return known;
 }
 /** The meshes of a village as scene/decor.ts draws them: what surrounds each one, as three.js culls it, its triangles and whether it casts. */
-function hamletOf(decor: Decor, ground: Ground) {
+export function hamletOf(decor: Decor, ground: Ground) {
   const { pieces: cards } = STYLES[decor.style], pieces = standing(decor, ground, name => modelOf(cards[name].file)), meshes: { data: { sphere: Sphere; box: Triple }; count: number; casts: boolean; name?: keyof typeof NEAR }[] = [];
   for (const names of sharing(pieces, STYLES[decor.style])) {
     const mine = pieces.filter(piece => names.includes(piece.name)), { file, spins } = cards[names[0]], data = around(mine);
@@ -174,16 +174,18 @@ export function openViews(id: string) {
     const { triangles, calls } = drawnFrom(pose, screen, { ...options, aim, past });
     return { triangles: Math.max(past.triangles, triangles), calls: Math.max(past.calls, calls) };
   }, { triangles: 0, calls: 0 });
+  /** The tiles on show along the line, as the scene asks for them; `there`: those of another line too. */
+  const wantedAt = ({ x, y }: { x: number; y: number }, upright: boolean, there = available): Wanted[] => (inTown(hamlets.map(({ decor }) => decor), { x, y }) ? lighten(wantedTiles(x, y, there, leanLimits(false, upright)), (key, level) => weightOf(builtOf(key, level))) : wantedTiles(x, y, there));
   /** The same wherever a zoom puts the view, turned each of these ways. */
-  const drawnZoomed = (pose: Pose, screen: number[], { held, aims = [undefined], zooms = ZOOMS }: { held?: Wanted[]; aims?: (Aim | undefined)[]; zooms?: number[] } = {}) =>
+  const drawnZoomed = (pose: Pose, screen: number[], { held = wantedAt(pose, screen[0] < screen[1]), aims = [undefined], zooms = ZOOMS }: { held?: Wanted[]; aims?: (Aim | undefined)[]; zooms?: number[] } = {}) =>
     heaviest(pose, screen, zooms.flatMap(by => aims.map(aim => placed(pose, aim, by))), { held });
   const drawn = (s: number, screen: number[], held?: Wanted[]) => drawnZoomed(poseAt(line, s), screen, { held });
   /** The tiles on show while those wanted at `s`, and not `step` metres before, take their place: a full tile stays until its level 1 is there, and the next one waits for that. Null when none changes. */
   function swapping(s: number, step: number): Wanted[] | null {
-    const at = (s: number) => { const { x, y } = poseAt(line, s); return wantedTiles(x, y, available); }, before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
+    const at = (s: number) => wantedAt(poseAt(line, s), true), before = new Set(at(s - step).filter(w => w.level === 0).map(w => w.key)), now = at(s), left = now.some(w => w.level === 1 && before.has(w.key));
     return left ? now.map(({ key }): Wanted => ({ key, level: before.has(key) ? 0 : 1 })) : null;
   }
   /** Raises the tops of a plateau over its villages, as the scene does. */
   const raiseVillages = (top: Grid): Grid => { for (const { ground, all } of hamlets) raiseTops(top, ground, all); return top; };
-  return { line, available, far, hamlets, raiseVillages, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping };
+  return { line, available, far, hamlets, raiseVillages, tileOf, builtOf, drawn, drawnFrom, heaviest, drawnZoomed, swapping, wantedAt };
 }
