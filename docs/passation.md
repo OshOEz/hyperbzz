@@ -1171,6 +1171,16 @@ Choix de l'agent, à corriger au besoin :
 
 Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
+### Les deux cartes de France
+
+Demandées par OshOEz, faites le 2027-01-02 sur `feat/cartes` ([conception](superpowers/specs/2027-01-02-cartes-design.md), choix de l'agent marqués). **Pas encore vues par lui.**
+
+- **`?page=carte`** : les 46 lignes et les 352 haltes qui ont un village. Toucher un lieu ouvre le vol libre autour de lui ; « Carte » y ramène.
+- **Le bouton « Carte de France » du tableau de vol** : les abeilles de tous les joueurs, et leurs totaux, par `GET /api/map` (`serveur/flock.ts`). Aucune migration.
+- **À relancer : `node outils/carte.mjs`**, quand une ligne change ou quand une halte gagne ou perd son village. `outils/carte.test.mjs` échoue tant que `referentiel/carte.json` n'est pas à jour.
+
+Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
+
 ### Le vol libre autour des villages
 
 Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre-villages.md)). Les sept tâches sont faites sur `feat/vol-libre-villages`, relues sauf la dernière. **Rien n'est montré à OshOEz, rien n'a été vu sur un téléphone.**
