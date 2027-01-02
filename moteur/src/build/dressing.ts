@@ -210,7 +210,7 @@ const KINDS: Record<string, Draw> = {
   /** The same for the bare earth between the rows of a vineyard, that fades over `size` metres. */
   dug: dyed(({ track }) => track, 1.5),
   /** The ground under trees, or a lawn: dry grass and dead leaves, that fade into the fields over `size` metres. */
-  undergrowth(item, heaps, place) { const { size = 9 } = item; lay(place.ground, pen(heaps.earth, place.palette.grass ?? LEAVES.lawn[0], size > 6 ? -1 : 0), lineOf(item, place), size); }, // under 0: see `earth` in scene/materials.ts
+  undergrowth(item, heaps, place) { lay(place.ground, pen(heaps.earth, place.palette.grass ?? LEAVES.lawn[0], item.size! > 6 ? -2 : 0), lineOf(item, place), item.size ?? 9); }, // -2, the great lawn of a halt: see `earth` in scene/materials.ts
   /** The dug earth of a kitchen garden, and its cabbages, each so many metres wide. */
   tilled(item, heaps, place) { lay(place.ground, pen(heaps.earth, '#8f6a48', 0), lineOf(item, place), 0.25); },
   cabbage: each((at, wide, { low }, rnd) => ball(low, at.clone().setY(at.y + wide * 0.3), wide / 2, rnd() < 0.2 ? LEAVES.rust : LEAVES.cabbage, rnd)),

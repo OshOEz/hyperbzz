@@ -42,7 +42,7 @@ for (const decor of TRIED) {
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
     const near = dress({ ...decor, dressing: decor.dressing.filter(({ kind }) => kind !== 'firs' && !kind.endsWith('Buoy')) }, ground, pieces).meshes; // the firs of a far slope stand in the real woods, the buoys float far out: beyond its land
     for (const [name, { position: p, uv }] of Object.entries(near)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) {
-      const key = `${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, lawn = Number(name === 'earth' && uv![i / 3 * 2 + 1] < 0 && squares.get(key)?.[2] !== 0); // the great lawn melts into the ground under the trees around: all else keeps off them
+      const key = `${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, lawn = Number(name === 'earth' && uv![i / 3 * 2 + 1] < -1 && squares.get(key)?.[2] !== 0); // the great lawn melts into the ground under the trees around: all else keeps off them
       squares.set(key, [p[i], p[i + 2], lawn]);
     }
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
