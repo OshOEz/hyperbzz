@@ -23,6 +23,7 @@ class FakeNode extends EventTarget {
   querySelectorAll(_selector?: string) { return [new FakeNode('text'), new FakeNode('text')]; }
   readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
+  contains(node: FakeNode | null): boolean { return node === this || (!!node?.parent && this.contains(node.parent)); }
   blur() { page.activeElement = null; }
   showModal() { this.open = true; }
   close() { if (this.open) { this.open = false; this.onclose?.(); this.dispatchEvent(new Event('close')); } }

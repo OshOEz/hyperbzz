@@ -21,7 +21,7 @@ type Pinned = { node: SVGElement; at: Point; tip(box: HTMLElement): void };
  * `tap`: a touch or a click that stays still.
  */
 export function createCountry(texts: Texts, label: string, { country, france }: Awaited<ReturnType<typeof readCountry>>, { link, draw, tap }: { link?(halt: Halt): string; draw?(scene: Scene): Box[]; tap?(at: Point): void }) {
-  let scene: Scene | null = null, finger = false, shown: Pinned | null = null, marks: Pinned[] = [];
+  let scene: Scene | null = null, finger = false, given = false, shown: Pinned | null = null, marks: Pinned[] = [];
   const ways = country.ways.map(({ way }) => unpack(way).map(flat)), halts = country.halts.map(halt => ({ halt, at: flat(unpack(halt.at)[0]), r: halt.city ? CITY : VILLAGE }));
 
   const atlas = createAtlas(texts, label, france, { draw: paint, tap: touched }, CLOSEST), { stage } = atlas, map = stage.querySelector('svg')!;
@@ -50,12 +50,15 @@ export function createCountry(texts: Texts, label: string, { country, france }: 
     node.addEventListener('focus', () => {
       if (finger) return; // a finger has its own answer
       const [x, y] = scene!.at(at), { width, height } = scene!.size;
-      if (x < 20 || y < 20 || x > width - 20 || y > height - 20) atlas.show([...at, ...at], scene!.view.k);
+      if (x < 20 || y < 20 || x > width - 20 || y > height - 20) { if (given) return; atlas.show([...at, ...at], scene!.view.k); }
       tell(pinned);
     });
     node.addEventListener('blur', () => hide(pinned));
     if (scene) put(pinned);
   }
+
+  /** Gives the focus back to a mark, without a move of the map: nobody asked to go there. */
+  const refocus = (node: SVGElement) => { given = true; node.focus({ preventScroll: true }); given = false; };
 
   marks = halts.map(({ halt, at, r }) => {
     const { name, place, city } = halt, node = (city ? large : dots).appendChild(document.createElementNS(SVG, link ? 'a' : 'g')), inside = drawer(node);
@@ -93,5 +96,5 @@ export function createCountry(texts: Texts, label: string, { country, france }: 
     place();
   }
   atlas.redraw();
-  return { atlas, stage, layer, pin, put, hide };
+  return { atlas, stage, layer, pin, put, hide, refocus };
 }

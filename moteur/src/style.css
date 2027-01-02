@@ -172,7 +172,7 @@ body:has(#recentre:not([hidden])) #replay button { width: calc(100% - 3.5rem); m
 #player:not(.blocked) { opacity: 0; pointer-events: none; }
 @media (min-width: 44rem) and (min-height: 30.01rem) { #player { width: 356px; } } /* 16:9 */
 @media (max-width: 43.99rem) { /* a phone: the line of the radio pushes the rest down; the paper goes up to the edge on the card */
-  body[data-view]::before { content: ""; flex: none; height: var(--radio); }
+  body[data-view]:not([data-view=map])::before { content: ""; flex: none; height: var(--radio); }
   body[data-view=tunnel]:not([data-replay], [data-act], [data-game=none], [data-game=birth])::before { position: relative; z-index: 1; background: var(--paper); }
   body[data-view=tunnel]:not([data-replay], [data-act], [data-game=none], [data-game=birth]) .station { color: var(--ink-soft); text-shadow: none; }
   body[data-view] .radio { position: relative; top: 0; right: 0; align-self: flex-end; flex: none; margin: calc(0.5rem + env(safe-area-inset-top)) calc(var(--right) + 3.25rem) calc(-0.5rem - env(safe-area-inset-top)) 0; }
@@ -390,7 +390,7 @@ body[data-free] .radio { position: fixed; top: calc(12rem + env(safe-area-inset-
 #news { margin: 0; }
 #news:not(:empty) { position: relative; z-index: 1; padding: 0.5rem var(--right) 0.5rem var(--left); color: var(--ink); background: var(--honey); border-bottom: var(--line); }
 [data-view=vision] #news:not(:empty), body:is([data-game=none], [data-game=birth]) #news:not(:empty) { padding-top: calc(0.5rem + env(safe-area-inset-top)); }
-body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #logbook, nav #profile, nav #trunk) { display: none; }
+body:is([data-game=none], [data-game=birth]) :is(.band, nav #vision, nav #logbook, nav #profile, nav #country, nav #trunk) { display: none; }
 body:not([data-game=deck])[data-game][data-view=tunnel] .sheet:not(.panel) { display: contents; }
 body:not([data-game=deck])[data-game] .sheet:not(.panel) > :not(.margin) { display: none; }
 body:not([data-game=deck])[data-game] .margin { z-index: 2; } /* the sheet that holds it makes no layer any more */
