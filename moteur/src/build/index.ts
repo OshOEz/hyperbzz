@@ -27,7 +27,7 @@ const LIGHT = 1800; // triangles: a cell with fewer goes in a larger one, for fe
 function standing(raw: Tile) {
   const tile = landed(raw), key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', CELL, FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL);
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7));
-  roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
+  roads(ground, local, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);
   const { trees, closed } = stands(local, busy, rnd), real = (list: Stand[]) => list.filter(({ unreal }) => !unreal);
   return { key, local, ground, solids, massing, sheet, rnd, trees: real(trees), closed: real(closed), all: [...trees, ...closed] };

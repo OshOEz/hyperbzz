@@ -502,13 +502,38 @@ export function plainRoads(ground: Ground, list: Local['roads'], sheet: Sheet): 
   }
 }
 
+const endOf = ([x, z]: P) => `${x}|${z}`;
+const HANGS = 5; // metres: the median of the 265 bridges that a tile cuts over the water (choix de l'agent)
+/**
+ * How high the deck of a bridge is at each of its ends. The BD TOPO cuts a long one in several stretches, and a tile at its edge: where two of them meet and no road comes down, the deck goes on, straight from bank to bank
+ * (harmonic interpolation along the stretches), and never under the ground.
+ * shortcut: over the water at the edge of a tile, whose other bank is unknown, it is HANGS metres up, so that both tiles agree; for its true height, the tiles should hold it (fabrique).
+ */
+export function decks(ground: Ground, { roads, basins }: Pick<Local, 'roads' | 'basins'>): Map<string, number> {
+  const ends = new Map<string, { least: number; up: number; free: boolean; next: { to: string; near: number }[] }>(), edge = (v: number) => Math.min(Math.abs(v), SIDE - Math.abs(v)) < 0.3, last = (line: P[]) => line[line.length - 1];
+  for (const { level, line } of roads) if (level > 0) for (const [p, q] of [[line[0], last(line)], [last(line), line[0]]]) {
+    const at = endOf(p), up = ground.height(p[0], p[1]), end = ends.get(at) ?? { least: up, up, free: false, next: [] };
+    end.next.push({ to: endOf(q), near: 1 / Math.max(0.1, lengthOf(line)) }); ends.set(at, end);
+    if (edge(p[0]) || edge(p[1])) { if ([-5, 0, 5].every(off => basins.some(({ rings }) => { const [x, z] = [clamp(p[0] + (edge(p[0]) ? 0 : off), 0.1, SIDE - 0.1), clamp(p[1] + (edge(p[0]) ? off : 0), 0.1 - SIDE, -0.1)]; return spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b); }))) end.up = up + HANGS; } // well over the water, so that both tiles see it
+    else end.free = end.next.length > 1;
+  }
+  for (const { level, line } of roads) if (level < 1) for (const p of [line[0], last(line)]) { const end = ends.get(endOf(p)); if (end) end.free = false; }
+  const open = [...ends.values()].filter(({ free }) => free);
+  for (let i = 0, moved = 1; i < 500 && moved > 0.01; i++) { // Gauss-Seidel
+    moved = 0;
+    for (const end of open) { const all = end.next.reduce((sum, { near }) => sum + near, 0), up = Math.max(end.least, end.next.reduce((sum, { to, near }) => sum + ends.get(to)!.up * near, 0) / all); moved = Math.max(moved, Math.abs(up - end.up)); end.up = up; }
+  }
+  return new Map([...ends].map(([at, { up }]) => [at, up]));
+}
+
 /** Roads and paths, and bridges as a straight deck between their two ends. Marks the ground they take. The bridges go in each of the `solids`. */
-export function roads(ground: Ground, list: Local['roads'], busy: Cover, sheet: Sheet, ...solids: Sheet[]): void {
-  for (const { kind, width, level, line } of list) {
+export function roads(ground: Ground, local: Pick<Local, 'roads' | 'basins'>, busy: Cover, sheet: Sheet, ...solids: Sheet[]): void {
+  const high = decks(ground, local);
+  for (const { kind, width, level, line } of local.roads) {
     const [, colour, usual] = ROADS.find(([test]) => test.test(kind))!, w = width || usual, paved = width > 0;
     for (const [x, z] of along(line, 1.5)) for (let a = -w / 2 - 1; a <= w / 2 + 1; a += 1.5) for (let b = -w / 2 - 1; b <= w / 2 + 1; b += 1.5) busy.mark(x + a, z + b, 1);
     if (level < 1) { strip(ground, line, [-w / 2, w / 2], paved ? w / 2 : 0, () => [0], paved ? 0.24 : 0.17, pen(sheet, colour, 0), EVEN); continue; }
-    const rows = ribbon(line, [-w / 2, w / 2], 1), ends = [line[0], line[line.length - 1]].map(([x, z]) => ground.height(x, z) + 0.26), c = new Color(colour);
+    const rows = ribbon(line, [-w / 2, w / 2], 1), ends = [line[0], line[line.length - 1]].map(p => high.get(endOf(p))! + 0.26), c = new Color(colour);
     let run = 0;
     const deck = rows.map(({ at }, i) => {
       if (i) run += Math.hypot(at[0][0] - rows[i - 1].at[0][0], at[0][1] - rows[i - 1].at[0][1]);

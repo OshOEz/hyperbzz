@@ -7,7 +7,7 @@ import { Grid, decodeTile, type Point, type Tile } from '../../../commun/tile.ts
 import { DECORS, NEAR, localAt, placed } from './decor.ts';
 import { dress } from './dressing.ts';
 import { DURANCE } from './durance.fake.ts';
-import { Cover, EVEN, Ground, SIDE, Sheet, area, pen, soil, spans, strip, type P } from './ground.ts';
+import { Cover, EVEN, Ground, SIDE, Sheet, area, decks, localise, pen, soil, spans, strip, type P } from './ground.ts';
 import { buildTile, buildTop } from './index.ts';
 import { groundOf, landed } from './land.ts';
 import { FIR_WOOD } from './trees.ts';
@@ -270,4 +270,13 @@ test('`moor`: inside its outline the bare relief has the colours of its village,
   const [bare, wild] = [colours(), colours(box(0, 0, 400, 400))], within = ({ x, z }: { x: number; z: number }, half: number) => Math.abs(x - 503.3) < half && Math.abs(z + 502.9) < half;
   assert.equal(wild.length, bare.length);
   assert.ok(wild.filter((p, i) => within(p, 150) && p.c === bare[i].c).length === 0); assert.ok(wild.every((p, i) => within(p, 250) || p.c === bare[i].c));
+});
+
+test('a bridge cut in two over its river goes on from bank to bank, out of the water, and the two tiles that share one agree', () => {
+  const read = (key: string) => { const tile = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${key}.json`, import.meta.url), 'utf8'))), ground = new Ground(tile.ground), high = decks(ground, localise(tile)); return (x: number, y: number) => { const at: P = [x - tile.ground.x, tile.ground.y - y]; return { deck: high.get(at.join('|'))!, ground: ground.height(at[0], at[1]) }; }; };
+  const andelys = read('583_6905'), [left, middle, right] = [andelys(583296.5, 6905264), andelys(583387.5, 6905283.5), andelys(583472, 6905302)];
+  assert.deepEqual([left.deck, right.deck], [left.ground, right.ground]);
+  assert.ok(middle.ground < 9 && middle.deck > 12.5, `${middle.deck} m over a river at ${middle.ground} m`);
+  const [north, south] = ['449_6390', '449_6389'].map(key => read(key)(449236, 6390000)); // Castets: the edge of the tile runs along the Garonne
+  assert.equal(north.deck, south.deck); assert.ok(north.deck > north.ground + 4);
 });
