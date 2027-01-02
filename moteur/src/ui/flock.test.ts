@@ -7,6 +7,7 @@ import france from '../../../referentiel/france.json' with { type: 'json' };
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import type { Point } from '../pages/atlas.ts';
 import { createMapPage } from '../pages/carte.ts';
+import { createCountry } from './country.ts';
 import { fakePage, type FakeNode } from './dom.fake.ts';
 import { createFlock, EVERY } from './flock.ts';
 
@@ -63,6 +64,28 @@ test('it is read again while it is open and seen, the focus stays on its bee, an
   page.hidden = true; await wait(); page.hidden = false;
   flock.close(); await wait();
   assert.deepEqual([asked.bees, dialog.open], [4, false]); // neither hidden nor closed
+});
+test('an open list follows its bees, closes when they have gone, and does not wait for the next opening', async () => {
+  const at: [number, number] = [4.83, 45.76], { page, flock, marks, card, now, dialog } = await setup(flown([bee('Zoé', at), bee('Miellette', at)]));
+  const wait = async () => { mock.timers.tick(EVERY); await settle(); };
+  press(marks()[0], 'Enter'); const shut = card.all('button')[0]; shut.focus();
+  now.answer = flown([bee('Miellette', at, { phase: 'resting' })]); await wait();
+  assert.deepEqual([card.hidden, card.all('h2')[0].textContent, card.all('li').length, card.all('small')[0].textContent, page.activeElement], [false, 'Miellette', 1, 'se repose', shut]);
+  now.answer = flown([bee('Autre', at)]); await wait();
+  assert.deepEqual([card.hidden, page.activeElement?.textContent], [true, 'Fermer']);
+  press(marks()[0], 'Enter'); assert.equal(card.hidden, false);
+  flock.close(); flock.open(); await settle();
+  assert.deepEqual([dialog.open, card.hidden], [true, true]);
+});
+test('the focus given back leaves the map where it is, the one of a keyboard brings its bee into view', () => {
+  fakePage();
+  const { atlas, layer, pin, refocus } = createCountry(fr, 'x', files, {}), node = layer('bees').appendChild(document.createElementNS('', 'g')) as SVGElement, fake = node as unknown as FakeNode;
+  fake.focus = () => { fake.dispatchEvent(new Event('focus')); };
+  pin({ node, at: [1100, 1100], tip() {} });
+  atlas.show([300, 300, 310, 310]);
+  const before = atlas.view();
+  refocus(node); assert.deepEqual(atlas.view(), before);
+  node.focus(); assert.notDeepEqual(atlas.view(), before);
 });
 test('the page of the villages: each is a link to the free flight around it, the large towns first for a keyboard', () => {
   fakePage();

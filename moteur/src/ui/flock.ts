@@ -43,7 +43,7 @@ export function createFlock(texts: Texts, lang: Language, read: () => Promise<Fl
   sign(key, { phase: 'flying', here: true }); key.append(say('here'));
   shut.type = 'button'; shut.onclick = () => dialog.close();
 
-  let country: ReturnType<typeof createCountry> | null = null, flock: FlockMap | null = null, layer: SVGElement | null = null, marks: Mark[] = [], drawn = 0, askedAt = -Infinity, asking = false, opener: SVGElement | null = null;
+  let country: ReturnType<typeof createCountry> | null = null, flock: FlockMap | null = null, layer: SVGElement | null = null, marks: Mark[] = [], drawn = 0, askedAt = -Infinity, asking = false, listed: Mark | null = null; // the one whose list is open
   const words = (bee: MapBee) => [`${nameOf(bee.town)}, ${whereOf(texts, lang, bee.town)}`, t(texts, `bees.${bee.phase}`), ...(bee.here ? [say('here')] : [])];
   /** Her player's name is typed by a player: `make` writes it as a text, and nothing else. */
   function row(parent: HTMLElement, bee: MapBee): void {
@@ -61,7 +61,7 @@ export function createFlock(texts: Texts, lang: Language, read: () => Promise<Fl
     return marks.map(({ at: ground, bees }): Box => { const [x, y] = at(ground), r = 14; return [x - r, y - r, x + r, y + (bees.some(({ mine }) => mine) ? 30 : r)]; });
   }
   function gather(bees: MapBee[], k: number): void {
-    const held = marks.find(({ node }) => node === document.activeElement)?.bees[0], places = bees.map(({ at }) => spot(at));
+    const held = marks.find(({ node }) => node === document.activeElement), places = bees.map(({ at }) => spot(at));
     country!.hide();
     layer!.replaceChildren();
     marks = cluster(places, k, REACH).map(group => {
@@ -78,25 +78,43 @@ export function createFlock(texts: Texts, lang: Language, read: () => Promise<Fl
       return mark;
     });
     for (const { node, bees } of marks) if (bees.some(({ mine }) => mine)) layer!.append(node); // over its neighbours, with its word
-    const again = held && marks.find(({ bees }) => bees.some(({ pseudo, town }) => pseudo === held.pseudo && town === held.town));
-    again?.node.focus({ preventScroll: true });
+    const focused = held && again(held);
+    if (focused) country!.refocus(focused.node);
+    if (listed) { listed = again(listed); if (listed) fill(listed); }
+  }
+  /** The mark that now has the first of these bees still there. Two players can have one name: the nearest. */
+  function again({ bees, at: [x, y] }: Mark): Mark | null {
+    const away = ({ at: [a, b] }: Mark) => Math.hypot(a - x, b - y);
+    for (const { pseudo, town } of bees) {
+      const [near] = marks.filter(mark => mark.bees.some(bee => bee.pseudo === pseudo && bee.town === town)).sort((a, b) => away(a) - away(b));
+      if (near) return near;
+    }
+    return null;
+  }
+  const titleOf = ({ bees }: Mark) => bees.length > 1 ? say('bees', { count: figure(bees.length) }) : bees[0].pseudo;
+  /** Its button, and the focus on it, stay. */
+  function fill(mark: Mark): void {
+    const { card } = country!.atlas, all = card.querySelector('ul')!;
+    card.ariaLabel = card.querySelector('h2')!.textContent = titleOf(mark);
+    all.replaceChildren();
+    for (const bee of mark.bees) row(make(all, 'li'), bee);
   }
   /** All those of a mark: a finger has nothing else, and a group can be long. */
-  function list({ bees, node }: Mark): void {
+  function list(mark: Mark): void {
     const { atlas } = country!;
-    opener = node;
+    listed = mark;
     country!.hide();
-    atlas.open(bees.length > 1 ? say('bees', { count: figure(bees.length) }) : bees[0].pseudo, closeList);
-    const all = make(atlas.card, 'ul');
-    for (const bee of bees) row(make(all, 'li'), bee);
+    atlas.open(titleOf(mark), closeList);
+    make(atlas.card, 'ul');
+    fill(mark);
     atlas.redraw(); // no name under the card
   }
   function closeList(): void {
-    const { card } = country!.atlas;
-    card.hidden = true;
-    (marks.find(({ node }) => node === opener)?.node ?? shut).focus({ preventScroll: true });
-    country!.atlas.redraw();
+    const back = listed;
+    drop();
+    if (back) country!.refocus(back.node); else shut.focus({ preventScroll: true });
   }
+  function drop(): void { listed = null; country!.atlas.card.hidden = true; country!.atlas.redraw(); }
   function touched([x, y]: Point): void {
     const view = country!.atlas.view(), away = ({ at: [a, b] }: Mark) => Math.hypot(a * view.k + view.x - x, b * view.k + view.y - y), [near] = marks.filter(mark => away(mark) < TOUCH).sort((a, b) => away(a) - away(b));
     if (near) list(near); else if (!country!.atlas.card.hidden) closeList();
@@ -107,7 +125,9 @@ export function createFlock(texts: Texts, lang: Language, read: () => Promise<Fl
     flock = found; drawn = 0;
     values.forEach((value, i) => { value.textContent = [say('kmValue', { km: figure(found.km) }), say('hoursValue', { hours: figure(found.hours) }), figure(found.flying), figure(found.arrived)][i]; });
     news.textContent = found.bees.length ? '' : say('nobody');
-    country!.atlas.redraw();
+    const { card, redraw } = country!.atlas, open = !card.hidden, inside = card.contains(document.activeElement);
+    redraw();
+    if (open && !listed) { drop(); if (inside) shut.focus({ preventScroll: true }); } // all of them have gone
   }
   async function load(): Promise<void> {
     if (asking || !dialog.open || document.hidden) return;
@@ -126,6 +146,8 @@ export function createFlock(texts: Texts, lang: Language, read: () => Promise<Fl
   setInterval(() => { void load(); }, EVERY);
   document.addEventListener('visibilitychange', () => { if (Date.now() - askedAt >= EVERY) void load(); });
   dialog.addEventListener('cancel', event => { if (country && !country.atlas.card.hidden) { event.preventDefault(); closeList(); } }); // Escape closes what is on top first
+
+  dialog.addEventListener('close', () => { if (country) { country.hide(); drop(); } });
 
   return {
     open() { if (dialog.open) return; dialog.showModal(); void load(); },

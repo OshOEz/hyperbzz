@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { createButtons } from './buttons.ts';
@@ -89,4 +90,9 @@ test('the map of France has its drawing on the card, named, and none in the demo
   toggle(); assert.equal(button.hidden, true); // the landscape
   const { page: demo } = fakePage(); createButtons(fr);
   assert.ok(!demo.body.all('button').some(b => b.id === 'country'));
+});
+test('before she is born, the row keeps the settings alone', () => {
+  const { page } = fakePage(), none = () => {}; createButtons(fr, none, none, undefined, none, none);
+  const rule = readFileSync(new URL('../style.css', import.meta.url), 'utf8').split('\n').find(line => line.startsWith('body:is([data-game=none], [data-game=birth]) :is(.band'))!;
+  assert.deepEqual(page.body.all('nav')[0].all('button').map(({ id }) => id).filter(id => !rule.includes(`nav #${id}`)), ['settings']);
 });
