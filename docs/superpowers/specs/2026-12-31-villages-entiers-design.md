@@ -46,18 +46,51 @@ Mesuré : l'abeille fait 1,5 m, les portes des miniatures 0,8 à 1 m, celles des
 ## Passer d'une halte à toutes (choix de l'agent, à corriger au besoin)
 
 - **Le facteur** est écrit une seule fois, dans le plan : `size` ; `core` dit ce que couvrent les bâtiments et les jardins, `small` (facultatif) la partie qui fait un village à elle seule.
-- **Poser** : `node outils/places.mjs --style zinc,tuffeau`, puis `node outils/villages.mjs <ligne>` pour chaque ligne touchée et `node outils/auberges.mjs`. Paris, validé, n'est jamais déplacé. Mêmes données, mêmes places. `--verifie` refait tous les trajets.
-- **Une place est refusée** : eau, tube, village à cheval sur deux carreaux, grand monument, plus de 12 m à creuser ou à remblayer au bord ou une pente de plus d'un pour deux, zone de vol trop petite, station qui n'a plus la place de son genre, trajet ou vue qui touche quelque chose entre la station et la tour.
-- **Sans place**, dans l'ordre : marge réduite (15 à 5 m), plus loin (480 m au lieu de 320), noyau réduit, noyau réduit et plus loin. Rien ne rétrécit. Une place d'un de ces essais, ou de moins de 0 point, est « avec réserve ». Ce qui échoue encore attend OshOEz.
+- **Poser** : `node outils/places.mjs --style zinc,tuffeau`, puis `node outils/villages.mjs <ligne>` pour chaque ligne touchée et `node outils/auberges.mjs`. Paris, validé, n'est jamais déplacé. Mêmes données, mêmes places. `--verifie` refait tous les trajets ; `--refaire metz,roanne` ne repose que ces haltes ; `--bois dijon,nice` garde leur place et ne refait que les arbres ôtés sur le trajet.
+- **Une place est refusée** : eau, tube, village à cheval sur deux carreaux, grand monument, plus de 12 m à creuser ou à remblayer au bord ou une pente de plus d'un pour deux, zone de vol trop petite, station qui n'a plus la place de son genre, moins de 5,5 m de vide sous la station, village que le quai ne voit pas (la moitié des bâtiments au moins doit se voir, et assez de surface de murs, en degrés carrés, arbres, maisons et collines comptés ; davantage pour la pierre sombre, seuils calés sur les images de 76 haltes), vrais toits ou vraie colline sur le trajet, trajet ou vue qui touche quelque chose entre la station et la tour.
+- **Sans place**, dans l'ordre : marge réduite (15 à 5 m), plus loin (480 m au lieu de 320), noyau réduit, noyau et marge réduits, noyau réduit et plus loin. Rien ne rétrécit. Une place d'un de ces essais, ou de moins de 0 point, est « avec réserve ». Ce qui échoue encore attend OshOEz.
+- **Le budget** : autour d'un village posé par l'outil, les carreaux sont ceux, allégés, de l'auberge. Là où un bois fait encore dépasser le vol libre, `crowd` (table `CROWD` d'`outils/places.mjs`) réunit les arbres quand les appels manquent, ou les sépare quand ce sont les triangles. Trois haltes ne tiennent qu'avec le petit noyau : Lafrançaise, Lagrasse et Narbonne (`HEAVY`).
+- **Les couloirs d'arbres** ouverts vers un village lointain ont des bords irréguliers à quatre haltes où ils traversent un bois : abime, etroits, ponsonnas, saint-nicolas (`frayed`).
 - **Les miniatures** restent aux haltes qui n'ont pas de village ; une halte posée les perd d'elle-même.
 - **Deux villages proches** : un seul est gardé en mémoire à la fois, le plus proche d'elle. Bragny et Verdun-Ciel, à 4,5 km, sont les deux seules haltes à moins de 5 km l'une de l'autre.
 - **Les essais longs** ne portent que sur la première halte de chaque plan (`moteur/src/build/tried.fake.ts`) : l'outil a déjà vérifié le trajet de chacune.
 
-### Zinc, 17 haltes
+### Compte, sur 361 haltes
 
-| Résultat | Haltes |
+| Style | Placées | Avec réserve | Village posé à la main | Sans place |
+|---|---|---|---|---|
+| Alpes | 13 | 5 | 1 | 1 : chartreuse |
+| Beffroi | 15 | 0 | 1 | 0 |
+| Bocage | 21 | 0 | 0 | 1 : goulaine |
+| Calanque | 11 | 3 | 1 | 4 : chateauvert, roquefavour, roquefort-les-pins, rougon |
+| Comtat | 3 | 0 | 1 | 0 |
+| Confluence | 7 | 2 | 1 | 0 |
+| Coteaux | 3 | 0 | 1 | 0 |
+| Craie | 19 | 0 | 0 | 0 |
+| Doubs | 38 | 8 | 1 | 0 |
+| Durance | 4 | 0 | 1 | 0 |
+| Estuaire | 18 | 1 | 0 | 0 |
+| Granit | 18 | 2 | 0 | 0 |
+| Montélimar | 1 | 0 | 1 | 0 |
+| Occitanie | 25 | 11 | 1 | 1 : leucate |
+| Tuffeau | 33 | 0 | 0 | 0 |
+| Valensole | 2 | 0 | 0 | 0 |
+| Volcan | 20 | 5 | 1 | 1 : essertines |
+| Vosges | 31 | 4 | 1 | 1 : bourmont |
+| Zinc, Paris compris | 14 | 2 | 0 | 1 : meulan |
+| **Total** | **296** | **43** | **12** | **10** |
+
+Au petit noyau (8) : castellane, etroits, lafrancaise, lagrasse, la-roche, narbonne, ponsonnas, vienne.
+
+**Sans place, OshOEz décide :**
+
+| Halte | Raison |
 |---|---|
-| Déjà validée | Paris |
-| Placées (13) | Draveil, Fontainebleau, La Roche-Guyon, Luzarches, Maincy, Mantes, Montereau, Moret, Rambouillet, Rueil, Seine-Port, Stains, Versailles |
-| Avec réserve (2) | Chevreuse (15 m de relief sous le village), Poissy (à 228 m de la station, façade tournée de 52°) |
-| Sans place (1) | Meulan : le terrain convient, mais à chaque trajet essayé elle, ou la vue, touche la station ou son tube, ou la station perd sa place |
+| chateauvert, rougon | Une colline sur presque tous les trajets |
+| essertines, leucate, roquefort-les-pins | Une colline sur le trajet, ou le village caché du quai |
+| meulan, bourmont | Elle, ou la vue, touche la station |
+| chartreuse | Gorge : elle touche le tube, ou la station perd sa place |
+| roquefavour | Le tube, la station, ou le village caché |
+| goulaine | De l'eau partout, et le bocage n'a pas de petit noyau |
+
+**Les réserves les plus fortes :** haut-koenigsbourg (façade tournée de 164°), saint-cezaire (à 456 m), ponsonnas (à 501 m), mont-sainte-odile (façade de 120°), olliergues (façade de 158°), chastellux (à 441 m), saissac (façade de 78°). À 450 m et plus, le trajet du tube à la tour dure 35 à 40 s, contre environ 15 s d'ordinaire.
