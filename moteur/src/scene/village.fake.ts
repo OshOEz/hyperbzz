@@ -5,8 +5,11 @@ import { MeshBasicNodeMaterial, PerspectiveCamera } from 'three/webgpu';
 import type { Floor, Kind, Site, Sites } from '../../../commun/kinds.ts';
 import type { Village } from '../../../commun/line.ts';
 import line from '../../../referentiel/lignes/lyon-valensole/ligne.json' with { type: 'json' };
+import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
 import known from '../../../referentiel/lignes/lyon-valensole/sites.json' with { type: 'json' };
 import villages from '../../../referentiel/lignes/lyon-valensole/villages.json' with { type: 'json' };
+// @ts-expect-error a script, without types
+import { openLine, siteAt } from '../../../outils/villages.mjs';
 import { aboard, byInn, innOf, stagedAt, type Cue, type Place } from '../acts/act.ts';
 import { exitOf } from '../acts/exit.ts';
 import { PULL, joinOf } from '../acts/join.ts';
@@ -17,8 +20,14 @@ import { placeAt, villageAt, type Halt } from './station.ts';
 import type { Box } from './terrace.ts';
 import { CAP, CORNERS, createVillage, piecesOf } from './village.ts';
 
-/** The sixteen villages of the line with what stands under them, drawn in the game or not yet; each as an ordinary halt, whatever decor.json has there. */
-export const SIXTEEN = (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, known as unknown as Sites) })).map(({ modelled, perch, ...halt }) => halt as Halt & { id: string; name: string; kind: Kind; site: Site });
+/** Runs as if outils/places.mjs had set nothing down in the towns: their halts have an inn again, on the real land. */
+export function bare<T>(run: () => T): T {
+  const all = [...DECORS];
+  DECORS.splice(0, all.length, ...all.filter(({ set }) => !set));
+  try { return run(); } finally { DECORS.splice(0, DECORS.length, ...all); }
+}
+/** The sixteen villages of the line with what stands under them, drawn in the game or not yet; each as an ordinary halt, whatever decor.json or haltes.json has there. */
+export const SIXTEEN = bare(() => { const open = openLine('lyon-valensole'); return (villages as Village[]).filter(({ end }) => !end).map(village => ({ id: village.id, ...villageAt(village, { ...(known as unknown as Sites), ...(haltes.some(({ halt }) => halt === village.id) && { [village.id]: siteAt(open, village.s, village.kind) as Site }) }) })); }).map(({ modelled, perch, ...halt }) => halt as Halt & { id: string; name: string; kind: Kind; site: Site });
 export type Drawn = (typeof SIXTEEN)[number];
 /** The same halt with a village of its own in 3D, whether decor.json has one there or not. */
 export const modelledOf = (village: Drawn): Drawn => ({ ...village, id: `${village.id}, modelled`, modelled: true });

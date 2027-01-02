@@ -1,5 +1,5 @@
-// Alone, the views of the whole free flight of one place, a village of ours or a halt, by its style or its id: node outils/budget-villages.mjs --village orange [--ligne lyon-valensole] [--coeurs 2]
-// About a quarter of an hour on a core. Fails when a view goes over. And the views close to the villages of ours, for outils/budget-plateau.mjs, on every core: a place every 10 m, 3 and 8 m above what stands there, a heading every 5 degrees, on a desktop, the heaviest of the screens.
+// Alone, the views of the whole free flight of one place, a village of ours or a halt, by its style or its id: node outils/budget-villages.mjs --village orange [--ligne lyon-valensole] [--coeurs 2] [--autour 500]
+// About a quarter of an hour on a core. `--autour`: only so many metres around it, in a few minutes: beyond, a village changes little. Fails when a view goes over. And the views close to the villages of ours, for outils/budget-plateau.mjs, on every core: a place every 10 m, 3 and 8 m above what stands there, a heading every 5 degrees, on a desktop, the heaviest of the screens.
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { tileKey } from '../commun/tile.ts';
 import { tileOf } from '../commun/decor.ts';
 import { pointAt } from '../commun/line.ts';
 import { BUDGET } from '../moteur/src/budget.ts';
-import { NEAR } from '../moteur/src/build/decor.ts';
+import { DECORS, NEAR } from '../moteur/src/build/decor.ts';
 import { buildTop } from '../moteur/src/build/index.ts';
 import { joinTops } from '../moteur/src/build/top.ts';
 import { OUTFIT, STATION, TERRACE, VIEWS, ZOOMS, costAfar, costOf, flown, openViews, overBudget, placed } from '../moteur/src/build/views.ts';
@@ -58,24 +58,25 @@ const LITTLE = { triangles: 60_000, calls: 12 }; // with less than that left at 
 const SCREENS = [[390, 651], [1280, 800]], NEARBY = 8; // metres above what stands there: near it, then at 70 m and at the ceiling of the place
 function placeOf(id, village) {
   const read = (file, none) => { try { return JSON.parse(readFileSync(new URL(`../referentiel/lignes/${id}/${file}`, import.meta.url), 'utf8')); } catch (error) { if (none && error.code === 'ENOENT') return none; throw error; } };
-  const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = read('decor.json', []).find(({ style, halt }) => village === style || village === halt), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
+  const line = read('ligne.json'), tiles = new Set(Object.keys(read('carreaux.json').tiles)), decor = DECORS.find((one) => tiles.has(tileOf(one)) && (village === one.style || village === one.halt)), halt = read('villages.json', []).find(({ id }) => id === (decor?.halt ?? village));
   const station = halt && haltOf(halt, read('sites.json', {})), perch = decor && perchOf(decor), around = perch ? aroundPerch(tiles, perch) : station && aroundHalt(line, tiles, station);
   if (!around) throw new Error(`${village}: no such place on ${id}, or no zone around it`);
   const at = station && pointAt(line, station.s), more = (cost) => sum(OUTFIT, BEACON, ...(station ? [cost, ...(perch ? [] : [TERRACE])] : [])), beside = station && more(sum(STATION, costOf(station, undefined, true))), afar = station ? more(costAfar(station)) : more();
-  return { around, perch, plain: !!station && !station.modelled, extrasAt: (x, y) => (at && Math.hypot(at.x - x, at.y - y) < BESIDE ? beside : afar) };
+  return { around, perch, plain: !!station && (!station.modelled || !!station.set), extrasAt: (x, y) => (at && Math.hypot(at.x - x, at.y - y) < BESIDE ? beside : afar) };
 }
 /** One place out of `hands`, from the `hand`-th, over the whole zone: every 250 m, every 15 degrees. The first hand counts how she is seen on her ledge too. */
-function countZone({ id, village, hand, hands }) {
+function countZone({ id, village, autour, hand, hands }) {
   const { around, perch, plain, extrasAt } = placeOf(id, village), { available, tileOf: read, builtOf, raiseVillages, heaviest } = openViews(id), { x, y, w, d } = around, west = x - w / 2, south = y - d / 2, keys = [], views = [];
   for (let i = 0; i < w / 1000; i++) for (let j = 0; j < d / 1000; j++) keys.push(tileKey(west / 1000 + i, south / 1000 + j));
   const top = raiseVillages(joinTops(west, south, w, d, keys.filter((key) => available.has(key)).map((key) => buildTop(read(key)))));
   const heights = [...new Set([NEARBY, CEILING, ceilingOf(around, (ax, ay) => top.height(ax, ay))])];
+  const heldAt = (px, py, [width, height]) => plain && { held: lighten(wantedTiles(px, py, available, leanLimits(false, width < height)), (key, level) => weightOf(builtOf(key, level))) }; // as the scene
   const look = (px, py) => {
     let little = false;
     for (const up of heights) for (let heading = 0; heading < 360; heading += 15) {
       const pose = { x: px, y: py, z: top.height(px, py) + up, heading, pitch: 0, bank: 0 };
       for (const size of SCREENS) {
-        const { triangles, calls } = heaviest(pose, size, ZOOMS.map((by) => flown(pose, size, top, by)), { extras: extrasAt(px, py), ...(plain && { held: lighten(wantedTiles(px, py, available, leanLimits(false, size[0] < size[1])), (key, level) => weightOf(builtOf(key, level))) }) }); // as the scene
+        const { triangles, calls } = heaviest(pose, size, ZOOMS.map((by) => flown(pose, size, top, by)), { extras: extrasAt(px, py), ...heldAt(px, py, size) });
         views.push({ triangles, calls, at: [px, py, heading, up, size.join(' × ')] });
         little ||= triangles > BUDGET.triangles - LITTLE.triangles || calls > BUDGET.drawCalls - LITTLE.calls;
       }
@@ -83,10 +84,10 @@ function countZone({ id, village, hand, hands }) {
     return little;
   };
   // an upright screen is lifted on the ledge, as in the scene
-  if (!hand && perch) for (const size of Object.values(VIEWS).flat()) { const [width, height] = size, { triangles, calls } = heaviest(perch.pose, size, ZOOMS.map((by) => (camera) => { placed(perch.pose, perch.view, by)(camera); camera.setViewOffset(width, height, 0, (height > width ? LIFT : 0) * height, width, height); }), { extras: extrasAt(perch.pose.x, perch.pose.y) }); views.push({ triangles, calls, at: ['on the ledge', size.join(' × ')] }); }
+  if (!hand && perch) for (const size of Object.values(VIEWS).flat()) { const [width, height] = size, { triangles, calls } = heaviest(perch.pose, size, ZOOMS.map((by) => (camera) => { placed(perch.pose, perch.view, by)(camera); camera.setViewOffset(width, height, 0, (height > width ? LIFT : 0) * height, width, height); }), { extras: extrasAt(perch.pose.x, perch.pose.y), ...heldAt(perch.pose.x, perch.pose.y, size) }); views.push({ triangles, calls, at: ['on the ledge', size.join(' × ')] }); }
   let n = 0;
   for (let px = west + 125; px < west + w; px += 250) for (let py = south + 125; py < south + d; py += 250) {
-    if (n++ % hands === hand && look(px, py)) for (let a = -100; a <= 100; a += 50) for (let b = -100; b <= 100; b += 50) if (a || b) look(px + a, py + b);
+    if (Math.hypot(px - around.start.x, py - around.start.y) <= autour && n++ % hands === hand && look(px, py)) for (let a = -100; a <= 100; a += 50) for (let b = -100; b <= 100; b += 50) if (a || b) look(px + a, py + b);
   }
   return views;
 }
@@ -104,9 +105,9 @@ async function onCores(hands, data) {
 
 if (!isMainThread) { if (workerData?.part) parentPort.postMessage(workerData.part === 'zone' ? countZone(workerData) : countPart(workerData)); }
 else if (process.argv[1] === import.meta.filename) {
-  const { values: { village, ligne, coeurs } } = parseArgs({ options: { village: { type: 'string' }, ligne: { type: 'string', default: 'lyon-valensole' }, coeurs: { type: 'string', default: '1' } } });
-  if (!village || !Number.isInteger(Number(coeurs)) || Number(coeurs) < 1) throw new Error('--village wants a style or the id of a halt, --coeurs a whole number of cores');
-  const views = await onCores(Number(coeurs), { part: 'zone', id: ligne, village }), over = views.filter(overBudget), most = (what) => views.reduce((a, b) => (b[what] > a[what] ? b : a));
+  const { values: { village, ligne, coeurs, autour } } = parseArgs({ options: { autour: { type: 'string', default: 'Infinity' }, village: { type: 'string' }, ligne: { type: 'string', default: 'lyon-valensole' }, coeurs: { type: 'string', default: '1' } } });
+  if (!village || !Number.isInteger(Number(coeurs)) || Number(coeurs) < 1 || !(Number(autour) > 0)) throw new Error('--village wants a style or the id of a halt, --coeurs a whole number, --autour metres of cores');
+  const views = await onCores(Number(coeurs), { part: 'zone', id: ligne, village, autour: Number(autour) }), over = views.filter(overBudget), most = (what) => views.reduce((a, b) => (b[what] > a[what] ? b : a));
   for (const what of ['triangles', 'calls']) console.log(`${village}: at most ${most(what)[what]} ${what}, at ${most(what).at}`);
   for (const { triangles, calls, at } of over.sort((a, b) => b.triangles - a.triangles).slice(0, 20)) console.log(`  over: ${triangles} triangles, ${calls} calls, at ${at}`);
   console.log(`${village}: ${views.length} views, ${over.length} over ${BUDGET.triangles} triangles or ${BUDGET.drawCalls} draw calls`);

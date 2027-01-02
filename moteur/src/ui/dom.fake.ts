@@ -11,7 +11,7 @@ class FakeNode extends EventTarget {
   constructor(tag: string) { super(); this.tag = tag; }
   get textContent(): string { return this.children.map(c => (typeof c === 'string' ? c : c.textContent)).join(''); }
   set textContent(text: string) { this.children = text ? [text] : []; }
-  append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') node.parent = this; this.children.push(node); } }
+  append(...nodes: (FakeNode | string)[]) { for (const node of nodes) { if (typeof node !== 'string') { if (node.parent?.children.includes(node)) node.remove(); node.parent = this; } this.children.push(node); } }
   appendChild(node: FakeNode) { this.append(node); return node; }
   replaceChildren(...nodes: (FakeNode | string)[]) { this.children = []; this.append(...nodes); }
   remove() { this.parent?.children.splice(this.parent.children.indexOf(this), 1); }
@@ -23,6 +23,7 @@ class FakeNode extends EventTarget {
   querySelectorAll(_selector?: string) { return [new FakeNode('text'), new FakeNode('text')]; }
   readonly attributes: Record<string, string> = {}; setAttribute(name: string, value: string) { this.attributes[name] = value; }
   focus() { page.activeElement = this; }
+  contains(node: FakeNode | null): boolean { return node === this || (!!node?.parent && this.contains(node.parent)); }
   blur() { page.activeElement = null; }
   showModal() { this.open = true; }
   close() { if (this.open) { this.open = false; this.onclose?.(); this.dispatchEvent(new Event('close')); } }

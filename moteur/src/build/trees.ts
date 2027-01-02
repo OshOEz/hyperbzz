@@ -210,7 +210,7 @@ export function treeInstances(ground: Ground, list: Stand[], rnd: () => number):
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length < FEW && cell.half < INSTANCE_CELL) { heaps.delete(key); gather(shape, cellAt(cell.x, cell.z, 2 * INSTANCE_CELL), list); }
   for (const [key, { shape, cell, list }] of [...heaps]) if (list.length > ((nearArrival(ground.grid, cell) ? BESIDE : MANY)[shape] ?? MANY.others) && shape !== 'shrub') { heaps.delete(key); for (const tree of list) gather(shape, cellAt(tree.x, tree.z, cell.half), [tree]); }
   const groups = [...heaps.values()].flatMap(({ shape, cell, list }) => {
-    const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })).filter(({ unreal }) => !unreal), whole = shape === 'shrub' || grown.length <= Math.min(MANY[shape] ?? THICK, crowdAt(ground.grid, cell)); // their looks are drawn before the cut, which then moves none
+    const grown = list.map(tree => ({ ...tree, girth: lerp(0.88, 1.12, rnd()), turn: rnd() * 6.28 })).filter(({ unreal }) => !unreal), crowd = crowdAt(ground.grid, cell), whole = shape === 'shrub' || grown.length <= Math.min(MANY[shape] ?? (crowd === Infinity ? THICK : crowd), crowd); // their looks are drawn before the cut, which then moves none
     return [...Map.groupBy(grown, ({ x, z }) => { const { x: right, z: down } = cellAt(x, z, cell.half); return whole ? '' : `${right}|${down}`; }).values()].map(list => ({ shape, cell: whole ? cell : cellAt(list[0].x, list[0].z, cell.half), list }));
   });
   return withShades(ground, groups.map(({ shape, cell, list }) => {

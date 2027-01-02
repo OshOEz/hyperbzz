@@ -150,7 +150,8 @@ test('she lands at Bédarrides, were there no tower, and rides down; she leaves 
   assert.deepEqual([up.staged.place, up.staged.lift, up.station.site], [perchOn(line, 0, stationOf(born, sites, line).perch!).place, 1, sites.lyon]);
 });
 test('under each of the sixteen stations she lands down in the village and sits at its inn or stands on its tower, and leaves from there', () => {
-  for (const { id, s, name, kind, site } of SIXTEEN) {
+  for (const { id, s, name, kind } of SIXTEEN) {
+    const site = sites[id]!;
     const landed = state({ s }, { halt: { id, s, name, place: '', kind } }), { stage, next, play } = open(); let last = next(landed)!;
     assert.deepEqual([last.station.site!.inn, last.station.kind], [site.inn, kind], id);
     for (let picture: typeof last | null = last; picture; picture = next(landed)) last = picture;

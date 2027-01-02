@@ -5,6 +5,8 @@ Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue
 - **Ligne et lieu** : arrivée de Lyon–Valensole, bord ouest du plateau, (936 729 ; 6 310 156) en Lambert-93, cap 165°, depuis le 2026-12-29 ; (939 378 ; 6 308 808) avant. Choix de l'agent, voir [lieux.md](lieux.md)
 - **Bâtiments** (pièce, modèle, crédits) : auberge, moulin et ses ailes, maison (deux fois), séchoir ; 4 × 30 crédits, et 20 pour un essai écarté
 - **Dernière comparaison** : 2026-12-29, tour 6, par l'agent qui a corrigé la lumière et les matières, zones mesurées au pixel sur la photo et sur le jeu, au cadrage du plan : `node outils/capture.mjs --page village --style valensole --place=-4,45.2,7.3,-5.1,7.4 --ciel soleil@7`
+- **Plan plat** : `referentiel/villages/valensole.json`, pour les autres haltes de la région, facteur 1,05 (porte bleue du cabanon : 1,70 m). Les champs de lavande et de blé s'arrêtent à 32 m devant ; les grands champs du plateau ne suivent pas (choix de l'agent)
+- **Échelle du village posé** : ×1,05 sur le plateau depuis le 2026-12-31 (`"size": 1.05`), comme le plan ; le cadrage devient `--place=-4.2,47.5,7.7,-5.1,7.4`
 
 ## L'organisation
 

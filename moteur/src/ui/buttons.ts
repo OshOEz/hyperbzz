@@ -14,12 +14,15 @@ const BAG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.500 6V5a3.
 // The profile, an original drawing too: a bee seen from the front, in her medallion.
 const FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="disc" cx="16" cy="16" r="14" /><path d="M13 9c0-3-1-4-3-5M19 9c0-3 1-4 3-5" /><circle class="face" cx="16" cy="17.500" r="8.500" /><path d="M9 21.500c5 2.500 9 2.500 14 0M13 15.500v2.500M19 15.500v2.500" /></svg>';
 
+// The map of France, an original drawing: its six sides, a road across, and where it goes.
+const COUNTRY = '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="cloth" d="M17 3L27 8.500L26 17L28 25L18 28.500L8.500 26L9.500 16L3.500 10.500L10.500 8.500Z" /><path class="road" d="M13.500 9.500C20 12 13 17 21 22" /><circle class="stop" cx="13" cy="9.500" r="2" /><circle class="stop" cx="21.500" cy="22" r="2.500" /></svg>';
+
 /**
- * The game opens on the tunnel view. `openLogbook`, `openTrunk`, `openPlateau`, `openProfile`: absent where there is no server to ask. `plateau` shows or hides the button of the plateau, `ground`, which the game puts among the portraits.
+ * The game opens on the tunnel view. `openLogbook`, `openTrunk`, `openPlateau`, `openProfile`, `openCountry`: absent where there is no server to ask. `plateau` shows or hides the button of the plateau, `ground`, which the game puts among the portraits.
  * The row reads from the right: the button of the view, then the bag, at the same place in both views; what is proper to one view comes before them (OshOEz, 2026-12-27).
  * style.css reads `data-view` on the body to show what goes with each view.
  */
-export function createButtons(texts: Texts, openLogbook?: () => void, openTrunk?: () => void, openPlateau?: () => void, openProfile?: () => void): { readonly view: View; readonly ground?: HTMLElement; toggle(): void; plateau(open: boolean): void } {
+export function createButtons(texts: Texts, openLogbook?: () => void, openTrunk?: () => void, openPlateau?: () => void, openProfile?: () => void, openCountry?: () => void): { readonly view: View; readonly ground?: HTMLElement; toggle(): void; plateau(open: boolean): void } {
   const nav = document.body.appendChild(document.createElement('nav'));
   const add = (id: string, act: () => void) => {
     const button = nav.appendChild(document.createElement('button'));
@@ -31,7 +34,9 @@ export function createButtons(texts: Texts, openLogbook?: () => void, openTrunk?
   const ground = openPlateau && add('plateau', openPlateau);
   const profile = openProfile && add('profile', openProfile);
   if (profile) Object.assign(profile, { ariaLabel: profile.textContent, className: 'gear', innerHTML: FACE });
-  const tunnelOnly = [profile, openLogbook && add('logbook', openLogbook), nav.appendChild(Object.assign(settingsButton(texts, { shown: () => tube, show(shown) { tube = shown; remember(tube); } }), { id: 'settings' }))];
+  const country = openCountry && add('country', openCountry);
+  if (country) Object.assign(country, { ariaLabel: country.textContent, title: country.textContent, className: 'gear', innerHTML: COUNTRY });
+  const tunnelOnly = [profile, country, openLogbook && add('logbook', openLogbook), nav.appendChild(Object.assign(settingsButton(texts, { shown: () => tube, show(shown) { tube = shown; remember(tube); } }), { id: 'settings' }))];
   const toggle = () => { outside = !outside; draw(); };
   if (openTrunk) { // in both views (OshOEz, 2026-12-27)
     const bag = add('trunk', openTrunk);

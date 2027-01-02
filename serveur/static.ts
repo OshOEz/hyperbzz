@@ -57,7 +57,7 @@ export function openSite(folders: Record<string, string>, limit = TILES_KEPT): S
   }
 
   return async request => {
-    const [path, query] = request.url!.split('?', 2), file = files.get(path === '/' ? '/index.html' : path);
+    const [path, query] = request.url!.split('?', 2), file = files.get(path !== '/' ? path : new URLSearchParams(query).get('page') === 'carte' ? '/carte.html' : '/index.html'); // the map is a page of its own: index.html asks for the engine before any script has read the address
     if (!file || (request.method !== 'GET' && request.method !== 'HEAD')) return null;
     if (!known.has(file)) known.set(file, learn(file).catch(error => { known.delete(file); throw error; }));
     const { print, packed } = await known.get(file)!;

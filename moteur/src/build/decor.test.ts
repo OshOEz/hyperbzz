@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PerspectiveCamera, Ray, Triangle, Vector3 } from 'three';
-import { spotAt, tileOf, type Item, type Spot } from '../../../commun/decor.ts';
+import { spotAt, tileOf, type Item, type Spot, type Stay } from '../../../commun/decor.ts';
 import { decodeTile } from '../../../commun/tile.ts';
 import { frame } from '../camera.ts';
 import { createPilot, pilot, type Below } from '../free/pilot.ts';
 import { LAMPS } from '../scene/materials.ts';
-import { DECORS, RADIUS, localAt, placed, raiseTops } from './decor.ts';
+import haltes from '../../../referentiel/haltes.json' with { type: 'json' };
+import regions from '../../../referentiel/regions.json' with { type: 'json' };
+import { DECORS, PLANS, RADIUS, localAt, placed, raiseTops, settle } from './decor.ts';
 import { dress } from './dressing.ts';
 import { cropOf } from './crops.ts';
 import { SIDE, localise, spans, type P } from './ground.ts';
@@ -16,6 +18,7 @@ import { groundOf, landed } from './land.ts';
 import { BRICK, RUBBLE } from './shapes.ts';
 import { STYLES, sharing, type Model } from './styles.ts';
 import { joinTops } from './top.ts';
+import { TRIED } from './tried.fake.ts';
 import { modelOf } from './views.ts';
 
 /** Every triangle of a model, in metres. */
@@ -26,7 +29,7 @@ function facesOf(file: string): Triangle[] {
   return Array.from({ length: accessors[indices].count / 3 }, (_, i) => new Triangle(corner(3 * i), corner(3 * i + 1), corner(3 * i + 2)));
 }
 
-for (const decor of DECORS) {
+for (const decor of TRIED) {
   const real = decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8'))), tile = landed(real), ground = groundOf(real), style = STYLES[decor.style];
   const pieces = placed(decor, ground, name => modelOf(style.pieces[name].file)), middle = localAt(decor, ground, [0, 0]), away = ([x, z]: P, [a, b]: P = middle) => Math.hypot(x - a, z - b);
   const { meshes, crowns } = dress(decor, ground, pieces);
@@ -38,7 +41,10 @@ for (const decor of DECORS) {
     if (!decor.land) for (const { name, foot } of pieces) for (const p of foot) assert.ok(away(p) < RADIUS.pieces, `${name}: ${away(p)} m`);
     const { instances } = buildTile(real, 0), local = localise({ ...tile, crops: tile.crops.slice(0, tile.crops.length - (decor.land?.crops.length ?? 0)) }), rows = local.crops.filter(({ code }) => cropOf(code).rows), own = decor.land?.line.map(spot => localAt(decor, ground, spot)), squares = new Map<string, P>(), wrong: string[] = []; // one place for each square of 0.5 m that something covers: the boulders of the fine ground, not that ground itself
     const near = dress({ ...decor, dressing: decor.dressing.filter(({ kind }) => kind !== 'firs' && !kind.endsWith('Buoy')) }, ground, pieces).meshes; // the firs of a far slope stand in the real woods, the buoys float far out: beyond its land
-    for (const [name, { position: p, uv }] of Object.entries(near)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) squares.set(`${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, [p[i], p[i + 2]]);
+    for (const [name, { position: p, uv }] of Object.entries(near)) for (let i = 0; i < p.length; i += 3) if (name !== 'soil' || uv![i / 3 * 2] < 0) {
+      const key = `${Math.round(p[i] * 2)}|${Math.round(p[i + 2] * 2)}`, lawn = Number(name === 'earth' && uv![i / 3 * 2 + 1] < -1 && squares.get(key)?.[2] !== 0); // the great lawn melts into the ground under the trees around: all else keeps off them
+      squares.set(key, [p[i], p[i + 2], lawn]);
+    }
     for (const [x, z] of [...pieces.flatMap(({ foot }) => foot), ...squares.values()]) {
       assert.ok(own ? spans([own], [1, 0], z).some(([a, b]) => x > a && x < b) : away([x, z]) < RADIUS.dressing, `not on its land, at ${seen([x, z])}`);
       for (const { rings } of [...local.buildings, ...rows]) if (spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b)) wrong.push(`in a building or a field, at ${seen([x, z])}`);
@@ -48,7 +54,7 @@ for (const decor of DECORS) {
     for (const { foot } of pieces) for (const [x, z] of foot) assert.ok(x > 0 && x < SIDE && z < 0 && z > -SIDE, 'out of its tile');
     for (const { shape, matrices } of instances) if (shape !== 'shade' && shape !== 'row') for (let i = 0; i < matrices.length; i += 16) {
       const plant = [matrices[i + 12], matrices[i + 14]];
-      for (const p of squares.values()) if (away(plant, p) < 1) wrong.push(`on a ${shape}, at ${seen(p)}`);
+      for (const [x, z, lawn] of squares.values()) if (!lawn && away(plant, [x, z]) < 1) wrong.push(`on a ${shape}, at ${seen([x, z])}`);
     }
     assert.deepEqual(wrong, []);
   });
@@ -122,7 +128,7 @@ for (const decor of DECORS) {
     const { piece: { x, z, yaw }, crowns: [crown] } = grown(2, { kind: 'cypress', spots: [[2, 6, 3]] }), [a, b] = [x + 4 * Math.cos(yaw) + 12 * Math.sin(yaw), z + 12 * Math.cos(yaw) - 4 * Math.sin(yaw)];
     near([...crown.foot[0], crown.top], [a, b, ground.height(a, b) + 6], 'a tree');
     const { position: p } = grown(2, { kind: 'spill', at: [2, 6], size: 2 }).meshes.glow!, far: number[] = [];
-    for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
+    for (let i = 0; i < p.length; i += 3) { near([p[i + 1]], [ground.height(p[i], p[i + 2]) + 0.02 * (decor.size ?? 1)], 'the light on the ground'); far.push(away([p[i], p[i + 2]], [a, b])); }
     near([Math.max(...far)], [4], 'how far it goes', ground.grid.finer ? 0.3 : undefined); // on small squares, one that is covered but for a corner of 0.1 m² is drawn whole: see `fill`
   });
   function raised() { const top = joinTops(ground.grid.x, ground.grid.y, SIDE, SIDE, [buildTop(real)]); raiseTops(top, ground, [...pieces, ...crowns]); return top; }
@@ -222,4 +228,22 @@ test('the steps before the gate of Le Seuil des Blés are not under the ground',
   const decor = DECORS.find(({ style }) => style === 'tuffeau')!, ground = groundOf(decodeTile(JSON.parse(readFileSync(new URL(`../../../referentiel/carreaux/${tileOf(decor)}.json`, import.meta.url), 'utf8')))), [from, to] = decor.dressing.find(({ kind }) => kind === 'stairs')!.line!;
   const [right, front, up] = [0, 1, 2].map(k => (from[k]! + to[k]!) / 2), over = decor.land!.z + up - ground.height(...localAt(decor, ground, [right, front]));
   assert.ok(over > 0.1, `the middle of the flight is ${over} m over the ground`);
+});
+test('each halt of haltes.json is written once, in the style of its region, as large as the plan of that style says, and its smaller core keeps its inn and its tower', () => {
+  assert.equal(new Set(haltes.map(({ halt }) => halt)).size, haltes.length);
+  for (const stay of haltes as (Stay & { size?: number })[]) { const { halt, style, size } = stay; assert.equal(style, (regions as Record<string, string>)[halt!], halt!); assert.ok(size === undefined || size === PLANS[style].size, `${halt}: ${size}`); }
+  for (const [style, { small, pieces }] of Object.entries(PLANS)) if (small) {
+    const less = settle({ halt: null, style, x: 0, y: 0, heading: 0, z: 0, margin: [0, 0, 0, 0], small: true }), names = less.pieces.map(({ name }) => name);
+    assert.ok(names.some(name => STYLES[style].pieces[name].ledge) && names.includes('auberge') && names.length <= pieces.length, `${style}: ${names}`);
+    for (const { on, kind } of less.dressing) assert.ok(on === undefined || less.pieces[on], `${style}, ${kind}`);
+  }
+});
+test('the water of a plan grows with its village, and stops at its margin', () => {
+  const { land } = settle({ halt: 'x', style: 'doubs', x: 0, y: 0, heading: 0, z: 0, margin: [2, 2, 2, 2] } as unknown as Parameters<typeof settle>[0], { size: 2, core: [0, 10, 0, 10], pieces: [], dressing: [], land: { water: [{ up: 0.2, line: [[5, 5], [30, 5], [30, 8], [5, 8]] }] } } as unknown as Parameters<typeof settle>[1]), [{ up, line }] = land!.water!;
+  assert.equal(up, 0.4); assert.deepEqual([Math.min(...line.map(([a]) => a)), Math.max(...line.map(([a]) => a))], [10, 22]);
+});
+test('a frayed lane fells all that the straight one does, and small bays along its edges, always the same', () => {
+  const lane = [[-14, 50], [14, 50], [14, 350], [-14, 350]], felled = (more: object) => settle({ halt: 'x', style: 'doubs', x: 0, y: 0, heading: 0, z: 0, margin: [0, 0, 0, 0], felled: [lane], ...more } as unknown as Parameters<typeof settle>[0]).land!.felled!, [whole, ...bays] = felled({ frayed: true });
+  assert.deepEqual([felled({}), whole, felled({ frayed: true })], [[lane], lane, [whole, ...bays]]);
+  assert.ok(bays.length > 15 && bays.flat().every(([right]) => Math.abs(right) < 31), String(bays.length));
 });

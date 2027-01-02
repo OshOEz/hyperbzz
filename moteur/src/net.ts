@@ -1,5 +1,5 @@
 // The only place that talks to the server. It keeps the last answer, and asks again when something may have changed.
-import type { Find, Glimmer, LogLine, Player, SendRefusal, StageSheet, State } from '../../commun/api.ts';
+import type { Find, FlockMap, Glimmer, LogLine, Player, SendRefusal, StageSheet, State } from '../../commun/api.ts';
 import type { Gift } from '../../commun/gifts.ts';
 import { MINUTE } from '../../commun/sun.ts';
 
@@ -228,6 +228,8 @@ export function createNet(ask: Ask = request, hidden = () => document.hidden) {
     /** The logbook of the bee, and the sheet of one of her stages; or the code of what went wrong. */
     log: () => read<LogLine[]>(`bees/${sister}/log`),
     sheet: (stage: number) => read<StageSheet>(`bees/${sister}/stages/${stage}`),
+    /** The bees of every player, or the code of what went wrong. */
+    flock: () => read<FlockMap>('map'),
     /** The number of the hive this browser holds. */
     async secret(): Promise<string | null> { return ((await call('GET', 'secret'))?.body as { secret?: string } | undefined)?.secret ?? null; },
   };

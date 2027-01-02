@@ -411,13 +411,14 @@ export function createBuilt() {
       material.emissiveNode = bounced(stone, smooth).add(air.lamp.mul(U.night).mul(stone).mul(attribute<'float'>('light', 'float')).mul(2.4)).mul(shown);
       return material;
     },
-    /** The bare earth, blended into the grass at its ragged edge. uv.x: 1 inside, 0 where it ends. uv.y: over 0, a shadow of that strength, whose edge is soft (baked ambient occlusion). */
+    /** The bare earth, blended into the grass at its ragged edge. uv.x: 1 inside, 0 where it ends. uv.y: over 0, a shadow of that strength, whose edge is soft (baked ambient occlusion); -1, the foam along a rock; -2, a great lawn, that melts into the colour around it (alpha blending, whose gradient is bent by the noise). */
     earth: (() => {
       const material = new MeshLambertNodeMaterial({ flatShading: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), here = positionLocal.xz, grain = (metres: number) => texture(noise, here.div(metres)).r;
       const pebbles = smoothstep(0.6, 0.68, grain(1.7)).mul(0.2), worn = grain(23).mul(0.55).add(grain(4.3).mul(0.55)).add(grain(0.9).mul(0.6)).add(0.17); // macro variation, down to the gravel
       const soil = vertexColor().rgb.mul(worn.add(pebbles)), shadow = step(0.01, uv().y);
       material.colorNode = mix(outdoors(faded(soil), air.moon.soil), soil, shadow); // neither snow nor moon on a shadow
-      material.opacityNode = mix(smoothstep(0.1, 0.45, uv().x.mul(1.6).sub(grain(3.1).mul(0.6).add(grain(0.8).mul(0.4)))), uv().x.mul(uv().x).mul(uv().y), shadow);
+      const ragged = smoothstep(0.1, 0.45, uv().x.mul(1.6).sub(grain(3.1).mul(0.6).add(grain(0.8).mul(0.4)))), within = uv().x, drifting = smoothstep(0, 1, within.add(grain(37).mul(0.5).add(grain(11).mul(0.35)).add(grain(1.9).mul(0.15)).sub(0.5).mul(within.mul(within.oneMinus()).mul(5))));
+      material.opacityNode = mix(mix(ragged, drifting, step(uv().y, -1.5)), within.mul(within).mul(uv().y), shadow);
       return material;
     })(),
     /** Stones, planks and plants: their own normals, their sprigs cut out of one picture, and the light of the lamps carried by their corners (baked vertex lighting). */

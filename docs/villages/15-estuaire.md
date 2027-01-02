@@ -1,11 +1,20 @@
 # Les Marches de l'Estuaire (15-estuaire) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; plan du village entier composé le 2026-12-31, haltes posées le 2027-01-01 (`referentiel/haltes.json`). Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose la **baie de Txingudi, à Hendaye**, à 25 km au sud-ouest de Bayonne (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge, tour et maison basse d'après les pièces ; maison haute et maison longue refaites d'après la photo ; `village-estuaire-{auberge,tour,maison,maison-haute,maison-longue}.glb`, vus sur leurs quatre côtés. **154 crédits dépensés**
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
-- **Dernière comparaison** : aucune
+- **Reste à faire** : le regard d'OshOEz sur le plan
+- **Dernière comparaison** : le 2027-01-01, par l'agent qui a composé le plan, à la halte `langoiran` (`bordeaux-agen`)
+
+## Le village entier
+
+Plan : `referentiel/villages/estuaire.json`, facteur 1 (portes de 1,7 à 1,9 m). Choix de l'agent, à valider par OshOEz.
+
+- **Terrain plat** : Le bassin est une nappe d'eau plate devant le quai, avec deux barques, des pieux et les reflets des lampes ; le quai n'a que 0,75 m de haut, sans ses escaliers. L'estuaire derrière n'est pas repris. Partie seule (`small`) : sans la maison haute la plus à gauche.
+- **Tour** : lanterne reculée de 0,9 m, galerie large devant (`replat.mjs lanterne`) ; la zone jaune y tient
+- **Nuit** : murs dorés par la lumière renvoyée du sol (`light` du style), toits laissés sombres
+- **Budget** à `langoiran` (`bordeaux-agen`), le 2027-01-01 : au plus 320 697 triangles et 123 appels, pour 450 000 et 150
 
 ## Les pièces
 

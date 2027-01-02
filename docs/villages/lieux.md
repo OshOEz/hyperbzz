@@ -13,7 +13,7 @@ La ligne passe maintenant par les vrais lieux des six premiers villages. **Tout 
 
 | Halte (`id`) | Km avant | Km après | Sorte avant → après | Lieu retenu |
 |---|---|---|---|---|
-| `lyon` | 0 | 0 | clairière | **01**, rive gauche du Rhône (842 820 ; 6 518 713), regard 201° |
+| `lyon` | 0 | 0 | clairière | **01**, rive gauche du Rhône (842 829 ; 6 518 697), regard 201° |
 | `vienne` | 25,0 | 25,0 | lampion | Vienne |
 | `roussillon` | 44,1 | 44,1 | cime | Roussillon |
 | `sarras` | 63,3 | 59,3 | péniche → lampion | Andancette |
@@ -73,7 +73,7 @@ Les kilomètres de cette synthèse et des sections qui suivent sont ceux de l'an
 | 03 Montélimar | coteau de Malataverne (837 820 ; 6 376 780) | `lyon-valensole` 147,1 | 1 058 m | 285° | moyenne à forte | Montélimar +9,2 ; Loriol +8 ; Valence +1 km | la garrigue ouverte à gauche, les cyprès |
 | 10 Beffroi | langue de terre du canal de la Deûle (692 421 ; 7 048 070), posé | `lille-amiens` 19,6 | 41 m | 186° | **forte** | Don +2,1 km | l'écluse, les quais, les prés |
 | 08 Tuffeau | **posé** : lisière de bois dans la plaine à blé (594 760 ; 6 835 230) | `chartres-paris` 22,9 | 83 m | 230° | **forte** | pas une halte, vu en vol | la butte de roche et sa rampe, la cour ; vrais champs et vraie forêt gardés |
-| 07 Zinc | forêt de l'étang de la Tour (619 575 ; 6 843 125) | `chartres-paris` 52,9 | 97 m | 195° | **forte** | aucune halte | rien : posé, il se voit en vol |
+| 07 Zinc | forêt de l'étang de la Tour (619 505 ; 6 843 145) | `chartres-paris` 52,9 | 73 m | 185° | **forte** | aucune halte | rien : posé, il se voit en vol |
 | 17 Alpes | rive est du lac du Sautet, sous Ambel (931 252 ; 6 416 386), retenu par l'Architecte | `grenoble-sisteron` 60,7 | 193 m | 152° | **forte** | aucune : `sautet` reste au km 60,6 | posé le 2026-12-30 ; les vrais arbres y sont dessinés en sapins ; la neige et la taille des sommets |
 | 19 Calanque | lac de Sainte-Croix, presqu'île du Galetas (959 812 ; 6 305 928), retenu par l'Architecte | `nice-valensole` 135,2 | 267 m | 203° | moyenne à forte | Aiguines +1,78 km ; Roumoules +1,86 km | **posé** le 2026-12-30 ; le versant blanc, le cap, les terrasses : presque tout est du remblai |
 | 09 Doubs | bord de falaise face à Hyèvre (960 122 ; 6 701 444), posé | `mulhouse-besancon` 127,3 | 101 m | 125° | **forte** | `baume-les-dames` −7,1 km | posé le 2026-12-30 ; le bras d'eau, les rochers, les vignes et la falaise d'en face sont modelés |
@@ -215,7 +215,7 @@ le km de toutes les haltes suivantes. C'est le vrai coût des lieux 02, 03 et 04
 
 ## 07 Zinc
 
-**Posé en (619 575 ; 6 843 125)**, km 52,9, façade 195° (choix de l'agent, 2026-12-29) : le point A est dans une retenue d'eau et à 15 m du bord de son carreau.
+**Posé en (619 575 ; 6 843 125)**, km 52,9, façade 195° (choix de l'agent, 2026-12-29), puis en (619 505 ; 6 843 145), façade 185°, au facteur 1,5 (2026-12-31) : le point A est dans une retenue d'eau et à 15 m du bord de son carreau.
 
 **La photo exige** : 1. une forêt de chênes sans fin, de tous côtés ; 2. un sol plat pour une allée de 100 m au moins ; 3. un horizon boisé, à peine ondulé ; 4. aucune autre maison.
 

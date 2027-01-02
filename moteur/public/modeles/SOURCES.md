@@ -338,6 +338,8 @@ node batiment.mjs maison-haute-teinte.glb  village-estuaire-maison-haute.glb  --
 node batiment.mjs maison-longue-teinte.glb village-estuaire-maison-longue.glb --triangles 4000 --height 6.8
 ```
 
+La lanterne de la tour des Marches de l'Estuaire est ensuite reculée de 0,9 m, pour que la galerie tienne la zone jaune : `node replat.mjs lanterne village-estuaire-tour.glb village-estuaire-tour.glb`.
+
 Ceux des Pommiers de Craie, avec les mêmes réglages ; `tuiles.mjs --thatch` prend aussi le chaume presque gris de la chaumière :
 
 ```
@@ -351,6 +353,8 @@ node batiment.mjs chaumiere-chaume.glb village-craie-chaumiere.glb --triangles 4
 node batiment.mjs maison-chaume.glb    village-craie-maison.glb    --triangles 4000 --height 6.2
 node batiment.mjs pressoir-chaume.glb  village-craie-pressoir.glb  --triangles 5000 --height 5
 ```
+
+Le garde-corps de la tour des Pommiers de Craie est ensuite abaissé à 1 m, pour qu'il ne cache plus l'abeille ni la zone jaune : `node replat.mjs garde-corps village-craie-tour.glb village-craie-tour.glb`.
 
 Ceux du Pont des Haies, avec les mêmes réglages. `tuiles.mjs --slate-walls` prend aussi les murs d'ardoise de la tour ; `replat.mjs` étire le balcon
 où l'abeille se pose :
@@ -370,6 +374,8 @@ node batiment.mjs maison-angle-ardoise.glb  village-bocage-maison-angle.glb  --t
 node batiment.mjs pont.glb                  village-bocage-pont.glb          --triangles 3000 --height 4
 ```
 
+Le balcon de la tour du Pont des Haies est ensuite encore allongé, et son garde-corps abaissé, pour qu'il tienne et montre la zone jaune : `node replat.mjs balcon village-bocage-tour.glb village-bocage-tour.glb`.
+
 Ceux de l'Anse des Brisants, avec les mêmes réglages ; `teinte.mjs` accorde d'abord la pierre de la maison et de la digue à celle de l'auberge :
 
 ```
@@ -383,6 +389,8 @@ node batiment.mjs maison-pierre.glb   village-granit-maison.glb        --triangl
 node batiment.mjs maison-pignon.glb   village-granit-maison-pignon.glb --triangles 3000 --height 6.6
 node batiment.mjs digue-pierre.glb    village-granit-digue.glb         --triangles 1500 --height 3.2 --turn 180
 ```
+
+Le dôme de la tour de l'Anse des Brisants est ensuite reculé de 0,7 m, pour que la galerie tienne la zone jaune : `node replat.mjs granit village-granit-tour.glb village-granit-tour.glb`.
 
 `tour-serree.glb` est `tour.glb` dont la galerie, bien plus large que sur la photo, est ramenée de 3,4 à 2,9 m de rayon ; ce script, lancé depuis `explorations/e6-atelier`, reçoit les deux chemins :
 

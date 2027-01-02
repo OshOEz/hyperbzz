@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import fr from '../../../traductions/fr.json' with { type: 'json' };
 import { createButtons } from './buttons.ts';
@@ -81,4 +82,17 @@ test('there is no tube in the free flight, and its settings do not speak of it',
 test('in the free flight the gear comes right after the way home, before anything whose width changes', () => {
   const { page } = fakePage(); createFreePanel(fr, () => {});
   assert.deepEqual(page.body.all('button').slice(0, 2).map(b => b.ariaLabel ?? b.textContent), ['Rentrer', 'Paramètres']);
+});
+test('the map of France has its drawing on the card, named, and none in the demonstration', () => {
+  const { page } = fakePage(); let opened = 0;
+  const { toggle } = createButtons(fr, undefined, undefined, undefined, undefined, () => { opened++; }), button = page.body.all('button').find(b => b.id === 'country')!;
+  button.click(); assert.deepEqual([opened, button.ariaLabel, button.hidden], [1, 'Carte de France', false]);
+  toggle(); assert.equal(button.hidden, true); // the landscape
+  const { page: demo } = fakePage(); createButtons(fr);
+  assert.ok(!demo.body.all('button').some(b => b.id === 'country'));
+});
+test('before she is born, the row keeps the settings alone', () => {
+  const { page } = fakePage(), none = () => {}; createButtons(fr, none, none, undefined, none, none);
+  const rule = readFileSync(new URL('../style.css', import.meta.url), 'utf8').split('\n').find(line => line.startsWith('body:is([data-game=none], [data-game=birth]) :is(.band'))!;
+  assert.deepEqual(page.body.all('nav')[0].all('button').map(({ id }) => id).filter(id => !rule.includes(`nav #${id}`)), ['settings']);
 });

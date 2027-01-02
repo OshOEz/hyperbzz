@@ -3,7 +3,8 @@ import { gridConvergence, type Line } from '../../../commun/line.ts';
 import type { Plateau } from '../../../commun/plateau.ts';
 import { zoneAround } from '../../../commun/zone.ts';
 import { AXIS, LOW, byInn, innOf } from '../acts/act.ts';
-import type { Perch } from '../scene/perch.ts';
+import { DECORS } from '../build/decor.ts';
+import { perchOf, type Perch } from '../scene/perch.ts';
 import { placeAt, type Halt } from '../scene/station.ts';
 import { CEILING } from './pilot.ts';
 
@@ -26,6 +27,12 @@ export function overPerch(perch: Perch): Pick<Around, 'start' | 'off' | 'perch' 
 export function aroundPerch(tiles: ReadonlySet<string>, perch: Perch): Around | null {
   const zone = zoneAround(tiles, perch.pose.x, perch.pose.y);
   return zone && { ...zone, ...overPerch(perch), margin: NEAR };
+}
+
+/** Around the village of a halt, or the first one of a style, as an address names it. Null when there is none, or when these tiles do not hold it. */
+export function aroundVillage(tiles: ReadonlySet<string>, asked: string): Around | null {
+  const decor = DECORS.find(({ halt }) => halt === asked) ?? DECORS.find(({ style }) => style === asked), perch = decor && perchOf(decor);
+  return perch ? aroundPerch(tiles, perch) : null;
 }
 
 /** Around the station of a halt: from the ledge of its tower, or from her chair at the inn by the way she came to it. */

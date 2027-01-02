@@ -1171,21 +1171,35 @@ Choix de l'agent, à corriger au besoin :
 
 Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
 
+### Les deux cartes de France
+
+Demandées par OshOEz, faites le 2027-01-02 sur `feat/cartes` ([conception](superpowers/specs/2027-01-02-cartes-design.md), choix de l'agent marqués). **Pas encore vues par lui.**
+
+- **`?page=carte`** : les 46 lignes et les 352 haltes qui ont un village. Toucher un lieu ouvre le vol libre autour de lui ; « Carte » y ramène.
+- **Le bouton « Carte de France » du tableau de vol** : les abeilles de tous les joueurs, et leurs totaux, par `GET /api/map` (`serveur/flock.ts`). Aucune migration.
+- **À relancer : `node outils/carte.mjs`**, quand une ligne change ou quand une halte gagne ou perd son village. `outils/carte.test.mjs` échoue tant que `referentiel/carte.json` n'est pas à jour.
+
+Pas vérifié : un vrai téléphone, un lecteur d'écran, Safari et Firefox.
+
 ### Le vol libre autour des villages
 
 Décidé par OshOEz le 2026-12-29 ([plan](superpowers/plans/2026-12-29-vol-libre-villages.md)). Les sept tâches sont faites sur `feat/vol-libre-villages`, relues sauf la dernière. **Rien n'est montré à OshOEz, rien n'a été vu sur un téléphone.**
+
+**Le village entier à toutes les haltes** ([conception](superpowers/specs/2026-12-31-villages-entiers-design.md), dernière section), sur `feat/villages-socle` : l'outil `outils/places.mjs --style` pose toutes les haltes d'un style. Sur 361 haltes : 296 placées (Paris compris), 43 avec réserve, 12 dont le village est posé à la main, 10 sans place. `--verifie` refait les 339 trajets de `haltes.json` : aucun ne touche quelque chose. Budget tenu à tous les passages de la voie en vue droite, et en vol libre à moins de 700 m de chaque village ; comptes refaits le 2027-01-02 sur le décor réaliste de `dev` ; marges les plus minces : Montech 449 957 triangles, Mont-Sainte-Odile 448 011, Norrois 150 appels. Les touffes du mode Texture s'ajoutent, plafonnées à part par `TUFTS` (66 000 triangles, 3 appels). Autour de Valensole agrandi à 1,05, avec un cinquième de vrais arbres en moins (`thin` 0,8), la grille de 10 m (2 989 872 vues) donne au pire 440 361 triangles et 137 appels. Etroits, olliergues et ponsonnas ont été reposées, avec réserve. Prochaine action : OshOEz décide des 10 haltes sans place et regarde la planche des réserves. Pas vérifié : un vrai téléphone, le vol libre au-delà de 700 m.
+
+**La zone jaune** (OshOEz, le 2026-12-31, [conception](superpowers/specs/2026-12-31-villages-entiers-design.md), point 4), sur `feat/zone-jaune` : un disque jaune cerclé de violet marque le replat de chaque tour, sous sa colonne et son anneau quand elle vole. C'est là, et là seulement, qu'on choisit la prochaine halte. Il est dans le même objet que la colonne : aucun appel de dessin de plus en vol, un seul au repos et dans les actes (`scene/find.ts`).
 
 **Ce qui marche :**
 
 - **À une halte qui a un village en 3D**, elle sort du tube et se pose en haut de la tour, le village sous elle. Un doigt glissé ou levé sur l'image, ou une flèche du clavier, et elle s'envole.
 - **En vol** : une flèche dit où est la tour, à combien de mètres et combien plus haut ou plus bas ; la touche G le dit à un lecteur d'écran. Elle rentre en revenant se poser, par « Rentrer » ou par Échap. Au bord de la zone, une butée douce lui fait faire demi-tour.
-- **On choisit la prochaine halte sans rentrer** : le bouton du moment est aussi dans la barre du vol. Elle repart alors du replat vers le tube.
-- **À une halte sans village en 3D**, le même vol part de l'auberge et y revient. **À une auberge de fortune**, il n'y en a pas : le doigt y tourne la vue, comme avant.
+- **On choisit la prochaine halte sur la zone jaune** : le choix s'ouvre de lui-même quand elle s'y pose après un vol, par elle-même, par « Rentrer » ou par Échap ; à l'arrivée du tube et au chargement, le bouton habituel l'ouvre. Fermer le choix la laisse posée. La halte choisie, elle s'élève à la verticale, puis rejoint le tube. À Valensole, la zone est au moulin et n'ouvre rien.
+- **À une halte sans village en 3D**, le même vol part de l'auberge et y revient, et le choix reste aussi dans la barre du vol. **À une auberge de fortune**, il n'y en a pas : le doigt y tourne la vue, comme avant.
 - **Un nouveau village n'a rien à coder** : une ligne `ledge` sur sa tour dans `build/styles.ts`, et `perch.test.ts` vérifie que ni elle ni la vue ne traversent un mur, un toit, un arbre ou la gare. Les dix villages posés l'ont, Le Départ des Cimes compris.
 - **Rien du vol n'est envoyé** au serveur.
 
 - **L'essayer** : `npm run dev`, puis `?page=plateau&village=<style>`.
-- **Le voir** : `npm run build`, puis `node outils/capture.mjs --parcours plateau` (le vol à Lyon et à Valensole) et `--parcours animations` (le départ de la tour de Lyon, l'arrivée sur celle de Montélimar, et un départ depuis l'air).
+- **Le voir** : `npm run build`, puis `node outils/capture.mjs --parcours plateau` (le vol à Lyon et à Valensole) et `--parcours animations` (le départ de la tour de Lyon, l'arrivée sur celle de Montélimar, et un retour sur la zone jaune, suivi du départ).
 - **Compter un lieu** : `node outils/budget-villages.mjs --village <style ou halte> [--ligne lyon-valensole] [--coeurs 4]`, code de sortie 1 s'il y a un dépassement.
 
 **Le budget** (450 000 triangles, 150 appels de dessin), compté le 2026-12-31, après l'allègement. **Aucune vue comptée ne dépasse** :
@@ -1219,11 +1233,13 @@ L'échantillon : un point tous les 500 m, tous les 15 degrés, à 8 et 70 m, sur
 |---|---|
 | Premier geste : doigt glissé de 8 px, doigt levé, ou flèche du clavier | Le pincement zoome encore. Prix : posée à une halte, la vue ne se tourne plus au doigt |
 | Debout sur le replat le jour, sans tasse ; assise endormie la nuit | Le repos se voit sans la table. Bulletin, Feuille et choix de la halte ne changent pas |
-| En vol, le bouton du moment passe dans la barre et ouvre la même carte | Un seul choix de halte dans le jeu. Il montre la Feuille d'abord si elle n'est pas lue, comme au sol |
+| En vol, à une halte sans tour, le bouton du moment passe dans la barre et ouvre la même carte. À une tour, la barre ne garde que « Parler » | Un seul choix de halte dans le jeu. Il montre la Feuille d'abord si elle n'est pas lue, comme au sol |
+| De retour sur la zone jaune, le choix s'ouvre avant la Feuille, même non lue | C'est ce qu'OshOEz a demandé là ; le bouton dit encore la Feuille |
+| Disque de 0,9 m de rayon, jaune #ffc31f ; elle s'y pose dès 6 m | Il tient sur les replats regardés ; le miel de la charte est trop pâle sur la pierre |
 | Au repos, la vue est à 9 m, à l'opposé du village, penchée de 0,42 à 0,65 rad selon sa profondeur sous elle | Une seule règle pour tous : le ciel se voit sur un ordinateur, sauf où le village sortirait de l'image (Coteaux, Mirabeau et Lyon, entre autres) |
 | Décollage en 1,4 s et pose en 1,2 s hors de la carte des hauteurs | Cette carte tient une tour à son sommet : elle jetterait l'abeille en l'air |
 | Flèche dès 25 m, cachée sous 20 ; arrondi à 5 puis 10 m | Elle ne clignote pas |
-| « Tour » aussi pour le moulin de Valensole | Un seul mot à traduire |
+| La flèche dit « Zone jaune », au moulin de Valensole aussi | Le mot nomme ce que l'on voit |
 | Auberge de fortune : pas de vol libre | Pas de village, et les règles n'y promettent rien |
 | Le gag de la porte et la chaise qui bascule restent aux haltes sans tour ; sur une tour, la version « première fois » n'a pas la nacelle qui part sans elle | Elle ne prend plus la nacelle pour descendre |
 | Les hauteurs se chargent dès le repos | Elle répond au premier geste. Prix : les carreaux de la zone sont téléchargés même si elle ne vole pas |

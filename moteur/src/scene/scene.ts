@@ -15,13 +15,14 @@ import { AXIS, CHAIR, INN, innOf, type Framing, type Place, type Staged } from '
 import { loadBee, type Played, type Rest } from '../bee/bee.ts';
 import { disposeItem, itemSwatch } from '../bee/gear.ts';
 import { rowShapes } from '../build/crops.ts';
-import { DECORS } from '../build/decor.ts';
+import { DECORS, awayFrom, inTown } from '../build/decor.ts';
 import { meshLook, plantLook, type BuiltTile, type MeshData } from '../build/index.ts';
 import { joinTops } from '../build/top.ts';
 import { leafyShapes } from '../build/leafy.ts';
 import { treeShapes } from '../build/trees.ts';
 import { LEAN } from '../budget.ts';
 import { LIFT, ALONG, FREELY, FARTHEST, RESTING_LOW, aimAt, carry, createOrbit, follow, frame, origin, poseAt, rebase, yawOf, type Pose } from '../camera.ts';
+import { dataUrl, readData } from '../files.ts';
 import { TileStream, castersAt, leanLimits, lighten, wantedTiles, weightOf, type Wanted } from '../stream.ts';
 import { openTile, type Answer, type Dressed, type Order } from '../worker.ts';
 import { createDecor, decorSwatch } from './decor.ts';
@@ -43,6 +44,7 @@ import { createTunnel, type Held } from './tunnel.ts';
 import { createKits, kitSwatch } from './kits.ts';
 import { createVillage } from './village.ts';
 import type { Arrived, Step } from '../ui/loading.ts';
+export { Offline, readData } from '../files.ts';
 
 /**
  * `s`: metres along the line. `t`: milliseconds since 1970. One moment draws one picture. `air`: the instant that the wind, the
@@ -56,8 +58,8 @@ import type { Arrived, Step } from '../ui/loading.ts';
  * `cut`: she was elsewhere a picture ago, so nothing is eased.
  */
 export type Moment = { s: number; t: number; weather: Weather; air?: number; speed?: number; rest?: Rest; station?: Halt; staged?: Staged; outfit?: string[]; coat?: Coat; dressing?: boolean; waiting?: Waiting; cut?: boolean; strip?: boolean; guests?: Guest[] };
-/** The same, off the line: her pose is given, and there is no tube, nor anything by a road; the station and its village only where it has one. `home`: the place to come back to, under its ring and its column. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `under`: she comes in under the roof of an inn, so the view is not lifted over what the heights hold nearby, or it would look down through the eaves. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
-export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'coat' | 'cut' | 'rest' | 'station' | 'guests'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; home?: { x: number; y: number; z: number }; under?: boolean; alone?: boolean; fov?: number };
+/** The same, off the line: her pose is given, and there is no tube, nor anything by a road; the station and its village only where it has one. `home`: the place to come back to, under its ring and its column. `zone`: the ledge of the tower there, with its yellow zone. `hovers`: she is nearly still. `perched`: she stands on the ledge of a tower, seen from there, or sleeps on it when that is her `rest`. `bump`: seconds since she met the edge of the map. `under`: she comes in under the roof of an inn, so the view is not lifted over what the heights hold nearby, or it would look down through the eaves. `alone`: the land without her, for a capture, from the very place of her pose and the way it looks. `fov`: then, of a longer lens, in degrees of height. */
+export type FreeMoment = Pick<Moment, 't' | 'weather' | 'air' | 'outfit' | 'coat' | 'cut' | 'rest' | 'station' | 'guests'> & { pose: Pose; hovers: boolean; perched?: Framing; bump?: number; home?: { x: number; y: number; z: number }; zone?: Pose; under?: boolean; alone?: boolean; fov?: number };
 /** `tunnel`: the tube, without the landscape, which shows through it while she is at the inn. `vision`: the landscape. `vision-tube`: the landscape through the tube. */
 export type View = 'tunnel' | 'vision' | 'vision-tube';
 /**
@@ -107,17 +109,6 @@ export interface GameScene {
   /** True when no Web Worker could start: tiles are then built between two pictures. */
   readonly onMainThread: boolean;
   dispose(): void;
-}
-
-/** Address of a published file, next to the page. A private page is a new address at each publication: it does without the version (choix de l'agent). */
-const dataUrl = (path: string, version?: string): string => new URL(`referentiel/${path}${version && import.meta.env.MODE !== 'page' ? `?v=${version}` : ''}`, document.baseURI).href;
-/** The file did not come, or not whole: the network's fault. Missing or broken, it is the server's, and another error. */
-export class Offline extends Error {}
-export async function readData<T>(path: string, version?: string): Promise<T> {
-  const cut = (cause: unknown): never => { throw new Offline(path, { cause }); };
-  const answer = await fetch(dataUrl(path, version)).catch(cut);
-  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
-  return JSON.parse(await answer.text().catch(cut));
 }
 
 /** The tiles and the far squares of a line, or of all those a journey is made of: a square is the same file for each of them. */
@@ -403,17 +394,19 @@ export async function createScene(renderer: WebGPURenderer, first: Line, texture
       outside = view !== 'tunnel';
       const { pose, tube, held: hold } = set(moment, dt, outside, asked === 'tunnel');
       bee.wear(moment.outfit ?? NAKED, moment.coat);
-      find.show(free ? moment.home && { item: '', spot: { ...moment.home, z: moment.home.z - AT }, taken: false } : moment.waiting, outside, here, camera, dt);
+      const zone = free ? moment.zone : standing?.perch?.pose, home = free && moment.home, spot = home || zone; // the yellow zone of a tower stays while she lands, rests and rises
+      find.show((!free && moment.waiting) || (spot && { item: '', spot: { x: spot.x, y: spot.y, z: spot.z - AT }, taken: false, ...(zone && { zone: home ? 'under' : 'alone' }) }), outside, here, camera, dt);
       // In the tunnel view the tiles still come, so that the landscape is there at once when it is asked for (choix de l'agent).
       tunnel.show(view, tube, free ? 0 : moment.speed ?? 0, dt, hold);
       rucher.show(moment.guests ?? NOBODY, outside && seesRucher(pose));
       precipitation.show(view, tube, moment.air ?? moment.t, moment.weather.windSpeed);
       for (const f of far) f.group.visible = outside;
-      for (const hamlet of hamlets) hamlet.show(pose, outside, top, dt);
+      const ways = near.map(decor => awayFrom(decor, pose)), nearest = ways.indexOf(Math.min(...ways));
+      hamlets.forEach((hamlet, i) => hamlet.show(pose, outside, top, dt, i === nearest));
       const lean = acting || atInn(moment);
       heavy = lean && (heavy || !standing?.name || [...held.values()].reduce((sum, { wanted: { level }, meshes }) => sum + level * meshes[0][0].count / 3, 0) > LEAN.heavy); // until she flies
       const middle = lean ? placeAt(line, standing!.s, AXIS) : pose; // and not her: she may cross the edge of a tile while she brakes
-      const plain = free && !!standing && !standing.modelled; // free around a station without a village of ours, she keeps the limits of its inn: a town or a wood goes over the budget seen from everywhere
+      const plain = free ? !!standing && (!standing.modelled || !!standing.set) : inTown(near, middle); // along a line, near a village set in a real town; free around a station without a village of ours, or with one set in a real town, she keeps the limits of its inn: a town or a wood goes over the budget seen from everywhere
       wanted = wantedTiles(middle.x, middle.y, available, lean || plain ? leanLimits(heavy, innerWidth < innerHeight) : undefined);
       if (plain) wanted = lighten(wanted, (key, level) => weights.get(`${key} ${level}`) ?? 0);
       const changed = stream.update(wanted, performance.now());

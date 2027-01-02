@@ -1,11 +1,20 @@
 # Le Pont des Haies (13-bocage) : fiche d'habillage
 
-Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; rien n'est posé dans le jeu. Sauf mention contraire, les sorts sont des choix de l'agent.
+Ce que montre la photo, ce que montre le jeu, et le sort de chaque écart. Tenue par le skill `creer-village`. Étapes 1 et 3 faites le 2026-12-29, photo mesurée le même jour ; plan du village entier composé le 2026-12-31, haltes posées le 2027-01-01 (`referentiel/haltes.json`). Sauf mention contraire, les sorts sont des choix de l'agent.
 
 - **Ligne et lieu** : aucune ligne construite. L'agent propose la **vallée de l'Argos, à Chazé-sur-Argos**, à 5 km au sud de Segré (section « Le lieu »)
 - **Bâtiments** (pièce, modèle, crédits) : auberge, tour et maison d'après les pièces ; maison longue, maison d'angle et pont refaits d'après la photo ; `village-bocage-{auberge,tour,maison,maison-longue,maison-angle,pont}.glb`, vus sur leurs quatre côtés. **188 crédits dépensés**
-- **Reste à faire avant la pose** : l'étape 4 (organisation, relief, places), par un Architecte neuf
-- **Dernière comparaison** : aucune
+- **Reste à faire** : le regard d'OshOEz sur le plan
+- **Dernière comparaison** : le 2027-01-01, par l'agent qui a composé le plan, à la halte `saint-vincent-du-lorouer` (`le-mans-tours`)
+
+## Le village entier
+
+Plan : `referentiel/villages/bocage.json`, facteur 1 (portes de 1,7 à 1,9 m). Choix de l'agent, à valider par OshOEz.
+
+- **Terrain plat** : La rivière est une nappe d'eau plate entre deux rangs de buissons, sous le pont (`village-bocage-pont.glb`, à 0,8, enfoncé de 0,3 m) ; on y monte par des marches, et la rivière s'arrête contre un muret derrière lui. Pas de partie seule (`small`) : le village n'a que trois maisons, posées aux deux bouts. Les arbres plantés sur ses côtés sont partis, pour trois appels de moins.
+- **Tour** : balcon allongé, garde-corps abaissé (`replat.mjs balcon`) ; la zone jaune y tient
+- **Nuit** : murs dorés par la lumière renvoyée du sol (`light` du style), toits laissés sombres
+- **Budget** à `saint-vincent-du-lorouer` (`le-mans-tours`), le 2027-01-01 : au plus 367 478 triangles et 148 appels, pour 450 000 et 150
 
 ## Les pièces
 

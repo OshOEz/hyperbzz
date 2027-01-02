@@ -30,7 +30,7 @@ const LIGHT = 1800; // triangles: a cell with fewer goes in a larger one, for fe
 function standing(raw: Tile) {
   const tile = landed(raw), key = tileKey(tile.ground.x / 1000, tile.ground.y / 1000), local = localise(tile), ground = new Ground(tile.ground), busy = new Cover(), solids = new Sheet('building', CELL, FAR_CELL), massing = new Sheet('building', CELL, FAR_CELL), sheet = new Sheet('sheet', CELL, FAR_CELL);
   const rnd = mulberry32([...key].reduce((seed, c) => Math.imul(seed, 31) + c.charCodeAt(0), 7));
-  roads(ground, local.roads, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
+  roads(ground, local, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);
   const { trees, closed } = stands(local, busy, rnd), real = (list: Stand[]) => list.filter(({ unreal }) => !unreal);
   return { key, local, ground, busy, solids, massing, sheet, rnd, trees: real(trees), closed: real(closed), all: [...trees, ...closed] };
@@ -56,23 +56,23 @@ function sownOn({ crops, woods, basins, streams }: Local, ground: Ground, busy: 
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   const { key, local, ground, busy, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
-  for (const { kind, rings } of local.woods) lay(rings, woodFloor(kind));
+  for (const { kind, rings } of [...local.cleared.woods, ...local.woods.filter(({ bare }) => !bare)]) lay(rings, woodFloor(kind));
   const moor = local.moor && { line: local.moor.line, paint: moorOf(STYLES[local.moor.style].palette) };
 
   if (level === 1) {
     const all = new Sheet('ground', FINE, SIDE);
-    for (const { code, rings } of local.crops) lay(rings, floorOf(code));
+    for (const { code, rings } of [...local.cleared.crops, ...local.crops]) lay(rings, floorOf(code));
     const coarse = ground.coarser(FAR_STEP, cover);
-    relief(coarse, local.streams, cover, floors, all, moor);
+    relief(coarse, local.streams, cover, floors, all, moor, local.cleared.woods.length);
     waters(coarse, { ...local, streams: [] }, all, water); // on the relief that is drawn, or it would sink in it. The streams are 4 m wide: nobody sees them from there
     canopy(ground, local, trees, all, true);
     buildings(ground, local.buildings, all, PLAIN.beyond);
     return { key, level, meshes: [...all.nested(SIDE, 0), ...water.nested(SIDE, 0)], instances: [] };
   }
   const near = new Sheet('ground', CELL), distant = new Sheet('ground', CELL);
-  relief(ground, local.streams, cover, floors, near, moor);
+  relief(ground, local.streams, cover, floors, near, moor, local.cleared.woods.length);
   const land = new Sheet('sheet', CELL, FAR_CELL); // what lies on the ground beside the roads: the same near and far
-  fields(ground, local.crops, land);
+  fields(ground, [...local.cleared.crops, ...local.crops], land);
   waters(ground, local, land, water);
   sheet.add(land);
   buildings(ground, local.buildings, solids);
