@@ -8,6 +8,7 @@ import type { Town } from '../commun/towns.ts';
 import { trialJourneys, trialTowns } from '../commun/trial.ts';
 import { createAdmin } from './admin.ts';
 import { openLocal, openServer } from './database.ts';
+import { createFlock } from './flock.ts';
 import { createHttp, frontOf } from './http.ts';
 import { readJourneys } from './journeys.ts';
 import { createLog, note } from './log.ts';
@@ -54,7 +55,7 @@ if (admin) note('HYPERBZZ_ADMIN: the panel is on, at /admin.html');
 else if (key) note('HYPERBZZ_ADMIN: under 24 characters, so the panel stays off', console.error);
 
 // This machine only, by default: the cookie is `Secure`, so players come through a front end that speaks HTTPS (choix de l'agent). In a container, that front end is another machine.
-export const server = createHttp({ store, world, pepper, now, front, site, admin, commit }).listen(Number(port || 8787), host || '127.0.0.1', () => note(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
+export const server = createHttp({ store, world, pepper, now, front, site, admin, flock: createFlock({ now, store, world, journeys }), commit }).listen(Number(port || 8787), host || '127.0.0.1', () => note(`Hyperbzz listens on ${JSON.stringify(server.address())}`));
 
 const log = createLog(), today = () => new Date().toISOString().slice(0, 10); // UTC, as Open-Meteo counts
 let day = today();
