@@ -12,6 +12,7 @@ COPY moteur moteur
 COPY traductions traductions
 COPY referentiel/*.* referentiel/
 COPY referentiel/lignes referentiel/lignes
+COPY referentiel/villages referentiel/villages
 RUN npm run build
 
 # What outils/deployer.mjs sends, with the production dependencies alone: the driver of PostgreSQL. .dockerignore keeps the tests out,
