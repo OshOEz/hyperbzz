@@ -514,7 +514,7 @@ export function decks(ground: Ground, { roads, basins }: Pick<Local, 'roads' | '
   for (const { level, line } of roads) if (level > 0) for (const [p, q] of [[line[0], last(line)], [last(line), line[0]]]) {
     const at = endOf(p), up = ground.height(p[0], p[1]), end = ends.get(at) ?? { least: up, up, free: false, next: [] };
     end.next.push({ to: endOf(q), near: 1 / Math.max(0.1, lengthOf(line)) }); ends.set(at, end);
-    if (edge(p[0]) || edge(p[1])) { if ([-5, 0, 5].every(off => basins.some(({ rings }) => { const [x, z] = [clamp(p[0] + (edge(p[0]) ? 0 : off), 0.1, SIDE - 0.1), clamp(p[1] + (edge(p[0]) ? off : 0), 0.1 - SIDE, -0.1)]; return spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b); }))) end.up = up + HANGS; } // well over the water, so that both tiles see it
+    if (edge(p[0]) || edge(p[1])) { if ([-5.25, -0.25, 0.25, 5.25].every(off => basins.some(({ rings }) => { const [x, z] = [clamp(p[0] + (edge(p[0]) ? 0 : off), 0.01, SIDE - 0.01), clamp(p[1] + (edge(p[0]) ? off : 0), 0.01 - SIDE, -0.01)]; return spans(rings, [1, 0], z).some(([a, b]) => x > a && x < b); }))) end.up = up + HANGS; } // well over the water, and at quarters of a metre, since the corners of a basin are at halves: both tiles answer the same
     else end.free = end.next.length > 1;
   }
   for (const { level, line } of roads) if (level < 1) for (const p of [line[0], last(line)]) { const end = ends.get(endOf(p)); if (end) end.free = false; }
