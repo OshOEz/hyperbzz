@@ -140,12 +140,12 @@ test('no screen sees wider than a desktop, and the desktop and the upright phone
 });
 
 test('the air of an instant is always the same, and its waves fit the lattice of the origin', () => {
-  const air = () => [U.waves, U.beat, U.drift, U.shade].flatMap(u => u.value.toArray());
+  const air = () => [...U.waves, ...U.rolls, U.share, U.beat, U.drift, U.shade].flatMap(u => u.value.toArray());
   setAir(1_782_907_200_000, JULY, 2);
   const before = air();
   setAir(0, { ...JULY, windFrom: 10 }, 2); setAir(1_782_907_200_000, JULY, 2);
   assert.deepEqual(air(), before);
-  for (const k of U.waves.value.toArray()) { const turns = (k * 30_000) / (2 * Math.PI); assert.ok(Math.abs(turns - Math.round(turns)) < 1e-6); }
+  for (let windFrom = 0; windFrom < 360; windFrom += 15) { setAir(0, { ...JULY, windFrom }, 0); for (const k of U.waves.flatMap(u => u.value.toArray())) assert.ok(Math.abs(k * 30_000 - Math.round(k * 30_000)) < 1e-6); }
 });
 
 /** Seconds during which what lies on a spot is on the screen of a phone held upright, from 30 before she passes to 20 after. `turns`: does the view turn towards it? */

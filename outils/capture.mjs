@@ -76,7 +76,7 @@ import { caught } from '../commun/draws.ts';
 import { lineAsked } from '../commun/line.ts';
 import { HOUR } from '../commun/sun.ts';
 import { CALM } from '../commun/weather.ts';
-import { BUDGET } from '../moteur/src/budget.ts';
+import { mostOf } from '../moteur/src/budget.ts';
 
 const JOURNEYS = ['matin', 'soir', 'objet', 'auberge', 'plateau', 'vue', 'carte', 'reglages', 'route', 'animations', 'passeport', 'album', 'collection', 'trajets', 'villes'];
 const { values: options } = parseArgs({ options: { page: { type: 'string' }, 'perte-gpu': { type: 'boolean' }, veille: { type: 'boolean' }, carte: { type: 'boolean' }, webgpu: { type: 'boolean' }, vue: { type: 'string', multiple: true }, parcours: { type: 'string' }, langue: { type: 'string', default: 'fr' }, url: { type: 'string' }, 'tous-les': { type: 'string' }, ecran: { type: 'string' }, km: { type: 'string' }, ligne: { type: 'string' }, rendu: { type: 'string' }, tenue: { type: 'string', multiple: true }, pose: { type: 'string', multiple: true }, angle: { type: 'string', multiple: true }, pres: { type: 'boolean' }, ciel: { type: 'string', multiple: true }, style: { type: 'string' }, place: { type: 'string', multiple: true }, vers: { type: 'string', default: '' }, objet: { type: 'boolean' }, allure: { type: 'string', multiple: true } } });
@@ -1616,7 +1616,8 @@ if (options.page === 'rangee') {
     const [triangles, drawCalls] = await page.evaluate(() => [6, 7].map(row => Number(document.querySelector(`#bench tr:nth-child(${row}) td`).textContent.split('(')[0].replace(/\D/g, ''))));
     for (const [what, value] of Object.entries({ triangles, drawCalls })) {
       heaviest[what] = Math.max(heaviest[what], value);
-      if (value > BUDGET[what]) report(`${name}: ${value} ${what}, over the budget of ${BUDGET[what]}`);
+      const most = mostOf(options.rendu !== 'poly')[what];
+      if (value > most) report(`${name}: ${value} ${what}, over the budget of ${most}`);
     }
     if (await colours(page) < 8) report(`${name}: the picture is empty`);
     await page.screenshot({ path: `${folder}${name}.png`, timeout: 120_000 });

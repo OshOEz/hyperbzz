@@ -21,13 +21,11 @@ code et pas essayées.
 « grave améliorer les animation et la 3D des lavandes (je veux des champs qui s'irisent avec le vent et des tiges et non des gros blocs + animation boucle mal et
 jump) »
 
-- **Des tiges, pas des blocs** : près d'elle, des touffes de tiges fines avec leurs épis (**instanced stems**) ; plus loin, le rang actuel, avec un passage en
-  fondu (**dithered LOD crossfade**).
-- **Le champ s'irise** : des rafales qui traversent le champ et changent la teinte des épis selon leur inclinaison et la lumière (**scrolling wind noise**,
-  **anisotropic sheen**).
-- **L'animation boucle mal et saute** : d'abord reproduire, puis corriger. Deux pistes dans `moteur/src/scene/materials.ts` : le vent est une seule onde qui
-  se répète toutes les 3,5 s (`gust`, `U.beat.x`) ; et la direction des vagues change d'un coup quand la météo change (`U.waves`).
-- **À tenir** : 450 000 triangles et 150 appels de dessin par image. Le plateau et le Moulin des Lavandes en sont déjà tout près : les tiges remplacent quelque chose.
+**Fait sur `feat/decor-lavande`, pas encore vu par OshOEz** (choix de l'agent, détail dans la [passation](passation.md), « Les modes Texture et Poly ») : des touffes de tiges et
+d'épis près d'elle en Texture, des rafales qui n'ont ni boucle visible ni saut, des rangs qui ne se ressemblent plus dans les deux modes. Restent :
+
+- **Mesurer sur un vrai téléphone** : les touffes sont découpées dans des cartes qui se recouvrent, et le vent se lit dans une texture à chaque sommet. Rien n'a été mesuré hors d'un rendu logiciel.
+- **Les blés sont encore des blocs** : des touffes ont été essayées puis retirées, le talus paraissait entre elles. Il en faudrait assez pour couvrir un champ entier.
 
 ---
 

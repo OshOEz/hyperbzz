@@ -1,11 +1,11 @@
 // Every material of the scenery, as TSL node materials: WebGPU and WebGL2 draw the same picture.
 import {
-  AdditiveBlending, BackSide, Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
-  RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, type Material, type Node, type Texture,
+  AdditiveBlending, BackSide, Color, CustomBlending, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshLambertNodeMaterial, OneFactor,
+  RepeatWrapping, SpriteNodeMaterial, Vector2, Vector3, Vector4, ZeroFactor, type Material, type Node, type Texture,
 } from 'three/webgpu';
 import {
-  Fn, attribute, bool, cameraPosition, cameraWorldMatrix, color, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
-  positionLocal, positionView, positionWorld, pow, referenceAttribute, round, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
+  Fn, attribute, cameraPosition, cameraWorldMatrix, color, cos, cross, dFdx, dFdy, distance, dot, exp, float, floor, fract, fwidth, hash as scatter, log2, max, min, mix, modelPosition, normalGeometry, normalWorldGeometry, normalize, output, positionGeometry,
+  positionLocal, positionView, positionWorld, pow, referenceAttribute, sin, smoothstep, step, texture, transformNormalToView, uniform, uniformArray, uv, varying, vec2, vec3, vec4, vertexColor,
 } from 'three/tsl';
 import { skyClass } from '../../../commun/moments.ts';
 import type { Weather } from '../../../commun/weather.ts';
@@ -13,18 +13,27 @@ import { LOD, type Layer } from '../build/index.ts';
 import { clamp, hash, lerp, mulberry32, smoothstep as ease, type Triple } from '../build/ground.ts';
 import { BRICK, ROWS, RUBBLE, SPRIGS } from '../build/shapes.ts';
 import { LIGHT, PLAIN, type Lamp, type Light, type Rock, type Tint } from '../build/styles.ts';
+import { createFacades } from './facades.ts';
 import { SIZE, sprigTexture } from './foliage.ts';
 import { createSurfaces } from './surfaces.ts';
+import { REACH } from './sown.ts';
+import { CARDS, LAVENDER, RING, cardTexture } from './tufts.ts';
 
 type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>;
 
-const TURN = 2 * Math.PI, WAVE = TURN / 30_000; // waves fit the lattice of the floating origin (camera.ts)
+/** How much of the height of a ridge of cereals its sides have in Texture: one canopy from row to row, and no ridge. */
+const CANOPY = 0.62;
+/** What is cut out by the alpha of its picture. That alpha only says how many samples of a pixel it covers: the picture keeps its own, or the page would show through every edge, and darken it. */
+const CUT = { alphaTest: 0.4, alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor } as const;
+const TURN = 2 * Math.PI, LATTICE = 30_000; // metres: that of the floating origin (camera.ts), which every wave fits
 export const U = {
   eye: uniform(new Vector3()), clock: uniform(0),
   sunDir: uniform(new Vector3(0, 1, 0)), sunColour: uniform(new Color()), sunGlow: uniform(new Color()),
   zenith: uniform(new Color()), horizon: uniform(new Color()), haze: uniform(new Color()), light: uniform(1),
   // Filled by setAir from the instant and the weather, never from the time since the page opened.
-  windDir: uniform(new Vector2(0.7, 0.7)), windForce: uniform(0.5), waves: uniform(new Vector4()), beat: uniform(new Vector3()),
+  windDir: uniform(new Vector2(0.7, 0.7)), windForce: uniform(0.5), beat: uniform(new Vector3()),
+  // The gusts: two fields of noise, each rolling for ever along one of eight ways, and the share of each. See setAir and gustOf.
+  waves: [uniform(new Vector4()), uniform(new Vector4())], rolls: [uniform(new Vector4()), uniform(new Vector4())], share: uniform(new Vector2(1, 0)),
   drift: uniform(new Vector2()), bob: uniform(0), flow: uniform(0),
   shade: uniform(new Vector3()), cover: uniform(0.4),
   gustForce: uniform(0.5), snow: uniform(0), fog: uniform(0), // gusts: like windForce. snow: 0 to 1 on the ground. fog: extinction for each metre
@@ -42,16 +51,25 @@ const GUSTS = 900; // seconds a cloud lives, and its shadow
 export const life = (seconds: number, shift = 0) => { const n = seconds / GUSTS + shift; return { index: Math.floor(n), age: (n - Math.floor(n)) * GUSTS, span: GUSTS }; };
 export const CLOUD_SPEED = 9; // m/s
 
+/** Waves over the lattice, along the wind then across it: their picture repeats every 500 m and 830 m, its lumps are 20 to 80 m long. Times as many for the ripples on them. Metres per second of both, and how fast both slip sideways, so that no spot sees the same gusts again (choix de l'agent). */
+const SWELL = { along: 60, across: 36, finer: 5, speed: 9, ripple: 6.1, slip: 0.83 };
+/** One field of gusts, along the way number `k` of eight, the corners of a grid: any of them fits the lattice. Its place is a function of the instant alone, and a wind that turns never moves it. */
+function roll(slot: number, k: number, s: number): void {
+  const way = k * Math.PI / 4, dx = Math.round(Math.cos(way)), dz = Math.round(Math.sin(way)), long = Math.hypot(dx, dz), along = Math.round(SWELL.along / long) / LATTICE, across = Math.round(SWELL.across / long) / LATTICE, turns = (v: number) => v - Math.floor(v);
+  U.waves[slot].value.set(dx * along, dz * along, -dz * across, dx * across);
+  U.rolls[slot].value.set(turns(s * SWELL.speed * along * long), turns(s * SWELL.slip * across * long + k * 0.37), turns(s * SWELL.ripple * along * long * SWELL.finer), turns(s * -1.7 * SWELL.slip * across * long * SWELL.finer));
+}
+
 /**
  * Everything in the air at instant `t`, in milliseconds since 1970. `convergence`: see gridConvergence. `dt`: seconds since the last picture, for
  * the fog and the storm, which the weather only gives hour by hour. 0 for a cut: a moment drawn again has its own sky at once.
  */
 export function setAir(t: number, weather: Weather, convergence: number, dt = 0): void {
-  const s = t / 1000, to = ((weather.windFrom + 180 - convergence) * Math.PI) / 180, wx = Math.sin(to), wz = -Math.cos(to), whole = (v: number) => Math.round(v / WAVE) * WAVE;
+  const s = t / 1000, to = ((weather.windFrom + 180 - convergence) * Math.PI) / 180, wx = Math.sin(to), wz = -Math.cos(to), eighth = (Math.atan2(wz, wx) / TURN + 1) * 8, k = Math.floor(eighth), turned = ease(0, 1, eighth - k) * Math.PI / 2;
   U.windDir.value.set(wx, wz);
   U.windForce.value = clamp(weather.windSpeed / 30, 0.05, 1.4);
-  U.waves.value.set(whole(wx * 0.085), whole(wz * 0.085), whole(-wz * 0.05), whole(wx * 0.05));
-  U.beat.value.set((s * 1.8) % TURN, (s * 0.32) % TURN, (s * 5.3) % TURN);
+  roll(0, k % 8, s); roll(1, (k + 1) % 8, s); U.share.value.set(Math.cos(turned), Math.sin(turned)); // the one that changes at an eighth of a turn has no share then. The squares make 1: two fields mixed are as rough as one
+  U.beat.value.set((s * 3.7) % TURN, (s * 7.9) % TURN, (s * 5.3) % TURN);
   U.drift.value.set(wx, wz).multiplyScalar(2.2 * (s % 3600));
   U.bob.value = s % (10 * TURN);
   U.flow.value = (s / 2.6) % 1;
@@ -146,8 +164,16 @@ export const aerialPerspective = (textured = false) => Fn(() => {
   return vec4(mix(airlight, output.rgb, keep), output.a);
 })();
 
-/** Travelling waves of wind, 0 to 1, over the crops and the crowns. */
-const gust = (p: Vec2) => sin(dot(p, U.waves.xy).sub(U.beat.x).add(sin(dot(p, U.waves.zw).add(U.beat.y)).mul(1.4))).mul(0.5).add(0.5);
+/** Gusts, 0 to 1, over the crops and the crowns (scrolling wind noise, its ripples displaced by its swell: domain warping). For a vertex: two readings of the noise for each way. */
+const gustOf = (noise: DataTexture) => (p: Vec2) => {
+  const field = (k: number) => {
+    const q = vec2(dot(p, U.waves[k].xy), dot(p, U.waves[k].zw)), swell = texture(noise, q.sub(U.rolls[k].xy), float(0)), ripple = texture(noise, q.mul(SWELL.finer).sub(U.rolls[k].zw).add(swell.yz.mul(0.4)), float(0));
+    return swell.r.mul(0.62).add(ripple.r.mul(0.38)).sub(0.5);
+  };
+  return smoothstep(float(-0.14), 0.2, field(0).mul(U.share.x).add(field(1).mul(U.share.y)));
+};
+/** Quivering, -1 to 1, each plant with its own `phase`: two beats that never fall together twice. */
+const quiver = (phase: Node<'float'>) => sin(U.beat.x.add(phase)).mul(0.6).add(sin(U.beat.y.add(phase.mul(2.3))).mul(0.4));
 
 /** Lavender is what is violet: how many times more blue than green, in linear colours. It stays so under the snow and all year long (rules, section 7.4). */
 export const VIOLET = 1.3;
@@ -198,11 +224,11 @@ const ripened = (c: Vec3, painted: Vec3): Vec3 => {
   return mix(c, moonlit(c.mul(air.wheat.xyz)), ripe.mul(nearby()).mul(air.wheat.w));
 };
 
-export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material>;
+export type Materials = Record<Layer | 'far' | 'row' | 'tree' | 'cloud' | 'pollen' | 'sky', Material> & { tuft?: Material };
 /** `textured`: the look, Texture or Poly: the same materials and meshes with other surfaces, see surfaces.ts. Poly holds nothing of them. */
 export function createMaterials(textured = false): Materials {
-  const noise = noiseTexture(), paint = vertexColor().rgb, habit = vertexColor().a, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
-  const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = textured ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null;
+  const noise = noiseTexture(), gust = gustOf(noise), paint = vertexColor().rgb, habit = vertexColor().a, lambert = () => new MeshLambertNodeMaterial({ flatShading: true });
+  const planted = referenceAttribute('instanceData', 'vec4') as unknown as Node<'vec4'>, real = textured ? createSurfaces({ noise, sunDir: U.sunDir, planted, violet: isViolet }) : null, cards = textured ? cardTexture() : null, sprigs = textured ? sprigTexture() : null;
   const cloudShadow = cloudsOver(noise);
 
   const ground = lambert(), crop = grown(paint, habit);
@@ -212,44 +238,72 @@ export function createMaterials(textured = false): Materials {
   far.colorNode = cloudShadow(snowed(real ? real.far(crop) : crop));
   far.positionNode = positionLocal.sub(vec3(0, afar.mul(afar).div(14.8e6), 0)); // curve of the Earth, refraction included; 60 cm at 3 km, so the tiles do without
 
+  /** Pale where a gust turns the heads over, darker where it has passed (anisotropic sheen); nothing in still air. */
+  const glinting = (breeze: Node<'float'>): Vec3 => vec3(0.9, 0.92, 0.66).mul(breeze.sub(0.35)).mul(pow(U.gustForce, 0.7)).add(1);
   // Field floor: uv = (rows, contrast). Procedural stripes, filtered with fwidth() so that far rows melt into their mean colour.
   const sheet = lambert(), v = uv().x, w = fwidth(v), from = fract(v).sub(0.5).abs(), stripe = smoothstep(0.12, 0.24, from);
-  const wild = step(1.5, uv().y), sown = uv().y.mul(wild.oneMinus()), field = mix(real ? real.floor(crop) : crop, moonlit(real ? real.wild(crop) : crop), wild), floored = ripened(mix(field, joined(field, paint, real ? real.floor(paint) : paint), air.meadows), paint), soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
+  const wild = step(1.5, uv().y), sown = uv().y.mul(wild.oneMinus()), field = mix(real ? real.floor(crop) : crop, moonlit(real ? real.wild(crop) : crop), wild), floored = ripened(mix(field, joined(field, paint, real ? real.floor(paint) : paint), air.meadows), paint), violetFloor = isViolet(paint), swayed = mix(vec3(1), varying(glinting(gust(worldXZ))), violetFloor), soil = real ? real.floor(real.soil).mul(real.foot(from)) : color('#c98d5a');
   if (real) sheet.normalNode = real.wildNormal(wild);
-  sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, sown)), snowed(floored), mix(stripe, float(0.8), smoothstep(0.25, 0.9, w))));
+  sheet.colorNode = cloudShadow(mix(snowed(mix(floored, soil, sown)), snowed(floored).mul(swayed), mix(real ? stripe.mul(smoothstep(RING.near - RING.fade - RING.grow, RING.near, distance(U.eye, positionWorld)).mul(0.8).add(0.2).max(violetFloor.oneMinus())) : stripe, float(0.8), smoothstep(0.25, 0.9, w)))); // between near tufts the flowers of the floor give way to earth
 
-  // Walls: uv = (openings along the wall, storeys), v below 0 where there is none. Procedural window mask, faded with fwidth() too.
-  const building = lambert(), hole = fract(uv()), wide = hole.x.sub(0.5).abs(),
-    high = step(0.3, hole.y).mul(step(hole.y, 0.76)).mul(step(0, uv().y)),
-    blur = smoothstep(0.5, 0.15, max(fwidth(uv().x), fwidth(uv().y)));
-  const pane = step(wide, 0.13).mul(high);
-  const shuttered = mix(real ? real.wall(paint) : paint, real ? real.shutter : color('#7f9fbf'), step(wide, 0.26).mul(high).mul(blur));
-  if (real) {
-    const bars = max(step(wide, 0.008), step(hole.y.sub(0.53).abs(), 0.01)), framed = mix(shuttered, color('#d9d2c2'), step(wide, 0.155).mul(high).mul(blur));
-    building.colorNode = cloudShadow(snowed(mix(framed, mix(color('#2f3843'), color('#c9c2b2'), bars), pane.mul(blur))));
-    building.normalNode = real.wallNormal;
-  } else building.colorNode = cloudShadow(snowed(mix(shuttered, color('#3d4258'), pane.mul(blur))));
-  // Emissive windows, without bloom: at night a lamp behind two panes out of five, drawn from the wall and the place of the window. Far away they melt into their mean.
-  const lamp = floor(uv().x).add(floor(uv().y).mul(37)).add(round(paint.r.mul(255)).mul(91)).add(round(paint.b.mul(255)).mul(53)).add(100);
-  building.emissiveNode = color('#ffb347').mul(U.night).mul(mix(step(0, uv().y).mul(0.05), pane.mul(step(0.6, scatter(lamp))), blur)).mul(1.5);
+  // Walls and roofs: what each is made of, its openings and its tiles, in facades.ts. Emissive windows, without bloom: at night a lamp behind two panes out of five.
+  const building = lambert(), facade = createFacades(real);
+  building.colorNode = cloudShadow(snowed(facade.colour));
+  if (real) building.normalNode = facade.normal;
+  building.emissiveNode = color('#ffb347').mul(U.night).mul(facade.lamps).mul(1.5);
 
-  // Rows: data = (colour, height). They sink into the floor before their culling distance and lean with the gusts.
+  // Rows: data = (colour, height). They sink into the floor before their culling distance and lean with the gusts. How high they stand and their hue change along the row with the noise, and not from one stretch to the next (macro variation).
+  const flowers = isViolet(planted.xyz), patch = (p: Vec2) => texture(noise, p.div(120), float(0)).rg.sub(0.5);
+  const tallness = (p: Vec2) => patch(p).x.mul(1.2).add(texture(noise, p.div(24), float(0)).r.sub(0.5).mul(0.55)).add(0.95);
+  /** What the patch and the passing gust do to a colour: lavender goes from blue to mauve. */
+  const swept = (c: Vec3, p: Vec2, breeze: Node<'float'>, flower: Node<'float'>): Vec3 => c.mul(mix(vec3(1), mix(vec3(0.82, 0.93, 1.06), vec3(1.13, 1.03, 0.95), smoothstep(float(-0.16), 0.16, patch(p).y)), flower)).mul(glinting(breeze));
   const row = lambert(),
-    h = positionGeometry.y.mul(planted.w), sink = smoothstep(LOD.rowEnd * 0.6, LOD.rowEnd, afar),
-    breeze = gust(worldXZ);
-  row.positionNode = positionLocal.sub(vec3(0, h.mul(sink).mul(1.15), 0)).add(vec3(U.windDir.x, -0.25, U.windDir.y).mul(h.mul(h).mul(breeze.mul(U.gustForce).mul(0.75).add(U.windForce.mul(0.1)))));
-  const leaning = paint.mul(varying(planted.xyz)).mul(varying(breeze).mul(U.gustForce).mul(0.55).add(0.88));
-  row.colorNode = cloudShadow(snowed(ripened(real ? real.row(leaning) : leaning, varying(planted.xyz))));
+    cereal = real ? step(planted.z.mul(2), planted.x) : float(0), h = mix(positionGeometry.y, 1, cereal.mul(CANOPY)).mul(planted.w), raised = h.sub(positionGeometry.y.mul(planted.w)), tall = planted.w, sink = smoothstep(LOD.rowEnd * 0.6, LOD.rowEnd, afar),
+    breeze = gust(worldXZ), tufted = real ? smoothstep(float(RING.near - RING.grow / 2), RING.near - RING.fade - RING.grow / 2, distance(U.eye, positionLocal.add(modelPosition))).mul(cereal.oneMinus()) : float(0), lower = tallness(worldXZ).oneMinus().mul(sink.oneMinus()).add(sink.mul(1.15));
+  row.positionNode = positionLocal.sub(vec3(0, h.mul(lower).sub(raised).add(tufted.mul(tall).mul(mix(float(0.28), 0.5, flowers))), 0)).add(vec3(U.windDir.x, -0.25, U.windDir.y).mul(h.mul(h).mul(breeze.mul(U.gustForce).mul(0.6).add(U.windForce.mul(0.1)).add(quiver(worldXZ.x.add(worldXZ.y)).mul(U.windForce).mul(0.03)))));
+  const leaning = mix(paint, vec3(0.9), varying(cereal).mul(0.8)).mul(varying(swept(planted.xyz, worldXZ, breeze, flowers)));
+  row.colorNode = cloudShadow(snowed(ripened(real ? mix(mix(real.row(leaning), real.under(leaning), varying(tufted)), real.canopy(leaning, varying(worldXZ), varying(smoothstep(85, 20, distance(U.eye, positionLocal.add(modelPosition))))), varying(cereal)) : leaning, varying(planted.xyz))));
+
+  // Tufts (scene/tufts.ts). They lean as the rows do, each one a little sooner or later, and more or less. Near ones fold into the ground one by one as the plain ones rise, then these do as the row stands alone.
+  const tuft = textured ? (() => {
+    const material = new MeshLambertNodeMaterial({ side: DoubleSide, ...CUT }), root = attribute<'vec4'>('root', 'vec4'), dye = attribute<'vec4'>('dye', 'vec4'), own = fract(dye.w), sown = step(1, dye.w), plain = attribute<'float'>('plain', 'float'), p = positionGeometry;
+    const away = distance(U.eye, root.xyz), leaves = (at: number, fade: number) => { const edge = float(at).sub(own.mul(fade)); return smoothstep(edge, edge.sub(RING.grow), away); }, reach = REACH.share.mul(REACH.full).div(own.add(REACH.far)),
+      whole = mix(mix(leaves(RING.near, RING.fade).mul(smoothstep(1.3, 2, away)), smoothstep(RING.hidden, RING.hidden + 6, away).mul(leaves(RING.far, 40)), plain), smoothstep(reach, reach.mul(0.78), away).mul(smoothstep(1.3, 2, away)), sown);
+    const turn = own.mul(TURN * 9), spun = (v: Vec3): Vec3 => vec3(v.x.mul(cos(turn)).add(v.z.mul(sin(turn))), v.y, v.z.mul(cos(turn)).sub(v.x.mul(sin(turn))));
+    const size = root.w.mul(whole), wide = size.mul(mix(float(0.95), smoothstep(20, 80, away).mul(0.7).add(1), sown)), stood = spun(p).mul(vec3(wide, size.mul(tallness(root.xz)), wide)), breeze = gust(root.xz.add(vec2(own, fract(own.mul(7.3))).sub(0.5).mul(3)));
+    const soft = fract(own.mul(13.7)).mul(0.7).add(0.65), push = breeze.mul(U.gustForce).mul(0.6).add(U.windForce.mul(0.1)).mul(soft).add(quiver(own.mul(50).add(p.x.add(p.z).mul(4))).mul(U.windForce.mul(breeze.add(0.3)).mul(0.08).add(0.008))), lean = stood.y.mul(stood.y).mul(push).mul(mix(float(1), 0.6, sown));
+    material.positionNode = root.xyz.add(stood).add(vec3(U.windDir.x.mul(lean), lean.mul(push).mul(-0.5), U.windDir.y.mul(lean)));
+    const at = varying(uv().add(vec2(sown.mul(floor(dye.w).add(LAVENDER - 1)).div(CARDS), 0))), field = varying(sown), picture = texture(cards!, at), tone = varying(swept(dye.xyz, root.xz, breeze, sown.oneMinus())), high = uv().y;
+    const albedo = mix(color('#77805a'), real!.bloom(tone).mul(mix(vec3(0.5, 0.48, 0.66), vec3(1.42, 1.5, 1.3), picture.b)), picture.g).mul(picture.r.mul(2)).mul(smoothstep(-0.05, 0.75, high).mul(0.75).add(0.25));
+    const painted = varying(dye.xyz), floorAt = varying(root.xz), own3 = picture.rgb.mul(2), sownAs = (c: Vec3): Vec3 => real!.sown(c.mul(own3), floorAt), seasoned = sownAs(grown(tone, float(1)));
+    const crop = ripened(mix(seasoned, joined(seasoned, painted, sownAs(tone)), air.meadows), painted);
+    material.colorNode = cloudShadow(mix(mix(snowed(albedo, float(0.8)), albedo, picture.g), snowed(crop, high.mul(0.4).add(0.6)), field));
+    const facing = normalize(cross(dFdx(positionView), dFdy(positionView))).dot(normalize(positionView)).abs();
+    material.opacityNode = picture.a.mul(smoothstep(0.1, 0.3, facing)).mul(max(log2(max(fwidth(at.x).mul(CARDS * 256), 1)), 0).mul(0.35).add(1)); // the mipmaps thin the stems out: from afar they would vanish
+    material.normalNode = transformNormalToView(normalize(mix(spun(normalGeometry), vec3(0, 1, 0), field.mul(0.75))));
+    return material;
+  })() : undefined;
 
   // Trees: data = (size, phase, moment of the last touch, what the season does to it). The mean wind leans them, the gusts wave them. A touched tree bends and comes back (damped spring).
   const tree = lambert(), th = positionGeometry.y, age = U.clock.sub(planted.z), shake = exp(age.mul(-1.9)).mul(sin(age.mul(13))).mul(step(0, age)).mul(step(age, 5)).mul(0.34);
-  const push = gust(worldXZ).mul(U.gustForce).mul(0.24).add(U.windForce.mul(0.05)).add(sin(U.beat.z.add(planted.y).add(positionGeometry.x.mul(7))).mul(0.018).mul(U.windForce.add(0.15))),
+  const push = gust(worldXZ).mul(U.gustForce).mul(0.24).add(U.windForce.mul(0.05)).add(quiver(planted.y.add(positionGeometry.x.mul(7))).mul(0.018).mul(U.windForce.add(0.15))),
     lean = th.mul(th).mul(planted.x);
   const shift = U.windDir.mul(push).add(vec2(U.windDir.y.negate(), U.windDir.x).mul(shake)).mul(lean);
-  tree.positionNode = positionLocal.add(vec3(shift.x, push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y));
-  const crown = grown(paint, varying(planted.w));
-  tree.colorNode = cloudShadow(snowed(joined(real ? real.tree(crown) : crown, paint, real ? real.tree(paint) : paint).mul(varying(shake).abs().mul(2).add(1)), real?.treeUp));
-  if (real) { row.normalNode = real.rowNormal; tree.normalNode = real.treeNormal; tree.maskNode = real.treeMask; tree.maskShadowNode = bool(true); } // its shadow is that of its proxy, whole
+  // No two trees alike, for no draw call (per-instance vertex deformation): each one is wider on one side, swollen here and hollow there, and its trunk bows its own way. All of it from its own number, so that it is the same near and far, and its shade too.
+  const phase = planted.y, draw = (k: number) => sin(phase.mul(k)), wave = (v: Node<'float'>, k: number) => sin(v.add(phase.mul(k))), q = positionGeometry, oval = draw(37).mul(0.15);
+  const swell = wave(q.y.mul(6), 3).mul(0.13).add(wave(q.x.mul(6), 7).mul(0.12)).add(wave(q.z.mul(6), 11).mul(0.12)).add(draw(23).mul(0.14)).sub(0.06), a = q.x.mul(swell.add(oval)), b = q.z.mul(swell.sub(oval)); // a little narrower on average: none comes nearer to her way than it did
+  const bow = th.mul(th).mul(0.07), bulge = vec2(a.mul(cos(phase)).add(b.mul(sin(phase))), b.mul(cos(phase)).sub(a.mul(sin(phase)))).mul(0.8).add(vec2(draw(13), draw(17)).mul(bow)).mul(planted.x);
+  tree.positionNode = positionLocal.add(vec3(shift.x.add(bulge.x), push.mul(push).add(shake.mul(shake)).mul(lean).mul(-0.6), shift.y.add(bulge.y)));
+  // Its hue, from cold and dark to warm and light, by the same number as the facets that stand for it far away (`crownColour` in build/trees.ts); an evergreen, which carries none, by its own.
+  const luck = mix(fract(phase.mul(5.7)), planted.w.sub(0.2).div(0.6), step(0.1, planted.w)), hue = mix(vec3(1), mix(vec3(0.84, 0.86, 0.8), vec3(1.24, 1.14, 0.72), luck), leafy(paint)), dyed = paint.mul(varying(hue));
+  const crown = grown(dyed, varying(planted.w)), treeUv = uv(), card = step(0.01, treeUv.x), sprig = sprigs && texture(sprigs, treeUv), leaved = (c: Vec3): Vec3 => (real ? real.tree(c, card, sprig!.g) : c);
+  tree.colorNode = cloudShadow(snowed(joined(leaved(crown), paint, leaved(dyed)).mul(varying(shake).abs().mul(2).add(1)), real?.treeUp));
+  if (real) {
+    row.normalNode = real.rowNormal(varying(cereal)); tree.normalNode = real.treeNormal(card);
+    Object.assign(tree, { side: DoubleSide, shadowSide: BackSide, ...CUT }); // the far side of its proxy casts, or it would darken the crown it stands in
+    const facing = normalize(cross(dFdx(positionView), dFdy(positionView))).dot(normalize(positionView)).abs(), away = max(fwidth(treeUv.x), fwidth(treeUv.y).mul(ROWS / 2)).mul(SIZE);
+    tree.opacityNode = mix(float(1), sprig!.a.mul(smoothstep(0.2, 0.5, facing)).mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)), card); // edge-on fade; the mipmaps thin the leaves out: from afar they would vanish
+  }
 
   // Water. The flow map is carried by the vertices: flow = (velocity in m/s, depth, fall). Two phases of the same noise, crossfaded.
   const water = new MeshBasicNodeMaterial(), flow = attribute<'vec4'>('flow', 'vec4');
@@ -284,7 +338,7 @@ export function createMaterials(textured = false): Materials {
   sky.colorNode = skyColour(dir).add(U.sunGlow.mul(smoothstep(0.99945, 0.99965, dot(dir, U.sunDir))).mul(3));
 
   for (const [material, k] of [[sheet, -2], [water, -4]] as const) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: k, polygonOffsetUnits: k });
-  return { ground, far, sheet, building, row, tree, water, cloud, pollen, sky };
+  return { ground, far, sheet, building, row, tree, water, cloud, pollen, sky, ...(tuft && { tuft }) };
 }
 
 /** Lamps of one material, at most: every piece has the same shader, compiled once. */
@@ -295,7 +349,7 @@ const HALO = 1.6, BOUNCE = 0.01; // of the radius of a lamp: how far the stone a
 const LIMESTONE: Rock = ['#8a6f52', '#d9ccb4'];
 /** What stands in a village of ours (scene/decor.ts), the same in both looks: its models, with their own colour and normal maps, and what dresses it. Under the snow, the clouds and the night of the land around. */
 export function createBuilt() {
-  const noise = noiseTexture(), sprigs = sprigTexture(), rubble = rubbleTexture(noise), rock = rockTexture(noise), clouds = cloudsOver(noise);
+  const noise = noiseTexture(), gust = gustOf(noise), sprigs = sprigTexture(), rubble = rubbleTexture(noise), rock = rockTexture(noise), clouds = cloudsOver(noise);
   /** Moonlight: `moon` lets the darkest channel outlive the toe of the tone mapping. */
   const outdoors = (c: Vec3, moon: Vec3): Vec3 => clouds(snowed(c)).mul(mix(vec3(1), moon, U.night));
   const light = ({ earth, glow, moon, walls, grey, embers = EMBERS, lamp, woods, wheat, meadows, water = [1, 1, 1, 1], tide = [1, 1, 1], shoal, rock = ROCK, reach = WOODS.reach }: Light = LIGHT, x = 0, z = 0, share = 0): void => {
@@ -382,7 +436,7 @@ export function createBuilt() {
       material.opacityNode = picture.a.mul(max(log2(max(away, 1)), 0).mul(0.3).add(1)).mul(edgeOn.oneMinus()); // the mipmaps thin the leaves out: from afar they would vanish
       material.normalNode = transformNormalToView(normalize(normalGeometry.add(pits.mul(max(cut, bricked).mul(-0.7).add(0.9))).sub(relief.mul(1.8)))); // the same on both sides of a leaf; pitted by the slopes of the noise
       material.emissiveNode = air.lamp.mul(U.night).mul(albedo).mul(attribute<'float'>('light', 'float')).mul(2.4);
-      material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(sin(U.beat.z.add(p.x.add(p.z).mul(3))).mul(0.05).mul(U.windForce)).mul(sway)));
+      material.positionNode = positionLocal.add(vec3(U.windDir.x, 0, U.windDir.y).mul(gust(positionLocal.xz.add(modelPosition.xz)).mul(U.gustForce).mul(0.3).add(quiver(p.x.add(p.z).mul(3)).mul(0.05).mul(U.windForce)).mul(sway)));
       return material;
     })(),
     /** Additive glow decals: at night, the light on the ground around a low lamp, a lit pane, and the bulbs, which always face the eye, three times as bright. uv: 0 in the middle, 1 at the edge. `corner`: how far a corner of a bulb is from its middle, in metres.

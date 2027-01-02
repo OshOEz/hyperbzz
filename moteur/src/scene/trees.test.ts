@@ -3,6 +3,7 @@ import test from 'node:test';
 import { DoubleSide, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Triangle, Vector3 } from 'three';
 import { tileKey } from '../../../commun/tile.ts';
 import { stagedAt } from '../acts/act.ts';
+import { leafyShapes } from '../build/leafy.ts';
 import { treeShapes } from '../build/trees.ts';
 import { openViews } from '../build/views.ts';
 import { ALONG, follow, origin, rebase } from '../camera.ts';
@@ -10,9 +11,9 @@ import { placeAt } from './station.ts';
 import { fell } from './tile.ts';
 import { SIXTEEN, actsOf, bare } from './village.fake.ts';
 
-const { line, available, builtOf } = openViews('lyon-valensole'), shapes = treeShapes(), leaves = new MeshBasicMaterial({ side: DoubleSide });
+const { line, available, builtOf } = openViews('lyon-valensole'), looks = { Poly: treeShapes(), Texture: leafyShapes() }, leaves = new MeshBasicMaterial({ side: DoubleSide });
 /** The real trees less than 60 m from a station, as they are drawn. */
-function treesAround(s: number) {
+function treesAround(s: number, shapes: typeof looks.Poly) {
   const { x, y } = placeAt(line, s, [0, 0, 0]), keys = new Set([-60, 60].flatMap(dx => [-60, 60].map(dy => tileKey(Math.floor((x + dx) / 1000), Math.floor((y + dy) / 1000))))), trees: { mesh: Mesh; faces: Triangle[]; centre: Vector3; radius: number }[] = [];
   rebase(x, y);
   for (const key of keys) if (available.has(key)) {
@@ -26,10 +27,10 @@ function treesAround(s: number) {
   }
   return trees;
 }
-test('in none of the sixteen villages does she go through a tree, nor does one hide her from the view, in any act', () => {
+for (const [look, shapes] of Object.entries(looks)) test(`${look}: in none of the sixteen villages does she go through a tree, nor does one hide her from the view, in any act`, () => {
   const camera = new PerspectiveCamera(60, 390 / 844, 1, 9000), ray = new Raycaster(), near = new Vector3(), found = new Set<string>();
   for (const village of SIXTEEN) {
-    const trees = bare(() => treesAround(village.s));
+    const trees = bare(() => treesAround(village.s, shapes));
     for (const [act, cues] of actsOf(village)) {
       delete camera.userData.view; delete camera.userData.aim; delete camera.userData.back;
       for (let i = 0; i <= cues.at(-1)!.at * 60; i++) {

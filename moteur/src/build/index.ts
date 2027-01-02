@@ -2,8 +2,8 @@
 import { Box3, type Color, type Frustum, type Vector3 } from 'three';
 import { tileKey, type Grid, type Tile } from '../../../commun/tile.ts';
 import { buildings, markBuildings } from './buildings.ts';
-import { fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
-import { Cover, Ground, Sheet, cellAt, localise, moorOf, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type MeshData, type Part, type Sphere, type Triple } from './ground.ts';
+import { cropOf, fields, floorOf, rows, type InstanceData, type Shape } from './crops.ts';
+import { Cover, Ground, Sheet, along, cellAt, localise, moorOf, mulberry32, plainRoads, relief, roads, waters, SIDE, type Cell, type Local, type MeshData, type Part, type Sphere, type Triple } from './ground.ts';
 import { landed } from './land.ts';
 import { STYLES } from './styles.ts';
 import { topOf } from './top.ts';
@@ -12,7 +12,10 @@ import { canopy, stands, treeInstances, woodFloor, type Stand } from './trees.ts
 export type { InstanceData, Shape } from './crops.ts';
 export type { Layer, MeshData } from './ground.ts';
 /** Positions are in the local axes of the tile: x east, z south, y altitude, from its south-west corner. */
-export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instances: InstanceData[] };
+export type BuiltTile = { key: string; level: 0 | 1; meshes: MeshData[]; instances: InstanceData[]; sown?: Sown };
+/** What each square of 2 m of a whole tile grows: the number of its field, from 1, `UNTILLED` for bare ground, or 0 where nothing may stand; and the relief under it. See scene/sown.ts. */
+export const UNTILLED = 65_535;
+export type Sown = { what: Uint16Array; crops: { code: string; axis: number }[]; grid: Grid };
 
 /** Levels of detail, in metres from the eye to the cell (choix de l'agent). `road` and `building`: where plainer ones take their place. `nearWood`: `nearTree` for a cell of DENSE trees or more. */
 export const LOD = { nearTree: 40, nearWood: 24, canopy: 250, nearRow: 18, rowEnd: 310, road: 250, building: 400 };
@@ -30,7 +33,7 @@ function standing(raw: Tile) {
   roads(ground, local, busy, sheet, solids, massing); // before the trees, which keep off the roads and the houses
   markBuildings(local.buildings, busy);
   const { trees, closed } = stands(local, busy, rnd), real = (list: Stand[]) => list.filter(({ unreal }) => !unreal);
-  return { key, local, ground, solids, massing, sheet, rnd, trees: real(trees), closed: real(closed), all: [...trees, ...closed] };
+  return { key, local, ground, busy, solids, massing, sheet, rnd, trees: real(trees), closed: real(closed), all: [...trees, ...closed] };
 }
 
 /** Altitudes of the ground, the roofs and the crowns, every 4 m: what she flies over. See top.ts. */
@@ -39,8 +42,19 @@ export function buildTop(tile: Tile): Grid {
   return topOf(ground, local, [...trees, ...closed]);
 }
 
+/** The fields and the bare ground, less the roads, the houses, the woods and the water. Around a village of ours its own dressing covers the bare ground. */
+function sownOn({ crops, woods, basins, streams }: Local, ground: Ground, busy: Cover): Sown {
+  const cover = new Cover(), full = [false, ...crops.map(({ code }) => !!cropOf(code).rows)]; // rows are drawn to the edge of their field, beside a road too: their plants go as far
+  if (!ground.grid.finer) cover.what.fill(UNTILLED);
+  for (const { kind, rings } of woods) if (kind !== 'Verger') cover.fill(rings, 0);
+  crops.forEach(({ rings }, k) => cover.fill(rings, k + 1)); // over the woods: the IGN counts the vines among them
+  for (const { rings } of basins) cover.fill(rings, 0);
+  for (const { line } of streams) for (const [x, z] of along(line, 1.5)) for (const a of [-2, 0, 2]) for (const b of [-2, 0, 2]) cover.mark(x + a, z + b, 0);
+  return { what: cover.what.map((field, k) => (busy.what[k] && !full[field] ? 0 : field)), crops: crops.map(({ code, axis }) => ({ code, axis })), grid: ground.grid };
+}
+
 export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
-  const { key, local, ground, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
+  const { key, local, ground, busy, solids, massing, sheet, rnd, trees, all: planted } = standing(tile), paved = sheet.triangles, cover = new Cover(), floors: (Color | undefined)[] = [undefined], water = new Sheet('water', CELL);
   const lay = (rings: number[][][], floor: Color) => { cover.fill(rings, floors.length); floors.push(floor); };
   for (const { kind, rings } of [...local.cleared.woods, ...local.woods.filter(({ bare }) => !bare)]) lay(rings, woodFloor(kind));
   const moor = local.moor && { line: local.moor.line, paint: moorOf(STYLES[local.moor.style].palette) };
@@ -68,7 +82,7 @@ export function buildTile(tile: Tile, level: 0 | 1): BuiltTile {
   canopy(ground, local, trees, distant, false);
   return {
     key, level, meshes: [...near.nested(FAR_CELL, LOD.canopy, Infinity, { alone: true, distant }), ...sheet.recut(FAR_CELL, LIGHT).nested(FAR_CELL, LOD.canopy, plain ? LOD.road : Infinity, { alone: true }), ...farSheet.nested(FAR_CELL, LOD.road), ...water.nested(SIDE, 0), ...solids.recut(FAR_CELL, LIGHT).quartered(CROWDED, LOD.building), ...massing.nested(FAR_CELL, LOD.building)],
-    instances: [...rows(ground, local.crops), ...treeInstances(ground, planted, rnd)],
+    instances: [...rows(ground, local.crops), ...treeInstances(ground, planted, rnd)], sown: sownOn(local, ground, busy),
   };
 }
 
@@ -133,5 +147,5 @@ export function plantLook(data: InstanceData, { eye, view, shadows, dx, dz }: Si
 }
 
 /** Every buffer of a tile, to hand over to the main thread without a copy. */
-export const buffersOf = ({ meshes, instances }: BuiltTile): ArrayBuffer[] =>
-  [...new Set([...meshes.flatMap(m => [m.position, m.color, m.uv, m.flow]), ...instances.flatMap(i => [i.matrices, i.data])].flatMap(a => (a ? [a.buffer as ArrayBuffer] : [])))];
+export const buffersOf = ({ meshes, instances, sown }: BuiltTile): ArrayBuffer[] =>
+  [...new Set([...meshes.flatMap(m => [m.position, m.color, m.uv, m.flow]), ...instances.flatMap(i => [i.matrices, i.data]), sown?.what].flatMap(a => (a ? [a.buffer as ArrayBuffer] : [])))];

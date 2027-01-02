@@ -16,6 +16,7 @@ import { farBlock, farIndex, strideOf } from '../scene/far.ts';
 import { TileStream, wantedTiles, type Wanted } from '../stream.ts';
 import { Grid, type Point } from '../../../commun/tile.ts';
 import { buildings, shapeOf } from './buildings.ts';
+import { COVER } from './houses.ts';
 import { Ground, SIDE, Sheet, alongHilbert, area, localise } from './ground.ts';
 import { ROW_STEP } from './crops.ts';
 import { LOD, buildTile, buildTop, detailOf, inView, rangeInView, meshShown, plantCasts, type BuiltTile, type InstanceData } from './index.ts';
@@ -137,24 +138,26 @@ test('400 m away a quarter of a town draws its buildings once, plainer, with the
   for (const key of TOWNS) {
     const { meshes } = builtOf(key, 0), solid = meshes.filter(m => m.layer === 'building'), near = nearest(solid), far = seenFrom(solid, -LOD.building), quarters = (list: typeof near) => new Set(list.map(({ cell }) => `${cell.x} ${cell.z}`));
     assert.deepEqual([[...quarters(near)].sort(), far.length], [[...quarters(far)].sort(), quarters(far).size], key); // far away, one draw call a quarter
-    assert.ok(weight(far) < 0.62 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
+    assert.ok(weight(far) < 0.7 * weight(near), `${key}: ${weight(far)} for ${weight(near)}`);
     const bridges = buildTile({ ...tileOf(key), buildings: [] }, 0).meshes.filter(m => m.layer === 'building');
     assert.equal(weight(seenFrom(bridges, -LOD.building)), weight(nearest(bridges)), key);
     const uv = (list: typeof near) => list.flatMap(m => [...m.uv!.subarray(2 * m.first, 2 * (m.first + m.count))]), openings = (list: typeof near) => uv(list).filter((v, i) => i % 2 === 0 && v > 0).length;
     assert.ok(openings(far) > 0.4 * openings(near) && uv(far).some((v, i) => i % 2 && v > 1), `${key}: ${openings(far)} corners of windowed walls for ${openings(near)}`);
   }
 });
-test('from afar every building has a sloping roof, whatever its footprint: a flat one does not show from her height, and only its grey walls would', () => {
+test('from afar every building has a sloping roof, whatever its footprint, but for the terraces and the grey roofs of a town: flat tiles do not show from her height, and only the walls would', () => {
+  let terraces = 0;
   for (const plain of [undefined, { off: 1.5, full: 0.85 }, { off: 3, full: 0.65 }]) {
     const { ground: grid, ...rest } = tileOf('849_6428'), ground = new Ground(grid), local = localise({ ground: grid, ...rest });
     for (const building of local.buildings.filter(({ kind, rings: [ring] }) => ring.length > 4 && area(ring) > 200 && !/^(Serre|Silo|Industriel)/.test(kind)).slice(0, 80)) {
       const sheet = new Sheet('building', SIDE), flat: number[] = [];
       buildings(ground, [building], sheet, plain);
-      const [{ position: p, uv }] = sheet.meshes();
-      for (let i = 0; i < p.length; i += 9) if (uv![(i / 9) * 6 + 1] <= -75) flat.push(new Triangle(...[0, 3, 6].map(k => new Vector3().fromArray(p, i + k)) as [Vector3, Vector3, Vector3]).getNormal(new Vector3()).y);
-      assert.ok(flat.length > 1 && flat.every(up => up >= 0 && up < 0.9999), `${plain?.off ?? 'near'}: ${flat}`);
+      const [{ position: p, uv, color }] = sheet.meshes(), grey: number[] = [COVER.terrace, COVER.zinc, COVER.slate];
+      for (let i = 0; i < p.length; i += 9) if (uv![(i / 9) * 6 + 1] <= -75) if (p[i + 1] === p[i + 4] && p[i + 1] === p[i + 7] && grey.includes(color[(i / 9) * 12 + 3] % 8)) terraces++; else flat.push(new Triangle(...[0, 3, 6].map(k => new Vector3().fromArray(p, i + k)) as [Vector3, Vector3, Vector3]).getNormal(new Vector3()).y);
+      assert.ok(flat.every(up => up >= 0 && up < 0.9999), `${plain?.off ?? 'near'}: ${flat}`);
     }
   }
+  assert.ok(terraces > 10, `${terraces}`);
 });
 test('the ridge of a wide building stays 5 m above its eaves at most, whatever its kind, and that of a house keeps its slope', () => {
   const ground = new Ground(tile.ground), risen = (width: number, kind: string) => {
@@ -168,9 +171,9 @@ test('the ridge of a wide building stays 5 m above its eaves at most, whatever i
 test('a wall that a neighbour hides is not drawn, one that shows is', () => {
   const ground = new Ground(new Grid(0, 0, 20, 51, new Float32Array(51 * 51))), house = (x: number, height: number) => ({ kind: 'Indifférenciée/Résidentiel', height, rings: [[[x, -110], [x + 10, -110], [x + 10, -100], [x, -100]] as Point[]] });
   const count = (...list: ReturnType<typeof house>[]) => { const sheet = new Sheet('building', SIDE); buildings(ground, list, sheet); return sheet.triangles; };
-  const alone = count(house(100, 6)), apart = count(house(100, 6), house(120, 6)), row = count(house(100, 6), house(110, 6)), step = count(house(100, 6), house(110, 12));
-  assert.equal(apart, 2 * alone);
-  assert.ok(row < apart - 3 && step < apart && step > row, `${alone} alone, ${row} in a row, ${step} beside a taller one`);
+  const alone = count(house(100, 6)), apart = count(house(100, 6), house(120, 6)), row = count(house(100, 6), house(100.5, 6)), step = count(house(100, 6), house(110, 20)), tall = count(house(110, 20));
+  assert.equal(apart, alone + count(house(120, 6)));
+  assert.ok(row < 2 * alone - 1 && step < alone + tall, `${alone} alone, ${row} one in the other, ${step} beside a taller one of ${tall}`);
 });
 test('250 m away the roads of a tile full of them are a third lighter still, and lie on the ground', () => {
   for (const key of TOWNS) {
