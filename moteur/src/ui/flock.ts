@@ -77,6 +77,7 @@ export function createFlock(texts: Texts, lang: Language, read: () => Promise<Fl
       node.addEventListener('keydown', event => { if (!['Enter', ' '].includes((event as KeyboardEvent).key)) return; event.preventDefault(); list(mark); });
       return mark;
     });
+    for (const { node, bees } of marks) if (bees.some(({ mine }) => mine)) layer!.append(node); // over its neighbours, with its word
     const again = held && marks.find(({ bees }) => bees.some(({ pseudo, town }) => pseudo === held.pseudo && town === held.town));
     again?.node.focus({ preventScroll: true });
   }

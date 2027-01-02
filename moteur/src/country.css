@@ -58,11 +58,12 @@ dialog.flock[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 .flock .mark:is(:hover, :focus-visible) .hit { stroke: var(--ink); stroke-width: 3; }
 .flock .bee { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: center; column-gap: 0.6rem; line-height: 1.2; }
 .flock .bee .sign { grid-row: 1 / 4; }
-.flock .bee b { overflow-wrap: anywhere; }
+.flock .stage .bee b { overflow-wrap: anywhere; font-size: 1.1875rem; line-height: 1.2; }
 .flock .bee :is(span, small) { grid-column: 2; }
 .flock .bee small { color: var(--ink-soft); font-size: 1rem; }
 .flock .tip .bee + :is(.bee, span) { margin-top: 0.3rem; }
 .flock .stage .card:not([hidden]) { position: absolute; top: 0.9rem; right: 4.4rem; display: block; box-sizing: border-box; width: 20rem; max-height: calc(100% - 1.8rem); margin: 0; padding: 0.7rem 0.9rem 0.9rem; overflow: auto; overscroll-behavior: contain; border: var(--line); border-radius: 4px; background: var(--card); text-align: left; transform: none; }
+.flock .stage .card:focus-visible { outline: 2px solid var(--ink); }
 .flock .card h2 { padding-right: 2.6rem; overflow-wrap: anywhere; font: 700 1.375rem/1.2 var(--labels); }
 .flock .card .shut { position: absolute; top: 0.3rem; right: 0.3rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; font-size: 1.9rem; line-height: 1; }
 .flock .card ul { margin: 0.5rem 0 0; padding: 0; list-style: none; }
