@@ -4,9 +4,9 @@ import type { Texts } from '../../../commun/i18n.ts';
 import { boxOf, createAtlas, flat, lettering, pathOf, type Box, type Point, type Scene } from '../pages/atlas.ts';
 import { drawer, make, SVG } from '../pages/draw.ts';
 
-const CLOSEST = 20, NAMED = 2; // pixels for a kilometre; times France from which the villages have their names too
+const CLOSEST = 20, NAMED = 2, ALL = 7; // pixels for a kilometre; times France from which the villages have their names too, where no line passes under them, and from which all have
 const TOUCH = 22, PLAIN = 12;  // pixels: what a finger can mean; a large town this near is the one it means
-const CITY = 5, VILLAGE = 3;   // pixels
+const CITY = 5, VILLAGE = 3.5, SMALL = 2; // pixels: the last, for a village without its name yet
 
 /** Draws the map that `read` gives: the two files that both screens need. */
 export async function readCountry(read: <T>(path: string) => Promise<T>): Promise<{ country: Country; france: Point[][] }> {
@@ -30,7 +30,7 @@ export function createCountry(texts: Texts, label: string, { country, france }: 
   for (const name of ['way under', 'way over']) atlas.ground('path', '', { class: name, d: ways.map(pathOf).join('') });
   /** Marks that stay from one move to the next: they keep the focus. */
   const layer = (name: string) => { const node = map.appendChild(document.createElementNS(SVG, 'g')); node.setAttribute('class', name); return node; };
-  const dots = layer('halts'), box = make(stage, 'div', '', 'tip');
+  const dots = layer('halts'), large = layer('halts'), box = make(stage, 'div', '', 'tip');
   box.hidden = true; box.setAttribute('aria-hidden', 'true'); // a mark says the same by its name
 
   const put = ({ node, at }: Pick<Pinned, 'node' | 'at'>) => { const [x, y] = scene!.at(at); node.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); };
@@ -58,9 +58,9 @@ export function createCountry(texts: Texts, label: string, { country, france }: 
   }
 
   marks = halts.map(({ halt, at, r }) => {
-    const { name, place, city } = halt, node = dots.appendChild(document.createElementNS(SVG, link ? 'a' : 'g')), inside = drawer(node);
+    const { name, place, city } = halt, node = (city ? large : dots).appendChild(document.createElementNS(SVG, link ? 'a' : 'g')), inside = drawer(node);
     node.setAttribute('class', city ? 'halt city' : 'halt');
-    if (link) { node.setAttribute('href', link(halt)); node.setAttribute('aria-label', name === place ? name : `${place}, ${name}`); }
+    if (link) { node.setAttribute('href', link(halt)); node.setAttribute('aria-label', name === place ? name : `${place}, ${name}`); if (city) node.setAttribute('tabindex', '1'); } // the large towns are drawn last, over the villages around them, and a keyboard meets them first
     inside('circle', '', { class: 'hit', r: r + 6 }); inside('circle', '', { class: 'dot', r });
     const mark: Pinned = { node, at, tip(box) { make(box, 'b', city ? place : name); if (name !== place) make(box, 'span', city ? name : place); } };
     pin(mark);
@@ -84,10 +84,10 @@ export function createCountry(texts: Texts, label: string, { country, france }: 
     const { size, at, covered, zoom, marks: over } = now, outside = ([x, y]: Point) => x < -20 || y < -20 || x > size.width + 20 || y > size.height + 20;
     const names = lettering(size, [...covered, ...draw?.(now) ?? []]), large = size.width > 700 || zoom > 1.5;
     for (const way of ways) names.along(way.map(at));
-    for (const city of [true, false]) if (city || zoom > NAMED) for (const { halt, at: ground, r } of halts) {
-      const dot = at(ground);
-      if (!!halt.city === city && !outside(dot)) names.town(city ? halt.place : halt.name, dot, r, city ? (large ? 18 : 15) : 14, true);
-    }
+    const near = zoom > NAMED, seen = halts.map(({ halt, at: ground, r }) => ({ halt, r, dot: at(ground) })).filter(({ halt, dot }) => (halt.city || near) && !outside(dot));
+    for (const { dot, r } of seen) names.keep(dot, r);
+    for (const { halt: { city, name, place }, dot, r } of seen) names.town(city ? place : name, dot, r, city ? (large ? 18 : 15) : 14, true, city || zoom > ALL);
+    if (dots.dataset.near !== String(near)) { dots.dataset.near = String(near); for (const { node } of marks) if (node.parentNode === dots) node.querySelector('.dot')!.setAttribute('r', String(near ? VILLAGE : SMALL)); }
     for (const { text, x, y, anchor, size: px } of names.names) over('text', text, { x, y, 'text-anchor': anchor, 'font-size': px });
     place();
   }

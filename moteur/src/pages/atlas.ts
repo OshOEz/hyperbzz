@@ -76,11 +76,11 @@ export function lettering({ width, height }: Size, taken: Box[] = []) {
     },
     /** No name will cover this dot, nor be taken for its own. */
     keep(dot: Point, r: number): void { boxes.push(around(dot, r)); dots.push(dot); },
-    /** Beside its dot, of radius `r`. `kept`: the dot has its place already. */
-    town(text: string, dot: Point, r: number, size: number, kept = false): boolean {
+    /** Beside its dot, of radius `r`. `kept`: the dot has its place already. `must`: over a line rather than nowhere. */
+    town(text: string, dot: Point, r: number, size: number, kept = false, must = kept): boolean {
       const [x, y] = dot, wide = text.length * size * LETTER, tall = size * TALL, right = x + r + 3, left = x - r - 3 - wide, middle = x - wide / 2, up = y - r - 1 - tall, down = y + r + 1;
       if (!kept && (!free(around(dot, r)) || names.some(name => gap(name.box, dot) < gap(name.box, name.dot)))) return false;
-      const written = write(text, dot, size, wide, [[right, y - tall / 2, 'start'], [left, y - tall / 2, 'end'], [right - 3, up, 'start'], [right - 3, down, 'start'], [middle, down, 'middle'], [middle, up, 'middle'], [left + 3, up, 'end'], [left + 3, down, 'end']], kept);
+      const written = write(text, dot, size, wide, [[right, y - tall / 2, 'start'], [left, y - tall / 2, 'end'], [right - 3, up, 'start'], [right - 3, down, 'start'], [middle, down, 'middle'], [middle, up, 'middle'], [left + 3, up, 'end'], [left + 3, down, 'end']], must);
       if (written && !kept) this.keep(dot, r);
       return written;
     },

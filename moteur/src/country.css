@@ -5,10 +5,12 @@
 .country .tools.views button { padding: 0 0.8rem; }
 .country .tools button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .country .halt .hit, .country .mark .hit { fill: transparent; stroke: none; }
-.country .halt .dot { fill: var(--card); stroke: var(--ink); stroke-width: 1.4; }
-.country .city .dot { fill: var(--honey); stroke-width: 1.8; }
-.country :is(a, .mark) { cursor: pointer; outline: none; }
-.country a:hover .dot { fill: var(--ink); }
+.country .halt .dot { fill: var(--ink); }
+.country [data-near=true] .dot { fill: var(--card); stroke: var(--ink); stroke-width: 1.4; }
+.country .city .dot { fill: var(--honey); stroke: var(--ink); stroke-width: 1.8; }
+.country :is(a, .mark) { cursor: pointer; }
+body .stage.country :is(a, .mark):focus-visible { outline: none; box-shadow: none; } /* the mark itself says it */
+.country .halt:hover .dot { fill: var(--ink); stroke: var(--honey); stroke-width: 5; paint-order: stroke; }
 .country a:focus-visible .dot { fill: var(--ink); stroke: var(--honey); stroke-width: 5; paint-order: stroke; }
 .country a:focus-visible .hit { stroke: var(--ink); stroke-width: 2.5; }
 
